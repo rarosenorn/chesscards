@@ -131,10 +131,10 @@ describe("a tactic played on the board", () => {
 		page.close();
 	})
 
-	it("the tag has no box once Show gives the answer, and gets it back with Hide", async () => {
+	it("the tag keeps its empty box when Show gives the answer, and after Hide", async () => {
 		const page = await study([played("p")]);
 		await page.press("Show");
-		expect(page.box()).toBe(null);
+		expect(page.box()).toBe("[ ]");
 		await page.key("h");
 		expect(page.box()).toBe("[ ]");
 		page.close();

@@ -184,4 +184,27 @@ describe("an article in study", () => {
 		expect(page.cramCount()).toBe("Cram session: 1/2");
 		page.close();
 	})
+
+	// a card on a real schedule, due since yesterday
+	const review = (id, deck_id, position) => ({
+		...card(id, deck_id, position),
+		state: 2, reps: 3, stability: 5, difficulty: 5, scheduled_days: 5,
+		due: new Date(Date.now() - 864e5), last_review: new Date(Date.now() - 6 * 864e5)
+	});
+
+	it("unread, comes before the due reviews after it: one added to a deck already under way", async () => {
+		const page = await study(deckOf([article("intro", "a"), review("one", "a", 2), review("two", "b")]));
+		expect(page.title()).not.toBe(null);
+		expect(page.question()).toBe(null);
+		await page.press("Continue");
+		expect(page.question()).toMatch(/^Question (one|two)$/);
+		page.close();
+	})
+
+	it("unread, waits where it sits when the due cards all come before it", async () => {
+		const page = await study(deckOf([review("one", "a"), review("two", "b"), article("late", "b", { position: 2 })]));
+		expect(page.title()).toBe(null);
+		expect(page.question()).toMatch(/^Question (one|two)$/);
+		page.close();
+	})
 })

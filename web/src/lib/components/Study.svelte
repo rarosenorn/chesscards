@@ -120,7 +120,8 @@
 		schedulers(deck.decks.find(entry => entry.id === card?.deck_id)?.desiredRetention ?? desiredRetention);
 
 	// --- the queue ---
-	// Learning cards come first, as they fall due; then due reviews, shuffled
+	// An unread article comes before any due card after it (see articles).
+	// Otherwise learning cards come first, as they fall due; then due reviews, shuffled
 	// once per visit (the keys live for the component, so grading doesn't
 	// reshuffle what's left) — or, where the deck at the top says so, in the
 	// order new cards come, with learning cards left from an earlier day
@@ -154,8 +155,10 @@
 		}
 		return ranking.ranks;
 	}
-	// the same order over every card, for reviews taken in order
-	let reviewRanks = $derived(deck.reviewsInOrder ? newCardRanks(deck.decks, deck.cards) : null);
+	// the same order over every card: for reviews taken in order, and for an
+	// unread article, which comes before every card after it
+	let orderRanks = $derived(newCardRanks(deck.decks, deck.cards));
+	let reviewRanks = $derived(deck.reviewsInOrder ? orderRanks : null);
 
 	// Progression gates only the introduction of unseen cards: anything
 	// already met keeps its reviews coming even if its deck has fallen back
@@ -211,6 +214,12 @@
 
 	let queuedCard = $derived.by(() => {
 		const due = studyCards.filter(isDue);
+		const orderRank = card => orderRanks.get(card.id) ?? Infinity;
+		const unread = due.filter(card => card.card_type === "article");
+		if (unread.length) {
+			const article = unread.reduce((min, card) => orderRank(card) < orderRank(min) ? card : min);
+			if (due.some(card => isSeen(card) && orderRank(card) > orderRank(article))) return article;
+		}
 		// Learning cards are time-critical, so they come first and in the order
 		// they fell due — Anki fetches them the same way. This is what brings a
 		// card graded Again back into the session a minute later instead of
@@ -389,7 +398,9 @@
 
 	// --- articles ---
 	// An article (a first exposure article) is a page read once, before the
-	// cards after it. It waits among the new cards where it sits, and when
+	// cards after it. It waits among the new cards where it sits — unless
+	// cards after it are already due (it was added later), which it goes
+	// before, learning and reviews alike — and when
 	// it comes up it is the page, with a Continue button that finishes it
 	// for good: on the account, so it does not come up again on any device.
 	// It is read again in the Cards tab, not here.

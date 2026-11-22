@@ -108,7 +108,7 @@ describe("a tactic played on the board", () => {
 				await wait(400);
 				await tick();
 			},
-			// the tag's mark: "mouse" while to be played, "check" or "cross", null when it has none
+			// the tag's mark: "pointer" while to be played, "check" or "cross", null when it has none
 			box: () => {
 				const box = target.querySelector(".puzzle-tag .tag-box");
 				if (!box) return null;
@@ -119,9 +119,9 @@ describe("a tactic played on the board", () => {
 		};
 	}
 
-	it("the tag holds a mouse until the puzzle is through, then a check, or a cross from a wrong move on", async () => {
+	it("the tag holds a pointer until the puzzle is through, then a check, or a cross from a wrong move on", async () => {
 		let page = await study([played("p")]);
-		expect(page.box()).toBe("mouse");
+		expect(page.box()).toBe("pointer");
 		await page.move("g1", "f3");
 		expect(page.box()).toBe("check");
 		page.close();
@@ -131,12 +131,12 @@ describe("a tactic played on the board", () => {
 		page.close();
 	})
 
-	it("the tag keeps its mouse when Show gives the answer, and after Hide", async () => {
+	it("the tag keeps its pointer when Show gives the answer, and after Hide", async () => {
 		const page = await study([played("p")]);
 		await page.press("Show");
-		expect(page.box()).toBe("mouse");
+		expect(page.box()).toBe("pointer");
 		await page.key("h");
-		expect(page.box()).toBe("mouse");
+		expect(page.box()).toBe("pointer");
 		page.close();
 	})
 

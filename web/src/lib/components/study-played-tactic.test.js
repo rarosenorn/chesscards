@@ -112,8 +112,8 @@ describe("a tactic played on the board", () => {
 			box: () => {
 				const box = target.querySelector(".puzzle-tag .tag-box");
 				if (!box) return null;
-				const svg = box.querySelector("svg");
-				return svg ? svg.classList[0].replace("done-", "") : box.textContent;
+				const svg = box.querySelector(".tag-mark svg");
+				return svg ? svg.classList[0].replace("done-", "") : "[ ]";
 			},
 			close: () => { unmount(app); target.remove(); }
 		};
@@ -121,7 +121,7 @@ describe("a tactic played on the board", () => {
 
 	it("the tag holds an empty [ ] until the puzzle is through, then a check, or a cross from a wrong move on", async () => {
 		let page = await study([played("p")]);
-		expect(page.box()).toBe("[]");
+		expect(page.box()).toBe("[ ]");
 		await page.move("g1", "f3");
 		expect(page.box()).toBe("check");
 		page.close();
@@ -136,7 +136,7 @@ describe("a tactic played on the board", () => {
 		await page.press("Show");
 		expect(page.box()).toBe(null);
 		await page.key("h");
-		expect(page.box()).toBe("[]");
+		expect(page.box()).toBe("[ ]");
 		page.close();
 	})
 

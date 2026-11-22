@@ -108,35 +108,9 @@ describe("a tactic played on the board", () => {
 				await wait(400);
 				await tick();
 			},
-			// the mark in the board's Interactive tag: ring, check, cross or none
-			mark: () => {
-				const svg = target.querySelector(".puzzle-tag svg");
-				return svg ? svg.classList[0].replace("done-", "").replace("pending-", "") : null;
-			},
 			close: () => { unmount(app); target.remove(); }
 		};
 	}
-
-	it("the tag holds an empty ring until the puzzle is through, then a check, or a cross from a wrong move on", async () => {
-		let page = await study([played("p")]);
-		expect(page.mark()).toBe("ring");
-		await page.move("g1", "f3");
-		expect(page.mark()).toBe("check");
-		page.close();
-		page = await study([played("p")]);
-		await page.move("d2", "d4");
-		expect(page.mark()).toBe("cross");
-		page.close();
-	})
-
-	it("the tag has no ring once Show gives the answer, and gets it back with Hide", async () => {
-		const page = await study([played("p")]);
-		await page.press("Show");
-		expect(page.mark()).toBe(null);
-		await page.key("h");
-		expect(page.mark()).toBe("ring");
-		page.close();
-	})
 
 	it("found at once: one Next, graded Correct", async () => {
 		const page = await study([played("p")]);

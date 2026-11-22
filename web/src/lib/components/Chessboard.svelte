@@ -1102,7 +1102,7 @@
 			></span>
 		{/if}
 		{#if normalized.puzzle}
-			<span class="puzzle-tag" class:done={puzzleDone === "clean"} class:missed={anyMiss} class:marked={anyMiss || puzzleDone || puzzling}>{#if anyMiss || puzzleDone || puzzling}<span class="tag-mark">{#if anyMiss}<svg class="done-cross" viewBox="0.4 0.6 9.1 9.1" aria-hidden="true"><path d="M2.4 1.0 C4.6 2.4 7.6 5.6 9.4 9.0 C7.0 6.6 4.0 4.6 1.2 2.9 C0.5 2.4 0.4 1.5 1.0 1.0 C1.4 0.6 2.0 0.7 2.4 1.0 Z M0.9 7.6 C2.6 5.2 5.6 2.4 9.5 0.6 C6.6 3.0 4.2 6.0 2.6 9.0 C2.2 9.6 1.3 9.7 0.8 9.1 C0.4 8.6 0.5 8.0 0.9 7.6 Z" fill="currentColor" /></svg>{:else if puzzleDone}<svg class="done-check" viewBox="1.8 3.3 12.3 9.4" aria-hidden="true"><path d="M2.05 8 C1.9 7.1 2.5 6.75 3 6.75 C3.6 6.75 4 7.15 4.2 7.75 L4.85 9.7 C8 7 11.6 4.3 13.95 3.5 L5.9 11.7 C5.3 12.3 4.6 12.55 4 12.5 C3.6 12.5 3.4 12.3 3.3 12 Z" fill="currentColor" /></svg>{:else}<svg class="pending-ring" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.3 A4.7 4.7 0 1 1 5 9.7 A4.7 4.7 0 1 1 5 0.3 Z M5 1.25 A3.75 3.75 0 1 0 5 8.75 A3.75 3.75 0 1 0 5 1.25 Z" fill="currentColor" fill-rule="evenodd" /></svg>{/if}</span>{/if}Interactive</span>
+			<span class="puzzle-tag" class:done={puzzleDone === "clean"} class:missed={anyMiss}>{#if anyMiss}<svg class="done-cross" viewBox="0.4 0.6 9.1 9.1" aria-hidden="true"><path d="M2.4 1.0 C4.6 2.4 7.6 5.6 9.4 9.0 C7.0 6.6 4.0 4.6 1.2 2.9 C0.5 2.4 0.4 1.5 1.0 1.0 C1.4 0.6 2.0 0.7 2.4 1.0 Z M0.9 7.6 C2.6 5.2 5.6 2.4 9.5 0.6 C6.6 3.0 4.2 6.0 2.6 9.0 C2.2 9.6 1.3 9.7 0.8 9.1 C0.4 8.6 0.5 8.0 0.9 7.6 Z" fill="currentColor" /></svg>{:else if puzzleDone}<svg class="done-check" viewBox="1.8 3.3 12.3 9.4" aria-hidden="true"><path d="M2.05 8 C1.9 7.1 2.5 6.75 3 6.75 C3.6 6.75 4 7.15 4.2 7.75 L4.85 9.7 C8 7 11.6 4.3 13.95 3.5 L5.9 11.7 C5.3 12.3 4.6 12.55 4 12.5 C3.6 12.5 3.4 12.3 3.3 12 Z" fill="currentColor" /></svg>{/if}Interactive</span>
 		{/if}
 		{#if analysis}
 			<a class="analysis-link" href={analysisUrl} target="_blank" rel="noopener noreferrer">Analyse</a>
@@ -1272,7 +1272,8 @@
 		background-color: var(--tag-colour);
 		color: white;
 	}
-	.puzzle-tag.marked {
+	.puzzle-tag.done,
+	.puzzle-tag.missed {
 		/* the same room either side of what it holds */
 		padding: 0 7px 0 6px;
 	}
@@ -1282,21 +1283,6 @@
 	   point; drawn to its own edges, in the tag's white */
 	.done-check {
 		width: 1.05em;
-		height: 0.8em;
-		flex: none;
-	}
-	/* the tick's width, whichever mark it holds, so the tag keeps its size
-	   when the result comes in */
-	.tag-mark {
-		display: inline-flex;
-		justify-content: center;
-		width: 1.05em;
-		flex: none;
-	}
-	/* while the puzzle is being played: an empty ring where the tick or cross
-	   will come, kept a little in from the box so its edge is never cut */
-	.pending-ring {
-		width: 0.8em;
 		height: 0.8em;
 		flex: none;
 	}

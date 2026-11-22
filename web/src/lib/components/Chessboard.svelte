@@ -1102,7 +1102,7 @@
 			></span>
 		{/if}
 		{#if normalized.puzzle}
-			<span class="puzzle-tag" class:done={puzzleDone === "clean"} class:missed={anyMiss} class:marked={anyMiss || puzzleDone || puzzling}>{#if anyMiss || puzzleDone || puzzling}<span class="tag-mark">{#if anyMiss}<svg class="done-cross" viewBox="0.4 0.6 9.1 9.1" aria-hidden="true"><path d="M2.4 1.0 C4.6 2.4 7.6 5.6 9.4 9.0 C7.0 6.6 4.0 4.6 1.2 2.9 C0.5 2.4 0.4 1.5 1.0 1.0 C1.4 0.6 2.0 0.7 2.4 1.0 Z M0.9 7.6 C2.6 5.2 5.6 2.4 9.5 0.6 C6.6 3.0 4.2 6.0 2.6 9.0 C2.2 9.6 1.3 9.7 0.8 9.1 C0.4 8.6 0.5 8.0 0.9 7.6 Z" fill="currentColor" /></svg>{:else if puzzleDone}<svg class="done-check" viewBox="1.8 3.3 12.3 9.4" aria-hidden="true"><path d="M2.05 8 C1.9 7.1 2.5 6.75 3 6.75 C3.6 6.75 4 7.15 4.2 7.75 L4.85 9.7 C8 7 11.6 4.3 13.95 3.5 L5.9 11.7 C5.3 12.3 4.6 12.55 4 12.5 C3.6 12.5 3.4 12.3 3.3 12 Z" fill="currentColor" /></svg>{:else}<svg class="pending-ring" viewBox="0.4 2.9 98.5 96.0" aria-hidden="true"><path d="M94.5 33.8 L96.8 39.4 L98.4 45.3 L98.9 51.4 L98.6 57.5 L97.4 63.6 L95.4 69.5 L92.6 75.1 L89.2 80.2 L85.1 84.9 L80.4 89.0 L75.2 92.4 L69.6 95.2 L63.8 97.2 L57.7 98.4 L51.6 98.9 L45.5 98.7 L39.4 97.7 L33.5 95.9 L27.9 93.5 L22.6 90.4 L17.7 86.7 L13.3 82.4 L9.4 77.6 L6.2 72.3 L3.6 66.7 L1.8 60.8 L0.7 54.6 L0.4 48.4 L1.0 42.2 L2.4 36.1 L4.5 30.3 L7.4 24.7 L11.0 19.7 L15.2 15.1 L20.0 11.2 L25.2 7.9 L30.8 5.4 L36.7 3.7 L42.7 2.9 L48.6 2.9 L54.5 3.6 L60.2 5.0 L65.6 7.0 L70.7 9.6 L75.4 12.8 L79.7 16.5 L83.6 20.6 L86.9 25.1 L85.6 26.0 L82.0 22.0 L78.0 18.4 L73.6 15.5 L68.9 13.1 L64.0 11.4 L59.0 10.2 L53.9 9.7 L48.8 9.8 L43.8 10.6 L39.0 11.9 L34.4 13.7 L29.9 15.9 L25.7 18.6 L22.0 21.9 L18.7 25.6 L15.9 29.8 L13.7 34.2 L12.1 38.9 L11.1 43.8 L10.8 48.7 L11.1 53.7 L12.0 58.5 L13.6 63.1 L15.7 67.5 L18.3 71.6 L21.3 75.3 L24.8 78.6 L28.6 81.5 L32.8 83.9 L37.2 85.8 L41.7 87.2 L46.5 88.0 L51.3 88.3 L56.1 88.0 L60.9 87.1 L65.5 85.7 L70.0 83.6 L74.1 81.0 L78.0 77.8 L81.4 74.2 L84.2 70.1 L86.6 65.7 L88.3 61.0 L89.4 56.1 L89.8 51.1 L89.8 46.1 L89.3 41.1 L88.2 36.1 Z" fill="currentColor" /></svg>{/if}</span>{/if}Interactive</span>
+			<span class="puzzle-tag" class:done={puzzleDone === "clean"} class:missed={anyMiss} class:marked={anyMiss || puzzleDone || puzzling}>{#if anyMiss || puzzleDone || puzzling}<span class="tag-mark">{#if anyMiss}<svg class="done-cross" viewBox="0.4 0.6 9.1 9.1" aria-hidden="true"><path d="M2.4 1.0 C4.6 2.4 7.6 5.6 9.4 9.0 C7.0 6.6 4.0 4.6 1.2 2.9 C0.5 2.4 0.4 1.5 1.0 1.0 C1.4 0.6 2.0 0.7 2.4 1.0 Z M0.9 7.6 C2.6 5.2 5.6 2.4 9.5 0.6 C6.6 3.0 4.2 6.0 2.6 9.0 C2.2 9.6 1.3 9.7 0.8 9.1 C0.4 8.6 0.5 8.0 0.9 7.6 Z" fill="currentColor" /></svg>{:else if puzzleDone}<svg class="done-check" viewBox="1.8 3.3 12.3 9.4" aria-hidden="true"><path d="M2.05 8 C1.9 7.1 2.5 6.75 3 6.75 C3.6 6.75 4 7.15 4.2 7.75 L4.85 9.7 C8 7 11.6 4.3 13.95 3.5 L5.9 11.7 C5.3 12.3 4.6 12.55 4 12.5 C3.6 12.5 3.4 12.3 3.3 12 Z" fill="currentColor" /></svg>{:else}<svg class="pending-ring" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.3 A4.7 4.7 0 1 1 5 9.7 A4.7 4.7 0 1 1 5 0.3 Z M5 1.25 A3.75 3.75 0 1 0 5 8.75 A3.75 3.75 0 1 0 5 1.25 Z" fill="currentColor" fill-rule="evenodd" /></svg>{/if}</span>{/if}Interactive</span>
 		{/if}
 		{#if analysis}
 			<a class="analysis-link" href={analysisUrl} target="_blank" rel="noopener noreferrer">Analyse</a>
@@ -1293,8 +1293,8 @@
 		width: 1.05em;
 		flex: none;
 	}
-	/* while the puzzle is being played: an open brush ring (an ensō), where
-	   the tick or cross will come */
+	/* while the puzzle is being played: an empty ring where the tick or cross
+	   will come, kept a little in from the box so its edge is never cut */
 	.pending-ring {
 		width: 0.8em;
 		height: 0.8em;

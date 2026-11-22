@@ -108,9 +108,37 @@ describe("a tactic played on the board", () => {
 				await wait(400);
 				await tick();
 			},
+			// the tag's box: "[ ]" empty, "check" or "cross" filled, null when it has none
+			box: () => {
+				const box = target.querySelector(".puzzle-tag .tag-box");
+				if (!box) return null;
+				const svg = box.querySelector("svg");
+				return svg ? svg.classList[0].replace("done-", "") : box.textContent;
+			},
 			close: () => { unmount(app); target.remove(); }
 		};
 	}
+
+	it("the tag holds an empty [ ] until the puzzle is through, then a check, or a cross from a wrong move on", async () => {
+		let page = await study([played("p")]);
+		expect(page.box()).toBe("[]");
+		await page.move("g1", "f3");
+		expect(page.box()).toBe("check");
+		page.close();
+		page = await study([played("p")]);
+		await page.move("d2", "d4");
+		expect(page.box()).toBe("cross");
+		page.close();
+	})
+
+	it("the tag has no box once Show gives the answer, and gets it back with Hide", async () => {
+		const page = await study([played("p")]);
+		await page.press("Show");
+		expect(page.box()).toBe(null);
+		await page.key("h");
+		expect(page.box()).toBe("[]");
+		page.close();
+	})
 
 	it("found at once: one Next, graded Correct", async () => {
 		const page = await study([played("p")]);

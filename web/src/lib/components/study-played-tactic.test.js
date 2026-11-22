@@ -108,35 +108,21 @@ describe("a tactic played on the board", () => {
 				await wait(400);
 				await tick();
 			},
-			// the tag's mark: "pointer" while to be played, "check" or "cross", null when it has none
-			box: () => {
-				const box = target.querySelector(".puzzle-tag .tag-box");
-				if (!box) return null;
-				const svg = box.querySelector(".tag-mark svg");
-				return svg ? svg.classList[0].replace("done-", "").replace("pending-", "") : null;
-			},
+			// the tag's mark: "check" or "cross", null while it has none
+			mark: () => target.querySelector(".puzzle-tag svg")?.classList[0].replace("done-", "") ?? null,
 			close: () => { unmount(app); target.remove(); }
 		};
 	}
 
-	it("the tag holds a pointer until the puzzle is through, then a check, or a cross from a wrong move on", async () => {
+	it("the tag has no mark until the puzzle is through, then a check, or a cross from a wrong move on", async () => {
 		let page = await study([played("p")]);
-		expect(page.box()).toBe("pointer");
+		expect(page.mark()).toBe(null);
 		await page.move("g1", "f3");
-		expect(page.box()).toBe("check");
+		expect(page.mark()).toBe("check");
 		page.close();
 		page = await study([played("p")]);
 		await page.move("d2", "d4");
-		expect(page.box()).toBe("cross");
-		page.close();
-	})
-
-	it("the tag keeps its pointer when Show gives the answer, and after Hide", async () => {
-		const page = await study([played("p")]);
-		await page.press("Show");
-		expect(page.box()).toBe("pointer");
-		await page.key("h");
-		expect(page.box()).toBe("pointer");
+		expect(page.mark()).toBe("cross");
 		page.close();
 	})
 

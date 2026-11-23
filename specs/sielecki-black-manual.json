@@ -48,7 +48,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.Nf3 A natural move, but it gives us an attractive option to reach an active position.\n- 4...cxd4 The most ambitious and challenging move.\n- 5.Nxd4 claude: White recaptures with the knight.\n- 5...e5 Here we go! We make huge strides in the center while chasing White's knight(s) around.\n- 6.Nf3 White's most common reply.\n- 6...d4 Our position is excellent. We have gained a lot of central space, and our pieces can develop rapidly.\n- 7.Nxe5 This move is scarce but could be a shock. White's idea is that 7...dxc3 8.Qxd8+ Kxd8 9.Nxf7+ is a huge fork.\n- 7...f6! Very strong! We attack both knights now.\n\n# Alt lines\n\n1. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n2. 6.dxc5: [4.cxd5 exd5 5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n3. 6.e3: [4.cxd5 exd5 5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n4. 6.g3: [4.cxd5 exd5 5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n5. 6.Bg5: [4.cxd5 exd5 5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.Nf3 A natural move, but it gives us an attractive option to reach an active position.\n- 4...cxd4 The most ambitious and challenging move.\n- 5.Nxd4 claude: White recaptures with the knight.\n- 5...e5 Here we go! We make huge strides in the center while chasing White's knight(s) around.\n- 6.Nf3 White's most common reply.\n- 6...d4 Our position is excellent. We have gained a lot of central space, and our pieces can develop rapidly.\n- 7.Nxe5 This move is scarce but could be a shock. White's idea is that 7...dxc3 8.Qxd8+ Kxd8 9.Nxf7+ is a huge fork.\n- 7...f6! Very strong! We attack both knights now.\n\n# Alt lines\n\n1. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n2. 5.dxc5 and 6.Ne4: [4.cxd5 exd5 5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n3. 5.dxc5 and 6.Na4: [4.cxd5 exd5 5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n4. 6.dxc5: [4.cxd5 exd5 5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [4.cxd5 exd5 5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [4.cxd5 exd5 5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [4.cxd5 exd5 5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-e3",
@@ -96,7 +96,135 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.e3 White opts for a cautious setup, the Symmetrical Variation.\n- 4...Nf6 Playing this knight first covers the d-pawn.\n- 5.Nf3 Played most of the time.\n- 5...Nc6 Completing the symmetry.\n- 6.a3 White's main choice at the master level if they want to deviate from the main lines.\n- 6...dxc4 Simple and good.\n- 7.Bxc4 claude: White takes back the pawn.\n- 7...a6 This is the real point of the capture. We want to play ...b5 next and clear the excellent square b7 for our bishop.\n- 8.O-O claude: White castles.\n- 8...b5 According to plan. We'll play ...Bb7 next and then complete our kingside development with ...Be7 or ...Bd6, followed by ...O-O.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 6.dxc5: [4.cxd5 exd5 5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n3. 6.e3: [4.cxd5 exd5 5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n4. 6.g3: [4.cxd5 exd5 5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n5. 6.Bg5: [4.cxd5 exd5 5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.e3 White opts for a cautious setup, the Symmetrical Variation.\n- 4...Nf6 Playing this knight first covers the d-pawn.\n- 5.Nf3 Played most of the time.\n- 5...Nc6 Completing the symmetry.\n- 6.a3 White's main choice at the master level if they want to deviate from the main lines.\n- 6...dxc4 Simple and good.\n- 7.Bxc4 claude: White takes back the pawn.\n- 7...a6 This is the real point of the capture. We want to play ...b5 next and clear the excellent square b7 for our bishop.\n- 8.O-O claude: White castles.\n- 8...b5 According to plan. We'll play ...Bb7 next and then complete our kingside development with ...Be7 or ...Bd6, followed by ...O-O.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 5.dxc5 and 6.Ne4: [4.cxd5 exd5 5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n3. 5.dxc5 and 6.Na4: [4.cxd5 exd5 5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n4. 6.dxc5: [4.cxd5 exd5 5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [4.cxd5 exd5 5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [4.cxd5 exd5 5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [4.cxd5 exd5 5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+        },
+        {
+          "id": "qs-tr-dxc5-ne4",
+          "front": {
+            "text": "Play the Tarrasch line with 5.dxc5 and 6.Ne4 from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "d4",
+                  "d5",
+                  "c4",
+                  "e6",
+                  "Nc3",
+                  "c5",
+                  "cxd5",
+                  "exd5",
+                  "dxc5",
+                  "d4",
+                  "Ne4",
+                  "Nf6",
+                  "Nxf6+",
+                  "Qxf6",
+                  "b4",
+                  "Nc6"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true,
+                "arrows": {
+                  "7": [
+                    [
+                      "warning",
+                      "g1",
+                      "f3"
+                    ],
+                    [
+                      "warning",
+                      "e2",
+                      "e3"
+                    ]
+                  ],
+                  "9": [
+                    [
+                      "warning",
+                      "g1",
+                      "f3"
+                    ]
+                  ],
+                  "11": [
+                    [
+                      "warning",
+                      "c3",
+                      "a4"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 The capture is White's most promising continuation, often leading to the main lines.\n- 4...exd5 Our natural recapture. We reach an important moment.\n- 5.dxc5 White grabs our pawn.\n- 5...d4! We advance our pawn with a tempo gain.\n- 6.Ne4 White's usual choice here. They centralize the knight and cover the pawn.\n- 6...Nf6 We want to quickly challenge White's knight and remove it from e4 to get closer to regaining our pawn.\n- 7.Nxf6+ White usually opts for the capture.\n- 7...Qxf6 claude: We recapture with the queen.\n- 8.b4 The only test of our concept.\n- 8...Nc6 I like this move the most, as it involves multiple traps.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Na4: [6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n4. 6.dxc5: [5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+        },
+        {
+          "id": "qs-tr-dxc5-na4",
+          "front": {
+            "text": "Play the Tarrasch line with 5.dxc5 and 6.Na4 from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "d4",
+                  "d5",
+                  "c4",
+                  "e6",
+                  "Nc3",
+                  "c5",
+                  "cxd5",
+                  "exd5",
+                  "dxc5",
+                  "d4",
+                  "Na4",
+                  "b5",
+                  "cxb6",
+                  "axb6",
+                  "b3",
+                  "b5",
+                  "Nb2",
+                  "Bb4+",
+                  "Bd2",
+                  "Nc6"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true,
+                "arrows": {
+                  "7": [
+                    [
+                      "warning",
+                      "g1",
+                      "f3"
+                    ],
+                    [
+                      "warning",
+                      "e2",
+                      "e3"
+                    ]
+                  ],
+                  "9": [
+                    [
+                      "warning",
+                      "g1",
+                      "f3"
+                    ]
+                  ],
+                  "11": [
+                    [
+                      "warning",
+                      "c3",
+                      "e4"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 The capture is White's most promising continuation, often leading to the main lines.\n- 4...exd5 Our natural recapture. We reach an important moment.\n- 5.dxc5 White grabs our pawn.\n- 5...d4! We advance our pawn with a tempo gain.\n- 6.Na4 A rare move. It is easy to confuse this position with one of the main lines.\n- 6...b5! A bit of a shocker, but it is powerful! We attack White's knight and force the en passant capture.\n- 7.cxb6 claude: White takes en passant.\n- 7...axb6 We are a pawn down, but White's knight is misplaced.\n- 8.b3 White's usual reply, creating a retreat square for the offside knight.\n- 8...b5 We kick the knight back to the next sad square.\n- 9.Nb2 claude: The knight retreats.\n- 9...Bb4+ Forcing White's reply.\n- 10.Bd2 claude: White blocks the check.\n- 10...Nc6 Keeps the queens on the board. Our idea is continuing with ...Nf6 and ...O-O, completing development.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 6.dxc5: [5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-m-dxc5",
@@ -142,6 +270,13 @@
                       "e3"
                     ]
                   ],
+                  "9": [
+                    [
+                      "warning",
+                      "d4",
+                      "c5"
+                    ]
+                  ],
                   "11": [
                     [
                       "warning",
@@ -163,7 +298,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.dxc5 White captures our pawn and starts complications.\n- 6...d4 We answer the capture as we do in other cases: advance the d-pawn.\n- 7.Na4 claude: The knight jumps to the edge, where it guards the c5-pawn.\n- 7...Bxc5! This is how we regain our pawn.\n- 8.Nxc5 claude: White takes the bishop.\n- 8...Qa5+ We regain our piece and restore material equality.\n- 9.Bd2 claude: White blocks the check.\n- 9...Qxc5 White has gained the bishop pair, but we have good central control and can develop our pieces easily.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n4. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n5. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.dxc5 White captures our pawn and starts complications.\n- 6...d4 We answer the capture as we do in other cases: advance the d-pawn.\n- 7.Na4 claude: The knight jumps to the edge, where it guards the c5-pawn.\n- 7...Bxc5! This is how we regain our pawn.\n- 8.Nxc5 claude: White takes the bishop.\n- 8...Qa5+ We regain our piece and restore material equality.\n- 9.Bd2 claude: White blocks the check.\n- 9...Qxc5 White has gained the bishop pair, but we have good central control and can develop our pieces easily.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-m-e3",
@@ -209,6 +344,13 @@
                       "e3"
                     ]
                   ],
+                  "9": [
+                    [
+                      "warning",
+                      "d4",
+                      "c5"
+                    ]
+                  ],
                   "11": [
                     [
                       "warning",
@@ -230,7 +372,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.e3 White prepares kingside development, but White's c1-bishop does not look too happy about this decision.\n- 6...Nf6 The natural, active square for our knight.\n- 7.Bb5 claude: White pins our c6-knight.\n- 7...Bd6 In the e3-setups it's best to develop the bishop to d6, the most active square.\n- 8.O-O claude: White castles.\n- 8...O-O Very natural moves by both sides.\n- 9.dxc5 The capture on c5 leads to the most common pawn structure, the IQP.\n- 9...Bxc5 Our pawn is isolated, but we easily develop our pieces to active squares.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n4. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n5. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.e3 White prepares kingside development, but White's c1-bishop does not look too happy about this decision.\n- 6...Nf6 The natural, active square for our knight.\n- 7.Bb5 claude: White pins our c6-knight.\n- 7...Bd6 In the e3-setups it's best to develop the bishop to d6, the most active square.\n- 8.O-O claude: White castles.\n- 8...O-O Very natural moves by both sides.\n- 9.dxc5 The capture on c5 leads to the most common pawn structure, the IQP.\n- 9...Bxc5 Our pawn is isolated, but we easily develop our pieces to active squares.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-m-g3",
@@ -274,6 +416,13 @@
                       "e3"
                     ]
                   ],
+                  "9": [
+                    [
+                      "warning",
+                      "d4",
+                      "c5"
+                    ]
+                  ],
                   "11": [
                     [
                       "warning",
@@ -295,7 +444,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.g3 This move is White's main try at the master level. A key point is pointing the bishop towards the d5-pawn, White's prime target.\n- 6...Nf6 The most natural move ever.\n- 7.Bg2 claude: White completes the fianchetto.\n- 7...Be7 I suggest this simple move to prepare castling.\n- 8.O-O claude: White castles.\n- 8...O-O Now we have reached an important parting of the ways.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n4. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n5. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.g3 This move is White's main try at the master level. A key point is pointing the bishop towards the d5-pawn, White's prime target.\n- 6...Nf6 The most natural move ever.\n- 7.Bg2 claude: White completes the fianchetto.\n- 7...Be7 I suggest this simple move to prepare castling.\n- 8.O-O claude: White castles.\n- 8...O-O Now we have reached an important parting of the ways.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-m-bg5",
@@ -341,6 +490,13 @@
                       "e3"
                     ]
                   ],
+                  "9": [
+                    [
+                      "warning",
+                      "d4",
+                      "c5"
+                    ]
+                  ],
                   "11": [
                     [
                       "warning",
@@ -362,7 +518,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.Bg5 The best reply involves a possible pawn sacrifice that is not obvious.\n- 6...Be7 This looks best.\n- 7.Bxe7 claude: White trades bishops.\n- 7...Ngxe7 We can't take with the queen, as it would blunder d5.\n- 8.dxc5 White grabs the pawn.\n- 8...d4! Here we go! Our usual reply to this pawn capture works well here.\n- 9.Ne4 White's best reply.\n- 9...O-O There is no concrete tactic to regain the pawn. We want to develop with ...Bf5 and often ...Qd5, when White will have difficulty holding the pawn in the long run.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n4. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n5. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.Bg5 The best reply involves a possible pawn sacrifice that is not obvious.\n- 6...Be7 This looks best.\n- 7.Bxe7 claude: White trades bishops.\n- 7...Ngxe7 We can't take with the queen, as it would blunder d5.\n- 8.dxc5 White grabs the pawn.\n- 8...d4! Here we go! Our usual reply to this pawn capture works well here.\n- 9.Ne4 White's best reply.\n- 9...O-O There is no concrete tactic to regain the pawn. We want to develop with ...Bf5 and often ...Qd5, when White will have difficulty holding the pawn in the long run.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n7. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]"
         }
       ]
     },
@@ -1848,6 +2004,1171 @@
                 ]
               },
               "back": "8...b6 would still be a good preparation for the bishop development.\n\n8.a4 The odd move would stop our idea. White's a4-move weakens their queenside (b4-square), which is welcomed."
+            }
+          ]
+        },
+        {
+          "name": "5.dxc5 6.Ne4",
+          "cards": [
+            {
+              "id": "td-exd5-replies",
+              "front": {
+                "text": "What are White's 3 main moves after 4...exd5, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 8,
+                    "solutionArrows": {
+                      "8": [
+                        [
+                          "success",
+                          "g1",
+                          "f3"
+                        ],
+                        [
+                          "success",
+                          "e2",
+                          "e3"
+                        ],
+                        [
+                          "success",
+                          "d4",
+                          "c5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [5.Nf3] takes us to the Tarrasch main lines.\n- 5.e3 The modest move, but after a subsequent Nf3 by White, we will transpose to the main lines. A sample sequence is [5.e3 Nf6 6.Nf3 Nc6], which is very common and natural.\n- [5.dxc5] A move you will meet on the amateur level, the capture on c5.\n\n4.cxd5 The capture is White's most promising continuation, often leading to the main lines."
+            },
+            {
+              "id": "td-d4",
+              "front": {
+                "text": "What is your move after 5.dxc5, and why not 5...Bxc5 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 9,
+                    "solutionFrom": 9,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "9": [
+                        [
+                          "success",
+                          "d5",
+                          "d4"
+                        ],
+                        [
+                          "danger",
+                          "f8",
+                          "c5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "5...d4! We advance our pawn with a tempo gain. This move is why stronger or well-prepared players rarely play dxc5. The resulting positions are fun to play for Black. Sometimes, we must sacrifice a pawn but earn excellent compensation for the minimal material investment.\n\n5.dxc5 White grabs our pawn and hopes for [5...Bxc5 6.Qxd5], but we have a much better move."
+            },
+            {
+              "id": "td-d4-replies",
+              "front": {
+                "text": "What are White's 4 main moves after 5...d4!, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 10,
+                    "solutionArrows": {
+                      "10": [
+                        [
+                          "success",
+                          "c3",
+                          "e4"
+                        ],
+                        [
+                          "success",
+                          "c3",
+                          "a4"
+                        ],
+                        [
+                          "success",
+                          "d1",
+                          "a4"
+                        ],
+                        [
+                          "success",
+                          "c3",
+                          "b5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [6.Ne4] White's main move and usual choice. They centralize the knight and cover the pawn.\n- [6.Na4] looks odd but requires a precise answer.\n- 6.Qa4+ We don't need to worry about it, because [6.Qa4+ Nc6 7.Ne4 Nf6] is a better version of 6.Ne4, as White's queen has moved prematurely.\n- 6.Nb5?? Even less of a worry is [6.Nb5 Qa5+], of course."
+            },
+            {
+              "id": "td-qa4",
+              "front": {
+                "text": "What are the next 3 plies following 6.Qa4+ ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Qa4+",
+                      "Nc6",
+                      "Ne4",
+                      "Nf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 6...Nc6 claude: We block the check and develop.\n- 7.Ne4 claude: White centralizes the knight, as in 6.Ne4.\n- 7...Nf6 A better version of 6.Ne4, as White's queen has moved prematurely."
+            },
+            {
+              "id": "td-nb5",
+              "front": {
+                "text": "6.Nb5?? is a blunder. What is your move?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Nb5",
+                      "Qa5+"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "11": [
+                        [
+                          "success",
+                          "d8",
+                          "a5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "6...Qa5+ claude: The check also hits the b5-knight, which falls."
+            },
+            {
+              "id": "td-ne4-nf6",
+              "front": {
+                "text": "What is your move after 6.Ne4, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "11": [
+                        [
+                          "success",
+                          "g8",
+                          "f6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "6...Nf6 We want to quickly challenge White's knight and remove it from e4 to get closer to regaining our pawn. This is not particularly urgent, as we have good compensation in the form of the strong d4-pawn and easy development.\n\n6.Ne4 White's usual choice here. They centralize the knight and cover the pawn."
+            },
+            {
+              "id": "td-nf6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 6...Nf6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 12,
+                    "solutionArrows": {
+                      "12": [
+                        [
+                          "success",
+                          "e4",
+                          "f6"
+                        ],
+                        [
+                          "success",
+                          "c1",
+                          "g5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [7.Nxf6+] White usually opts for the capture.\n- 7.Bg5 [7.Bg5 Bf5] looks good for Black too."
+            },
+            {
+              "id": "td-bg5",
+              "front": {
+                "text": "What is your move after 7.Bg5 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Bg5",
+                      "Bf5",
+                      "Bxf6",
+                      "gxf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13,
+                    "solutionFrom": 13,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "13": [
+                        [
+                          "success",
+                          "c8",
+                          "f5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "7...Bf5 Looks good for Black. After 8.Bxf6 gxf6, our pawn structure is bad, but we have great pieces."
+            },
+            {
+              "id": "td-ng3",
+              "front": {
+                "text": "9.Ng3? is a mistake. What is your move, and what do you threaten?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Bg5",
+                      "Bf5",
+                      "Bxf6",
+                      "gxf6",
+                      "Ng3",
+                      "Bxc5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "17": [
+                        [
+                          "success",
+                          "f8",
+                          "c5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "9...Bxc5! A nice shot, threatening ...Bb4+ to win the house. The strong d4-pawn makes it tough for White to develop."
+            },
+            {
+              "id": "td-qxf6",
+              "front": {
+                "text": "What is your move after 7.Nxf6+ ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13,
+                    "solutionFrom": 13,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "13": [
+                        [
+                          "success",
+                          "d8",
+                          "f6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "7...Qxf6 claude: We recapture with the queen.\n\n7.Nxf6+ White usually opts for the capture."
+            },
+            {
+              "id": "td-qxf6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 7...Qxf6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 14,
+                    "solutionArrows": {
+                      "14": [
+                        [
+                          "success",
+                          "b2",
+                          "b4"
+                        ],
+                        [
+                          "success",
+                          "g1",
+                          "f3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [8.b4] The only test of our concept.\n- 8.Nf3 Something like [8.Nf3 Bxc5] is a success, as we maintain the strong d-pawn and can develop quickly."
+            },
+            {
+              "id": "td-nc6",
+              "front": {
+                "text": "What is your move after 8.b4, and what is the alternative?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 15,
+                    "solutionFrom": 15,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "15": [
+                        [
+                          "success",
+                          "b8",
+                          "c6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "8...Nc6 I like this move the most, as it involves multiple traps. Now White has to be very careful to stay in the game.\n\nThe alternative [8...a5] is also strong.\n\n8.b4 The only test of our concept."
+            },
+            {
+              "id": "td-nc6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 8...Nc6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 16,
+                    "solutionArrows": {
+                      "16": [
+                        [
+                          "success",
+                          "b4",
+                          "b5"
+                        ],
+                        [
+                          "success",
+                          "a2",
+                          "a3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- 9.b5? [9.b5 Bxc5 10.bxc6 d3] wins on the spot.\n- 9.a3 [9.a3 a5] leaves White three tries: 10.Bb2?, a common reply, 10.b5? and 10.Bd2, which seems relatively best."
+            },
+            {
+              "id": "td-b5",
+              "front": {
+                "text": "9.b5? is a mistake. What are the next 5 plies?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6",
+                      "b5",
+                      "Bxc5",
+                      "bxc6",
+                      "d3",
+                      "Be3",
+                      "d2+"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 9...Bxc5! claude: We ignore the attack on our knight and aim at f2 with bishop and queen.\n- 10.bxc6 claude: White takes the knight.\n- 10...d3 Wins on the spot.\n- 11.Be3 White can try to dodge the double attack on f2 and a1.\n- 11...d2+ The position can no longer be saved."
+            },
+            {
+              "id": "td-a5",
+              "front": {
+                "text": "What is your move after 9.a3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6",
+                      "a3",
+                      "a5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "17": [
+                        [
+                          "success",
+                          "a7",
+                          "a5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "9...a5 claude: We attack the b4-pawn a second time.\n\n9.a3 claude: White supports the b4-pawn."
+            },
+            {
+              "id": "td-a5-replies",
+              "front": {
+                "text": "What are White's 3 main moves after 9...a5, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6",
+                      "a3",
+                      "a5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 18,
+                    "solutionArrows": {
+                      "18": [
+                        [
+                          "success",
+                          "c1",
+                          "b2"
+                        ],
+                        [
+                          "success",
+                          "b4",
+                          "b5"
+                        ],
+                        [
+                          "success",
+                          "c1",
+                          "d2"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- 10.Bb2? A common reply, but [10.Bb2 axb4 11.axb4 Rxa1 12.Bxa1 Nxb4] is great for Black.\n- 10.b5? [10.b5 d3 11.Be3 Nd4] leads to a deadly knight fork.\n- [10.Bd2] seems relatively best, but we keep great compensation for the pawn."
+            },
+            {
+              "id": "td-bb2",
+              "front": {
+                "text": "10.Bb2? is a common reply. What are the next 5 plies?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6",
+                      "a3",
+                      "a5",
+                      "Bb2",
+                      "axb4",
+                      "axb4",
+                      "Rxa1",
+                      "Bxa1",
+                      "Nxb4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionFrom": 19,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 10...axb4 claude: We take on b4.\n- 11.axb4 claude: White recaptures.\n- 11...Rxa1 claude: We trade rooks on the a-file.\n- 12.Bxa1 claude: White recaptures with the bishop.\n- 12...Nxb4 Great for Black."
+            },
+            {
+              "id": "td-bxd4",
+              "front": {
+                "text": "13.Bxd4?? is a blunder. What are the next 3 plies?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6",
+                      "a3",
+                      "a5",
+                      "Bb2",
+                      "axb4",
+                      "axb4",
+                      "Rxa1",
+                      "Bxa1",
+                      "Nxb4",
+                      "Bxd4",
+                      "Qxd4",
+                      "Qxd4",
+                      "Nc2+"
+                    ],
+                    "orientation": "b",
+                    "openAt": 25,
+                    "solutionFrom": 25,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 13...Qxd4! claude: We give up our queen.\n- 14.Qxd4 claude: White takes it.\n- 14...Nc2+ The point. claude: The knight forks king and queen."
+            },
+            {
+              "id": "td-b5-late",
+              "front": {
+                "text": "10.b5? is a mistake. What are the next 5 plies?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6",
+                      "a3",
+                      "a5",
+                      "b5",
+                      "d3",
+                      "Be3",
+                      "Nd4",
+                      "Bxd4",
+                      "Qxd4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionFrom": 19,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 10...d3! claude: The pawn advance opens our queen's diagonal to the a1-rook.\n- 11.Be3 claude: White develops and covers f2.\n- 11...Nd4 Leads to a deadly knight fork. claude: ...Nc2+ is coming.\n- 12.Bxd4 claude: White gives up the bishop for the knight.\n- 12...Qxd4 ...Qc3+ is menacing."
+            },
+            {
+              "id": "td-bd2",
+              "front": {
+                "text": "After 10.Bd2, what is your plan?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Ne4",
+                      "Nf6",
+                      "Nxf6+",
+                      "Qxf6",
+                      "b4",
+                      "Nc6",
+                      "a3",
+                      "a5",
+                      "Bd2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19
+                  }
+                ]
+              },
+              "back": "10.Bd2 seems relatively best, but we can simply complete development with ...Be7, ...O-O, and ...Bg4 to keep great compensation for the pawn. White has a hard time coordinating, as our advanced d-pawn is so strong."
+            }
+          ]
+        },
+        {
+          "name": "5.dxc5 6.Na4",
+          "cards": [
+            {
+              "id": "td-na4-b5",
+              "front": {
+                "text": "What is your move after 6.Na4, and why not 6...Bxc5 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Na4",
+                      "b5",
+                      "cxb6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "11": [
+                        [
+                          "success",
+                          "b7",
+                          "b5"
+                        ],
+                        [
+                          "danger",
+                          "f8",
+                          "c5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "6...b5! A bit of a shocker, but it is powerful! We attack White's knight and force the en passant capture.\n\nHere, 6...Bxc5? is a mistake, as [6...Bxc5 7.Nxc5 Qa5+ 8.Bd2 Qxc5 9.Rc1] is awful. Our knight is not yet on c6, which exposes the c8-bishop to White's rook. It is easy to confuse this position with [5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5], when 7...Bxc5! is the correct move to regain the pawn.\n\n6.Na4 A rare move that looks odd but requires a precise answer."
+            },
+            {
+              "id": "td-axb6",
+              "front": {
+                "text": "What is your move after 7.cxb6, and what is going on in the position?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Na4",
+                      "b5",
+                      "cxb6",
+                      "axb6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13,
+                    "solutionFrom": 13,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "13": [
+                        [
+                          "success",
+                          "a7",
+                          "b6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "7...axb6 We are a pawn down, but White's knight is misplaced. We threaten ...b5 to trap it, but ...Bb4+ can be annoying too. Another resource is ...Bd7, when White would need to cover the knight with b3.\n\nThere are likely no players that go into this position willingly, but they rather stumble into it.\n\n7.cxb6 claude: The en passant capture 6...b5! forced."
+            },
+            {
+              "id": "td-axb6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 7...axb6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Na4",
+                      "b5",
+                      "cxb6",
+                      "axb6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 14,
+                    "solutionArrows": {
+                      "14": [
+                        [
+                          "success",
+                          "b2",
+                          "b3"
+                        ],
+                        [
+                          "success",
+                          "e2",
+                          "e3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [8.b3] White's usual reply, creating a retreat square for the offside knight.\n- [8.e3] takes control of b5, so we can't immediately trap the knight. The general problem is White's poor coordination, which makes it tough to play for our opponent."
+            },
+            {
+              "id": "td-na4-b3",
+              "front": {
+                "text": "What are the next 3 plies following 8.b3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Na4",
+                      "b5",
+                      "cxb6",
+                      "axb6",
+                      "b3",
+                      "b5",
+                      "Nb2",
+                      "Bb4+"
+                    ],
+                    "orientation": "b",
+                    "openAt": 15,
+                    "solutionFrom": 15,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 8...b5 We kick the knight back to the next sad square.\n- 9.Nb2 claude: The knight retreats.\n- 9...Bb4+ Forcing White's reply when we reach a position with an excellent choice."
+            },
+            {
+              "id": "td-na4-nc6",
+              "front": {
+                "text": "What is your move after 10.Bd2, and what is the great alternative?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Na4",
+                      "b5",
+                      "cxb6",
+                      "axb6",
+                      "b3",
+                      "b5",
+                      "Nb2",
+                      "Bb4+",
+                      "Bd2",
+                      "Nc6",
+                      "Nf3",
+                      "Bxd2+",
+                      "Qxd2",
+                      "Nf6",
+                      "g3",
+                      "Ne4",
+                      "Qc2",
+                      "Qa5+"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionFrom": 19,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "19": [
+                        [
+                          "success",
+                          "b8",
+                          "c6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "10...Nc6 My main suggestion keeps the queens on the board. Our idea is continuing with ...Nf6 and ...O-O, completing development. White has substantial problems to coordinate. A sample is 11.Nf3 Bxd2+ 12.Qxd2 Nf6 and now 13.g3 Ne4 14.Qc2 Qa5+ highlights the problems created by the early weakening of the queenside.\n\nA great alternative is 10...Bc3, invading with the bishop. In this case, White can play [10...Bc3 | 11.Bxc3 dxc3 12.Qxd8+ Kxd8] to trade queens, but after [10...Bc3 11.Bxc3 dxc3 12.Qxd8+ Kxd8 | 13.Nd3 Nc6], our c-pawn is immensely strong.\n\n10.Bd2 claude: White blocks the check."
+            },
+            {
+              "id": "td-na4-e3",
+              "front": {
+                "text": "8.e3 takes control of b5. What are the next 3 plies?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Na4",
+                      "b5",
+                      "cxb6",
+                      "axb6",
+                      "e3",
+                      "Bd7",
+                      "b3",
+                      "b5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 15,
+                    "solutionFrom": 15,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 8...Bd7 We should play this, as we can't immediately trap the knight. claude: The bishop supports ...b5.\n- 9.b3 claude: White makes room for the knight on b2.\n- 9...b5 claude: Now we kick the knight, with the d7-bishop covering b5."
+            },
+            {
+              "id": "td-na4-nb2",
+              "front": {
+                "text": "What are the next 9 plies following 10.Nb2 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "c4",
+                      "e6",
+                      "Nc3",
+                      "c5",
+                      "cxd5",
+                      "exd5",
+                      "dxc5",
+                      "d4",
+                      "Na4",
+                      "b5",
+                      "cxb6",
+                      "axb6",
+                      "e3",
+                      "Bd7",
+                      "b3",
+                      "b5",
+                      "Nb2",
+                      "Bb4+",
+                      "Bd2",
+                      "dxe3",
+                      "Bxb4",
+                      "exf2+",
+                      "Kxf2",
+                      "Qh4+",
+                      "g3",
+                      "Qxb4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionFrom": 19,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 10...Bb4+ A cool sequence starts.\n- 11.Bd2 claude: White blocks the check.\n- 11...dxe3! claude: We ignore the attack on our bishop.\n- 12.Bxb4 claude: White takes the bishop.\n- 12...exf2+ claude: The pawn takes with check.\n- 13.Kxf2 claude: The king takes.\n- 13...Qh4+ claude: The queen checks and hits the b4-bishop.\n- 14.g3 claude: White blocks with the pawn.\n- 14...Qxb4 We reach material equality again after some adventures. The general problem is White's poor coordination, which makes it tough to play for our opponent."
             }
           ]
         }

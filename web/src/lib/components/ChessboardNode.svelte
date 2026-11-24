@@ -58,6 +58,7 @@
 	// unless the host asked for the caret instead (onCaretAfter)
 	const closeEditor = async () => {
 		openInMoves = false;
+		ui.openInMovesIds?.delete(board.id);
 		ui.editingIds.delete(board.id);
 		delete ui.editorStates[board.id];
 		delete ui.savedBoards?.[board.id];
@@ -113,7 +114,9 @@
 	// stage — there is nothing left to set up. Typing the same characters keeps
 	// the commit-on-change contract, so the flag comes from the paste event.
 	let fenPasted = false;
-	let openInMoves = $state(false);
+	// a board pasted into the text as a FEN arrives the same way (BoardPaste)
+	// svelte-ignore state_referenced_locally -- the mount-time flag is the one wanted
+	let openInMoves = $state(ui.openInMovesIds?.has(board.id) ?? false);
 	// A pasted PGN is read off the clipboard, before the one-line field
 	// drops its line breaks and glues moves together
 	const handleFenPaste = e => {

@@ -14,7 +14,7 @@
 	import { dndzone, SHADOW_ITEM_MARKER_PROPERTY_NAME } from "svelte-dnd-action"
 	import { setBoardCaret, clearBoardCaret } from "$lib/block-caret-state.svelte.js"
 	import { blockDnd } from "$lib/block-dnd-state.svelte.js"
-	import { BlockNode, BlockNavigation, insertChessboardBlock, insertBoardAtCaret, appendBlockWithBoards, configureBlockUiCleanup } from "$lib/tiptap-chessboard-block/index.js"
+	import { BlockNode, BlockNavigation, BoardPaste, insertChessboardBlock, insertBoardAtCaret, appendBlockWithBoards, configureBlockUiCleanup } from "$lib/tiptap-chessboard-block/index.js"
 	import { MoveRef } from "$lib/tiptap-move-ref.js"
 	import { Heading } from "$lib/tiptap-heading.js"
 
@@ -136,7 +136,8 @@
 				// an article's headings: the card editors load them on the front
 				// of every card, so its type can turn to Article mid-edit
 				...(headings ? [Heading] : []),
-				BlockNode.configure({ ui: boardUi, isBack })
+				BlockNode.configure({ ui: boardUi, isBack }),
+				BoardPaste.configure({ ui: boardUi })
 			],
 			content: initialDoc ?? "",
 			editorProps: {

@@ -134,12 +134,11 @@ export const appendBlockWithBoards = (view, boards) => {
 
 // Insert a block carrying boards at the selection's line: replacing an empty
 // line, or after the current one; the real selection parks collapsed beside
-// it and the virtual caret lands after the boards.
-export const insertBlockWithBoards = (view, boards) => {
-	const state = view.state;
-	const { doc, selection, schema } = state;
-	const blockNode = schema.nodes.chessboardBlock.create({ id: crypto.randomUUID(), boards });
-	const tr = state.tr;
+// it and the virtual caret lands after the boards. tr: a transaction already
+// under way, whose document and selection the block goes into.
+export const insertBlockWithBoards = (view, boards, tr = view.state.tr) => {
+	const { doc, selection } = tr;
+	const blockNode = doc.type.schema.nodes.chessboardBlock.create({ id: crypto.randomUUID(), boards });
 
 	let blockPos;
 	if (selection instanceof GapCursor && selection.$head.depth === 0) {

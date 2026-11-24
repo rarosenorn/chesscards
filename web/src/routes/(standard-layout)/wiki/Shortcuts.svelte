@@ -42,6 +42,7 @@
 		<tr><td><kbd>Shift</kbd> + <kbd>Enter</kbd></td><td>Line break within a paragraph</td></tr>
 		<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo, redo</td></tr>
 		<tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>With a board selected: copy, cut, paste the board</td></tr>
+		<tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd></td><td>Paste as plain text: a FEN or PGN stays text instead of becoming a board</td></tr>
 		<tr><td><kbd>F9</kbd></td><td>Adding cards: freeze the side you are writing, so it keeps its content for the next card</td></tr>
 	</tbody>
 </table>

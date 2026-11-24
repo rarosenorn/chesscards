@@ -455,12 +455,17 @@ const vCopy = cut => ({ editor }) => {
 	return true;
 }
 
+// Ctrl+Shift+V, paste as plain text: the text goes in as it is, never as
+// boards. Read off the keys, as the paste event itself does not say
+let plainPaste = false;
+export const pastingPlain = () => plainPaste;
+
 const clipboardText = text => (text ?? "").replace(/\r\n?/g, "\n").trim();
 
 // the copied boards, while the system clipboard still holds what their copy
 // wrote there: anything copied since, here or in another app, pastes instead
 const pasteFromClipboard = (view, event) => {
-	if (!boardClipboard.synced || !boardClipboard.boards?.length) return false;
+	if (plainPaste || !boardClipboard.synced || !boardClipboard.boards?.length) return false;
 	if (clipboardText(event.clipboardData?.getData("text/plain")) !== clipboardText(boardClipboard.text)) return false;
 	return pasteBoards(view, true);
 }
@@ -571,6 +576,14 @@ export const BlockNavigation = Extension.create({
 					// fires — and the text caret stays hidden while the
 					// virtual one is considered active
 					handleDOMEvents: {
+						keydown: (view, event) => {
+							plainPaste = (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "v";
+							return false;
+						},
+						keyup: () => {
+							plainPaste = false;
+							return false;
+						},
 						mousedown: (view, event) => {
 							if (boardCaret.blockId != null && !event.target?.closest?.(".board-block")) clearBoardCaret();
 							return false;

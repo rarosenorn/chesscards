@@ -6,6 +6,7 @@ import { newBoard } from "$lib/card-utils.js"
 import { isValidFen } from "$lib/isValidFen.js"
 import { boardFromPgn } from "$lib/pgn.js"
 import { insertChessboardBlock, insertBoardAtCaret } from "./insert.js"
+import { pastingPlain } from "./caret.js"
 
 // A PGN needs a tag line or a move number to count: a bare "e4" or "Nf3" in
 // the clipboard is a word of text, not a game
@@ -22,7 +23,7 @@ export const boardFromPaste = text => {
 // A pasted FEN or PGN becomes a board, its editor open on the moves stage.
 // Between boards it joins that row; in text it is the text's paste followed
 // by a second undo step turning it into the board, so one undo gives back
-// the text it would have been.
+// the text it would have been. Ctrl+Shift+V pastes the text as it is.
 export const BoardPaste = Extension.create({
 	name: "boardPaste",
 
@@ -36,6 +37,7 @@ export const BoardPaste = Extension.create({
 		return [new Plugin({
 			props: {
 				handlePaste: (view, event, slice) => {
+					if (pastingPlain()) return false;
 					const board = boardFromPaste(event.clipboardData?.getData("text/plain") ?? "");
 					if (!board) return false;
 					if (ui) (ui.openInMovesIds ??= new Set()).add(board.id);

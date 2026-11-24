@@ -176,3 +176,36 @@ describe("pasting after copying a board", () => {
 		view.close();
 	})
 })
+
+describe("Ctrl+Shift+V", () => {
+	const keys = (view, type) => view.doc.dispatchEvent(new KeyboardEvent(type, { key: "V", code: "KeyV", ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+
+	it("pastes a FEN as text; a plain Ctrl+V after it makes the board again", async () => {
+		const view = await open([text("Front")]);
+		keys(view, "keydown");
+		paste(view.doc, ` ${KINGS}`);
+		keys(view, "keyup");
+		await settle();
+		paste(view.doc, "1. e4");
+		await settle();
+		const side = await view.saved();
+		expect(textIn(side)).toContain(`Front ${KINGS}`);
+		expect(boardsIn(side).map(b => b.moves)).toEqual([["e4"]]);
+		view.close();
+	})
+
+	it("pastes a copied board's FEN as text", async () => {
+		const view = await open([text("Front"), { type: "chessboards", content: [boardOf(START)] }]);
+		Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+		view.doc.dispatchEvent(new KeyboardEvent("keydown", { key: "c", code: "KeyC", ctrlKey: true, bubbles: true, cancelable: true }));
+		await settle();
+		keys(view, "keydown");
+		paste(view.doc, START);
+		keys(view, "keyup");
+		await settle();
+		const side = await view.saved();
+		expect(boardsIn(side)).toHaveLength(1);
+		expect(textIn(side)).toContain(START);
+		view.close();
+	})
+})

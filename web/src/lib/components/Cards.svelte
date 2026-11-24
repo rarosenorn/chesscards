@@ -178,7 +178,7 @@
 		// the due date itself, so ascending is soonest-due first — the order
 		// study takes them in — with cards finished for good last
 		due: card => (card.finished_at ? null : Date.parse(card.due)),
-		reps: card => card.reps ?? 0,
+		reps: card => (card.card_type === "article" ? null : card.reps ?? 0),
 		// the FSRS states run New, Learning, Review, Relearning in value order
 		state: card => (card.card_type === "basic" ? card.state : null)
 	};
@@ -1003,7 +1003,7 @@
 						{/if}
 					</td>
 					<td>{@render cellOrDash(formatDue(card))}</td>
-					<td>{@render cellOrDash(card.reps ?? 0)}</td>
+					<td>{@render cellOrDash(card.card_type === "article" ? null : card.reps ?? 0)}</td>
 					<td>{@render cellOrDash(card.card_type === "basic" ? stateNames[card.state] : null)}</td>
 			{/snippet}
 			<tbody>

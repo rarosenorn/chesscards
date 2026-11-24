@@ -32,5 +32,8 @@ export const caretRange = () => {
 	return a === b ? null : { from: a, to: b };
 };
 
-// single-board/range clipboard shared across blocks and sides
-export const boardClipboard = { boards: null };
+// single-board/range clipboard shared across blocks and sides. text: the
+// boards' FENs as written to the system clipboard; synced once that write
+// landed, from when a paste only takes the boards while the system clipboard
+// still holds that text
+export const boardClipboard = { boards: null, text: null, synced: false };

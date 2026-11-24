@@ -443,9 +443,26 @@ const vCopy = cut => ({ editor }) => {
 	const from = range ? range.from : boardCaret.index > 0 ? boardCaret.index - 1 : boardCaret.index < boards.length ? boardCaret.index : null;
 	if (from == null) return true;
 	const to = range ? range.to : from + 1;
-	boardClipboard.boards = JSON.parse(JSON.stringify(boards.slice(from, to)));
+	const copied = JSON.parse(JSON.stringify(boards.slice(from, to)));
+	const text = copied.map(b => b.fen).join("\n");
+	boardClipboard.boards = copied;
+	boardClipboard.text = text;
+	boardClipboard.synced = false;
+	navigator.clipboard?.writeText(text).then(() => {
+		if (boardClipboard.boards === copied) boardClipboard.synced = true;
+	}, () => {});
 	if (cut) removeBoards(view, block, from, to, from);
 	return true;
+}
+
+const clipboardText = text => (text ?? "").replace(/\r\n?/g, "\n").trim();
+
+// the copied boards, while the system clipboard still holds what their copy
+// wrote there: anything copied since, here or in another app, pastes instead
+const pasteFromClipboard = (view, event) => {
+	if (!boardClipboard.synced || !boardClipboard.boards?.length) return false;
+	if (clipboardText(event.clipboardData?.getData("text/plain")) !== clipboardText(boardClipboard.text)) return false;
+	return pasteBoards(view, true);
 }
 
 // boards pasted onto a block edge join it, with the caret after the paste
@@ -460,11 +477,10 @@ const joinPaste = (view, node, pos, at, boards) => {
 
 // Paste boards: at a virtual gap they go into that block; in text they join
 // a block touching the caret (nothing but the line boundary between them),
-// or otherwise become a new block at the caret's line.
-const vPaste = ({ editor }) => {
-	const view = editor.view;
+// or otherwise become a new block at the caret's line. Inside a list or over
+// selected text only when the system clipboard says boards (anywhere).
+const pasteBoards = (view, anywhere) => {
 	const state = view.state;
-	if (!boardClipboard.boards?.length) return false;
 	const fresh = boardClipboard.boards.map(b => ({ ...JSON.parse(JSON.stringify(b)), id: crypto.randomUUID() }));
 	if (virtualActive(state)) {
 		const block = findBlock(state);
@@ -495,11 +511,17 @@ const vPaste = ({ editor }) => {
 		const next = state.doc.maybeChild(head.index(0) + 1);
 		if (head.parentOffset === 0 && isBlock(prev)) return joinPaste(view, prev, head.before(1) - prev.nodeSize, "end", fresh);
 		if (head.parentOffset === head.parent.content.size && isBlock(next)) return joinPaste(view, next, head.after(1), "start", fresh);
-		insertBlockWithBoards(view, fresh);
-		view.focus();
-		return true;
-	}
-	return false;
+	} else if (!anywhere) return false;
+	insertBlockWithBoards(view, fresh);
+	view.focus();
+	return true;
+}
+
+// Ctrl+V reaches the paste event, which reads the system clipboard — unless
+// the copy could not write there, when the copied boards paste straight away
+const vPaste = ({ editor }) => {
+	if (!boardClipboard.boards?.length || boardClipboard.synced) return false;
+	return pasteBoards(editor.view, false);
 }
 
 export const BlockNavigation = Extension.create({
@@ -541,6 +563,7 @@ export const BlockNavigation = Extension.create({
 					return { destroy: () => { pluginView = null; clearBoardCaret(); } };
 				},
 				props: {
+					handlePaste: pasteFromClipboard,
 					// pressing anywhere in the document outside a board island
 					// dismisses the virtual caret. The selection-transaction
 					// rule below can't cover this: the parked selection may

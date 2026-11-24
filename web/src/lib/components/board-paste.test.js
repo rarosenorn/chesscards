@@ -133,3 +133,46 @@ describe("pasting a FEN or PGN into the text", () => {
 		view.close();
 	})
 })
+
+describe("pasting after copying a board", () => {
+	const copyBoard = async view => {
+		const written = [];
+		Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async text => { written.push(text) } } });
+		view.doc.dispatchEvent(new KeyboardEvent("keydown", { key: "c", code: "KeyC", ctrlKey: true, bubbles: true, cancelable: true }));
+		await settle();
+		return written;
+	}
+	const withLine = { ...boardOf(START), moves: ["e4", "e5"] };
+
+	it("the copy puts the board's FEN on the system clipboard, and pasting that back gives the whole board", async () => {
+		const view = await open([text("Front"), { type: "chessboards", content: [withLine] }]);
+		expect(await copyBoard(view)).toEqual([START]);
+		paste(view.doc, START + "\r\n");
+		await settle();
+		const side = await view.saved();
+		expect(boardsIn(side).map(b => b.moves)).toEqual([["e4", "e5"], ["e4", "e5"]]);
+		view.close();
+	})
+
+	it("text copied since pastes as text, not the old board", async () => {
+		const view = await open([text("Front"), { type: "chessboards", content: [withLine] }]);
+		await copyBoard(view);
+		view.doc.dispatchEvent(new KeyboardEvent("keydown", { key: "v", code: "KeyV", ctrlKey: true, bubbles: true, cancelable: true }));
+		paste(view.doc, "hello");
+		await settle();
+		const side = await view.saved();
+		expect(boardsIn(side)).toHaveLength(1);
+		expect(textIn(side)).toContain("hello");
+		view.close();
+	})
+
+	it("a FEN copied since makes its own board", async () => {
+		const view = await open([text("Front"), { type: "chessboards", content: [withLine] }]);
+		await copyBoard(view);
+		paste(view.doc, KINGS);
+		await settle();
+		const side = await view.saved();
+		expect(boardsIn(side).map(b => [b.fen, b.moves])).toEqual([[START, ["e4", "e5"]], [KINGS, []]]);
+		view.close();
+	})
+})

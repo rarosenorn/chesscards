@@ -7,16 +7,18 @@ import { insertBlockWithBoards, findBlock, boardsOf, setBoards, virtualActive } 
 // replacing an empty line, or after the current one. The document keeps
 // focus with the caret parked (hidden) at the new board's right, so the
 // keyboard keeps working like outside an editor.
-export const insertChessboardBlock = (editor, ui, board = newBoard(startFen), tr) => {
+export const insertChessboardBlock = (editor, ui) => {
+	const board = newBoard(startFen);
 	ui?.editingIds.add(board.id);
-	insertBlockWithBoards(editor.view, [board], tr);
+	insertBlockWithBoards(editor.view, [board]);
 }
 
 // insert at an active virtual gap goes INTO the block (Mod-k, toolbar)
-export const insertBoardAtCaret = (editor, ui, board = newBoard(startFen)) => {
+export const insertBoardAtCaret = (editor, ui) => {
 	const state = editor.view.state;
 	if (!virtualActive(state)) return false;
 	const block = findBlock(state);
+	const board = newBoard(startFen);
 	ui?.editingIds.add(board.id);
 	const boards = boardsOf(block);
 	const i = boardCaret.index;

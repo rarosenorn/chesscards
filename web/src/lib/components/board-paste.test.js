@@ -6,6 +6,7 @@ vi.mock("$app/navigation", () => ({ beforeNavigate: () => {} }));
 vi.mock("$app/environment", () => ({ browser: true }));
 
 const { default: CardBlockEdit } = await import("./CardBlockEdit.svelte");
+const { boardCaret } = await import("$lib/block-caret-state.svelte.js");
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const KINGS = "4k3/8/8/8/8/8/8/4K3 w - - 0 1";
@@ -206,6 +207,56 @@ describe("Ctrl+Shift+V", () => {
 		const side = await view.saved();
 		expect(boardsIn(side)).toHaveLength(1);
 		expect(textIn(side)).toContain(START);
+		view.close();
+	})
+})
+
+describe("pasting over what is there", () => {
+	const ROOK = "4k3/8/8/8/8/8/8/R3K3 w Q - 0 1";
+
+	it("a second paste beside the first board also undoes to its text", async () => {
+		const view = await open([text("Front")]);
+		paste(view.doc, KINGS);
+		await settle();
+		paste(view.doc, "1. e4 e5");
+		await settle();
+		await view.undo();
+		const side = await view.saved();
+		expect(boardsIn(side).map(b => b.fen)).toEqual([KINGS]);
+		expect(textIn(side)).toContain("1. e4 e5");
+		view.close();
+	})
+
+	it("replaces selected boards", async () => {
+		const view = await open([text("Front"), { type: "chessboards", content: [boardOf(START), boardOf(KINGS)] }]);
+		boardCaret.anchor = 0;
+		paste(view.doc, ROOK);
+		await settle();
+		const side = await view.saved();
+		expect(boardsIn(side).map(b => b.fen)).toEqual([ROOK]);
+		view.close();
+	})
+
+	it("replaces selected text", async () => {
+		const view = await open([text("Front and more")]);
+		view.doc.editor.commands.setTextSelection({ from: 1, to: 6 });
+		paste(view.doc, KINGS);
+		await settle();
+		const side = await view.saved();
+		expect(textIn(side)).not.toContain("Front");
+		expect(textIn(side)).toContain("and more");
+		expect(boardsIn(side).map(b => b.fen)).toEqual([KINGS]);
+		view.close();
+	})
+
+	it("survives the editor's own paste rules changing the pasted text", async () => {
+		const view = await open([text("Front")]);
+		paste(view.doc, '[Event "Casual _blitz_ game"]\n\n1. e4 e5');
+		await settle();
+		const side = await view.saved();
+		expect(boardsIn(side).map(b => b.moves)).toEqual([["e4", "e5"]]);
+		expect(textIn(side)).toContain('"Front"');
+		expect(textIn(side)).not.toContain("blitz");
 		view.close();
 	})
 })

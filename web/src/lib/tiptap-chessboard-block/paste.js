@@ -5,8 +5,8 @@ import { closeHistory } from "@tiptap/pm/history"
 import { newBoard } from "$lib/card-utils.js"
 import { isValidFen } from "$lib/isValidFen.js"
 import { boardFromPgn } from "$lib/pgn.js"
-import { insertChessboardBlock, insertBoardAtCaret } from "./insert.js"
-import { pastingPlain } from "./caret.js"
+import { boardCaret } from "$lib/block-caret-state.svelte.js"
+import { pastingPlain, virtualActive, pasteAtVirtualCaret, insertBlockWithBoards } from "./caret.js"
 
 // A PGN needs a tag line or a move number to count: a bare "e4" or "Nf3" in
 // the clipboard is a word of text, not a game
@@ -20,10 +20,26 @@ export const boardFromPaste = text => {
 	return game && { ...newBoard(game.fen), moves: game.moves };
 }
 
-// A pasted FEN or PGN becomes a board, its editor open on the moves stage.
-// Between boards it joins that row; in text it is the text's paste followed
-// by a second undo step turning it into the board, so one undo gives back
-// the text it would have been. Ctrl+Shift+V pastes the text as it is.
+// tr's document back to doc: one replace over the part that differs, so it
+// holds whatever else changed the paste (the editor's own paste rules)
+const restoreDoc = (tr, doc) => {
+	const start = doc.content.findDiffStart(tr.doc.content);
+	if (start == null) return;
+	let { a: endA, b: endB } = doc.content.findDiffEnd(tr.doc.content);
+	const overlap = start - Math.min(endA, endB);
+	if (overlap > 0) {
+		endA += overlap;
+		endB += overlap;
+	}
+	tr.replace(start, endB, doc.slice(start, endA));
+	if (!tr.doc.eq(doc)) tr.replaceWith(0, tr.doc.content.size, doc.content);
+}
+
+// A pasted FEN or PGN becomes a board, its editor open on the moves stage,
+// where Ctrl+K would put one and over what was selected. It is the text's
+// paste followed by a second undo step turning it into the board, so one
+// undo gives back the text it would have been. Ctrl+Shift+V pastes the text
+// as it is.
 export const BoardPaste = Extension.create({
 	name: "boardPaste",
 
@@ -32,7 +48,6 @@ export const BoardPaste = Extension.create({
 	},
 
 	addProseMirrorPlugins() {
-		const editor = this.editor;
 		const ui = this.options.ui;
 		return [new Plugin({
 			props: {
@@ -40,15 +55,18 @@ export const BoardPaste = Extension.create({
 					if (pastingPlain()) return false;
 					const board = boardFromPaste(event.clipboardData?.getData("text/plain") ?? "");
 					if (!board) return false;
-					if (ui) (ui.openInMovesIds ??= new Set()).add(board.id);
-					if (insertBoardAtCaret(editor, ui, board)) return true;
-					const before = view.state.selection;
-					const pasted = view.state.tr.replaceSelection(slice).setMeta("paste", true).setMeta("uiEvent", "paste");
-					view.dispatch(pasted);
+					if (ui) {
+						ui.editingIds.add(board.id);
+						(ui.openInMovesIds ??= new Set()).add(board.id);
+					}
+					const before = view.state;
+					const caret = virtualActive(before) ? { ...boardCaret } : null;
+					view.dispatch(before.tr.replaceSelection(slice).setMeta("paste", true).setMeta("uiEvent", "paste"));
 					const tr = closeHistory(view.state.tr);
-					for (let i = pasted.steps.length - 1; i >= 0; i--) tr.step(pasted.steps[i].invert(pasted.docs[i]));
-					tr.setSelection(before.map(tr.doc, new Mapping()));
-					insertChessboardBlock(editor, ui, board, tr);
+					restoreDoc(tr, before.doc);
+					tr.setSelection(before.selection.map(tr.doc, new Mapping()));
+					if (caret) return pasteAtVirtualCaret(view, [board], tr, caret);
+					insertBlockWithBoards(view, [board], tr.deleteSelection());
 					return true;
 				}
 			}

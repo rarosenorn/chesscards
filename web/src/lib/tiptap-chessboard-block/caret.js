@@ -18,16 +18,17 @@ import { nearestGapAtEdge, nearestGapInRow, gapScreenX, cellRows, blockCells } f
 // Blocks may sit at the document's very start or end — every edge handler
 // copes with a missing neighbor line (typing at an edge gap creates one).
 
-export const findBlock = state => {
-	if (boardCaret.blockId == null) return null;
+const blockById = (doc, id) => {
 	let found = null;
-	state.doc.descendants((n, pos) => {
+	doc.descendants((n, pos) => {
 		if (found || !isBlock(n)) return !found;
-		if (n.attrs.id === boardCaret.blockId) found = { node: n, pos };
+		if (n.attrs.id === id) found = { node: n, pos };
 		return false;
 	});
 	return found;
 }
+
+export const findBlock = state => boardCaret.blockId == null ? null : blockById(state.doc, boardCaret.blockId);
 
 export const boardsOf = block => block.node.attrs.boards ?? [];
 
@@ -482,6 +483,21 @@ const joinPaste = (view, node, pos, at, boards) => {
 	return true;
 }
 
+// Boards pasted at the virtual caret go into its gap, over a selected range.
+// tr and caret: a paste already under way, which cleared the caret (BoardPaste)
+export const pasteAtVirtualCaret = (view, fresh, tr = view.state.tr, caret = { ...boardCaret }) => {
+	const block = blockById(tr.doc, caret.blockId);
+	const boards = boardsOf(block);
+	const ranged = caret.anchor != null && caret.anchor !== caret.index;
+	const from = ranged ? Math.min(caret.anchor, caret.index) : caret.index;
+	const to = ranged ? Math.max(caret.anchor, caret.index) : caret.index;
+	for (const b of boards.slice(from, to)) blockUiCleanup?.(b.id);
+	const next = [...boards.slice(0, from), ...fresh, ...boards.slice(to)];
+	view.dispatch(tr.setNodeAttribute(block.pos, "boards", next).setMeta("boardCaretKeep", true));
+	setBoardCaret(caret.blockId, from + fresh.length, caret.affinity);
+	return true;
+}
+
 // Paste boards: at a virtual gap they go into that block; in text they join
 // a block touching the caret (nothing but the line boundary between them),
 // or otherwise become a new block at the caret's line. Inside a list or over
@@ -489,19 +505,7 @@ const joinPaste = (view, node, pos, at, boards) => {
 const pasteBoards = (view, anywhere) => {
 	const state = view.state;
 	const fresh = boardClipboard.boards.map(b => ({ ...JSON.parse(JSON.stringify(b)), id: crypto.randomUUID() }));
-	if (virtualActive(state)) {
-		const block = findBlock(state);
-		const boards = boardsOf(block);
-		const range = caretRange();
-		if (range) for (const b of boards.slice(range.from, range.to)) blockUiCleanup?.(b.id);
-		const i = range ? range.from : boardCaret.index;
-		const base = range ? [...boards.slice(0, range.from), ...boards.slice(range.to)] : boards;
-		const next = [...base.slice(0, i), ...fresh, ...base.slice(i)];
-		boardCaret.index = i + fresh.length;
-		boardCaret.anchor = null;
-		setBoards(view, block, next);
-		return true;
-	}
+	if (virtualActive(state)) return pasteAtVirtualCaret(view, fresh);
 	const sel = state.selection;
 	if (sel instanceof GapCursor && sel.$head.depth === 0) {
 		const prev = sel.$head.nodeBefore;

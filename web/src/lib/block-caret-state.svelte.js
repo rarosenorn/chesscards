@@ -33,7 +33,8 @@ export const caretRange = () => {
 };
 
 // single-board/range clipboard shared across blocks and sides. text: the
-// boards' FENs as written to the system clipboard; synced once that write
+// boards as written to the system clipboard (a PGN for a board with moves,
+// else its FEN); synced once that write
 // landed, from when a paste only takes the boards while the system clipboard
 // still holds that text
 export const boardClipboard = { boards: null, text: null, synced: false };

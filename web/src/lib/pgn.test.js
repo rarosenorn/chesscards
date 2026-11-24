@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { boardFromPgn } from "./pgn.js"
+import { boardFromPgn, pgnFromBoard } from "./pgn.js"
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -48,5 +48,25 @@ describe("a PGN pasted for a board", () => {
 		expect(boardFromPgn('[Event "x"]\n\n*')).toBeNull();
 		expect(boardFromPgn("1... e5 2. Nf3")).toBeNull();
 		expect(boardFromPgn("Here is my game: 1. e4 e5")).toBeNull();
+	})
+})
+
+describe("a board copied out as PGN", () => {
+	const SET_UP = "4k3/8/8/8/8/8/4q3/R3K3 b Q - 0 30";
+
+	it("is its line alone from the usual start", () => {
+		expect(pgnFromBoard({ fen: START, moves: ["e4", "e5", "Nf3"] })).toBe("1. e4 e5 2. Nf3");
+	})
+
+	it("carries a set-up start as tags, black's first move numbered with dots", () => {
+		const pgn = pgnFromBoard({ fen: SET_UP, moves: ["Qb5", "Kd2", "Qd5+"] });
+		expect(pgn).toBe(`[SetUp "1"]\n[FEN "${SET_UP}"]\n\n30... Qb5 31. Kd2 Qd5+`);
+		expect(boardFromPgn(pgn)).toEqual({ fen: SET_UP, moves: ["Qb5", "Kd2", "Qd5+"] });
+	})
+
+	it("is null without moves, or with a line standard chess cannot play", () => {
+		expect(pgnFromBoard({ fen: START, moves: [] })).toBeNull();
+		expect(pgnFromBoard({ fen: "4k3/8/8/8/8/8/8/8 w - - 0 1", moves: ["Kd7"] })).toBeNull();
+		expect(pgnFromBoard({ fen: START, moves: ["e4", "e4"] })).toBeNull();
 	})
 })

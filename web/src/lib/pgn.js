@@ -32,4 +32,28 @@ const boardFromPgn = text => {
 	return { fen: moves.length > 0 ? moves[0].before : chess.fen(), moves: moves.map(move => move.san) };
 }
 
-export { boardFromPgn }
+const START = new Chess().fen();
+
+// A board as PGN for other apps: its start position as tags unless it is the
+// usual start, then its line, numbered as Lichess writes it. Null without
+// moves, or with one standard chess cannot play (a free-form setup, a
+// passed turn).
+const pgnFromBoard = ({ fen, moves }) => {
+	if (!moves?.length) return null;
+	const chess = new Chess();
+	try {
+		chess.load(fen);
+		for (const san of moves) chess.move(san);
+	} catch {
+		return null;
+	}
+	const line = chess.history({ verbose: true }).map((move, i) => {
+		const number = move.before.split(" ")[5];
+		if (move.color === "w") return `${number}. ${move.san}`;
+		return i === 0 ? `${number}... ${move.san}` : move.san;
+	});
+	const tags = fen.trim() === START ? "" : `[SetUp "1"]\n[FEN "${fen.trim()}"]\n\n`;
+	return tags + line.join(" ");
+}
+
+export { boardFromPgn, pgnFromBoard }

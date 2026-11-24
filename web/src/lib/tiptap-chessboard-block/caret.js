@@ -5,6 +5,7 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view"
 import { GapCursor } from "@tiptap/pm/gapcursor"
 import { boardCaret, caretRange, setBoardCaret, clearBoardCaret, boardClipboard } from "$lib/block-caret-state.svelte.js"
 import { isBlock, withFreshIds } from "./node.svelte.js"
+import { pgnFromBoard } from "$lib/pgn.js"
 import { nearestGapAtEdge, nearestGapInRow, gapScreenX, cellRows, blockCells } from "./geometry.js"
 
 // The virtual board caret: PM sees one atom node per chessboard block, and
@@ -444,7 +445,8 @@ const vCopy = cut => ({ editor }) => {
 	if (from == null) return true;
 	const to = range ? range.to : from + 1;
 	const copied = JSON.parse(JSON.stringify(boards.slice(from, to)));
-	const text = copied.map(b => b.fen).join("\n");
+	const texts = copied.map(b => pgnFromBoard(b) ?? b.fen);
+	const text = texts.join(copied.some(b => b.moves?.length) ? "\n\n" : "\n");
 	boardClipboard.boards = copied;
 	boardClipboard.text = text;
 	boardClipboard.synced = false;

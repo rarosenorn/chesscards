@@ -144,13 +144,13 @@ describe("pasting after copying a board", () => {
 	}
 	const withLine = { ...boardOf(START), moves: ["e4", "e5"] };
 
-	it("the copy puts the board's FEN on the system clipboard, and pasting that back gives the whole board", async () => {
-		const view = await open([text("Front"), { type: "chessboards", content: [withLine] }]);
-		expect(await copyBoard(view)).toEqual([START]);
-		paste(view.doc, START + "\r\n");
+	it("the copy puts the board's PGN on the system clipboard, and pasting that back gives the whole board", async () => {
+		const view = await open([text("Front"), { type: "chessboards", content: [{ ...withLine, annotations: { 1: { arrows: [{ type: "success", from: "g1", to: "f3" }] } } }] }]);
+		expect(await copyBoard(view)).toEqual(["1. e4 e5"]);
+		paste(view.doc, "1. e4 e5\r\n");
 		await settle();
 		const side = await view.saved();
-		expect(boardsIn(side).map(b => b.moves)).toEqual([["e4", "e5"], ["e4", "e5"]]);
+		expect(boardsIn(side).map(b => [b.moves, Object.keys(b.annotations ?? {})])).toEqual([[["e4", "e5"], ["1"]], [["e4", "e5"], ["1"]]]);
 		view.close();
 	})
 

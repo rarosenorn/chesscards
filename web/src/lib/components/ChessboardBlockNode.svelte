@@ -179,8 +179,7 @@
 		sync();
 		const observer = new ResizeObserver(sync);
 		observer.observe(el.parentElement);
-		const board = el.parentElement.querySelector(".board");
-		if (board) observer.observe(board);
+		for (const part of el.parentElement.querySelectorAll(".board, .board-wrapper")) observer.observe(part);
 		return observer;
 	}
 
@@ -214,17 +213,31 @@
 		};
 	}
 
-	// the blue selection tint: covers the board + its bar, and bridges the
-	// gap to the next board when both sit selected on the same row (a
-	// continuous sweep, like selected text)
+	// all a selected board carries along when copied or deleted: its header
+	// strip above, and its move line below the bar
+	const selectionExtent = cell => {
+		const ext = boardExtent(cell);
+		if (!ext) return null;
+		const header = cell.querySelector(".board-header");
+		const line = cell.querySelector(".move-line");
+		return {
+			...ext,
+			top: header ? header.getBoundingClientRect().top : ext.top,
+			bottom: line ? line.getBoundingClientRect().bottom : ext.bottom
+		};
+	}
+
+	// the blue selection tint: covers the whole board, header to move line,
+	// and bridges the gap to the next board when both sit selected on the
+	// same row (a continuous sweep, like selected text)
 	const rangePosition = (el, params) => {
 		let joinNext = params.joinNext;
 		const cell = el.parentElement;
 		const sync = () => {
-			const ext = boardExtent(cell);
+			const ext = selectionExtent(cell);
 			if (!ext) return;
 			const cellRect = cell.getBoundingClientRect();
-			const nextExt = joinNext ? boardExtent(cell.nextElementSibling) : null;
+			const nextExt = joinNext ? selectionExtent(cell.nextElementSibling) : null;
 			el.style.top = ext.top - cellRect.top + "px";
 			el.style.height = ext.bottom - ext.top + "px";
 			el.style.left = ext.left - cellRect.left + "px";
@@ -484,8 +497,8 @@
 			opacity: 0;
 		}
 	}
-	/* boards inside a shift-range tint like selected text (position fully
-	   measured by rangePosition, bridging same-row gaps) */
+	/* boards inside a shift-range tint like selected text, header to move
+	   line (position fully measured by rangePosition, bridging same-row gaps) */
 	.range-overlay {
 		position: absolute;
 		background: rgba(0, 90, 224, 0.28);

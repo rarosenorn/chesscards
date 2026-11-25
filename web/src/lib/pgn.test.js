@@ -34,6 +34,16 @@ describe("a PGN pasted for a board", () => {
 		expect(boardFromPgn('[Event "a"]\r\n\r\n1. d4 *\r\n\r\n[Event "b"]\r\n\r\n1. e4 *')).toEqual({ fen: START, moves: ["d4"] });
 	})
 
+	it("takes a Lichess export, comments in a row, evals and variations", () => {
+		const pgn = `[Event "Live Chess"]
+[Opening "Caro-Kann Defense"]
+[Annotator "lichess.org"]
+
+1. e4 { [%eval 0.18] [%clk 0:15:10] } 1... c6 { [%eval 0.31] [%clk 0:15:08] } { B10 Caro-Kann Defense } 2. Nf3 { [%eval 0.17] } 2... d5?? { (0.21 → 2.0) Blunder. e6 was best. } { [%eval 2.0] } (2... e6 3. d4) 3. exd5 { Black wins. } 1-0`;
+		expect(boardFromPgn(pgn)).toEqual({ fen: START, moves: ["e4", "c6", "Nf3", "d5", "exd5"] });
+		expect(boardFromPgn('[Event "a {b}"]\n\n1. e4 { x } { y } e5')).toEqual({ fen: START, moves: ["e4", "e5"] });
+	})
+
 	it("takes Windows line breaks, castling written with zeros, and a promotion", () => {
 		expect(boardFromPgn("1. e4 e5\r\n2. Nf3 Nc6\r\n3. Bc4 Nf6\r\n4. 0-0").moves).toEqual(["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "O-O"]);
 		expect(boardFromPgn('[SetUp "1"]\n[FEN "8/4P1k1/8/8/8/8/8/4K2R w K - 0 1"]\n\n1. e8=Q Kf6 2. O-O+').moves).toEqual(["e8=Q", "Kf6", "O-O+"]);

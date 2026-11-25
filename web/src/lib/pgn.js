@@ -15,6 +15,16 @@ const firstGame = text => {
 	return text;
 }
 
+// the game's comments taken out of its moves: chess.js rejects two in a row,
+// as Lichess writes them (an eval, then the opening's name), and the board
+// keeps none. The tags above the moves stay as they are, braces and all.
+const withoutComments = game => {
+	const lines = game.split(/\r?\n/);
+	const start = lines.findIndex(line => line.trim() && !TAG.test(line));
+	if (start < 0) return game;
+	return [...lines.slice(0, start), lines.slice(start).join("\n").replace(/\{[^}]*\}/g, " ")].join("\n");
+}
+
 // A PGN pasted where a FEN goes, as a board: the position it starts from (its
 // FEN tag, else the usual start) and its main line in SAN. Comments, clock
 // times and variations are left behind, and so are any games after the first.
@@ -23,7 +33,7 @@ const boardFromPgn = text => {
 	if (typeof text !== "string" || !text.trim() || isValidFen(text)) return null;
 	const chess = new Chess();
 	try {
-		chess.loadPgn(firstGame(text));
+		chess.loadPgn(withoutComments(firstGame(text)));
 	} catch {
 		return null;
 	}

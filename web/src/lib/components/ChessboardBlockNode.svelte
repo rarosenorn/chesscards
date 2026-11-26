@@ -214,8 +214,13 @@
 	}
 
 	// all a selected board carries along when copied or deleted: its header
-	// strip above, and its move line below the bar
+	// strip above, and its move line below the bar; an open editor, whole
 	const selectionExtent = cell => {
+		const editor = cell?.querySelector(":scope > .editor");
+		if (editor) {
+			const { left, right, top, bottom } = editor.getBoundingClientRect();
+			return { left, right, top, bottom };
+		}
 		const ext = boardExtent(cell);
 		if (!ext) return null;
 		const header = cell.querySelector(".board-header");
@@ -388,7 +393,7 @@
 					<div class="board-caret" use:caretPosition={{ before: caretBefore(i) }}></div>
 				{/if}
 				{#if inRange(i)}
-					<div class="range-overlay" use:rangePosition={{ joinNext: inRange(i + 1) && i % COLS === 0 }}></div>
+					<div class="range-overlay" use:rangePosition={{ joinNext: inRange(i + 1) && !rowBreakAt(i + 1) }}></div>
 				{/if}
 			{/if}
 		</div>

@@ -2,7 +2,7 @@
 	import { onMount, getContext, tick, untrack } from "svelte"
 	import { playMoveSound } from "$lib/sounds.js"
 	import TrashIcon from "$lib/icons/Trash.svelte"
-	import CursorArrowIcon from "$lib/icons/CursorArrow.svelte"
+	import GrabHandIcon from "$lib/icons/GrabHand.svelte"
 	import "cm-chessboard/assets/chessboard.css"
 	import "cm-chessboard/assets/extensions/arrows/arrows.css"
 	import "cm-chessboard/assets/extensions/markers/markers.css"
@@ -1016,7 +1016,7 @@
 						class:selected={selectedTool === null}
 						onclick={() => selectTool(null)}
 					>
-						<CursorArrowIcon />
+						<GrabHandIcon />
 					</button>
 				</div>
 			</div>
@@ -1426,7 +1426,7 @@
 	.tool-row {
 		display: flex;
 	}
-	/* bin/cursor tiles match the piece tiles' size (a sixth of the row) */
+	/* bin/hand tiles match the piece tiles' size (a sixth of the row) */
 	.tool-row > .palette-piece {
 		flex: 0 0 calc(100% / 6);
 		width: auto;
@@ -1457,7 +1457,7 @@
 	.palette-piece:hover {
 		background-color: gainsboro;
 	}
-	/* the bin and cursor tools render larger than the 1.3rem default; the
+	/* the bin and hand tools render larger than the 1.3rem default; the
 	   pieces size themselves via their own svg rule below */
 	.palette-piece.trash,
 	.tool-row .palette-piece {

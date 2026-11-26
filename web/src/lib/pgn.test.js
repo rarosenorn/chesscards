@@ -44,6 +44,18 @@ describe("a PGN pasted for a board", () => {
 		expect(boardFromPgn('[Event "a {b}"]\n\n1. e4 { x } { y } e5')).toEqual({ fen: START, moves: ["e4", "e5"] });
 	})
 
+	it("takes the comments out of a game copied onto one line", () => {
+		expect(boardFromPgn('[Event "x"] [Site "a ; b"] 1. e4 { [%eval 0.1] } { B00 } e5 *')).toEqual({ fen: START, moves: ["e4", "e5"] });
+	})
+
+	it("keeps the moves after a comment to the line's end, whatever it holds", () => {
+		expect(boardFromPgn("1. e4 ; see {this\n1... e5 { y } 2. Nf3 *")).toEqual({ fen: START, moves: ["e4", "e5", "Nf3"] });
+	})
+
+	it("reads on past a comment holding a line that looks like a tag", () => {
+		expect(boardFromPgn('[Event "a"]\n\n1. e4 { from\n[Event "b"] } e5 2. Nf3 *')).toEqual({ fen: START, moves: ["e4", "e5", "Nf3"] });
+	})
+
 	it("takes Windows line breaks, castling written with zeros, and a promotion", () => {
 		expect(boardFromPgn("1. e4 e5\r\n2. Nf3 Nc6\r\n3. Bc4 Nf6\r\n4. 0-0").moves).toEqual(["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "O-O"]);
 		expect(boardFromPgn('[SetUp "1"]\n[FEN "8/4P1k1/8/8/8/8/8/4K2R w K - 0 1"]\n\n1. e8=Q Kf6 2. O-O+').moves).toEqual(["e8=Q", "Kf6", "O-O+"]);

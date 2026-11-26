@@ -157,9 +157,9 @@
 	const inRange = i => !!range && i >= range.from && i < range.to;
 
 	// Measured extent of a cell's board face plus the bar under it (FEN/
-	// buttons row, or the open editor's FEN row) — the caret and the
-	// selection tint cover exactly this, not the number above or the move
-	// line below, and not the cell box (a board can be narrower than its
+	// buttons row, or the open editor's FEN row) — the caret covers exactly
+	// this, not the number above or the move line below (the selection tint
+	// adds those), and not the cell box (a board can be narrower than its
 	// cell, or overflow it at the minimum width).
 	const boardExtent = cell => {
 		const board = cell?.querySelector(".board");

@@ -17,13 +17,10 @@ const firstGame = text => {
 
 // the game's comments taken out of its moves: chess.js rejects two in a row,
 // as Lichess writes them (an eval, then the opening's name), and the board
-// keeps none. The tags above the moves stay as they are, braces and all.
-const withoutComments = game => {
-	const lines = game.split(/\r?\n/);
-	const start = lines.findIndex(line => line.trim() && !TAG.test(line));
-	if (start < 0) return game;
-	return [...lines.slice(0, start), lines.slice(start).join("\n").replace(/\{[^}]*\}/g, " ")].join("\n");
-}
+// keeps none. A tag stays as it is, braces in its value and all, wherever it
+// sits; a comment runs in braces, or after ";" to the line's end.
+const TAG_OR_COMMENT = /(\[[A-Za-z0-9_]+\s+"(?:[^"\\]|\\.)*"\s*\])|\{[^}]*\}|;[^\n]*/g;
+const withoutComments = game => game.replace(TAG_OR_COMMENT, (_, tag) => tag ?? " ");
 
 // A PGN pasted where a FEN goes, as a board: the position it starts from (its
 // FEN tag, else the usual start) and its main line in SAN. Comments, clock
@@ -33,7 +30,7 @@ const boardFromPgn = text => {
 	if (typeof text !== "string" || !text.trim() || isValidFen(text)) return null;
 	const chess = new Chess();
 	try {
-		chess.loadPgn(withoutComments(firstGame(text)));
+		chess.loadPgn(firstGame(withoutComments(text)));
 	} catch {
 		return null;
 	}

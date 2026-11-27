@@ -638,7 +638,7 @@
 	});
 
 	// nothing to study because nothing is there, which is not being done
-	let emptyNote = $derived(studyCards.length > 0 ? null : "This deck has no cards yet.");
+	let emptyNote = $derived(studyCards.length > 0 ? null : "Deck is empty");
 
 	// When the queue runs dry against a locked deck, say what unlocks it: the
 	// first locked deck and how far what holds it shut has to go — the deck

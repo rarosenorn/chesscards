@@ -669,6 +669,86 @@
             ]
           },
           "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.Bf4 White goes for the London System, which is White's most popular and likely best alternative to the Queen's Gambit.\n- 2...e6 Against the London, we want to play ...Bd6 quickly to challenge White's control of e5.\n- 3.e3 White wants to play both e3 and Nf3 and may switch the move order.\n- 3...Bd6 We challenge White's bishop and connect our piece to the e5-square.\n- 4.Bxd6 We don't mind the bishop trade, as it helps us fight for e5.\n- 4...Qxd6 I prefer this capture, but 4...cxd6 is not bad at all.\n- 5.Nf3 Very natural play and most common.\n- 5...Nf6 We prefer to complete castling first, then start our central play and fight for e5.\n- 6.Bd3 claude: White develops the bishop.\n- 6...O-O Again, we could grab a pawn with the queen check, but we prefer to stick to a sound strategy.\n- 7.O-O claude: White castles.\n- 7...c5 We complete our pawn formation.\n- 8.c3 White completes their pawn triangle.\n- 8...Nbd7 In the main line after 4.Bg3, we must play the knight to d7, so I want to be consistent. We are ready for ...e5 now.\n\n# Alt lines\n\n1. 4.Bg3: [4.Bg3 Nf6 5.Nf3 O-O 6.Bd3 c5 7.c3 Qc7 8.O-O Nbd7 9.Nbd2 Bxg3 10.hxg3 e5]\n2. 4.Nf3: [4.Nf3 Nf6 5.Ne5 O-O 6.Bd3 c5 7.c3 Qc7 8.Nd2 Nbd7 9.Ndf3 Ne4]"
+        },
+        {
+          "id": "sd-ov-nf3",
+          "front": {
+            "text": "Play the 1.d4 d5 line with 2.Nf3 from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "d4",
+                  "d5",
+                  "Nf3",
+                  "e6"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true
+              }
+            ]
+          },
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.Nf3 A good move, but it will mostly lead to setups we discuss elsewhere.\n- 2...e6 We start with 2...e6, as we need to be ready to answer 3.c4 with 3...c5 for the Tarrasch.\n\n# Alt lines\n\n1. 2.Nc3: [2.Nc3 Nf6 3.Bg5 h6 4.Bxf6 exf6]\n2. 2.e3: [2.e3 e6 3.Nf3 c5 4.c3 Nf6 5.Bd3 b6 6.O-O Bb7 7.Nbd2 Nbd7]"
+        },
+        {
+          "id": "sd-ov-nc3",
+          "front": {
+            "text": "Play the 1.d4 d5 line with 2.Nc3 from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "d4",
+                  "d5",
+                  "Nc3",
+                  "Nf6",
+                  "Bg5",
+                  "h6",
+                  "Bxf6",
+                  "exf6"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true
+              }
+            ]
+          },
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.Nc3 White develops their queenside knight first.\n- 2...Nf6! We take control of e4 first.\n- 3.Bg5 We need to be careful with our move order again: 3...e6 4.e4 transposes to a French Defense.\n- 3...h6 I suggest 3...h6, as White often makes a small mistake now.\n- 4.Bxf6?! White plays this move in the vast majority of games, but I think it is dubious.\n- 4...exf6! This is why! Capturing this way opens up our f8-bishop, so we can easily develop our kingside now.\n\n# Alt lines\n\n1. 2.Nf3: [2.Nf3 e6]\n2. 2.e3: [2.e3 e6 3.Nf3 c5 4.c3 Nf6 5.Bd3 b6 6.O-O Bb7 7.Nbd2 Nbd7]"
+        },
+        {
+          "id": "sd-ov-e3",
+          "front": {
+            "text": "Play the 1.d4 d5 line with 2.e3 from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "d4",
+                  "d5",
+                  "e3",
+                  "e6",
+                  "Nf3",
+                  "c5",
+                  "c3",
+                  "Nf6",
+                  "Bd3",
+                  "b6",
+                  "O-O",
+                  "Bb7",
+                  "Nbd2",
+                  "Nbd7"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true
+              }
+            ]
+          },
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.e3 White prepares kingside development, usually based on Nf3 and Bd3, to castle quickly.\n- 2...e6 We prepare ...c5.\n- 3.Nf3 White develops the knight.\n- 3...c5 Our Tarrasch-style pawn formation of ...d5, ...e6, and ...c5 works well against it.\n- 4.c3 White's usual setup. They want to play Bd3, Nbd2, O-O and later e3-e4 in most cases.\n- 4...Nf6 The knight is best on f6, no doubt about that.\n- 5.Bd3 White focuses on the e4-square, later trying to advance the e-pawn.\n- 5...b6 Now, I suggest a setup we usually don't play, but it makes much sense against White's concept.\n- 6.O-O claude: White castles.\n- 6...Bb7 Fighting White's main idea right away makes sense by playing ...b6 and ...Bb7.\n- 7.Nbd2 White's focus is on e4 (Bd3 & Nbd2).\n- 7...Nbd7 It's important to go to d7 so that our b7-bishop remains connected to the e4-square.\n\n# Alt lines\n\n1. 2.Nf3: [2.Nf3 e6]\n2. 2.Nc3: [2.Nc3 Nf6 3.Bg5 h6 4.Bxf6 exf6]"
         }
       ]
     },
@@ -6046,6 +6126,908 @@
                 ]
               },
               "back": "8...Nbd7 The move [8...Nc6] would also work fine here, but in the main line after 4.Bg3, etc, we must play the knight to d7, so I want to be consistent.\n\nWe are ready for ...e5 now and will reach an excellent position, for example, after 9.Nbd2 e5, when we already enjoy a space advantage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1.d4 d5 − Other 2nd Moves",
+      "chapters": [
+        {
+          "name": "2.Nf3",
+          "cards": [
+            {
+              "id": "sd-d5-replies",
+              "front": {
+                "text": "What are White's 5 main moves after 1...d5, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 2,
+                    "solutionArrows": {
+                      "2": [
+                        [
+                          "success",
+                          "c2",
+                          "c4"
+                        ],
+                        [
+                          "success",
+                          "g1",
+                          "f3"
+                        ],
+                        [
+                          "success",
+                          "c1",
+                          "f4"
+                        ],
+                        [
+                          "success",
+                          "b1",
+                          "c3"
+                        ],
+                        [
+                          "success",
+                          "e2",
+                          "e3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [2.c4] The Queen's Gambit, which we cover in dedicated chapters.\n- [2.Nf3] is White's most popular move to look at. It has very little independent value though. After 2...e6, the most common moves are 3.c4 (Queen's Gambit) and 3.Bf4 (London), when we transpose to different chapters.\n- [2.Bf4] The London System, which we cover in a dedicated chapter.\n- [2.Nc3] enjoys some popularity. White emphasizes queenside development and often plays Bg5 or Bf4 next. It's important to answer it with 2...Nf6! and not 2...e6, when 3.e4 leads us to a French Defense, which is not part of our repertoire.\n- [2.e3] is a cautious setup, but we usually play ...e6 quickly, so how bad can it be for White, being a tempo up? Our Tarrasch-style pawn formation of ...d5, ...e6, and ...c5 works well against it, so our choice is easy."
+            },
+            {
+              "id": "sd-nf3-e6",
+              "front": {
+                "text": "What is your move after 2.Nf3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nf3",
+                      "e6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 3,
+                    "solutionFrom": 3,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "3": [
+                        [
+                          "success",
+                          "e7",
+                          "e6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "2...e6 We start with 2...e6, as we need to be ready to answer [3.c4 c5] for the Tarrasch.\n\n2.Nf3 A good move, but it will mostly lead to setups we discuss elsewhere."
+            },
+            {
+              "id": "sd-nf3-e6-replies",
+              "front": {
+                "text": "What are White's 4 main moves after 2...e6, and where do they lead?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nf3",
+                      "e6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 4,
+                    "solutionArrows": {
+                      "4": [
+                        [
+                          "success",
+                          "c2",
+                          "c4"
+                        ],
+                        [
+                          "success",
+                          "g2",
+                          "g3"
+                        ],
+                        [
+                          "success",
+                          "c1",
+                          "f4"
+                        ],
+                        [
+                          "success",
+                          "e2",
+                          "e3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "Now, the most popular and best moves lead to transpositions.\n\n- [3.c4 c5] leads to the Queen's Gambit Tarrasch.\n- 3.g3 Other moves are rare and can be answered by our Tarrasch-style formation. There are some transpositions to the Tarrasch, still: [3.g3 c5 4.Bg2 Nf6 5.O-O Nc6 6.c4 Be7 7.cxd5 exd5] transposes to a main line of the Queen's Gambit Tarrasch, a cornerstone of our repertoire.\n- [3.Bf4 Bd6] leads to the London System.\n- [3.e3 c5] is covered via 2.e3 e6 3.Nf3 c5 in the current chapter."
+            }
+          ]
+        },
+        {
+          "name": "2.Nc3",
+          "cards": [
+            {
+              "id": "sd-nc3-nf6",
+              "front": {
+                "text": "What is your move after 2.Nc3, and why not 2...e6 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 3,
+                    "solutionFrom": 3,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "3": [
+                        [
+                          "success",
+                          "g8",
+                          "f6"
+                        ],
+                        [
+                          "danger",
+                          "e7",
+                          "e6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "2...Nf6! We take control of e4 first.\n\nOur most important moment is here because we usually play the move ...e6 right after 1...d5, but here [2...e6 3.e4] suddenly transposes to a French Defense! This is not a bad opening, but it's not part of our repertoire.\n\n2.Nc3 White develops their queenside knight first."
+            },
+            {
+              "id": "sd-nc3-nf6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 2...Nf6!, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 4,
+                    "solutionArrows": {
+                      "4": [
+                        [
+                          "success",
+                          "c1",
+                          "f4"
+                        ],
+                        [
+                          "success",
+                          "c1",
+                          "g5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [3.Bf4] White also plays this, which is similar to a London System. We can handle it just as we fight the London.\n- 3.Bg5 We need to be careful with our move order again: like on the previous move, [3.Bg5 e6 4.e4] transposes to a French Defense."
+            },
+            {
+              "id": "sd-nc3-bf4-e6",
+              "front": {
+                "text": "What is your move after 3.Bf4, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bf4",
+                      "e6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 5,
+                    "solutionFrom": 5,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "5": [
+                        [
+                          "success",
+                          "e7",
+                          "e6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "3...e6 I suggest 3...e6, preparing ...Bd6 to challenge White's bishop."
+            },
+            {
+              "id": "sd-nc3-bf4-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 3...e6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bf4",
+                      "e6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 6,
+                    "solutionArrows": {
+                      "6": [
+                        [
+                          "success",
+                          "e2",
+                          "e3"
+                        ],
+                        [
+                          "success",
+                          "c3",
+                          "b5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [4.e3 Bd6 5.Bg3 O-O] is a common continuation and very similar to our anti-London approach.\n- [4.Nb5] One difference to the proper London is the crude 4.Nb5, when we need to cover c7."
+            },
+            {
+              "id": "sd-nc3-nb5",
+              "front": {
+                "text": "Which 2 moves can you play after 4.Nb5, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bf4",
+                      "e6",
+                      "Nb5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 7,
+                    "solutionArrows": {
+                      "7": [
+                        [
+                          "success",
+                          "b8",
+                          "a6"
+                        ],
+                        [
+                          "success",
+                          "f8",
+                          "b4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "We need to cover c7. claude: The b5-knight and the f4-bishop both hit c7.\n\n- [4...Na6]\n- [4...Bb4+ 5.c3 Ba5]\n\nBoth do the job nicely."
+            },
+            {
+              "id": "sd-nc3-h6",
+              "front": {
+                "text": "What is your move after 3.Bg5, and why not 3...e6 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bg5",
+                      "h6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 5,
+                    "solutionFrom": 5,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "5": [
+                        [
+                          "success",
+                          "h7",
+                          "h6"
+                        ],
+                        [
+                          "danger",
+                          "e7",
+                          "e6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "3...h6 Black has some good options here. I suggest 3...h6, as White often makes a small mistake now.\n\nLike on the previous move, [3...e6 4.e4] transposes to a French Defense."
+            },
+            {
+              "id": "sd-nc3-h6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 3...h6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bg5",
+                      "h6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 6,
+                    "solutionArrows": {
+                      "6": [
+                        [
+                          "success",
+                          "g5",
+                          "f6"
+                        ],
+                        [
+                          "success",
+                          "g5",
+                          "h4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [4.Bxf6]?! White plays this move in the vast majority of games, but I think it is dubious.\n- [4.Bh4] looks better, when 4...e6 works well."
+            },
+            {
+              "id": "sd-nc3-exf6",
+              "front": {
+                "text": "What is your move after 4.Bxf6?!, and why this capture?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bg5",
+                      "h6",
+                      "Bxf6",
+                      "exf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 7,
+                    "solutionFrom": 7,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "7": [
+                        [
+                          "success",
+                          "e7",
+                          "f6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "4...exf6! This is why! Capturing this way opens up our f8-bishop, so we can easily develop our kingside now. We also have the two bishops, which is a bonus.\n\n4.Bxf6?! White plays this move in the vast majority of games, but I think it is dubious."
+            },
+            {
+              "id": "sd-nc3-exf6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 4...exf6!, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bg5",
+                      "h6",
+                      "Bxf6",
+                      "exf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 8,
+                    "solutionArrows": {
+                      "8": [
+                        [
+                          "success",
+                          "e2",
+                          "e4"
+                        ],
+                        [
+                          "success",
+                          "e2",
+                          "e3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "We are in good shape after either.\n\n- [5.e4 dxe4] The position opens for our bishops.\n- [5.e3 c6] (some good alternatives are available here) covers d5 and allows ...Bd6 on the next move."
+            },
+            {
+              "id": "sd-nc3-bh4-e6",
+              "front": {
+                "text": "What is your move after 4.Bh4 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bg5",
+                      "h6",
+                      "Bh4",
+                      "e6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 7,
+                    "solutionFrom": 7,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "7": [
+                        [
+                          "success",
+                          "e7",
+                          "e6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "4...e6 works well.\n\n4.Bh4 looks better than 4.Bxf6?!."
+            },
+            {
+              "id": "sd-nc3-bh4-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 4...e6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bg5",
+                      "h6",
+                      "Bh4",
+                      "e6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 8,
+                    "solutionArrows": {
+                      "8": [
+                        [
+                          "success",
+                          "e2",
+                          "e3"
+                        ],
+                        [
+                          "success",
+                          "e2",
+                          "e4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [5.e3] Better is 5.e3.\n- 5.e4? [5.e4 g5 6.Bg3 Nxe4] wins the central pawn for us."
+            },
+            {
+              "id": "sd-nc3-c5",
+              "front": {
+                "text": "What is your move after 5.e3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bg5",
+                      "h6",
+                      "Bh4",
+                      "e6",
+                      "e3",
+                      "c5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 9,
+                    "solutionFrom": 9,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "9": [
+                        [
+                          "success",
+                          "c7",
+                          "c5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "5...c5 attacks White's center and completes our familiar pawn formation."
+            },
+            {
+              "id": "sd-nc3-g5",
+              "front": {
+                "text": "5.e4? is a mistake. How do you win a pawn? Play the next 3 plies.",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "Nc3",
+                      "Nf6",
+                      "Bg5",
+                      "h6",
+                      "Bh4",
+                      "e6",
+                      "e4",
+                      "g5",
+                      "Bg3",
+                      "Nxe4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 9,
+                    "solutionFrom": 9,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 5...g5! claude: We break the pin on our f6-knight.\n- 6.Bg3 claude: The bishop retreats.\n- 6...Nxe4 wins the central pawn."
+            }
+          ]
+        },
+        {
+          "name": "2.e3",
+          "cards": [
+            {
+              "id": "sd-e3-e6",
+              "front": {
+                "text": "What is your move after 2.e3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "e3",
+                      "e6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 3,
+                    "solutionFrom": 3,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "3": [
+                        [
+                          "success",
+                          "e7",
+                          "e6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "2...e6 We prepare ...c5. Now [3.c4 c5] would lead us to the Queen's Gambit Tarrasch, but White usually refrains from such a transposition.\n\n2.e3 White may play an early e3 right on move 2, or after [2.Nf3 e6 3.e3], which is a common move order. White prepares kingside development, usually based on Nf3 and Bd3, to castle quickly. This is a conservative and solid approach. As usual, we can play a setup based on the pawn formation of the Tarrasch."
+            },
+            {
+              "id": "sd-e3-replies",
+              "front": {
+                "text": "What are White's 3 main moves after 2...e6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "e3",
+                      "e6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 4,
+                    "solutionArrows": {
+                      "4": [
+                        [
+                          "success",
+                          "g1",
+                          "f3"
+                        ],
+                        [
+                          "success",
+                          "f1",
+                          "d3"
+                        ],
+                        [
+                          "success",
+                          "f2",
+                          "f4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [3.Nf3] White develops the knight, leading to a position that often arises via 1.d4 d5 2.Nf3 e6 3.e3.\n- [3.Bd3 c5 4.c3 Nf6 5.f4] White sometimes has a different formation in mind: the Stonewall, here with a delayed f-pawn push.\n- [3.f4] The Stonewall at once, based on a quick f2-f4. In those cases, we can play the same formation as against 3.Nf3, involving a quick ...b7-b6."
+            },
+            {
+              "id": "sd-e3-nf3",
+              "front": {
+                "text": "What are the next 3 plies following 3.Nf3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "e3",
+                      "e6",
+                      "Nf3",
+                      "c5",
+                      "c3",
+                      "Nf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 5,
+                    "solutionFrom": 5,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 3...c5 Our Tarrasch-style pawn formation of ...d5, ...e6, and ...c5 works well against it.\n- 4.c3 White's usual setup. They want to play Bd3, Nbd2, O-O and later e3-e4 in most cases.\n- 4...Nf6 The knight is best on f6, no doubt about that. However, we have an important moment on the following move."
+            },
+            {
+              "id": "sd-e3-b6",
+              "front": {
+                "text": "What is your move after 5.Bd3, and why not the usual 5...Nc6 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "e3",
+                      "e6",
+                      "Nf3",
+                      "c5",
+                      "c3",
+                      "Nf6",
+                      "Bd3",
+                      "b6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 9,
+                    "solutionFrom": 9,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "9": [
+                        [
+                          "success",
+                          "b7",
+                          "b6"
+                        ],
+                        [
+                          "warning",
+                          "b8",
+                          "c6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "5...b6 Now, I suggest a setup we usually don't play, but it makes much sense against White's concept. White focuses on the e4-square, later trying to advance the e-pawn.\n\nThe typical sequence [5...Nc6 6.O-O Bd6 7.Nbd2 O-O 8.dxc5 Bxc5 9.e4] shows the basic idea. This is not a bad position for Black, but I think fighting White's main idea right away makes sense by playing ...b6 and ...Bb7."
+            },
+            {
+              "id": "sd-e3-bb7",
+              "front": {
+                "text": "What are the next 3 plies following 6.O-O, and why the knight to d7?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "e3",
+                      "e6",
+                      "Nf3",
+                      "c5",
+                      "c3",
+                      "Nf6",
+                      "Bd3",
+                      "b6",
+                      "O-O",
+                      "Bb7",
+                      "Nbd2",
+                      "Nbd7"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 6...Bb7 Fighting White's main idea right away makes sense by playing ...b6 and ...Bb7.\n- 7.Nbd2 White's focus is on e4 (Bd3 & Nbd2).\n- 7...Nbd7 It's important to go to d7 so that our b7-bishop remains connected to the e4-square. White can't play the intended advance now, which is an accomplishment for us. White would need to increase the support for e3-e4, but it isn't easy."
+            },
+            {
+              "id": "sd-e3-qe2",
+              "front": {
+                "text": "Which 2 moves can you play after 8.Qe2, and how do they differ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "e3",
+                      "e6",
+                      "Nf3",
+                      "c5",
+                      "c3",
+                      "Nf6",
+                      "Bd3",
+                      "b6",
+                      "O-O",
+                      "Bb7",
+                      "Nbd2",
+                      "Nbd7",
+                      "Qe2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 15,
+                    "solutionArrows": {
+                      "15": [
+                        [
+                          "success",
+                          "f6",
+                          "e4"
+                        ],
+                        [
+                          "success",
+                          "f8",
+                          "d6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [8...Ne4]!? We could even play this to stop e3-e4 completely.\n- 8...Bd6 The simpler 8...Bd6 is also fine, when [8...Bd6 9.e4] is possible, but it would trade many pieces, including White's best piece, the d3-bishop.\n\nThe early e3 setup is not particularly dangerous, but playing the ...b6 plan greatly helps. A good way to remember ...b6 is that White's focus is on e4 (Bd3 & Nbd2), so our focus (...b6 & ...Bb7, ...Nbd7) should be there too."
+            },
+            {
+              "id": "sd-e3-bd3-bd6",
+              "front": {
+                "text": "What is your move after 6.Nf3, why not 6...Ba6, and what comes next?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "e3",
+                      "e6",
+                      "Bd3",
+                      "c5",
+                      "c3",
+                      "Nf6",
+                      "f4",
+                      "b6",
+                      "Nf3",
+                      "Bd6",
+                      "O-O",
+                      "O-O",
+                      "Qe2",
+                      "a5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "11": [
+                        [
+                          "success",
+                          "f8",
+                          "d6"
+                        ],
+                        [
+                          "danger",
+                          "c8",
+                          "a6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "6...Bd6 Not [6...Ba6 7.Bxa6 Nxa6 8.Qa4+]. claude: The queen check forks our king and the a6-knight.\n\nThen 8.Qe2 stops ...Ba6, and 8...a5! makes Black ready for ...Ba6 to activate the bad bishop and trade White's best piece."
+            },
+            {
+              "id": "sd-e3-f4",
+              "front": {
+                "text": "What are the next 11 plies following 3.f4, and what is your plan?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "d4",
+                      "d5",
+                      "e3",
+                      "e6",
+                      "f4",
+                      "c5",
+                      "c3",
+                      "Nf6",
+                      "Nf3",
+                      "b6",
+                      "Bd3",
+                      "Bd6",
+                      "O-O",
+                      "O-O",
+                      "Qe2",
+                      "a5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 5,
+                    "solutionFrom": 5,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 3...c5 We can play the same formation as against 3.Nf3.\n- 4.c3 claude: White supports d4.\n- 4...Nf6 claude: The knight is best on f6, as against 3.Nf3.\n- 5.Nf3 claude: White develops the knight.\n- 5...b6 A quick ...b7-b6.\n- 6.Bd3 claude: The bishop aims at our kingside.\n- 6...Bd6 claude: We develop and get ready to castle.\n- 7.O-O claude: White castles.\n- 7...O-O claude: We castle.\n- 8.Qe2 Stopping ...Ba6.\n- 8...a5! Now Black is ready for ...Ba6 to activate the bad bishop and trade White's best piece.\n\nWe want to eliminate this potential kingside attacker and later try to exploit the weak light squares in White's camp. White's c1-bishop is also a potential problem. Remember that we don't play an early ...Nc6 here, as we need the knight on the starting square to support ...Ba6! for the trade."
             }
           ]
         }

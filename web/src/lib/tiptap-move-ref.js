@@ -114,13 +114,13 @@ export const parseMoveRef = el => {
 // it branches at, so a line copied out of a book works as it was written.
 // Trailing !? go the same way: they are the writer's opinion of the move, and
 // chess.js refuses a move wearing more than one of them.
-const clean = token => token.replace(/^\d+[.…]*/, "").replace(/[!?]+$/, "");
+export const cleanMoveToken = token => token.replace(/^\d+[.…]*/, "").replace(/[!?]+$/, "");
 
 // The moves of an aside, played from `fen`. Returns them normalized (chess.js's
 // own SAN, so "0-0" is stored as "O-O") with the info each needs to be
 // numbered, or the first move that does not play.
 export const parseAside = (fen, text) => {
-	const sans = text.trim().split(/\s+/).map(clean).filter(Boolean);
+	const sans = text.trim().split(/\s+/).map(cleanMoveToken).filter(Boolean);
 	const moves = [];
 	const infos = [];
 	let current = fen;

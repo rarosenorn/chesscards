@@ -82,7 +82,7 @@
 	let movesEditor = null;
 	const cardBoards = () =>
 		[...docBoardsBlocks(frontEditor?.getJson()), ...(article ? [] : docBoardsBlocks(backEditor?.getJson()))]
-			.map((board, i) => ({ number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
+			.map((board, i) => ({ id: board.id, number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
 	const openMoves = () => {
 		movesEditor = menu.editor ?? frontEditor?.getEditor();
 		movesBoards = cardBoards();

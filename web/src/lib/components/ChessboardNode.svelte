@@ -7,6 +7,7 @@
 	import EyeOffIcon from "$lib/icons/EyeOff.svelte"
 	import { isValidFen } from "$lib/isValidFen.js"
 	import { boardFromPgn } from "$lib/pgn.js"
+	import { moveRecording } from "$lib/move-recording.svelte.js"
 
 	// The Svelte face of a chessboard PM node (mounted by tiptap-chessboard's
 	// node view). board comes from the node's attrs; every change goes back out
@@ -68,6 +69,20 @@
 		if (onCaretAfter) onCaretAfter();
 		else editBtn?.focus({ preventScroll: true });
 	}
+
+	// The "Insert moves" panel records on this board: the board takes the
+	// moves while its face is showing, says when its editor is open instead,
+	// and is brought into view when the panel picks it off screen.
+	let recordingHere = $derived(moveRecording.boardId === board.id);
+	let boardArea = $state();
+	$effect(() => {
+		if (recordingHere) moveRecording.waiting = isEditing;
+	});
+	$effect(() => {
+		if (!recordingHere || !boardArea) return;
+		const { top, bottom } = boardArea.getBoundingClientRect();
+		if (top < 0 || bottom > window.innerHeight) boardArea.scrollIntoView?.({ block: "center", behavior: "smooth" });
+	});
 
 	// on submit the page applies open editors as if Ok was pressed, without
 	// closing them (same contract as CardSideEditor.applyOpenEditors)
@@ -228,9 +243,10 @@
 		}}
 	/>
 {:else}
-	<div class="board-area">
+	<div class="board-area" bind:this={boardArea}>
 		<Chessboard
 			{board}
+			recording={recordingHere ? moveRecording : null}
 			minWidth={boardMinWidth}
 			flushBottom
 			inEditor

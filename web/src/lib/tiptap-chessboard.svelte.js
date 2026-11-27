@@ -16,7 +16,9 @@ const startFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 // Interactive parts PM must leave alone: their events never reach PM
 // (stopEvent) and pressing them never starts a node drag (draggable toggled
 // off — a draggable ancestor would also break text selection in inputs).
-const INTERACTIVE = "input, textarea, select, button, a[href]"
+// A board recording moves for the "Insert moves" panel is one too: its
+// pieces move, the board does not.
+const INTERACTIVE = "input, textarea, select, button, a[href], .move-recording"
 
 // No contenteditable clause: everything here sits inside the editable
 // .ProseMirror root, so any closest()/ancestor check on contenteditable

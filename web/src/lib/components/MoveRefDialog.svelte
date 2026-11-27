@@ -1,13 +1,15 @@
 <script>
-	import { onMount } from "svelte"
+	import { onMount, onDestroy } from "svelte"
 	import { replayMoves, moveLabel } from "$lib/board-utils.js"
-	import { parseAside, moveRefContent } from "$lib/tiptap-move-ref.js"
+	import { parseAside, moveRefContent, cleanMoveToken } from "$lib/tiptap-move-ref.js"
+	import { moveRecording, stopRecording } from "$lib/move-recording.svelte.js"
 
 	// Writes moves into the card's text that are wired to one of its boards
 	// (tiptap-move-ref.js). A move already on a board's line and an aside that
 	// leaves it are the same thing here: pick the board, pick the position the
-	// moves follow from, type them.
-	// `boards` is the card's boards in reading order, [{ number, fen, moves }].
+	// moves follow from, type them or play them on that board, which records
+	// while the panel is open (move-recording.svelte.js).
+	// `boards` is the card's boards in reading order, [{ id, number, fen, moves }].
 	let { boards, onInsert, onClose } = $props();
 
 	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
@@ -27,6 +29,39 @@
 
 	let input = $state();
 	onMount(() => input?.focus());
+
+	// the board the moves are for records them: it stands where they have
+	// got to and hands back each move played on it
+	$effect(() => {
+		moveRecording.boardId = chosen?.id ?? null;
+		moveRecording.from = fromPly;
+		moveRecording.moves = parsed.moves;
+		moveRecording.blocked = !!parsed.error;
+	});
+	// A move played after the first `ply` of them: added at the end, or, on
+	// a board stepped back into them, put in place of the rest. The field
+	// keeps its own writing (move numbers, a "!?") up to there.
+	const recordMove = (san, ply) => {
+		const tokens = text.trim().split(/\s+/).filter(Boolean);
+		let cut = tokens.length;
+		if (ply < parsed.moves.length) {
+			let seen = 0;
+			cut = tokens.findIndex(token => cleanMoveToken(token) && seen++ === ply);
+			if (cut < 0) cut = tokens.length;
+		}
+		text = [...tokens.slice(0, cut), san].join(" ");
+		input?.focus();
+	}
+	// a click on another of the card's boards makes it the one
+	const pickBoard = id => {
+		const picked = boards.find(b => b.id === id);
+		if (picked) boardNumber = picked.number;
+		input?.focus();
+	}
+	moveRecording.waiting = false;
+	moveRecording.onMove = recordMove;
+	moveRecording.onPick = pickBoard;
+	onDestroy(stopRecording);
 
 	const insert = () => {
 		if (!ready) return;
@@ -93,10 +128,12 @@
 	<p class="note" class:error={!!parsed.error}>
 		{#if parsed.error}
 			{parsed.error} cannot be played from there
+		{:else if moveRecording.waiting}
+			Board {boardNumber} is open in its editor: close it to play the moves on it
 		{:else if preview}
 			{preview}
 		{:else}
-			Moves from that position, numbers optional
+			Play the moves on the board, or type them
 		{/if}
 	</p>
 </div>

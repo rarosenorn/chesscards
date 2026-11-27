@@ -6,6 +6,7 @@
 	import { COLS, CARET_GAP_PX, CARET_WIDTH_PX, cellRows, rowNearestY, nearestGapInRow } from "$lib/tiptap-chessboard-block/geometry.js"
 	import ChessboardNode from "$lib/components/ChessboardNode.svelte"
 	import { isInteractive } from "$lib/tiptap-chessboard.svelte.js"
+	import { moveRecording } from "$lib/move-recording.svelte.js"
 
 	// The Svelte face of a chessboardBlock PM node: a v1-style block of
 	// boards — 2-col grid, per-board FEN/Duplicate/Edit/delete, and
@@ -295,6 +296,13 @@
 	let shiftAnchor = null;
 	const handleCellClick = (e, i) => {
 		if (isInteractive(e.target)) return;
+		// while the "Insert moves" panel records, a click picks the board the
+		// moves are for, and the panel's field keeps the keyboard
+		if (moveRecording.boardId) {
+			shiftAnchor = null;
+			if (items[i]?.id !== moveRecording.boardId) moveRecording.onPick?.(items[i]?.id);
+			return;
+		}
 		if (shiftAnchor != null) {
 			const rect = e.currentTarget.getBoundingClientRect();
 			const after = e.clientX > rect.left + rect.width / 2;

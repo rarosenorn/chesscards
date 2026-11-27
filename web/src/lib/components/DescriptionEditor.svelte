@@ -56,7 +56,7 @@
 	let movesBoards = $state([]);
 	const openMoves = () => {
 		movesBoards = docBoardsBlocks(editor?.getJson())
-			.map((board, i) => ({ number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
+			.map((board, i) => ({ id: board.id, number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
 		movesOpen = movesBoards.length > 0;
 	}
 	const insertMoves = content => {

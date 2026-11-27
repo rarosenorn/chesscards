@@ -19,15 +19,17 @@
 	import "cm-chessboard/assets/chessboard.css"
 	import "cm-chessboard/assets/extensions/arrows/arrows.css"
 	import "cm-chessboard/assets/extensions/markers/markers.css"
+	import "cm-chessboard/assets/extensions/promotion-dialog/promotion-dialog.css"
 	import { Chess } from "chess.js"
 	import { possibleCastling } from "$lib/castling.js"
 	import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js"
 	import { LayeredArrows } from "$lib/layered-arrows.js"
 	import { Markers, MARKER_TYPE as PIECE_MARKER } from "cm-chessboard/src/extensions/markers/Markers.js"
+	import { PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE } from "cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js"
 	import { normalizeBoard } from "$lib/card-utils.js"
-	import { replayMoves, showAnnotations, isPositionFinished, moveSquares } from "$lib/board-utils.js"
+	import { replayMoves, showAnnotations, isPositionFinished, moveSquares, looseChess } from "$lib/board-utils.js"
 	import { playMoveSound } from "$lib/sounds.js"
-	import { tryMove } from "$lib/puzzle.js"
+	import { tryMove, castleSquare } from "$lib/puzzle.js"
 	import { DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache } from "$lib/board-prefs.js"
 	import { modalState } from "$lib/modals.svelte.js"
 
@@ -52,6 +54,9 @@
 	// in the same terms, so the text can mark the move it is showing.
 	// `lines` returns the asides the card's text writes for this board, in
 	// reading order, for Shift+arrows to step between.
+	// `recording` is the "Insert moves" panel writing an aside on this board
+	// (move-recording.svelte.js): the board stands where its moves have got
+	// to and takes the next one, which it hands back to the panel.
 	// `onSolved` makes a board marked `puzzle` one to be played: until the
 	// reveal, the back moves of the side to move are made on the board, the
 	// other side's replies play themselves, and onSolved is called when the
@@ -59,7 +64,7 @@
 	// it (the editors) such a board is an ordinary one. `playable` has it
 	// played with the answer on show (browse): the line is all there, and the
 	// moves can be made on the board all the same.
-	let { board, minWidth = "409px", flushBottom = false, revealed = true, authorView = false, onBack = false, number = null, autoFocus = false, inEditor = false, analysis = false, backDots = true, onSolutionFromChange = null, aside = null, onPosition = null, lines = null, onSolved = null, playable = false, children } = $props();
+	let { board, minWidth = "409px", flushBottom = false, revealed = true, authorView = false, onBack = false, number = null, autoFocus = false, inEditor = false, analysis = false, backDots = true, onSolutionFromChange = null, aside = null, onPosition = null, lines = null, onSolved = null, playable = false, recording = null, children } = $props();
 
 	const boardPrefs = getContext("boardPrefs") ?? (() => DEFAULT_BOARD_PREFS);
 
@@ -74,8 +79,10 @@
 	// how many of the back moves a puzzle has had played so far: they join
 	// the line as they are found (never moves on while the board is no puzzle)
 	let solved = $state(0);
+	// a board recording shows its whole line: the panel may write off a move
+	// the eye is hiding
 	let visiblePlies = $derived(
-		revealed || solutionFrom == null ? replay.moveInfos.length : Math.min(solutionFrom + solved, replay.moveInfos.length)
+		revealed || recording || solutionFrom == null ? replay.moveInfos.length : Math.min(solutionFrom + solved, replay.moveInfos.length)
 	);
 	let positions = $derived(replay.fens.slice(0, visiblePlies + 1));
 	// the aside being followed off this board's line, if any, and how far into
@@ -149,6 +156,36 @@
 		const request = aside;
 		if (request) untrack(() => followAside(request));
 	});
+
+	// Recording: the board follows the panel's moves as an aside, off the
+	// ply they leave the line at, standing on the last of them; when the
+	// panel closes it goes back to where it opened.
+	let wasRecording = false;
+	$effect(() => {
+		if (!recording) {
+			if (wasRecording) untrack(toQuestion);
+			wasRecording = false;
+			return;
+		}
+		wasRecording = true;
+		const from = Math.min(recording.from, replay.moveInfos.length);
+		const moves = [...recording.moves];
+		untrack(() => {
+			currentIndex = from;
+			following = moves.length > 0 ? { from, moves, start: 1 } : null;
+			asidePly = moves.length > 0 ? moves.length : null;
+		});
+	});
+	// how many of the recorded moves the board stands after — any of them,
+	// stepped back to, as well as the last — or null off them (stepped back
+	// into the board's own line, before they start)
+	let recordPly = $derived(
+		!recording ? null
+			: following && asidePly != null ? asidePly
+			: following == null && displayIndex === Math.min(recording.from, replay.moveInfos.length) ? 0
+			: null
+	);
+	let recordingOn = $derived(recordPly != null && !recording.blocked);
 
 	// where the board stands, for whoever wants to show it: a ply of its own
 	// line, or a ply of the aside it is following
@@ -482,22 +519,94 @@
 		afterFind();
 		return !ontoRook;
 	}
-	// the pieces can be moved exactly while a move is awaited
-	let inputOn = false;
+	// the pieces can be moved exactly while a move is awaited: the puzzle's
+	// next, or the next of an aside being recorded
+	let inputMode = $derived(awaiting ? "puzzle" : recordingOn ? "record" : null);
+	let inputOn = null;
 	$effect(() => {
-		if (!cmBoard) return;
-		if (awaiting && !inputOn) {
-			cmBoard.enableMoveInput(handlePuzzleInput, solver);
-			inputOn = true;
-		} else if (!awaiting && inputOn) {
+		const mode = inputMode;
+		if (!cmBoard || mode === inputOn) return;
+		if (inputOn) {
 			cmBoard.removeMarkers(PIECE_MARKER.square);
 			cmBoard.disableMoveInput();
-			inputOn = false;
 			draggingPiece = false;
 			clickMoving = false;
 			hoverPiece = false;
 		}
+		if (mode === "puzzle") cmBoard.enableMoveInput(handlePuzzleInput, solver);
+		if (mode === "record") cmBoard.enableMoveInput(handleRecordInput);
+		inputOn = mode;
 	});
+	// the side whose pieces move: the puzzle's solver, or whoever is to move
+	// in a position being recorded on
+	let mover = $derived(inputMode === "record" ? displayFen?.split(" ")[1] : solver);
+
+	// A move recorded: legal from the position on show, for the side to move,
+	// and handed to the panel, whose field then plays it back here. A pawn
+	// reaching the last rank asks for its piece first.
+	let pendingPromotion = null;
+	const recordMove = san => {
+		playMoveSound(san);
+		recording?.onMove?.(san, recordPly ?? 0);
+	}
+	const handleRecordInput = event => {
+		if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
+			if (castledOntoRook) return castledOntoRook = false;
+			if (!movablePieceAt(event.squareFrom)) return false;
+			cmBoard.addMarker(PIECE_MARKER.square, event.squareFrom);
+			draggingPiece = true;
+			clickMoving = false;
+			return true;
+		}
+		if (event.type === INPUT_EVENT_TYPE.moveInputCanceled) {
+			cmBoard.removeMarkers(PIECE_MARKER.square);
+			endPieceInHand(event.squareTo);
+			return;
+		}
+		if (event.type === INPUT_EVENT_TYPE.moveInputFinished) {
+			cmBoard.removeMarkers(PIECE_MARKER.square);
+			endPieceInHand(event.squareTo);
+			const promotion = pendingPromotion;
+			pendingPromotion = null;
+			if (!event.legalMove || !promotion) return;
+			const from = displayFen;
+			cmBoard.showPromotionDialog(promotion.to, promotion.color, result => {
+				if (result?.type !== PROMOTION_DIALOG_RESULT_TYPE.pieceSelected) return snapTo(from);
+				try {
+					recordMove(looseChess(from).move({ from: promotion.from, to: promotion.to, promotion: result.piece.charAt(1) }).san);
+				} catch {
+					snapTo(from);
+				}
+			});
+			return;
+		}
+		if (event.type !== INPUT_EVENT_TYPE.validateMoveInput) return;
+		cmBoard.removeMarkers(PIECE_MARKER.square);
+		endPieceInHand(event.squareTo);
+		pendingPromotion = null;
+		const chess = looseChess(displayFen);
+		const to = castleSquare(chess, event.squareFrom, event.squareTo);
+		let move;
+		try {
+			move = chess.move({ from: event.squareFrom, to, promotion: "q" });
+		} catch {
+			return false;
+		}
+		if (move.promotion) {
+			pendingPromotion = { from: move.from, to: move.to, color: move.color };
+			return true;
+		}
+		// the king put on its own rook castles: the board is told no, and the
+		// castled position comes back from the panel
+		if (to !== event.squareTo) {
+			castledOntoRook = true;
+			setTimeout(() => { castledOntoRook = false; }, 0);
+			queueMicrotask(() => recordMove(move.san));
+			return false;
+		}
+		recordMove(move.san);
+		return true;
+	}
 
 	// the editor's cursors: open hand over a piece that can be moved, closed
 	// hand while one is dragged, pointer while a click-picked piece awaits
@@ -510,7 +619,7 @@
 		document.body.classList.add("piece-grabbing");
 		return () => document.body.classList.remove("piece-grabbing");
 	});
-	const movablePieceAt = square => !!(square && inputOn && cmBoard.getPiece(square)?.[0] === solver);
+	const movablePieceAt = square => !!(square && inputOn && cmBoard.getPiece(square)?.[0] === mover);
 	const endPieceInHand = square => {
 		draggingPiece = false;
 		clickMoving = false;
@@ -698,7 +807,7 @@
 			style: boardStyleProps(boardPrefs()),
 			// autoMarkers off: no corner frames on the squares of a move being
 			// made; the square the piece is lifted from is tinted instead
-			extensions: [{ class: LayeredArrows }, { class: Markers, props: { autoMarkers: null } }]
+			extensions: [{ class: LayeredArrows }, { class: Markers, props: { autoMarkers: null } }, { class: PromotionDialog }]
 		}))
 		// cm-chessboard sizes its inner box to whole pixels inside our
 		// fractional-width container; --board-px lets the bar below and the
@@ -1114,6 +1223,7 @@
 	<div
 		class="board"
 		class:black-border={hasBlackBorder(boardPrefs())}
+		class:move-recording={!!recording}
 		class:flush-bottom={flushBottom}
 		class:pointer-squares={clickMoving}
 		class:grab-squares={hoverPiece && !clickMoving}
@@ -1194,6 +1304,16 @@
 	   border so 2px stay visible, matching the other sides */
 	.board.black-border.flush-bottom > :global(div) {
 		border-bottom-width: 4px;
+	}
+	/* recording moves for the "Insert moves" panel: framed in the orange of
+	   the alternative-move arrows, above the bar that overlaps its edge */
+	.board.move-recording {
+		position: relative;
+		z-index: 1;
+	}
+	.board.move-recording > :global(div) {
+		outline: 3px solid orange;
+		outline-offset: 1px;
 	}
 	/* Containment breaks a sizing feedback loop: the rendered svg and the
 	   --board-px-wide bar/move line all have fixed pixel widths, which would

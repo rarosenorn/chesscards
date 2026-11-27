@@ -662,6 +662,23 @@ then make the code match.
 
 Subdecks is good because if you have a large deck on 1 opening for example, its better to gain some mastery of the most popular lines and not too deep (like quickstart in chessable), rather than getting cards for the basics and then more obscure before you even have a level of internalization of the basics. Same for endgames, want to master basics before knight and bishop mate.
 
+## Metadecks on top of nested decks: the plan (proposed 2026-11-27, awaiting "go")
+Why: studying parts of different decks together, e.g. Quickstart from two opening decks. Nested decks can't do it: one parent per deck, and a bought deck's inside is fixed. A metadeck points at decks instead of holding them, so nothing moves.
+
+The model:
+- A metadeck is a private selection of decks at any depth, your own or bought (also decks inside a bought deck). A pick covers everything under that deck, now and later.
+- Each picked deck keeps its own In order / Mixed. The metadeck has the same setting for its picks.
+- A picked deck that is locked in its home deck still studies, as clicking a locked deck does.
+- A card reached by two picks is studied and counted once. Progress is the home deck's: same cards.
+- A deleted or removed deck drops out of every metadeck. Deleting a metadeck deletes only the picks.
+- Never publishable.
+- Statistics and the heatmap cover everything it picks.
+- Not decided: metadecks inside metadecks (proposed: no, the picker covers the whole tree); the home deck's intro first when a picked deck inside it is studied (proposed: yes).
+
+Screens:
+- My flashcards: Metadecks as their own section, not rows in the deck tree (dragging there means moving).
+- A metadeck's pages: Study; Cards (read only, a heading per pick); Settings (a checklist of the whole tree to pick decks, In order / Mixed, rename, delete).
+
 ## Nested decks: the plan (agreed 2026-10-16, replaces subdecks and metadecks)
 The model:
 - One kind of deck. Any deck can sit inside another, to any depth (Anki's way). Subdecks and metadecks go.

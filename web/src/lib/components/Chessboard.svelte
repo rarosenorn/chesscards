@@ -20,6 +20,7 @@
 	import "cm-chessboard/assets/extensions/arrows/arrows.css"
 	import "cm-chessboard/assets/extensions/markers/markers.css"
 	import { Chess } from "chess.js"
+	import { possibleCastling } from "$lib/castling.js"
 	import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js"
 	import { LayeredArrows } from "$lib/layered-arrows.js"
 	import { Markers, MARKER_TYPE as PIECE_MARKER } from "cm-chessboard/src/extensions/markers/Markers.js"
@@ -567,7 +568,7 @@
 			: positions.slice(0, displayIndex + 1)
 	);
 	const repetitionKey = fen => {
-		try { return new Chess(fen).fen().split(" ").slice(0, 4).join(" "); } catch { return null; }
+		try { return new Chess(possibleCastling(fen)).fen().split(" ").slice(0, 4).join(" "); } catch { return null; }
 	}
 	// How the game ended in the position on screen, as Lichess marks it: a
 	// red "#" on the mated king, and a blue "=" on both kings on a draw.
@@ -575,7 +576,7 @@
 	// free-form setup).
 	let gameEnd = $derived.by(() => {
 		try {
-			const chess = new Chess(displayFen);
+			const chess = new Chess(possibleCastling(displayFen));
 			const kings = {};
 			for (const rank of chess.board())
 				for (const piece of rank)

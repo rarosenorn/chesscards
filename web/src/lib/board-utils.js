@@ -1,4 +1,5 @@
 import { Chess } from "chess.js"
+import { possibleCastling } from "./castling.js"
 import { ARROW_TYPE, MARKER_TYPE } from "cm-chessboard/src/extensions/right-click-annotator/RightClickAnnotator.js"
 
 // A move recorded for the side that was not to move is stored with this
@@ -21,7 +22,7 @@ const flipTurn = fen => {
 // that need the absent pieces.
 const looseChess = fen => {
 	const chess = new Chess();
-	chess.load(fen, { skipValidation: true });
+	chess.load(possibleCastling(fen), { skipValidation: true });
 	return chess;
 }
 
@@ -231,7 +232,7 @@ const showAnnotations = (chessboard, front, back = null, dots = true) => {
 // they cannot be judged.
 const isFinishedFor = fen => {
 	try {
-		const game = new Chess(fen);
+		const game = new Chess(possibleCastling(fen));
 		return game.isCheckmate() || game.isStalemate();
 	} catch {
 		return false;

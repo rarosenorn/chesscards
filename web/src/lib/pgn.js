@@ -1,5 +1,6 @@
 import { Chess } from "chess.js"
 import { isValidFen } from "./isValidFen.js"
+import { possibleCastling } from "./castling.js"
 
 // the first game of a PGN holding several (a whole study, an export): it ends
 // where a tag line follows its moves
@@ -30,7 +31,7 @@ const boardFromPgn = text => {
 	if (typeof text !== "string" || !text.trim() || isValidFen(text)) return null;
 	const chess = new Chess();
 	try {
-		chess.loadPgn(firstGame(withoutComments(text)));
+		chess.loadPgn(firstGame(withoutComments(text)).replace(/(\[FEN\s+")([^"]*)/, (_, tag, fen) => tag + possibleCastling(fen)));
 	} catch {
 		return null;
 	}
@@ -45,8 +46,9 @@ const START = new Chess().fen();
 // usual start, then its line, numbered as Lichess writes it. Null without
 // moves, or with one standard chess cannot play (a free-form setup, a
 // passed turn).
-const pgnFromBoard = ({ fen, moves }) => {
+const pgnFromBoard = ({ fen: given, moves }) => {
 	if (!moves?.length) return null;
+	const fen = possibleCastling(given);
 	const chess = new Chess();
 	try {
 		chess.load(fen);

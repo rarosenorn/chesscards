@@ -1,4 +1,5 @@
 import { Chess } from "chess.js"
+import { possibleCastling } from "./castling.js"
 
 // The king put on its own rook castles, as on Lichess: the square the king
 // ends on, or `to` itself for every other move. Asked of the side to move.
@@ -17,7 +18,8 @@ export const castleSquare = (chess, from, to) => {
 // not an answer — else the move as chess.js made it (its square and the
 // position after it too: a king dropped on its rook lands elsewhere), whether
 // it is right, and whether it is the line's own.
-export const tryMove = (fen, wantedSan, from, to) => {
+export const tryMove = (position, wantedSan, from, to) => {
+	const fen = possibleCastling(position);
 	let wanted = null, made = null;
 	try { wanted = new Chess(fen).move(wantedSan); } catch { /* a move chess.js cannot make is matched by nothing */ }
 	try {

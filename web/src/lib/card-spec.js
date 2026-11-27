@@ -1,5 +1,6 @@
 import { Chess } from "chess.js"
 import { isValidFen } from "./isValidFen.js"
+import { possibleCastling } from "./castling.js"
 import { replayMoves, looseChess } from "./board-utils.js"
 import { parseAside, moveRefContent } from "./tiptap-move-ref.js"
 
@@ -172,7 +173,7 @@ export const cardBuilder = bad => {
 		// replay the line exactly as the app will
 		const chess = new Chess()
 		let replayed = true
-		try { chess.load(fen, { skipValidation: true }) } catch { replayed = false }
+		try { chess.load(possibleCastling(fen), { skipValidation: true }) } catch { replayed = false }
 		if (replayed) {
 			for (const [i, san] of moves.entries()) {
 				if (/^[a-h][1-8]-[a-h][1-8]$/.test(san)) { replayed = false; break }  // manual coord form: not replayable

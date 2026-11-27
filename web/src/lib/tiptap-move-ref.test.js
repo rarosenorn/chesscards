@@ -31,6 +31,14 @@ describe("parseAside", () => {
 	it("is empty, and not an error, for empty text", () => {
 		expect(parseAside(START, "  ")).toEqual({ moves: [], infos: [], error: null });
 	});
+
+	it("plays both sides on a board set up from the start, its castling rights left behind", () => {
+		const board = { fen: "K7/1R6/6k1/7p/8/8/8/8 w KQ - 0 1", moves: ["b7-b5", "h5-h4", "a8-a7"] };
+		const fen = replayMoves(board).fens[1];
+		expect(parseAside(fen, "Kh7 Kb7")).toMatchObject({ moves: ["Kh7", "Kb7"], error: null });
+		expect(parseAside(fen, "Kg7 Rxh5").moves).toEqual(["Kg7", "Rxh5"]);
+		expect(replayMoves({ ...board, moves: ["Rb5", "h4", "Ka7"] }).moveInfos.map(info => info.san)).toEqual(["Rb5", "h4", "Ka7"]);
+	});
 });
 
 describe("a written aside", () => {

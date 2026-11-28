@@ -7,7 +7,7 @@
         {
           "id": "dr-ov-f4",
           "front": {
-            "text": "Play the Dragon line with 6.f4 (Levenfish Attack) from White's first move.",
+            "text": "Play the 6.f4 (Levenfish Attack) line from White's first move.",
             "boards": [
               {
                 "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",

@@ -86,8 +86,9 @@ Orientation: the deck's side (white for Sielecki 1.e4). Prompts are plain and
 short; no bold. A card standing right after the move that starts a named
 variation (the course's name, else the standard one when unambiguous) names
 it after that move: "What is your move after 6.f4 (the Levenfish Attack),
-and why not 6...Bg7 ?"; Quickstart "Play the Dragon line with 6.f4 (Levenfish
-Attack) from White's first move." Never where the name is the answer
+and why not 6...Bg7 ?"; Quickstart "Play the 6.f4 (Levenfish Attack) line from
+White's first move." — no opening name in a one-opening deck (the Dragon
+course), only in repertoire decks of several. Never where the name is the answer
 ("which opening do you reach?") or the card's own answer move starts it.
 
 ## 4. Wording

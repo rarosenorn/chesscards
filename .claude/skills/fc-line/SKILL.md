@@ -83,10 +83,12 @@ ahead. No arrow marks it: the app tints the from and to squares of the move
 the board stands on (since 2026-10-02), so a last-move arrow is redundant.
 
 Orientation: the deck's side (white for Sielecki 1.e4). Prompts are plain and
-short; no bold. Where the course names a variation, the prompt names it after
-the move that starts it: "What is your move after 6.f4 (the Levenfish Attack),
+short; no bold. A card standing right after the move that starts a named
+variation (the course's name, else the standard one when unambiguous) names
+it after that move: "What is your move after 6.f4 (the Levenfish Attack),
 and why not 6...Bg7 ?"; Quickstart "Play the Dragon line with 6.f4 (Levenfish
-Attack) from White's first move."
+Attack) from White's first move." Never where the name is the answer
+("which opening do you reach?") or the card's own answer move starts it.
 
 ## 4. Wording
 

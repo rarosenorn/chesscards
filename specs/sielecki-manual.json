@@ -3783,7 +3783,7 @@
             {
               "id": "tk-black-replies",
               "front": {
-                "text": "What is Black's best reply to 3.Nc3, and which logical-looking alternative do we look at here?",
+                "text": "What is Black's best reply to 3.Nc3 (the Three Knights Game), and which logical-looking alternative do we look at here?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -5171,7 +5171,7 @@
             {
               "id": "tkb-third-moves",
               "front": {
-                "text": "Besides 3...Nf6 and 3...Bc5, which 2 Black replies to 3.Nc3 do we look at, and how do we feel about them?",
+                "text": "Besides 3...Nf6 and 3...Bc5, which 2 Black replies to 3.Nc3 (the Three Knights Game) do we look at, and how do we feel about them?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -6059,7 +6059,7 @@
             {
               "id": "fks-d4-next3",
               "front": {
-                "text": "What are the next 3 plies following 3...Nf6 ?",
+                "text": "What are the next 3 plies following 3...Nf6 (the Four Knights)?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -7473,7 +7473,7 @@
             {
               "id": "fs-4th-moves",
               "front": {
-                "text": "Besides 4...exd4, which 2 Black replies to 4.d4 do we look at, and how do we feel about them?",
+                "text": "Besides 4...exd4, which 2 Black replies to 4.d4 (the Four Knights Scotch) do we look at, and how do we feel about them?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -13972,7 +13972,7 @@
             {
               "id": "fr-d4",
               "front": {
-                "text": "What is your move after 1...e6, and what is Black's idea?",
+                "text": "What is your move after 1...e6 (the French Defense), and what is Black's idea?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -14135,7 +14135,7 @@
             {
               "id": "fr-exd5-replies",
               "front": {
-                "text": "What are Black's 2 main moves after 3.exd5, and how do they turn out?",
+                "text": "What are Black's 2 main moves after 3.exd5 (the Exchange Variation), and how do they turn out?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -15186,7 +15186,7 @@
             {
               "id": "ck-d4",
               "front": {
-                "text": "What is your move after 1...c6, and what is Black's idea?",
+                "text": "What is your move after 1...c6 (the Caro-Kann), and what is Black's idea?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -18345,7 +18345,7 @@
             {
               "id": "pc-idea",
               "front": {
-                "text": "What is Black's idea with 1...d6 ?",
+                "text": "What is Black's idea with 1...d6 (the Pirc Defense)?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -18363,7 +18363,7 @@
             {
               "id": "pc-line",
               "front": {
-                "text": "What are the next 3 plies following 1...d6 ?",
+                "text": "What are the next 3 plies following 1...d6 (the Pirc Defense)?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -18489,7 +18489,7 @@
             {
               "id": "pc-setup",
               "front": {
-                "text": "After 4.f4, what setup do we aim for, and why is the early f-pawn push fine here?",
+                "text": "After 4.f4 (the Austrian Attack), what setup do we aim for, and why is the early f-pawn push fine here?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -18846,7 +18846,7 @@
             {
               "id": "md-d4",
               "front": {
-                "text": "What is your move after 1...g6, and what is Black's idea?",
+                "text": "What is your move after 1...g6 (the Modern Defense), and what is Black's idea?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -19151,7 +19151,7 @@
         {
           "id": "ak-e5",
           "front": {
-            "text": "What is your move after 1...Nf6, and why not cover the pawn with 2.Nc3 ?",
+            "text": "What is your move after 1...Nf6 (Alekhine's Defense), and why not cover the pawn with 2.Nc3 ?",
             "boards": [
               {
                 "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -19208,7 +19208,7 @@
         {
           "id": "ak-not-f4",
           "front": {
-            "text": "After 4...Nb6, why 5.exd6 and not the most aggressive 5.f4 ?",
+            "text": "After 4...Nb6, why 5.exd6 (the Exchange Variation) and not the most aggressive 5.f4 (the Four Pawns Attack)?",
             "boards": [
               {
                 "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -19246,7 +19246,7 @@
         {
           "id": "ak-exd6-replies",
           "front": {
-            "text": "What are Black's 2 main moves after 5.exd6, and how do they turn out?",
+            "text": "What are Black's 2 main moves after 5.exd6 (the Exchange Variation), and how do they turn out?",
             "boards": [
               {
                 "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -19430,7 +19430,7 @@
         {
           "id": "ak-nc6",
           "front": {
-            "text": "What is your move after 1...Nc6, and what if Black avoids 2...e5 ?",
+            "text": "What is your move after 1...Nc6 (the Nimzowitsch Defense), and what if Black avoids 2...e5 ?",
             "boards": [
               {
                 "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -19461,7 +19461,7 @@
         {
           "id": "ak-b6",
           "front": {
-            "text": "What are the next 3 plies following 1...b6 ?",
+            "text": "What are the next 3 plies following 1...b6 (Owen's Defense)?",
             "boards": [
               {
                 "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",

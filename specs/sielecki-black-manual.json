@@ -48,12 +48,12 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.Nf3 A natural move, but it gives us an attractive option to reach an active position.\n- 4...cxd4 The most ambitious and challenging move.\n- 5.Nxd4 claude: White recaptures with the knight.\n- 5...e5 Here we go! We make huge strides in the center while chasing White's knight(s) around.\n- 6.Nf3 White's most common reply.\n- 6...d4 Our position is excellent. We have gained a lot of central space, and our pieces can develop rapidly.\n- 7.Nxe5 This move is scarce but could be a shock. White's idea is that 7...dxc3 8.Qxd8+ Kxd8 9.Nxf7+ is a huge fork.\n- 7...f6! Very strong! We attack both knights now.\n\n# Alt lines\n\n1. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n2. 5.dxc5 and 6.Ne4: [4.cxd5 exd5 5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n3. 5.dxc5 and 6.Na4: [4.cxd5 exd5 5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n4. 6.dxc5: [4.cxd5 exd5 5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [4.cxd5 exd5 5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [4.cxd5 exd5 5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [4.cxd5 exd5 5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.Nf3 A natural move, but it gives us an attractive option to reach an active position.\n- 4...cxd4 The most ambitious and challenging move.\n- 5.Nxd4 claude: White recaptures with the knight.\n- 5...e5 Here we go! We make huge strides in the center while chasing White's knight(s) around.\n- 6.Nf3 White's most common reply.\n- 6...d4 Our position is excellent. We have gained a lot of central space, and our pieces can develop rapidly.\n- 7.Nxe5 This move is scarce but could be a shock. White's idea is that 7...dxc3 8.Qxd8+ Kxd8 9.Nxf7+ is a huge fork.\n- 7...f6! Very strong! We attack both knights now.\n\n# Alt lines\n\n1. 4.e3 (Symmetrical Variation): [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n2. 5.dxc5 and 6.Ne4: [4.cxd5 exd5 5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n3. 5.dxc5 and 6.Na4: [4.cxd5 exd5 5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n4. 6.dxc5: [4.cxd5 exd5 5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [4.cxd5 exd5 5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [4.cxd5 exd5 5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [4.cxd5 exd5 5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-e3",
           "front": {
-            "text": "Play the Tarrasch line with 4.e3 from White's first move.",
+            "text": "Play the Tarrasch line with 4.e3 (Symmetrical Variation) from White's first move.",
             "boards": [
               {
                 "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -158,7 +158,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 The capture is White's most promising continuation, often leading to the main lines.\n- 4...exd5 Our natural recapture. We reach an important moment.\n- 5.dxc5 White grabs our pawn.\n- 5...d4! We advance our pawn with a tempo gain.\n- 6.Ne4 White's usual choice here. They centralize the knight and cover the pawn.\n- 6...Nf6 We want to quickly challenge White's knight and remove it from e4 to get closer to regaining our pawn.\n- 7.Nxf6+ White usually opts for the capture.\n- 7...Qxf6 claude: We recapture with the queen.\n- 8.b4 The only test of our concept.\n- 8...Nc6 I like this move the most, as it involves multiple traps.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Na4: [6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n4. 6.dxc5: [5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 The capture is White's most promising continuation, often leading to the main lines.\n- 4...exd5 Our natural recapture. We reach an important moment.\n- 5.dxc5 White grabs our pawn.\n- 5...d4! We advance our pawn with a tempo gain.\n- 6.Ne4 White's usual choice here. They centralize the knight and cover the pawn.\n- 6...Nf6 We want to quickly challenge White's knight and remove it from e4 to get closer to regaining our pawn.\n- 7.Nxf6+ White usually opts for the capture.\n- 7...Qxf6 claude: We recapture with the queen.\n- 8.b4 The only test of our concept.\n- 8...Nc6 I like this move the most, as it involves multiple traps.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3 (Symmetrical Variation): [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Na4: [6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n4. 6.dxc5: [5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-dxc5-na4",
@@ -224,7 +224,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 The capture is White's most promising continuation, often leading to the main lines.\n- 4...exd5 Our natural recapture. We reach an important moment.\n- 5.dxc5 White grabs our pawn.\n- 5...d4! We advance our pawn with a tempo gain.\n- 6.Na4 A rare move. It is easy to confuse this position with one of the main lines.\n- 6...b5! A bit of a shocker, but it is powerful! We attack White's knight and force the en passant capture.\n- 7.cxb6 claude: White takes en passant.\n- 7...axb6 We are a pawn down, but White's knight is misplaced.\n- 8.b3 White's usual reply, creating a retreat square for the offside knight.\n- 8...b5 We kick the knight back to the next sad square.\n- 9.Nb2 claude: The knight retreats.\n- 9...Bb4+ Forcing White's reply.\n- 10.Bd2 claude: White blocks the check.\n- 10...Nc6 Keeps the queens on the board. Our idea is continuing with ...Nf6 and ...O-O, completing development.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 6.dxc5: [5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 The capture is White's most promising continuation, often leading to the main lines.\n- 4...exd5 Our natural recapture. We reach an important moment.\n- 5.dxc5 White grabs our pawn.\n- 5...d4! We advance our pawn with a tempo gain.\n- 6.Na4 A rare move. It is easy to confuse this position with one of the main lines.\n- 6...b5! A bit of a shocker, but it is powerful! We attack White's knight and force the en passant capture.\n- 7.cxb6 claude: White takes en passant.\n- 7...axb6 We are a pawn down, but White's knight is misplaced.\n- 8.b3 White's usual reply, creating a retreat square for the offside knight.\n- 8...b5 We kick the knight back to the next sad square.\n- 9.Nb2 claude: The knight retreats.\n- 9...Bb4+ Forcing White's reply.\n- 10.Bd2 claude: White blocks the check.\n- 10...Nc6 Keeps the queens on the board. Our idea is continuing with ...Nf6 and ...O-O, completing development.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3 (Symmetrical Variation): [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 6.dxc5: [5.Nf3 Nc6 6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n5. 6.e3: [5.Nf3 Nc6 6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [5.Nf3 Nc6 6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [5.Nf3 Nc6 6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-m-dxc5",
@@ -298,7 +298,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.dxc5 White captures our pawn and starts complications.\n- 6...d4 We answer the capture as we do in other cases: advance the d-pawn.\n- 7.Na4 claude: The knight jumps to the edge, where it guards the c5-pawn.\n- 7...Bxc5! This is how we regain our pawn.\n- 8.Nxc5 claude: White takes the bishop.\n- 8...Qa5+ We regain our piece and restore material equality.\n- 9.Bd2 claude: White blocks the check.\n- 9...Qxc5 White has gained the bishop pair, but we have good central control and can develop our pieces easily.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.dxc5 White captures our pawn and starts complications.\n- 6...d4 We answer the capture as we do in other cases: advance the d-pawn.\n- 7.Na4 claude: The knight jumps to the edge, where it guards the c5-pawn.\n- 7...Bxc5! This is how we regain our pawn.\n- 8.Nxc5 claude: White takes the bishop.\n- 8...Qa5+ We regain our piece and restore material equality.\n- 9.Bd2 claude: White blocks the check.\n- 9...Qxc5 White has gained the bishop pair, but we have good central control and can develop our pieces easily.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3 (Symmetrical Variation): [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n6. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-m-e3",
@@ -372,7 +372,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.e3 White prepares kingside development, but White's c1-bishop does not look too happy about this decision.\n- 6...Nf6 The natural, active square for our knight.\n- 7.Bb5 claude: White pins our c6-knight.\n- 7...Bd6 In the e3-setups it's best to develop the bishop to d6, the most active square.\n- 8.O-O claude: White castles.\n- 8...O-O Very natural moves by both sides.\n- 9.dxc5 The capture on c5 leads to the most common pawn structure, the IQP.\n- 9...Bxc5 Our pawn is isolated, but we easily develop our pieces to active squares.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.e3 White prepares kingside development, but White's c1-bishop does not look too happy about this decision.\n- 6...Nf6 The natural, active square for our knight.\n- 7.Bb5 claude: White pins our c6-knight.\n- 7...Bd6 In the e3-setups it's best to develop the bishop to d6, the most active square.\n- 8.O-O claude: White castles.\n- 8...O-O Very natural moves by both sides.\n- 9.dxc5 The capture on c5 leads to the most common pawn structure, the IQP.\n- 9...Bxc5 Our pawn is isolated, but we easily develop our pieces to active squares.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3 (Symmetrical Variation): [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-m-g3",
@@ -444,7 +444,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.g3 This move is White's main try at the master level. A key point is pointing the bishop towards the d5-pawn, White's prime target.\n- 6...Nf6 The most natural move ever.\n- 7.Bg2 claude: White completes the fianchetto.\n- 7...Be7 I suggest this simple move to prepare castling.\n- 8.O-O claude: White castles.\n- 8...O-O Now we have reached an important parting of the ways.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.g3 This move is White's main try at the master level. A key point is pointing the bishop towards the d5-pawn, White's prime target.\n- 6...Nf6 The most natural move ever.\n- 7.Bg2 claude: White completes the fianchetto.\n- 7...Be7 I suggest this simple move to prepare castling.\n- 8.O-O claude: White castles.\n- 8...O-O Now we have reached an important parting of the ways.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3 (Symmetrical Variation): [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n7. 6.Bg5: [6.Bg5 Be7 7.Bxe7 Ngxe7 8.dxc5 d4 9.Ne4 O-O]"
         },
         {
           "id": "qs-tr-m-bg5",
@@ -518,7 +518,7 @@
               }
             ]
           },
-          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.Bg5 The best reply involves a possible pawn sacrifice that is not obvious.\n- 6...Be7 This looks best.\n- 7.Bxe7 claude: White trades bishops.\n- 7...Ngxe7 We can't take with the queen, as it would blunder d5.\n- 8.dxc5 White grabs the pawn.\n- 8...d4! Here we go! Our usual reply to this pawn capture works well here.\n- 9.Ne4 White's best reply.\n- 9...O-O There is no concrete tactic to regain the pawn. We want to develop with ...Bf5 and often ...Qd5, when White will have difficulty holding the pawn in the long run.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3: [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n7. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]"
+          "back": "- 1...d5 claude: We claim the center with a pawn of our own.\n- 2.c4 claude: The Queen's Gambit: White attacks our d5-pawn.\n- 2...e6 The starting position of the Queen's Gambit. claude: We cover d5 with a pawn.\n- 3.Nc3 White develops their knight and increases the pressure on the d5-pawn.\n- 3...c5 And we reach the starting point of the Queen's Gambit Tarrasch. We take our claim in the center and attack White's d-pawn, just as White attacked ours.\n- 4.cxd5 White's main line against our opening.\n- 4...exd5 claude: We take back with the e-pawn and keep our pawn on d5.\n- 5.Nf3 This position is the starting point of White's main attempts to fight our opening.\n- 5...Nc6 I suggest this, as I want to avoid 5...Nf6 6.Bg5, when our knight is pinned.\n- 6.Bg5 The best reply involves a possible pawn sacrifice that is not obvious.\n- 6...Be7 This looks best.\n- 7.Bxe7 claude: White trades bishops.\n- 7...Ngxe7 We can't take with the queen, as it would blunder d5.\n- 8.dxc5 White grabs the pawn.\n- 8...d4! Here we go! Our usual reply to this pawn capture works well here.\n- 9.Ne4 White's best reply.\n- 9...O-O There is no concrete tactic to regain the pawn. We want to develop with ...Bf5 and often ...Qd5, when White will have difficulty holding the pawn in the long run.\n\n# Alt lines\n\n1. 4.Nf3: [4.Nf3 cxd4 5.Nxd4 e5 6.Nf3 d4 7.Nxe5 f6]\n2. 4.e3 (Symmetrical Variation): [4.e3 Nf6 5.Nf3 Nc6 6.a3 dxc4 7.Bxc4 a6 8.O-O b5]\n3. 5.dxc5 and 6.Ne4: [5.dxc5 d4 6.Ne4 Nf6 7.Nxf6+ Qxf6 8.b4 Nc6]\n4. 5.dxc5 and 6.Na4: [5.dxc5 d4 6.Na4 b5 7.cxb6 axb6 8.b3 b5 9.Nb2 Bb4+ 10.Bd2 Nc6]\n5. 6.dxc5: [6.dxc5 d4 7.Na4 Bxc5 8.Nxc5 Qa5+ 9.Bd2 Qxc5]\n6. 6.e3: [6.e3 Nf6 7.Bb5 Bd6 8.O-O O-O 9.dxc5 Bxc5]\n7. 6.g3: [6.g3 Nf6 7.Bg2 Be7 8.O-O O-O]"
         },
         {
           "id": "ldn-ov-bg3",
@@ -779,7 +779,7 @@
         {
           "id": "of-ov-c4",
           "front": {
-            "text": "Play the 1.c4 line from White's first move.",
+            "text": "Play the English line with 1.c4 from White's first move.",
             "boards": [
               {
                 "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -1118,7 +1118,7 @@
             {
               "id": "tr-c5-replies",
               "front": {
-                "text": "What are White's 5 main moves after 3...c5, and how do they turn out?",
+                "text": "What are White's 5 main moves after 3...c5 (the Tarrasch), and how do they turn out?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -1856,7 +1856,7 @@
             {
               "id": "e3-nf6",
               "front": {
-                "text": "What is your move after 4.e3, and why this knight first?",
+                "text": "What is your move after 4.e3 (the Symmetrical Variation), and why this knight first?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -4949,7 +4949,7 @@
             {
               "id": "ldn-e6",
               "front": {
-                "text": "What is your move after 2.Bf4, and why?",
+                "text": "What is your move after 2.Bf4 (the London System), and why?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -6389,7 +6389,7 @@
             {
               "id": "sd-nc3-bf4-e6",
               "front": {
-                "text": "What is your move after 3.Bf4, and why?",
+                "text": "What is your move after 3.Bf4 (the Jobava London), and why?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -6495,7 +6495,7 @@
             {
               "id": "sd-nc3-h6",
               "front": {
-                "text": "What is your move after 3.Bg5, and why not 3...e6 ?",
+                "text": "What is your move after 3.Bg5 (the Veresov), and why not 3...e6 ?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -7050,7 +7050,7 @@
             {
               "id": "sd-e3-f4",
               "front": {
-                "text": "What are the next 11 plies following 3.f4, and what is your plan?",
+                "text": "What are the next 11 plies following 3.f4 (the Stonewall), and what is your plan?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -7369,7 +7369,7 @@
             {
               "id": "of-nf3-e4",
               "front": {
-                "text": "Which 2 moves can you play after 7.e4, and how do they differ?",
+                "text": "Which 2 moves can you play after 7.e4 (a Reversed King's Indian), and how do they differ?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -7417,7 +7417,7 @@
             {
               "id": "of-c4-e6",
               "front": {
-                "text": "What is your move after 1.c4, and why?",
+                "text": "What is your move after 1.c4 (the English), and why?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -7715,7 +7715,7 @@
             {
               "id": "of-b3",
               "front": {
-                "text": "What are the next 7 plies following 1.b3, and what is your plan?",
+                "text": "What are the next 7 plies following 1.b3 (the Nimzo-Larsen Attack), and what is your plan?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -7741,7 +7741,7 @@
             {
               "id": "of-f4",
               "front": {
-                "text": "What are the next 5 plies following 1.f4 ?",
+                "text": "What are the next 5 plies following 1.f4 (Bird's Opening)?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -7802,7 +7802,7 @@
             {
               "id": "of-b4",
               "front": {
-                "text": "What are the next 5 plies following 1.b4, and what is your plan?",
+                "text": "What are the next 5 plies following 1.b4 (the Polish Opening), and what is your plan?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",

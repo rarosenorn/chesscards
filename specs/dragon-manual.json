@@ -1,0 +1,265 @@
+{
+  "deck": "Dragon Sicilian - Sethuraman & Surya",
+  "chapters": [
+    {
+      "name": "Quickstart",
+      "cards": [
+        {
+          "id": "dr-ov-f4",
+          "front": {
+            "text": "Play the Dragon line with 6.f4 from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "e4",
+                  "c5",
+                  "Nf3",
+                  "d6",
+                  "d4",
+                  "cxd4",
+                  "Nxd4",
+                  "Nf6",
+                  "Nc3",
+                  "g6",
+                  "f4",
+                  "Nc6",
+                  "Nxc6",
+                  "bxc6",
+                  "e5",
+                  "Nd7",
+                  "exd6",
+                  "exd6",
+                  "Be3",
+                  "Be7",
+                  "Qd2",
+                  "d5",
+                  "O-O-O",
+                  "O-O",
+                  "f5",
+                  "Ne5"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true
+              }
+            ]
+          },
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.f4 Known as the Levenfish Attack. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive.\n- 6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n- 7.Nxc6 claude: White trades knights before pushing e5.\n- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question.\n- 8...Nd7 This whole operation has backfired a bit: it has only weakened the e-pawn, giving Black a clear target to play against.\n- 9.exd6 claude: The e5-pawn is attacked twice, so White trades it.\n- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but the b-file is already open.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces."
+        }
+      ]
+    },
+    {
+      "name": "Quickstarter Guide – Open Sicilians",
+      "chapters": [
+        {
+          "name": "6.f4 Levenfish Attack",
+          "cards": [
+            {
+              "id": "dr-f4-nc6",
+              "front": {
+                "text": "What is your move after 6.f4, and why not 6...Bg7 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4",
+                      "Nc6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "11": [
+                        [
+                          "success",
+                          "b8",
+                          "c6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n\nIf 6...Bg7, problems arise after [6...Bg7 7.Bb5+ Bd7 8.e5], which is exactly White's intended plan.\n\n6.f4 Known as the Levenfish Attack against the Dragon. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive. But if the attack does not materialize, the move f4 can easily turn into a long-term weakness, exposing the White king in the process."
+            },
+            {
+              "id": "dr-f4-nxc6",
+              "front": {
+                "text": "What are the next 3 plies following 7.Nxc6 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4",
+                      "Nc6",
+                      "Nxc6",
+                      "bxc6",
+                      "e5",
+                      "Nd7"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13,
+                    "solutionFrom": 13,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question. The e5 push often creates as many problems as it solves: it loosens White's kingside structure, gives Black new targets to attack, and may even help Black by opening lines for counterplay.\n- 8...Nd7 This whole operation has backfired a bit. Instead of improving White's position, it has only weakened the e-pawn, giving Black a clear target to play against."
+            },
+            {
+              "id": "dr-f4-nd7-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 8...Nd7, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4",
+                      "Nc6",
+                      "Nxc6",
+                      "bxc6",
+                      "e5",
+                      "Nd7"
+                    ],
+                    "orientation": "b",
+                    "openAt": 16,
+                    "solutionArrows": {
+                      "16": [
+                        [
+                          "success",
+                          "e5",
+                          "d6"
+                        ],
+                        [
+                          "success",
+                          "c1",
+                          "e3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [9.exd6] claude: The e5-pawn is attacked twice, so White trades it.\n- 9.Be3 Black can respond actively with [9.Be3 Bg7 10.exd6 O-O], a cool move: Black prepares ...Re8, operating along the e-file with a strong initiative."
+            },
+            {
+              "id": "dr-f4-exd6",
+              "front": {
+                "text": "What are the next 9 plies following 9.exd6 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4",
+                      "Nc6",
+                      "Nxc6",
+                      "bxc6",
+                      "e5",
+                      "Nd7",
+                      "exd6",
+                      "exd6",
+                      "Be3",
+                      "Be7",
+                      "Qd2",
+                      "d5",
+                      "O-O-O",
+                      "O-O",
+                      "f5",
+                      "Ne5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4. Black is unable to develop the bishop to g7 due to the pawn on d6.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but this plan comes with a serious drawback: the b-file is already open. This gives Black a very natural source of counterplay, as we can immediately begin an attack with ...Rb8, bringing a rook to the open file and targeting the b2-pawn and the queenside structure.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push, and suddenly it is dictating the position. Today's weakness can become tomorrow's strength.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces."
+            },
+            {
+              "id": "dr-f4-be3",
+              "front": {
+                "text": "What are the next 3 plies following 9.Be3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4",
+                      "Nc6",
+                      "Nxc6",
+                      "bxc6",
+                      "e5",
+                      "Nd7",
+                      "Be3",
+                      "Bg7",
+                      "exd6",
+                      "O-O"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 9...Bg7 Black can respond actively.\n- 10.exd6 claude: White takes on d6.\n- 10...O-O A cool move: Black prepares ...Re8, operating along the e-file with a strong initiative."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

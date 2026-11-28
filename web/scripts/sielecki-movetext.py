@@ -1,4 +1,4 @@
-"""Quickstart alt lines for the two Sielecki decks.
+"""Quickstart alt lines for the fc-line decks (Sielecki 1.e4, Sielecki Black, Dragon).
 
 Each Quickstart line card's back ends with the same chapter's other Quickstart
 lines, as a "# Alt lines" paragraph and a numbered list in deck order: each
@@ -14,7 +14,7 @@ import json
 import re
 import sys
 
-SPECS = ["specs/sielecki-manual.json", "specs/sielecki-black-manual.json"]
+SPECS = ["specs/sielecki-manual.json", "specs/sielecki-black-manual.json", "specs/dragon-manual.json"]
 START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 HEADING = "# Alt lines"
 NAMED = re.compile(r"Play the (.+?) line(?: with (.+?))? from (?:White's )?(?:the )?first move")

@@ -10,7 +10,10 @@ Default deck: `My First Chess Opening Repetoire - Christof Sielecki` (the user's
 hand-made deck; spelling as in the app). Spec: `specs/sielecki-manual.json`,
 one spec chapter per deck directly inside the deck. Course: Sielecki's 1.e4,
 https://www.chessable.com/learn/188863. Another deck → its own spec in
-`specs/`, named after it.
+`specs/`, named after it. Other decks so far: Sielecki's Black course
+(learn/214001) → `specs/sielecki-black-manual.json`; Sethuraman & Surya's
+Dragon Sicilian (learn/388282) → `specs/dragon-manual.json`. Black decks:
+orientation "b", Quickstart boards `openAt`/`solutionFrom` 1.
 
 No draft round: build, import, commit, then tell the user to check the cards
 in the app. They review there and ask for edits.

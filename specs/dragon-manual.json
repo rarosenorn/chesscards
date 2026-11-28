@@ -57,9 +57,63 @@
           "name": "6.f4 Levenfish Attack",
           "cards": [
             {
+              "id": "dr-f4-plan",
+              "front": {
+                "text": "What is White's plan with 6.f4 (the Levenfish Attack)?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11
+                  }
+                ]
+              },
+              "back": "White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive."
+            },
+            {
+              "id": "dr-f4-risk",
+              "front": {
+                "text": "What is the long-term risk of 6.f4 (the Levenfish Attack) for White?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11
+                  }
+                ]
+              },
+              "back": "If the attack does not materialize, the move f4 can easily turn into a long-term weakness, exposing the White king in the process."
+            },
+            {
               "id": "dr-f4-nc6",
               "front": {
-                "text": "What is your move after 6.f4 (the Levenfish Attack), and why not 6...Bg7 ?",
+                "text": "What is your move after 6.f4 (the Levenfish Attack), and why?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -93,12 +147,53 @@
                   }
                 ]
               },
-              "back": "6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n\nIf 6...Bg7, problems arise after [6...Bg7 7.Bb5+ Bd7 8.e5], which is exactly White's intended plan.\n\n6.f4 Known as the Levenfish Attack against the Dragon. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive. But if the attack does not materialize, the move f4 can easily turn into a long-term weakness, exposing the White king in the process."
+              "back": "6...Nc6! It is crucial to keep an eye on the e5-square with this knight development."
+            },
+            {
+              "id": "dr-f4-not-bg7",
+              "front": {
+                "text": "Why not 6...Bg7 after 6.f4 (the Levenfish Attack)?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionArrows": {
+                      "11": [
+                        [
+                          "success",
+                          "b8",
+                          "c6"
+                        ],
+                        [
+                          "danger",
+                          "f8",
+                          "g7"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "Problems arise after [6...Bg7 7.Bb5+ Bd7 8.e5], which is exactly White's intended plan."
             },
             {
               "id": "dr-f4-nxc6",
               "front": {
-                "text": "What are the next 3 plies following 7.Nxc6 ?",
+                "text": "What are the next 3 plies following 7.Nxc6, and why?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -127,7 +222,70 @@
                   }
                 ]
               },
-              "back": "- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question. The e5 push often creates as many problems as it solves: it loosens White's kingside structure, gives Black new targets to attack, and may even help Black by opening lines for counterplay.\n- 8...Nd7 This whole operation has backfired a bit. Instead of improving White's position, it has only weakened the e-pawn, giving Black a clear target to play against."
+              "back": "- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust.\n- 8...Nd7 claude: The knight steps away from the pawn and attacks e5 a second time."
+            },
+            {
+              "id": "dr-f4-e5-problems",
+              "front": {
+                "text": "What 3 problems does 8.e5 often create for White?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4",
+                      "Nc6",
+                      "Nxc6",
+                      "bxc6",
+                      "e5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 15
+                  }
+                ]
+              },
+              "back": "- It loosens White's kingside structure.\n- It gives Black new targets to attack.\n- It may even help Black by opening lines for counterplay."
+            },
+            {
+              "id": "dr-f4-nd7-eval",
+              "front": {
+                "text": "How has White's e5 operation turned out after 8...Nd7 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4",
+                      "Nc6",
+                      "Nxc6",
+                      "bxc6",
+                      "e5",
+                      "Nd7"
+                    ],
+                    "orientation": "b",
+                    "openAt": 16
+                  }
+                ]
+              },
+              "back": "It has backfired a bit. Instead of improving White's position, it has only weakened the e-pawn, giving Black a clear target to play against."
             },
             {
               "id": "dr-f4-nd7-replies",
@@ -173,12 +331,12 @@
                   }
                 ]
               },
-              "back": "- [9.exd6] claude: The e5-pawn is attacked twice, so White trades it.\n- 9.Be3 Black can respond actively with [9.Be3 Bg7 10.exd6 O-O], a cool move: Black prepares ...Re8, operating along the e-file with a strong initiative."
+              "back": "- [9.exd6] White's attack is empty, and we are simply taking over with our active pieces.\n- [9.Be3] Black can respond actively, operating along the e-file with a strong initiative."
             },
             {
               "id": "dr-f4-exd6",
               "front": {
-                "text": "What are the next 9 plies following 9.exd6 ?",
+                "text": "What are the next 9 plies following 9.exd6, and why?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -217,12 +375,58 @@
                   }
                 ]
               },
-              "back": "- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4. Black is unable to develop the bishop to g7 due to the pawn on d6.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but this plan comes with a serious drawback: the b-file is already open. This gives Black a very natural source of counterplay, as we can immediately begin an attack with ...Rb8, bringing a rook to the open file and targeting the b2-pawn and the queenside structure.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push, and suddenly it is dictating the position. Today's weakness can become tomorrow's strength.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces."
+              "back": "- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4.\n- 10...Be7! Black is unable to develop the bishop to g7 due to the pawn on d6. Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push, and suddenly it is dictating the position. Today's weakness can become tomorrow's strength.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces."
+            },
+            {
+              "id": "dr-f4-qd2-drawback",
+              "front": {
+                "text": "What is the drawback of castling long for White after 11.Qd2 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "f4",
+                      "Nc6",
+                      "Nxc6",
+                      "bxc6",
+                      "e5",
+                      "Nd7",
+                      "exd6",
+                      "exd6",
+                      "Be3",
+                      "Be7",
+                      "Qd2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 21,
+                    "solutionArrows": {
+                      "21": [
+                        [
+                          "success",
+                          "a8",
+                          "b8"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "The b-file is already open. This gives Black a very natural source of counterplay, as we can immediately begin an attack with ...Rb8, bringing a rook to the open file and targeting the b2-pawn and the queenside structure."
             },
             {
               "id": "dr-f4-be3",
               "front": {
-                "text": "What are the next 3 plies following 9.Be3 ?",
+                "text": "What are the next 3 plies following 9.Be3, and why?",
                 "boards": [
                   {
                     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",

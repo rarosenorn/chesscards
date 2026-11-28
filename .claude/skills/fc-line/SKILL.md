@@ -50,6 +50,12 @@ the course says is left out because it looked minor.
 Follow the tree: at each branch a card asking which moves we look at, then a
 card per line until the next branch. Always context, and ask why.
 
+**Cards are atomic, and everything on a back is asked for on its front**
+(since 2026-11-28, Sielecki decks left as they are). A second question is a
+second card. Whatever else the course says at a position (an opponent move's
+plan or risk, a drawback, an evaluation, why not X) becomes its own card
+there, never an extra paragraph on another card's back.
+
 At a branch, the opponent's options go most common first: the main line's
 cards before the side lines', and the same order for the arrows' bullets on
 the branch card's back. The course's own order gives way to this.
@@ -59,23 +65,33 @@ the branch card's back. The course's own order gives way to this.
   wording, with the number of moves the answer holds — never an open "What
   are Black's options after …". Board opens at the branch; one green
   `solutionArrows` arrow per candidate; back = a bullet per candidate with the
-  author's verdict.
+  author's verdict on how it turns out, not why it is played.
 - **Move card** — "What is your move after 3...Bc5?! and why?". Board opens at
   the position (the board itself tints the squares of the opponent's last
   move — no arrow for it), the answer as a green `solutionArrows` arrow; back = the move and the author's
-  reason. Add a second ask where the course has one ("Which bishop move is less
-  precise?").
-- **Line card** — "What are the next 5 plies following 4...Bxf2+?!". One card
+  reason. A second ask the course has ("Which bishop move is less precise?",
+  "why not 6...Bg7?") is a card of its own.
+- **Line card** — "What are the next 5 plies following 4...Bxf2+?!, and why?". One card
   for the whole stretch from the question to the next branch (or the line's
   end), never chunked: the number is however many plies that stretch holds.
   The board carries the whole line including the answer; `openAt` and
   `solutionFrom` at the question; back
   = one "- " bullet per ply: "- 5.Kxf2 We have to take the bishop, no choice."
+  Only the ply's reason, a sentence or so; the course's longer evaluation of a
+  ply ("the e5 push often creates as many problems as it solves: ...") is its
+  own card at the position after it.
 - **Refutation card** — one per bad opponent move the course refutes
   (4...Qh4?, 4...Nf6?), as a move or line card from the position after it.
 - **Why-not card** — for "Black can't play X because Y" and "why not our
   natural move": the position, both candidate arrows on reveal, the reason.
 - **Plan card** — "After 9...h6, what is your plan?", back = the author's plan.
+- **Opponent-idea card** — the course on an opponent move's idea, each point
+  its own card at the position after it: "What is White's plan with 6.f4 (the
+  Levenfish Attack)?", "What is the long-term risk of 6.f4 for White?", "What
+  is the drawback of castling long for White after 11.Qd2 ?", "How has
+  White's e5 operation turned out after 8...Nd7 ?". No answer moves; an
+  arrow on reveal where the answer names one (...Rb8). It comes right after
+  the card that plays that move, or first in the subdeck its move starts.
 
 **The opponent's move is already played on the board** (openAt is the ply
 after it) — never a board that stops before the move with an arrow pointing
@@ -86,7 +102,7 @@ Orientation: the deck's side (white for Sielecki 1.e4). Prompts are plain and
 short; no bold. A card standing right after the move that starts a named
 variation (the course's name, else the standard one when unambiguous) names
 it after that move: "What is your move after 6.f4 (the Levenfish Attack),
-and why not 6...Bg7 ?"; Quickstart "Play the 6.f4 (Levenfish Attack) line from
+and why?"; Quickstart "Play the 6.f4 (Levenfish Attack) line from
 White's first move." — no opening name in a one-opening deck (the Dragon
 course), only in repertoire decks of several. Never where the name is the answer
 ("which opening do you reach?") or the card's own answer move starts it.

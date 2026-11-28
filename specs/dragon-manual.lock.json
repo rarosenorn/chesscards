@@ -2,10 +2,16 @@
   "deck": "Charizard I choose you!",
   "cards": {
     "dr-ov-f4": "f5cdddfc-7b75-47d7-b1e2-46c3daf83d9e",
+    "dr-f4-plan": "1882c9ef-9dcf-40af-b37a-7f718cc9c1c7",
+    "dr-f4-risk": "77e24735-28a5-4098-8016-70d5ac773b4d",
     "dr-f4-nc6": "4d08feb6-9402-4a0b-b8b5-b81551439c02",
+    "dr-f4-not-bg7": "4495a884-8370-493a-9cdd-5d024ef34734",
     "dr-f4-nxc6": "84ba483a-7853-423e-927f-51ffc1d4e9a9",
+    "dr-f4-e5-problems": "f8789de3-c75b-4cfd-ada0-566959787961",
+    "dr-f4-nd7-eval": "60dadf9d-6816-4e87-85b5-6a26fb2e8978",
     "dr-f4-nd7-replies": "e621b1d6-16e7-4fc1-bf55-86ea32b1abf2",
     "dr-f4-exd6": "f88bfd4e-08c9-4058-a88e-164f09d06de6",
+    "dr-f4-qd2-drawback": "be37acd9-8711-446f-89ba-2f1205db2ba0",
     "dr-f4-be3": "6e82f091-f1a3-4f83-b754-2fd927399271"
   }
 }

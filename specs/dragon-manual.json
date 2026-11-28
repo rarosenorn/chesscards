@@ -5,6 +5,69 @@
       "name": "Quickstart",
       "cards": [
         {
+          "id": "dr-ov-g3",
+          "front": {
+            "text": "Play the 6.g3 (Fianchetto Variation) line from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "e4",
+                  "c5",
+                  "Nf3",
+                  "d6",
+                  "d4",
+                  "cxd4",
+                  "Nxd4",
+                  "Nf6",
+                  "Nc3",
+                  "g6",
+                  "g3",
+                  "Bg7",
+                  "Bg2",
+                  "O-O",
+                  "h3",
+                  "Nc6",
+                  "Be3",
+                  "Bd7",
+                  "O-O",
+                  "Qc8",
+                  "Kh2",
+                  "Nxd4",
+                  "Bxd4",
+                  "Qc4",
+                  "Bxf6",
+                  "Bxf6",
+                  "Nd5",
+                  "Bc6",
+                  "Nxf6+",
+                  "exf6",
+                  "Qxd6",
+                  "Bxe4",
+                  "b3",
+                  "Qxc2",
+                  "Rac1",
+                  "Qd3"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true,
+                "arrows": {
+                  "11": [
+                    [
+                      "warning",
+                      "f2",
+                      "f4"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.g3 By fianchettoing the bishop with g3 and Bg2, White ensures maximum king safety and strengthens control over the light squares.\n- 6...Bg7 The bishop arrives on its throne.\n- 7.Bg2 Similarly, White's bishop also settles on g2, but it is hemmed in by its own pawns, while our Dragon bishop breathes fire across the long diagonal.\n- 7...O-O claude: Our king goes to safety.\n- 8.h3 So that White can place their bishop on e3 without worrying about ...Ng4 jumps.\n- 8...Nc6 White must either retreat their d4-knight or support it with Be3.\n- 9.Be3 claude: White supports the d4-knight.\n- 9...Bd7 claude: The bishop gets ready to join the queen on the c8-h3 diagonal.\n- 10.O-O claude: White castles.\n- 10...Qc8! A mysterious queen sortie, threatening ...Bxh3 while planning ...Nxd4 and ...Qc4.\n- 11.Kh2 White supports the pawn on h3.\n- 11...Nxd4 claude: The plan from ...Qc8: trade on d4, then ...Qc4.\n- 12.Bxd4 claude: White recaptures with the bishop.\n- 12...Qc4 We are now threatening ...Ng4+.\n- 13.Bxf6 claude: White removes the knight before ...Ng4+.\n- 13...Bxf6 claude: We recapture with the bishop.\n- 14.Nd5 claude: The knight jumps to d5 and hits the f6-bishop.\n- 14...Bc6 The knight on d5 has to be eliminated.\n- 15.Nxf6+ claude: White takes the bishop with check.\n- 15...exf6 claude: The only recapture.\n- 16.Qxd6 claude: White wins the d6-pawn.\n- 16...Bxe4 claude: We take a pawn back, as our queen also covers e4.\n- 17.b3 claude: White hits our queen.\n- 17...Qxc2 claude: The queen grabs the c2-pawn.\n- 18.Rac1 claude: The rook attacks our queen.\n- 18...Qd3 = The game now fizzles out.\n\n# Alt lines\n\n1. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
+        },
+        {
           "id": "dr-ov-f4",
           "front": {
             "text": "Play the 6.f4 (Levenfish Attack) line from White's first move.",
@@ -42,17 +105,951 @@
                 "orientation": "b",
                 "openAt": 1,
                 "solutionFrom": 1,
-                "puzzle": true
+                "puzzle": true,
+                "arrows": {
+                  "11": [
+                    [
+                      "warning",
+                      "g2",
+                      "g3"
+                    ]
+                  ]
+                }
               }
             ]
           },
-          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.f4 Known as the Levenfish Attack. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive.\n- 6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n- 7.Nxc6 claude: White trades knights before pushing e5.\n- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question.\n- 8...Nd7 This whole operation has backfired a bit: it has only weakened the e-pawn, giving Black a clear target to play against.\n- 9.exd6 claude: The e5-pawn is attacked twice, so White trades it.\n- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but the b-file is already open.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces."
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.f4 Known as the Levenfish Attack. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive.\n- 6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n- 7.Nxc6 claude: White trades knights before pushing e5.\n- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question.\n- 8...Nd7 This whole operation has backfired a bit: it has only weakened the e-pawn, giving Black a clear target to play against.\n- 9.exd6 claude: The e5-pawn is attacked twice, so White trades it.\n- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but the b-file is already open.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces.\n\n# Alt lines\n\n1. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]"
         }
       ]
     },
     {
       "name": "Quickstarter Guide – Open Sicilians",
       "chapters": [
+        {
+          "name": "6.g3 Fianchetto Variation",
+          "cards": [
+            {
+              "id": "dr-g3-aim",
+              "front": {
+                "text": "What does White aim for with 6.g3 (the Fianchetto Variation)?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11
+                  }
+                ]
+              },
+              "back": "By fianchettoing the bishop with g3 and Bg2, White ensures maximum king safety and strengthens control over the light squares."
+            },
+            {
+              "id": "dr-g3-bishop-jobs",
+              "front": {
+                "text": "What 3 jobs does White's bishop do on g2 after 6.g3 (the Fianchetto Variation)?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11
+                  }
+                ]
+              },
+              "back": "- It guards the king.\n- It reinforces the e4-square.\n- It subtly restrains Black's thematic break ...d5."
+            },
+            {
+              "id": "dr-g3-line",
+              "front": {
+                "text": "What are the next 5 plies following 6.g3 (the Fianchetto Variation), and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 6...Bg7 The bishop arrives on its throne.\n- 7.Bg2 Similarly, White's bishop also settles on g2.\n- 7...O-O claude: Our king goes to safety.\n- 8.h3 So that White can place their bishop on e3 without worrying about ...Ng4 jumps.\n- 8...Nc6 White must either retreat their d4-knight or support it with Be3."
+            },
+            {
+              "id": "dr-g3-bishops",
+              "front": {
+                "text": "What is the key difference between White's g2-bishop and your g7-bishop after 7.Bg2 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13
+                  }
+                ]
+              },
+              "back": "White's bishop is hemmed in by its own pawns, while our Dragon bishop breathes fire across the long diagonal with full freedom."
+            },
+            {
+              "id": "dr-g3-nc6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 8...Nc6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 16,
+                    "solutionArrows": {
+                      "16": [
+                        [
+                          "success",
+                          "c1",
+                          "e3"
+                        ],
+                        [
+                          "success",
+                          "d4",
+                          "e2"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [9.Be3] The game fizzles out (=).\n- [9.Nde2] We are comfortably set up, and the ...b5 push becomes inevitable."
+            },
+            {
+              "id": "dr-g3-be3",
+              "front": {
+                "text": "What are the next 7 plies following 9.Be3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 9...Bd7 claude: The bishop gets ready to join the queen on the c8-h3 diagonal.\n- 10.O-O claude: White castles.\n- 10...Qc8! A mysterious queen sortie, threatening ...Bxh3 while simultaneously planning ...Nxd4 and ...Qc4 to activate the queen.\n- 11.Kh2 White supports the pawn on h3.\n- 11...Nxd4 claude: The plan from ...Qc8: trade on d4, then ...Qc4.\n- 12.Bxd4 claude: White recaptures with the bishop.\n- 12...Qc4 We are now threatening ...Ng4+."
+            },
+            {
+              "id": "dr-g3-not-rc8",
+              "front": {
+                "text": "Why not 10...Rc8 after 10.O-O ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionArrows": {
+                      "19": [
+                        [
+                          "success",
+                          "d8",
+                          "c8"
+                        ],
+                        [
+                          "danger",
+                          "a8",
+                          "c8"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "It can be met by [10...Rc8 11.Nde2], after which the plan of ...Rb8 and ...b5 loses much of its punch, especially since the rook has already been developed to c8."
+            },
+            {
+              "id": "dr-g3-ne5-10",
+              "front": {
+                "text": "Which fighting option after 10.O-O keeps more pieces on the board, and how does it turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionArrows": {
+                      "19": [
+                        [
+                          "success",
+                          "c6",
+                          "e5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "[10...Ne5 11.a4 Nc4 12.Bc1 Qa5]: the computer may give White a slight edge, but in practical play the position is rich, dynamic, and full of strategic possibilities for both sides."
+            },
+            {
+              "id": "dr-g3-ne5-10-eval",
+              "front": {
+                "text": "After 10...Ne5 11.a4 Nc4 12.Bc1 Qa5 the computer may give White a slight edge. Why does that matter little?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Ne5",
+                      "a4",
+                      "Nc4",
+                      "Bc1",
+                      "Qa5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 24
+                  }
+                ]
+              },
+              "back": "This is exactly the kind of position where evaluation matters less than understanding: piece activity, maneuvering, and long-term plans play a much bigger role than small numerical advantages."
+            },
+            {
+              "id": "dr-g3-ne5-11",
+              "front": {
+                "text": "How can you keep more pieces on the board after 11.Kh2, and what kind of position follows?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 21,
+                    "solutionArrows": {
+                      "21": [
+                        [
+                          "success",
+                          "c6",
+                          "e5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "[11...Ne5 12.a4 Nc4 13.Bc1], which leads to a complex and nuanced position."
+            },
+            {
+              "id": "dr-g3-qc4-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 12...Qc4, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 24,
+                    "solutionArrows": {
+                      "24": [
+                        [
+                          "success",
+                          "d4",
+                          "f6"
+                        ],
+                        [
+                          "success",
+                          "h2",
+                          "g1"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [13.Bxf6] The game fizzles out (=).\n- [13.Kg1] Another way to sidestep ...Ng4+, but it looks rather awkward to play Kh2 and then move back again."
+            },
+            {
+              "id": "dr-g3-bxf6",
+              "front": {
+                "text": "What are the next 3 plies following 13.Bxf6, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4",
+                      "Bxf6",
+                      "Bxf6",
+                      "Nd5",
+                      "Bc6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 25,
+                    "solutionFrom": 25,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 13...Bxf6 claude: We recapture with the bishop.\n- 14.Nd5 claude: The knight jumps to d5 and hits the f6-bishop.\n- 14...Bc6 The knight on d5 has to be eliminated."
+            },
+            {
+              "id": "dr-g3-bc6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 14...Bc6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4",
+                      "Bxf6",
+                      "Bxf6",
+                      "Nd5",
+                      "Bc6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 28,
+                    "solutionArrows": {
+                      "28": [
+                        [
+                          "success",
+                          "d5",
+                          "f6"
+                        ],
+                        [
+                          "success",
+                          "b2",
+                          "b3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [15.Nxf6+] The game fizzles out (=).\n- [15.b3] The e-file opens, and we can increase the pressure against the e4-pawn."
+            },
+            {
+              "id": "dr-g3-nxf6",
+              "front": {
+                "text": "What are the next 7 plies following 15.Nxf6+, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4",
+                      "Bxf6",
+                      "Bxf6",
+                      "Nd5",
+                      "Bc6",
+                      "Nxf6+",
+                      "exf6",
+                      "Qxd6",
+                      "Bxe4",
+                      "b3",
+                      "Qxc2",
+                      "Rac1",
+                      "Qd3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 29,
+                    "solutionFrom": 29,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 15...exf6 claude: The only recapture.\n- 16.Qxd6 claude: White wins the d6-pawn.\n- 16...Bxe4 claude: We take a pawn back, as our queen also covers e4.\n- 17.b3 claude: White hits our queen.\n- 17...Qxc2 claude: The queen grabs the c2-pawn.\n- 18.Rac1 claude: The rook attacks our queen.\n- 18...Qd3 = The game now fizzles out."
+            },
+            {
+              "id": "dr-g3-qxd3",
+              "front": {
+                "text": "What are the next 3 plies following 19.Qxd3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4",
+                      "Bxf6",
+                      "Bxf6",
+                      "Nd5",
+                      "Bc6",
+                      "Nxf6+",
+                      "exf6",
+                      "Qxd6",
+                      "Bxe4",
+                      "b3",
+                      "Qxc2",
+                      "Rac1",
+                      "Qd3",
+                      "Qxd3",
+                      "Bxd3",
+                      "Rfd1",
+                      "Ba6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 37,
+                    "solutionFrom": 37,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 19...Bxd3 claude: We recapture with the bishop.\n- 20.Rfd1 claude: The rook hits our bishop.\n- 20...Ba6 Black can go back to a6, supporting the pawn on b7."
+            },
+            {
+              "id": "dr-g3-rd7",
+              "front": {
+                "text": "What are the next 9 plies following 21.Rd7, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4",
+                      "Bxf6",
+                      "Bxf6",
+                      "Nd5",
+                      "Bc6",
+                      "Nxf6+",
+                      "exf6",
+                      "Qxd6",
+                      "Bxe4",
+                      "b3",
+                      "Qxc2",
+                      "Rac1",
+                      "Qd3",
+                      "Qxd3",
+                      "Bxd3",
+                      "Rfd1",
+                      "Ba6",
+                      "Rd7",
+                      "Rfd8",
+                      "Rcd1",
+                      "Rxd7",
+                      "Rxd7",
+                      "Rc8",
+                      "Bxb7",
+                      "Bxb7",
+                      "Rxb7",
+                      "Rc2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 41,
+                    "solutionFrom": 41,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 21...Rfd8 claude: We challenge the rook on the d-file.\n- 22.Rcd1 claude: White doubles rooks.\n- 22...Rxd7 claude: We trade a pair of rooks.\n- 23.Rxd7 claude: White's rook is back on the 7th rank.\n- 23...Rc8 Black is in time to generate activity.\n- 24.Bxb7 claude: White wins the b7-pawn.\n- 24...Bxb7 claude: We trade bishops.\n- 25.Rxb7 claude: White recaptures.\n- 25...Rc2 Attacking the f2- and a2-pawns."
+            },
+            {
+              "id": "dr-g3-b3",
+              "front": {
+                "text": "What are the next 3 plies following 15.b3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4",
+                      "Bxf6",
+                      "Bxf6",
+                      "Nd5",
+                      "Bc6",
+                      "b3",
+                      "Qc5",
+                      "Nxf6+",
+                      "exf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 29,
+                    "solutionFrom": 29,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 15...Qc5 claude: The queen steps away from the b3-pawn and keeps an eye on d6.\n- 16.Nxf6+ claude: White takes the bishop.\n- 16...exf6 The d6-pawn is protected, and the e-file opens."
+            },
+            {
+              "id": "dr-g3-b3-plan",
+              "front": {
+                "text": "After 15.b3 Qc5 16.Nxf6+ exf6, what is your plan?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4",
+                      "Bxf6",
+                      "Bxf6",
+                      "Nd5",
+                      "Bc6",
+                      "b3",
+                      "Qc5",
+                      "Nxf6+",
+                      "exf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 32,
+                    "solutionArrows": {
+                      "32": [
+                        [
+                          "success",
+                          "f8",
+                          "e8"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "...Rfe8, increasing the pressure against the e4-pawn."
+            },
+            {
+              "id": "dr-g3-kg1",
+              "front": {
+                "text": "What is your move after 13.Kg1, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Be3",
+                      "Bd7",
+                      "O-O",
+                      "Qc8",
+                      "Kh2",
+                      "Nxd4",
+                      "Bxd4",
+                      "Qc4",
+                      "Kg1",
+                      "b5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 25,
+                    "solutionFrom": 25,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "25": [
+                        [
+                          "success",
+                          "b7",
+                          "b5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "13...b5 claude: We expand on the queenside; ...b4 will chase the c3-knight away."
+            },
+            {
+              "id": "dr-g3-nde2",
+              "front": {
+                "text": "What are the next 3 plies following 9.Nde2, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "g3",
+                      "Bg7",
+                      "Bg2",
+                      "O-O",
+                      "h3",
+                      "Nc6",
+                      "Nde2",
+                      "Rb8",
+                      "a4",
+                      "a6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 9...Rb8 Preparing ...b5.\n- 10.a4 claude: White stops ...b5.\n- 10...a6 We are comfortably set up, and the ...b5 push becomes inevitable."
+            }
+          ]
+        },
         {
           "name": "6.f4 Levenfish Attack",
           "cards": [

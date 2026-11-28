@@ -5,6 +5,64 @@
       "name": "Quickstart",
       "cards": [
         {
+          "id": "dr-ov-be2-1",
+          "front": {
+            "text": "Play the 6.Be2 (Classical Variation) line from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "e4",
+                  "c5",
+                  "Nf3",
+                  "d6",
+                  "d4",
+                  "cxd4",
+                  "Nxd4",
+                  "Nf6",
+                  "Nc3",
+                  "g6",
+                  "Be2",
+                  "Bg7",
+                  "Be3",
+                  "Nc6",
+                  "Qd2",
+                  "Ng4",
+                  "Bxg4",
+                  "Bxg4",
+                  "f3",
+                  "Be6",
+                  "O-O-O",
+                  "Qa5",
+                  "Kb1",
+                  "Rc8",
+                  "a3",
+                  "Ne5"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true,
+                "arrows": {
+                  "11": [
+                    [
+                      "warning",
+                      "g2",
+                      "g3"
+                    ],
+                    [
+                      "warning",
+                      "f2",
+                      "f4"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.Be2 White chooses the Classical Setup: less committal than the Yugoslav Attack, developing naturally without an immediate pawn storm.\n- 6...Bg7 claude: Our bishop goes to the long diagonal.\n- 7.Be3 White retains the flexibility of playing Qd2 and opting for long castling.\n- 7...Nc6 We prefer to develop the knight immediately rather than delaying it by a move.\n- 8.Qd2 White's obvious intention is to castle long.\n- 8...Ng4! Black exploits the drawback of White's pawn not being on f3.\n- 9.Bxg4 claude: White takes the knight.\n- 9...Bxg4 Black obtains the bishop pair.\n- 10.f3 The move you are most likely to encounter the vast majority of the time.\n- 10...Be6 The bishop becomes far more active on e6 than on d7.\n- 11.O-O-O claude: White castles long.\n- 11...Qa5! The advantage of delaying castling: Black counters immediately with ...Qa5, ...Rc8, and similar ideas.\n- 12.Kb1 claude: White tucks the king away.\n- 12...Rc8 The open c-file is a key attacking resource for the rooks in the Sicilian.\n- 13.a3 claude: White covers the b4-square.\n- 13...Ne5 ⩱ Black is on top: with White lacking the light-squared bishop, the knight is ready to jump in.\n\n# Alt lines\n\n1. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]\n2. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
+        },
+        {
           "id": "dr-ov-g3",
           "front": {
             "text": "Play the 6.g3 (Fianchetto Variation) line from White's first move.",
@@ -57,6 +115,11 @@
                   "11": [
                     [
                       "warning",
+                      "f1",
+                      "e2"
+                    ],
+                    [
+                      "warning",
                       "f2",
                       "f4"
                     ]
@@ -65,7 +128,7 @@
               }
             ]
           },
-          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.g3 By fianchettoing the bishop with g3 and Bg2, White ensures maximum king safety and strengthens control over the light squares.\n- 6...Bg7 The bishop arrives on its throne.\n- 7.Bg2 Similarly, White's bishop also settles on g2, but it is hemmed in by its own pawns, while our Dragon bishop breathes fire across the long diagonal.\n- 7...O-O claude: Our king goes to safety.\n- 8.h3 So that White can place their bishop on e3 without worrying about ...Ng4 jumps.\n- 8...Nc6 White must either retreat their d4-knight or support it with Be3.\n- 9.Be3 claude: White supports the d4-knight.\n- 9...Bd7 claude: The bishop gets ready to join the queen on the c8-h3 diagonal.\n- 10.O-O claude: White castles.\n- 10...Qc8! A mysterious queen sortie, threatening ...Bxh3 while planning ...Nxd4 and ...Qc4.\n- 11.Kh2 White supports the pawn on h3.\n- 11...Nxd4 claude: The plan from ...Qc8: trade on d4, then ...Qc4.\n- 12.Bxd4 claude: White recaptures with the bishop.\n- 12...Qc4 We are now threatening ...Ng4+.\n- 13.Bxf6 claude: White removes the knight before ...Ng4+.\n- 13...Bxf6 claude: We recapture with the bishop.\n- 14.Nd5 claude: The knight jumps to d5 and hits the f6-bishop.\n- 14...Bc6 The knight on d5 has to be eliminated.\n- 15.Nxf6+ claude: White takes the bishop with check.\n- 15...exf6 claude: The only recapture.\n- 16.Qxd6 claude: White wins the d6-pawn.\n- 16...Bxe4 claude: We take a pawn back, as our queen also covers e4.\n- 17.b3 claude: White hits our queen.\n- 17...Qxc2 claude: The queen grabs the c2-pawn.\n- 18.Rac1 claude: The rook attacks our queen.\n- 18...Qd3 = The game now fizzles out.\n\n# Alt lines\n\n1. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.g3 By fianchettoing the bishop with g3 and Bg2, White ensures maximum king safety and strengthens control over the light squares.\n- 6...Bg7 The bishop arrives on its throne.\n- 7.Bg2 Similarly, White's bishop also settles on g2, but it is hemmed in by its own pawns, while our Dragon bishop breathes fire across the long diagonal.\n- 7...O-O claude: Our king goes to safety.\n- 8.h3 So that White can place their bishop on e3 without worrying about ...Ng4 jumps.\n- 8...Nc6 White must either retreat their d4-knight or support it with Be3.\n- 9.Be3 claude: White supports the d4-knight.\n- 9...Bd7 claude: The bishop gets ready to join the queen on the c8-h3 diagonal.\n- 10.O-O claude: White castles.\n- 10...Qc8! A mysterious queen sortie, threatening ...Bxh3 while planning ...Nxd4 and ...Qc4.\n- 11.Kh2 White supports the pawn on h3.\n- 11...Nxd4 claude: The plan from ...Qc8: trade on d4, then ...Qc4.\n- 12.Bxd4 claude: White recaptures with the bishop.\n- 12...Qc4 We are now threatening ...Ng4+.\n- 13.Bxf6 claude: White removes the knight before ...Ng4+.\n- 13...Bxf6 claude: We recapture with the bishop.\n- 14.Nd5 claude: The knight jumps to d5 and hits the f6-bishop.\n- 14...Bc6 The knight on d5 has to be eliminated.\n- 15.Nxf6+ claude: White takes the bishop with check.\n- 15...exf6 claude: The only recapture.\n- 16.Qxd6 claude: White wins the d6-pawn.\n- 16...Bxe4 claude: We take a pawn back, as our queen also covers e4.\n- 17.b3 claude: White hits our queen.\n- 17...Qxc2 claude: The queen grabs the c2-pawn.\n- 18.Rac1 claude: The rook attacks our queen.\n- 18...Qd3 = The game now fizzles out.\n\n# Alt lines\n\n1. 6.Be2 (Classical Variation): [6.Be2 Bg7 7.Be3 Nc6 8.Qd2 Ng4 9.Bxg4 Bxg4 10.f3 Be6 11.O-O-O Qa5 12.Kb1 Rc8 13.a3 Ne5]\n2. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
         },
         {
           "id": "dr-ov-f4",
@@ -110,6 +173,11 @@
                   "11": [
                     [
                       "warning",
+                      "f1",
+                      "e2"
+                    ],
+                    [
+                      "warning",
                       "g2",
                       "g3"
                     ]
@@ -118,13 +186,468 @@
               }
             ]
           },
-          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.f4 Known as the Levenfish Attack. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive.\n- 6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n- 7.Nxc6 claude: White trades knights before pushing e5.\n- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question.\n- 8...Nd7 This whole operation has backfired a bit: it has only weakened the e-pawn, giving Black a clear target to play against.\n- 9.exd6 claude: The e5-pawn is attacked twice, so White trades it.\n- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but the b-file is already open.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces.\n\n# Alt lines\n\n1. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]"
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.f4 Known as the Levenfish Attack. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive.\n- 6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n- 7.Nxc6 claude: White trades knights before pushing e5.\n- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question.\n- 8...Nd7 This whole operation has backfired a bit: it has only weakened the e-pawn, giving Black a clear target to play against.\n- 9.exd6 claude: The e5-pawn is attacked twice, so White trades it.\n- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but the b-file is already open.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces.\n\n# Alt lines\n\n1. 6.Be2 (Classical Variation): [6.Be2 Bg7 7.Be3 Nc6 8.Qd2 Ng4 9.Bxg4 Bxg4 10.f3 Be6 11.O-O-O Qa5 12.Kb1 Rc8 13.a3 Ne5]\n2. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]"
         }
       ]
     },
     {
       "name": "Quickstarter Guide – Open Sicilians",
       "chapters": [
+        {
+          "name": "6.Be2 Classical Variation",
+          "cards": [
+            {
+              "id": "dr-be2-vs-yugoslav",
+              "front": {
+                "text": "How does 6.Be2 (the Classical Variation) differ from the Yugoslav Attack?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11
+                  }
+                ]
+              },
+              "back": "Unlike the Yugoslav Attack, with Be3, f3, Qd2, and long castling, the Classical Variation is less committal, allowing White to develop naturally without immediately launching a pawn storm. It favors positional subtleties over all-out tactical fireworks."
+            },
+            {
+              "id": "dr-be2-drawback",
+              "front": {
+                "text": "What is the drawback of 6.Be2 (the Classical Variation) for White?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11
+                  }
+                ]
+              },
+              "back": "The approach is less ambitious than the Yugoslav Attack and therefore does not pose the same immediate threat to Black."
+            },
+            {
+              "id": "dr-be2-line",
+              "front": {
+                "text": "What are the next 3 plies following 6.Be2 (the Classical Variation), and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 6...Bg7 claude: Our bishop goes to the long diagonal.\n- 7.Be3 White retains the flexibility of playing Qd2 and opting for long castling.\n- 7...Nc6 We prefer to develop the knight immediately rather than delaying it by a move."
+            },
+            {
+              "id": "dr-be2-delay-castling",
+              "front": {
+                "text": "Why delay castling after 7.Be3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13,
+                    "solutionArrows": {
+                      "13": [
+                        [
+                          "success",
+                          "b8",
+                          "c6"
+                        ],
+                        [
+                          "warning",
+                          "e8",
+                          "g8"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "There is nothing wrong with [7...O-O 8.Qd2 Nc6 9.O-O-O Ng4]. However, if Black delays castling in the early stages, we can introduce ideas such as ...Qa5 and ...Rc8, preventing White from consolidating comfortably."
+            },
+            {
+              "id": "dr-be2-qd2-intent",
+              "front": {
+                "text": "What is White's intention with 8.Qd2 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6",
+                      "Qd2"
+                    ],
+                    "orientation": "b",
+                    "openAt": 15
+                  }
+                ]
+              },
+              "back": "White's obvious intention is to castle long."
+            },
+            {
+              "id": "dr-be2-ng4",
+              "front": {
+                "text": "What is your move after 8.Qd2, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6",
+                      "Qd2",
+                      "Ng4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 15,
+                    "solutionFrom": 15,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "15": [
+                        [
+                          "success",
+                          "f6",
+                          "g4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "8...Ng4! Black exploits the drawback of White's pawn not being on f3, which is always something to watch out for, and seizes the moment effectively."
+            },
+            {
+              "id": "dr-be2-bxg4",
+              "front": {
+                "text": "What are the next 3 plies following 9.Bxg4, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6",
+                      "Qd2",
+                      "Ng4",
+                      "Bxg4",
+                      "Bxg4",
+                      "f3",
+                      "Be6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 9...Bxg4 Black obtains the bishop pair.\n- 10.f3 The move you are most likely to encounter the vast majority of the time. claude: It kicks our bishop.\n- 10...Be6 Placing the bishop on e6 is a common and logical idea for Black in the Dragon, as the piece becomes far more active there than on d7."
+            },
+            {
+              "id": "dr-be2-bd7",
+              "front": {
+                "text": "Which other bishop move is also possible after 10.f3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6",
+                      "Qd2",
+                      "Ng4",
+                      "Bxg4",
+                      "Bxg4",
+                      "f3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionArrows": {
+                      "19": [
+                        [
+                          "success",
+                          "g4",
+                          "d7"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "10...Bd7 is also possible: [10...Bd7 11.O-O-O Qa5] and so on."
+            },
+            {
+              "id": "dr-be2-e6-structure",
+              "front": {
+                "text": "Why aren't you worried about Nxe6 fxe6 after 10...Be6 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6",
+                      "Qd2",
+                      "Ng4",
+                      "Bxg4",
+                      "Bxg4",
+                      "f3",
+                      "Be6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 20
+                  }
+                ]
+              },
+              "back": "After [11.Nxe6 fxe6], this structure actually restricts White's pieces, and White simply does not have enough power to exploit the so-called weakness on e6. Doubled pawns can be quite useful, as they open up files and diagonals, giving new life to the position."
+            },
+            {
+              "id": "dr-be2-e6-knight",
+              "front": {
+                "text": "What does White give up with Nxe6 after 10...Be6 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6",
+                      "Qd2",
+                      "Ng4",
+                      "Bxg4",
+                      "Bxg4",
+                      "f3",
+                      "Be6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 20
+                  }
+                ]
+              },
+              "back": "An important knight that keeps the g7-bishop under control. After the exchange, the bishop on g7 suddenly becomes a monster on the long diagonal."
+            },
+            {
+              "id": "dr-be2-qa5",
+              "front": {
+                "text": "What is your move after 11.O-O-O, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6",
+                      "Qd2",
+                      "Ng4",
+                      "Bxg4",
+                      "Bxg4",
+                      "f3",
+                      "Be6",
+                      "O-O-O",
+                      "Qa5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 21,
+                    "solutionFrom": 21,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "21": [
+                        [
+                          "success",
+                          "d8",
+                          "a5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "11...Qa5! The advantage of delaying castling is that it allows Black to counter immediately with ...Qa5, ...Rc8, and similar ideas."
+            },
+            {
+              "id": "dr-be2-kb1",
+              "front": {
+                "text": "What are the next 3 plies following 12.Kb1, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be2",
+                      "Bg7",
+                      "Be3",
+                      "Nc6",
+                      "Qd2",
+                      "Ng4",
+                      "Bxg4",
+                      "Bxg4",
+                      "f3",
+                      "Be6",
+                      "O-O-O",
+                      "Qa5",
+                      "Kb1",
+                      "Rc8",
+                      "a3",
+                      "Ne5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 23,
+                    "solutionFrom": 23,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 12...Rc8 The open c-file is a key attacking resource for the rooks in the Sicilian. Without it, generating pressure is much harder.\n- 13.a3 claude: White covers the b4-square.\n- 13...Ne5 ⩱ Black is on top: with White lacking the light-squared bishop, the knight is ready to jump in and create havoc in White's camp."
+            }
+          ]
+        },
         {
           "name": "6.g3 Fianchetto Variation",
           "cards": [

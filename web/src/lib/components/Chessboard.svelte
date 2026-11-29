@@ -186,6 +186,21 @@
 			: null
 	);
 	let recordingOn = $derived(recordPly != null && !recording.blocked);
+	// a recording board's pieces move, the board itself does not: presses
+	// never reach the drag that moves the board between cells
+	$effect(() => {
+		if (!recording || !chessboardElement) return;
+		const stopBoardDrag = e => {
+			e.stopPropagation();
+			e.preventDefault();
+		}
+		chessboardElement.addEventListener("mousedown", stopBoardDrag);
+		chessboardElement.addEventListener("touchstart", stopBoardDrag);
+		return () => {
+			chessboardElement.removeEventListener("mousedown", stopBoardDrag);
+			chessboardElement.removeEventListener("touchstart", stopBoardDrag);
+		}
+	});
 
 	// where the board stands, for whoever wants to show it: a ply of its own
 	// line, or a ply of the aside it is following
@@ -1305,15 +1320,23 @@
 	.board.black-border.flush-bottom > :global(div) {
 		border-bottom-width: 4px;
 	}
-	/* recording moves for the "Insert moves" panel: framed in the orange of
-	   the alternative-move arrows, above the bar that overlaps its edge */
+	/* recording moves for the "Insert moves" panel: the border turns the
+	   orange of the alternative-move arrows and doubles outward to 4px,
+	   so the squares stay put. Above the bar, whose overlap the 4px bottom
+	   border covers; the clip keeps the outer ring off the bar. */
 	.board.move-recording {
 		position: relative;
 		z-index: 1;
 	}
 	.board.move-recording > :global(div) {
-		outline: 3px solid orange;
-		outline-offset: 1px;
+		border-color: orange;
+		background-color: orange;
+		box-shadow: 0 0 0 2px orange;
+		clip-path: inset(-2px -2px 0 -2px);
+	}
+	.board.move-recording:not(.black-border) > :global(div) {
+		box-shadow: 0 0 0 4px orange;
+		clip-path: inset(-4px -4px 0 -4px);
 	}
 	/* Containment breaks a sizing feedback loop: the rendered svg and the
 	   --board-px-wide bar/move line all have fixed pixel widths, which would

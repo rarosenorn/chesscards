@@ -94,6 +94,18 @@ describe("recording moves on the board", () => {
 		view.close();
 	})
 
+	it("lifts the piece, not the board, when a piece is pressed and dragged", async () => {
+		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
+		const rect = view.cells()[0].querySelector('.board rect[data-square="g1"]');
+		rect.dispatchEvent(new MouseEvent("mousedown", { button: 0, bubbles: true, cancelable: true, clientX: 10, clientY: 10 }));
+		window.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, cancelable: true, clientX: 40, clientY: 40 }));
+		await settle();
+		expect(document.getElementById("dnd-action-dragged-el")).toBeNull();
+		window.dispatchEvent(new MouseEvent("mouseup", { button: 0, bubbles: true, clientX: 40, clientY: 40 }));
+		await settle();
+		view.close();
+	})
+
 	it("puts a move played on a board stepped back in place of the moves after it", async () => {
 		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
 		await view.type("2.Nf3 Nc6 3.Bb5 a6");

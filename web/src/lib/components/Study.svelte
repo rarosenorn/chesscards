@@ -28,7 +28,8 @@
 	// defaults, and a refit under way, which takes over when it lands
 	// (lib/server/fsrs-optimizer.js); the recall it schedules for, the user's
 	// choice in Settings (lib/retention.js)
-	let { fsrsParameters = null, refitted = null, desiredRetention = DEFAULT_RETENTION } = $props();
+	// `full`: the Study 1 trial, the page itself the card (see .study-full)
+	let { fsrsParameters = null, refitted = null, desiredRetention = DEFAULT_RETENTION, full = false } = $props();
 	const rolloverHour = getContext("rolloverHour") ?? (() => DEFAULT_ROLLOVER_HOUR);
 
 	// a marketplace deck's cards can only be viewed, not edited: said of the
@@ -487,6 +488,14 @@
 	let boardAt = $state({});
 	let cardElement = $state();
 	$effect(() => { void currentCard; void isCardTurned; markMoveRefs(cardElement, boardAt) });
+
+	// Study 1 puts the back beside the boards while the room either side of
+	// them can hold a column of text, and under them once it cannot. A card
+	// with no board on its front has nothing to stand beside.
+	let fullStageWidth = $state(0);
+	let fullBoardsWidth = $state(0);
+	let fullStacked = $derived(frontBoardCount === 0 || (fullStageWidth - fullBoardsWidth) / 2 < 260);
+	let fullCardUp = $derived(full && !!currentCard && !isArticle && !(editingCard && CardBlockEdit));
 	const handleTextClick = e => {
 		const token = e.target.closest?.("[data-move-ref]");
 		if (!token) return;
@@ -669,7 +678,7 @@
 	// chosen from the switcher in zen. Known by its address: the layout puts
 	// the new deck in context only after this page has mounted.
 	onMount(() => {
-		resetZen(`/my-flashcards/${page.params.id}/study`);
+		resetZen(page.url.pathname);
 		return () => { zen.studying = false; zen.peeking = false };
 	});
 	// On the "finished for now" screen the next card is often minutes away (the
@@ -788,6 +797,31 @@
 </script>
 <svelte:window onkeydown={handleKeyDown} onmousemove={handleMouseMove} />
 
+{#snippet textBlock(block)}
+	<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -- the moves inside are pointer targets; the board's own move line is the keyboard's way through a line -->
+	<div class="text-block" onclick={handleTextClick} {@attach alignByWrap}>
+		{@html ttGenerateHTML(block.content)}
+	</div>
+{/snippet}
+
+{#snippet studyBoard(chessboard, n, revealed, marksBack, onBack)}
+	<Chessboard
+		board={chessboard}
+		{revealed}
+		{onBack}
+		analysis
+		backDots={false}
+		authorView={marksBack}
+		minWidth="280px"
+		number={showBoardNumbers ? n : null}
+		autoFocus={n - 1 === focusBoardNumber}
+		aside={asides[n]}
+		onPosition={at => boardAt[n] = at}
+		lines={() => moveRefLines(cardElement, n)}
+		onSolved={clean => boardSolved(n, clean)}
+	/>
+{/snippet}
+
 {#snippet side(side, boardNumberOffset, revealed, marksBack = false, onBack = false)}
 <div
 	class="card-side"
@@ -795,10 +829,7 @@
 >
 	{#each side as block, blockIndex}
 		{#if block.type === "text"}
-			<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -- the moves inside are pointer targets; the board's own move line is the keyboard's way through a line -->
-			<div class="text-block" onclick={handleTextClick} {@attach alignByWrap}>
-				{@html ttGenerateHTML(block.content)}
-			</div>
+			{@render textBlock(block)}
 		{:else if block.type === "chessboards"}
 			<div
 				class={{
@@ -818,26 +849,167 @@
 					     nothing to name (and it would spell out the answer);
 					     back-side boards hide nothing, so they never mark, as
 					     in browse -->
-					<Chessboard
-						board={chessboard}
-						{revealed}
-						{onBack}
-						analysis
-						backDots={false}
-						authorView={marksBack}
-						minWidth="280px"
-						number={showBoardNumbers ? n : null}
-						autoFocus={n - 1 === focusBoardNumber}
-						aside={asides[n]}
-						onPosition={at => boardAt[n] = at}
-						lines={() => moveRefLines(cardElement, n)}
-						onSolved={clean => boardSolved(n, clean)}
-					/>
+					{@render studyBoard(chessboard, n, revealed, marksBack, onBack)}
 					</div>
 				{/each}
 			</div>
 		{/if}
 	{/each}
+</div>
+{/snippet}
+
+{#snippet actions()}
+	<div class="card-actions">
+	<!-- Anki's counts, in Anki's colours: what is still waiting in this
+	     deck, kept out of the centred button row's way -->
+	<!-- Written without whitespace between the spans: a newline here is a
+	     space in the rendered line, and the gap is the plus's own margin.
+	     The hair spaces inside each count are what widen its underline —
+	     chrome draws the rule across the text, so padding cannot. -->
+	{#if isTactic}
+		<!-- the puzzle's ladder, in the corner the counts leave free: a step
+		     for each wait, filled as far as the card has climbed -->
+		<span class="ladder" role="img" aria-label="Climbed {tacticRung} of {ladder.length} steps">
+			{#each ladder as _, step}
+				<span class="step" class:climbed={step < tacticRung} style:height="{5 + step * 3}px"></span>
+			{/each}
+		</span>
+	{/if}
+	{#if cram}
+		<!-- the card on screen as "card y of x": one more than the cards
+		     done with, so the first is 1 and the last is x -->
+		<p class="deck-counts cram">Cram session: <span class="review">{cram.total - cardsLeft(cram) + 1}</span>/{cram.total}</p>
+	{:else}
+	<p class="deck-counts"><span class="count new" class:current={currentQueue === "new"}><span class="hair">{"\u200a"}</span>{counts.new}<span class="hair">{"\u200a"}</span></span><span class="plus">+</span><span class="count learn" class:current={currentQueue === "learn"}><span class="hair">{"\u200a"}</span>{counts.learn}<span class="hair">{"\u200a"}</span></span><span class="plus">+</span><span class="count review" class:current={currentQueue === "review"}><span class="hair">{"\u200a"}</span>{counts.review}<span class="hair">{"\u200a"}</span></span></p>
+	{/if}
+	<div class="flashcard-btn-row">
+		{#if !isCardTurned}
+			<!-- carried in the same shape as a grade button, label and all,
+			     so the row is the height it will be after the reveal: the
+			     card must not resize under the pointer when the answer
+			     comes in. The label is a spacer, hence aria-hidden. -->
+			<div class="eval-btn">
+				<p aria-hidden="true">&nbsp;</p>
+				<button
+					class="std-btn"
+					onclick={showAnswer}
+					title="Shortcut key: Space"
+				>
+					Show
+				</button>
+			</div>
+		{:else}
+				{#snippet evalBtn(text, rating, title)}
+					<div class="eval-btn">
+						<p>{getTimeUntilDuePreviewText(rating)}</p>
+						<button
+							onclick={() => evaluateCard(rating)}
+							class="std-btn"
+							title={"Shortcut key: " + title}
+						>
+							{text}
+						</button>
+					</div>
+				{/snippet}
+				{#if played}
+					<div class="eval-btn">
+						<p>{playedLabel}</p>
+						<button
+							onclick={gradePlayed}
+							class="std-btn"
+							title="Shortcut key: Space"
+						>
+							Next
+						</button>
+					</div>
+				{:else if cram && !cramCounts}
+					<!-- practice: the card is not scheduled from it, so there is only right
+					     and not yet -->
+					<div class="eval-btn">
+						<p>1m</p>
+						<button
+							onclick={() => cramPractice(false)}
+							class="std-btn"
+							title="Shortcut key: 1"
+						>
+							Again
+						</button>
+					</div>
+					<div class="eval-btn">
+						<p aria-hidden="true">&nbsp;</p>
+						<button
+							onclick={() => cramPractice(true)}
+							class="std-btn"
+							title="Shortcut key: Space or 2"
+						>
+							Ok
+						</button>
+					</div>
+				{:else if isTactic}
+					<div class="eval-btn">
+						<p>1d</p>
+						<button
+							onclick={() => evaluateTactic(false)}
+							class="std-btn"
+							title="Shortcut key: 1"
+						>
+							Incorrect
+						</button>
+					</div>
+					<div class="eval-btn">
+						<p>{tacticCorrectLabel}</p>
+						<button
+							onclick={() => evaluateTactic(true)}
+							class="std-btn"
+							title="Shortcut key: Space or 2"
+						>
+							Correct
+						</button>
+					</div>
+				{:else}
+					{@render evalBtn("Again", Rating.Again, "1")}
+					{@render evalBtn("Hard", Rating.Hard, "2")}
+					{@render evalBtn("Good", Rating.Good, "Space or 3")}
+					{@render evalBtn("Easy", Rating.Easy, "4")}
+				{/if}
+		{/if}
+	</div>
+	{#if isCardTurned}
+		<div class="side-actions">
+			<button
+				class="std-btn"
+				onclick={() => isCardTurned = false}
+				title="Shortcut key: h"
+			>
+				Hide
+			</button>
+			{#if !readonly}
+				<button
+					class="std-btn"
+					onclick={startEditing}
+					title="Shortcut key: e"
+				>
+					Edit
+				</button>
+			{/if}
+		</div>
+	{/if}
+	</div>
+{/snippet}
+
+{#snippet pageBtns()}
+<div class="page-btns">
+	<!-- cramming: every card here, due or not; the same button ends it -->
+	{#if cram}
+		<button class="page-btn" onclick={endCram}>End cram</button>
+	{:else if studyCards.length}
+		<button class="page-btn" onclick={chooseCram}>Cram</button>
+	{/if}
+	<button
+		class="page-btn"
+		title="Shortcut key: z"
+		onclick={() => setZen(true)}
+	>Zen mode</button>
 </div>
 {/snippet}
 
@@ -862,6 +1034,47 @@
 	<div class="flashcard-edit">
 		<CardBlockEdit card={currentCard} article={editCardType === "article"} onSave={saveEdit} onCancel={() => editingCard = false} />
 	</div>
+{:else if currentCard && full}
+	<!-- Study 1: no card, the page is the card. The question on one line at
+	     the top, the front's boards as large as the window leaves, the back
+	     to their right (below them on a narrow window), and the grade row at
+	     the window's bottom. -->
+	<div
+		class="study-full"
+		class:zen={zenActive()}
+		class:stacked={fullStacked}
+		bind:this={cardElement}
+	>
+		<div class="full-question card-side">
+			{#each currentCard.front as block}
+				{#if block.type === "text"}{@render textBlock(block)}{/if}
+			{/each}
+		</div>
+		<div class="full-stage" bind:clientWidth={fullStageWidth}>
+			{#if frontBoardCount}
+				<div class="full-boards" bind:clientWidth={fullBoardsWidth}>
+					{#each currentCard.front as block, blockIndex}
+						{#if block.type === "chessboards"}
+							<div class="full-board-row" style:--n={block.content.length}>
+								{#each block.content as chessboard, boardIndex}
+									<div class="full-board">
+										{@render studyBoard(chessboard, boardsBefore(currentCard.front, blockIndex) + boardIndex + 1, isCardTurned, isCardTurned, false)}
+									</div>
+								{/each}
+							</div>
+						{/if}
+					{/each}
+				</div>
+			{/if}
+			<div class="full-back">
+				{#if isCardTurned}
+					{@render side(currentCard.back, frontBoardCount, true, false, true)}
+				{/if}
+			</div>
+		</div>
+		{@render actions()}
+		{#if !zen.on}{@render pageBtns()}{/if}
+	</div>
 {:else if currentCard}
 	<div
 		class="flashcard card-surface"
@@ -877,142 +1090,7 @@
 			{/if}
 			{@render side(currentCard.back, frontBoardCount, true, false, true)}
 		{/if}
-		<div class="card-actions">
-		<!-- Anki's counts, in Anki's colours: what is still waiting in this
-		     deck, kept out of the centred button row's way -->
-		<!-- Written without whitespace between the spans: a newline here is a
-		     space in the rendered line, and the gap is the plus's own margin.
-		     The hair spaces inside each count are what widen its underline —
-		     chrome draws the rule across the text, so padding cannot. -->
-		{#if isTactic}
-			<!-- the puzzle's ladder, in the corner the counts leave free: a step
-			     for each wait, filled as far as the card has climbed -->
-			<span class="ladder" role="img" aria-label="Climbed {tacticRung} of {ladder.length} steps">
-				{#each ladder as _, step}
-					<span class="step" class:climbed={step < tacticRung} style:height="{5 + step * 3}px"></span>
-				{/each}
-			</span>
-		{/if}
-		{#if cram}
-			<!-- the card on screen as "card y of x": one more than the cards
-			     done with, so the first is 1 and the last is x -->
-			<p class="deck-counts cram">Cram session: <span class="review">{cram.total - cardsLeft(cram) + 1}</span>/{cram.total}</p>
-		{:else}
-		<p class="deck-counts"><span class="count new" class:current={currentQueue === "new"}><span class="hair">{"\u200a"}</span>{counts.new}<span class="hair">{"\u200a"}</span></span><span class="plus">+</span><span class="count learn" class:current={currentQueue === "learn"}><span class="hair">{"\u200a"}</span>{counts.learn}<span class="hair">{"\u200a"}</span></span><span class="plus">+</span><span class="count review" class:current={currentQueue === "review"}><span class="hair">{"\u200a"}</span>{counts.review}<span class="hair">{"\u200a"}</span></span></p>
-		{/if}
-		<div class="flashcard-btn-row">
-			{#if !isCardTurned}
-				<!-- carried in the same shape as a grade button, label and all,
-				     so the row is the height it will be after the reveal: the
-				     card must not resize under the pointer when the answer
-				     comes in. The label is a spacer, hence aria-hidden. -->
-				<div class="eval-btn">
-					<p aria-hidden="true">&nbsp;</p>
-					<button
-						class="std-btn"
-						onclick={showAnswer}
-						title="Shortcut key: Space"
-					>
-						Show
-					</button>
-				</div>
-			{:else}
-					{#snippet evalBtn(text, rating, title)}
-						<div class="eval-btn">
-							<p>{getTimeUntilDuePreviewText(rating)}</p>
-							<button
-								onclick={() => evaluateCard(rating)}
-								class="std-btn"
-								title={"Shortcut key: " + title}
-							>
-								{text}
-							</button>
-						</div>
-					{/snippet}
-					{#if played}
-						<div class="eval-btn">
-							<p>{playedLabel}</p>
-							<button
-								onclick={gradePlayed}
-								class="std-btn"
-								title="Shortcut key: Space"
-							>
-								Next
-							</button>
-						</div>
-					{:else if cram && !cramCounts}
-						<!-- practice: the card is not scheduled from it, so there is only right
-						     and not yet -->
-						<div class="eval-btn">
-							<p>1m</p>
-							<button
-								onclick={() => cramPractice(false)}
-								class="std-btn"
-								title="Shortcut key: 1"
-							>
-								Again
-							</button>
-						</div>
-						<div class="eval-btn">
-							<p aria-hidden="true">&nbsp;</p>
-							<button
-								onclick={() => cramPractice(true)}
-								class="std-btn"
-								title="Shortcut key: Space or 2"
-							>
-								Ok
-							</button>
-						</div>
-					{:else if isTactic}
-						<div class="eval-btn">
-							<p>1d</p>
-							<button
-								onclick={() => evaluateTactic(false)}
-								class="std-btn"
-								title="Shortcut key: 1"
-							>
-								Incorrect
-							</button>
-						</div>
-						<div class="eval-btn">
-							<p>{tacticCorrectLabel}</p>
-							<button
-								onclick={() => evaluateTactic(true)}
-								class="std-btn"
-								title="Shortcut key: Space or 2"
-							>
-								Correct
-							</button>
-						</div>
-					{:else}
-						{@render evalBtn("Again", Rating.Again, "1")}
-						{@render evalBtn("Hard", Rating.Hard, "2")}
-						{@render evalBtn("Good", Rating.Good, "Space or 3")}
-						{@render evalBtn("Easy", Rating.Easy, "4")}
-					{/if}
-			{/if}
-		</div>
-		{#if isCardTurned}
-			<div class="side-actions">
-				<button
-					class="std-btn"
-					onclick={() => isCardTurned = false}
-					title="Shortcut key: h"
-				>
-					Hide
-				</button>
-				{#if !readonly}
-					<button
-						class="std-btn"
-						onclick={startEditing}
-						title="Shortcut key: e"
-					>
-						Edit
-					</button>
-				{/if}
-			</div>
-		{/if}
-		</div>
+		{@render actions()}
 	</div>
 {:else}
 	<div class="deck-done" class:zen={zenActive()}>
@@ -1042,20 +1120,8 @@
 <!-- The way in, for a pointer: zen's own key is z, but a mode with no button
      is a mode nobody finds. It shows only while the chrome does, and once zen
      is on the top-edge peek and Escape are the ways back. -->
-{#if !zen.on}
-	<div class="page-btns">
-		<!-- cramming: every card here, due or not; the same button ends it -->
-		{#if cram}
-			<button class="page-btn" onclick={endCram}>End cram</button>
-		{:else if studyCards.length}
-			<button class="page-btn" onclick={chooseCram}>Cram</button>
-		{/if}
-		<button
-			class="page-btn"
-			title="Shortcut key: z"
-			onclick={() => setZen(true)}
-		>Zen mode</button>
-	</div>
+{#if !zen.on && !fullCardUp}
+	{@render pageBtns()}
 {/if}
 
 <!-- What a cram session is started with, in the modal that asks. Enter
@@ -1423,5 +1489,106 @@
 	}
 	.again-btn {
 		margin-top: 8px;
+	}
+
+	/* Study 1: the window below the bars is the card. The board takes what
+	   the height leaves after the question line, the move line under it and
+	   the grade row, or the width, whichever is less; zen hands it the bars'
+	   room too, and keeps it through a peek, which the page scrolls for. */
+	.study-full {
+		--full-chrome: var(--study-chrome, 110px);
+		--full-question: 50px;
+		--full-under-board: 56px;
+		--full-actions: 74px;
+		--full-height: calc(
+			100dvh - var(--full-chrome) - var(--full-question) - var(--full-under-board) - var(--full-actions)
+		);
+		container-type: inline-size;
+		position: relative;
+		box-sizing: border-box;
+		min-height: calc(100dvh - var(--full-chrome));
+		display: flex;
+		flex-direction: column;
+		padding: 0 16px;
+		background-color: white;
+	}
+	.study-full.zen {
+		--full-chrome: 0px;
+	}
+	.full-question {
+		box-sizing: border-box;
+		min-height: var(--full-question);
+		padding: 14px 0 12px;
+	}
+	/* the boards in the middle column, the back in the room to their right;
+	   the left column is that room's twin, so the boards stay centred */
+	.full-stage {
+		flex: 1 0 auto;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: start;
+	}
+	.full-boards {
+		grid-column: 2;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.full-board-row {
+		display: flex;
+		justify-content: center;
+		gap: var(--board-col-gap);
+	}
+	.full-board {
+		position: relative;
+		width: min((100cqw - (var(--n) - 1) * var(--board-col-gap)) / var(--n), var(--full-height));
+	}
+	.full-back {
+		grid-column: 3;
+		min-width: 0;
+		padding-left: 32px;
+		/* a board on the back fills the column, not the card's solo share */
+		--solo-board-size: 100%;
+	}
+	.full-back :global(.card-side) {
+		align-items: flex-start;
+	}
+	.full-back :global(.text-block > p) {
+		width: auto;
+		margin-inline: 0;
+	}
+	.study-full.stacked .full-stage {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+	}
+	.study-full.stacked .full-boards,
+	.study-full.stacked .full-back {
+		grid-column: 1;
+	}
+	.study-full.stacked .full-back {
+		width: 100%;
+		padding: 18px 0 0;
+	}
+	.study-full.stacked .full-back :global(.card-side) {
+		align-items: center;
+	}
+	.study-full.stacked .full-back :global(.text-block:not(.wraps) > p) {
+		width: fit-content;
+		margin-inline: auto;
+	}
+	/* the grade row at the window's bottom, as wide as the boards (or room
+	   enough for the buttons and the counts beside them) */
+	.study-full > .card-actions {
+		align-self: center;
+		box-sizing: border-box;
+		width: min(100%, max(var(--full-height), 760px));
+		padding-bottom: 12px;
+	}
+	/* Cram and Zen mode up in the question line's corner: at the bottom they
+	   would sit on the counts */
+	.study-full > .page-btns {
+		position: absolute;
+		top: 12px;
+		right: 16px;
 	}
 </style>

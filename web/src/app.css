@@ -395,8 +395,8 @@ body.piece-grabbing * {
    (tiptap-move-ref.js): a click on it plays that board to the move. Blue and
    bold, as Chessable writes the lines a click plays, with a faint blue under
    the pointer. An aside is not listed in the move line under the board, so
-   this is where the board's place in one shows: the move it stands on takes
-   the blue pill the move line gives its current move. The pill reaches 3px
+   this is where the board's place in one shows: the move it stands on sits
+   on a blue pill, its text still blue. The pill reaches 3px
    past the word either side as a shadow, not padding or a negative margin:
    it takes no room, so the prose keeps its rhythm, and Firefox, which left a
    negative margin out of a line's fit-content width, measures it right. */
@@ -412,11 +412,10 @@ body.piece-grabbing * {
 	background-color: var(--pill);
 }
 :is(.flashcard, .study-full) .move-ref:hover {
-	--pill: color-mix(in srgb, var(--accent) 14%, transparent);
+	--pill: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 :is(.flashcard, .study-full) .move-ref.current {
-	--pill: var(--accent);
-	color: white;
+	--pill: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 /* a move whose board's line changed under it, so it no longer plays: the
    text it was, with nothing to click */

@@ -293,15 +293,11 @@
 		cursor: pointer;
 	}
 	.tiptap :global(.move-ref:hover) {
-		--pill: color-mix(in srgb, var(--accent) 14%, transparent);
+		--pill: color-mix(in srgb, var(--accent) 12%, transparent);
 	}
 	/* the move a board stands on, as the card marks it */
-	.tiptap :global(.move-ref-current) {
-		border-radius: 3px;
-		padding: 1px 0;
-		background-color: var(--accent);
-		box-shadow: -3px 0 var(--accent), 3px 0 var(--accent);
-		color: white;
+	.tiptap :global(.move-ref:has(.move-ref-current)) {
+		--pill: color-mix(in srgb, var(--accent) 26%, transparent);
 	}
 	/* a line that does not play: one typed that plays on no board, or one
 	   whose board's line changed under it — underlined as a misspelling is */

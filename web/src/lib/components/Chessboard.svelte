@@ -1320,10 +1320,10 @@
 	.board.black-border.flush-bottom > :global(div) {
 		border-bottom-width: 4px;
 	}
-	/* recording moves for the "Insert moves" panel: the border turns the
-	   orange of the alternative-move arrows and doubles outward to 4px,
-	   so the squares stay put. Above the bar, whose overlap the 4px bottom
-	   border covers; the clip keeps the outer ring off the bar. */
+	/* recording moves for the "Insert moves" panel: the black border turns
+	   the orange of the alternative-move arrows at three times its 2px, the
+	   extra 4px a ring outside it, so the squares stay put. Above the bar:
+	   at the bottom the 4px border and 2px of ring stand over its top. */
 	.board.move-recording {
 		position: relative;
 		z-index: 1;
@@ -1331,12 +1331,12 @@
 	.board.move-recording > :global(div) {
 		border-color: orange;
 		background-color: orange;
-		box-shadow: 0 0 0 2px orange;
-		clip-path: inset(-2px -2px 0 -2px);
+		box-shadow: 0 0 0 4px orange;
+		clip-path: inset(-4px -4px -2px -4px);
 	}
 	.board.move-recording:not(.black-border) > :global(div) {
-		box-shadow: 0 0 0 4px orange;
-		clip-path: inset(-4px -4px 0 -4px);
+		box-shadow: 0 0 0 6px orange;
+		clip-path: inset(-6px -6px 0 -6px);
 	}
 	/* Containment breaks a sizing feedback loop: the rendered svg and the
 	   --board-px-wide bar/move line all have fixed pixel widths, which would

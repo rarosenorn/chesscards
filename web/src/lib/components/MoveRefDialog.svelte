@@ -10,19 +10,23 @@
 	// moves follow from, type them or play them on that board, which records
 	// while the panel is open (move-recording.svelte.js).
 	// `boards` is the card's boards in reading order, [{ id, number, fen, moves }];
-	// `initialBoard` the one the panel opens on, the nearest above the caret.
-	let { boards, initialBoard = null, onInsert, onClose } = $props();
+	// `initialBoard` the one the panel opens on, the nearest above the caret;
+	// `editing` the line written at the caret, { board, from, moves }, which
+	// the panel opens on to rewrite.
+	let { boards, initialBoard = null, editing = null, onInsert, onClose } = $props();
 
 	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
-	let boardNumber = $state(boards.some(b => b.number === initialBoard) ? initialBoard : boards[0]?.number ?? 1);
+	let boardNumber = $state(boards.some(b => b.number === (editing?.board ?? initialBoard)) ? editing?.board ?? initialBoard : boards[0]?.number ?? 1);
 	let chosen = $derived(boards.find(b => b.number === boardNumber) ?? boards[0]);
 	let replay = $derived(chosen ? replayMoves(chosen) : { fens: [], moveInfos: [] });
 	// null follows the end of the line — where the board itself leaves off,
 	// and what an aside is usually written against; a shorter line under a
 	// board switch clamps rather than pointing past its own end
-	let from = $state(null);
+	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
+	let from = $state(editing ? editing.from : null);
 	let fromPly = $derived(Math.min(from ?? replay.moveInfos.length, replay.moveInfos.length));
-	let text = $state("");
+	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
+	let text = $state(editing?.moves ?? "");
 	let parsed = $derived(parseAside(replay.fens[fromPly] ?? "", text));
 	let ready = $derived(parsed.moves.length > 0 && !parsed.error);
 	// the moves as they will read in the text, numbered from where they branch

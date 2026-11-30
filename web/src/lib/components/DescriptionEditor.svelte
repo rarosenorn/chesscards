@@ -4,6 +4,7 @@
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
 	import { boardAbove } from "$lib/tiptap-move-ref-typing.js"
+	import { lineAt } from "$lib/tiptap-move-ref-editing.js"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { sideToDoc, docToSideBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage } from "$lib/card-utils.js"
 
@@ -63,11 +64,16 @@
 		movesBoards = descriptionBoards();
 		const ed = editor?.getEditor();
 		movesInitial = ed ? boardAbove(ed.state.doc, ed.state.selection.from) : null;
+		movesEditing = ed ? lineAt(ed.state) : null;
 		movesOpen = movesBoards.length > 0;
 	}
+	// a line at the caret is rewritten in place
+	let movesEditing = $state(null);
 	const insertMoves = content => {
 		movesOpen = false;
-		editor?.getEditor()?.chain().focus().insertContent(content).run();
+		const chain = editor?.getEditor()?.chain().focus();
+		if (movesEditing) chain?.insertContentAt(movesEditing.range, content).run();
+		else chain?.insertContent(content).run();
 	}
 
 	const addChessboard = () => {
@@ -100,6 +106,7 @@
 			<MoveRefDialog
 				boards={movesBoards}
 				initialBoard={movesInitial}
+				editing={movesEditing}
 				onInsert={insertMoves}
 				onClose={() => movesOpen = false}
 			/>

@@ -17,6 +17,8 @@
 	import { BlockNode, BlockNavigation, BoardPaste, insertChessboardBlock, insertBoardAtCaret, appendBlockWithBoards, configureBlockUiCleanup } from "$lib/tiptap-chessboard-block/index.js"
 	import { MoveRef } from "$lib/tiptap-move-ref.js"
 	import { MoveRefTyping } from "$lib/tiptap-move-ref-typing.js"
+	import { MoveRefEditing, moveRefAtKey } from "$lib/tiptap-move-ref-editing.js"
+	import { editorAsides } from "$lib/editor-asides.svelte.js"
 	import { Heading } from "$lib/tiptap-heading.js"
 
 	// One side of the add-cards editor: a tiptap document where a whole
@@ -137,6 +139,7 @@
 				Dropcursor, BlockNavigation, Gapcursor, chessboardShortcut,
 				MoveRef,
 				MoveRefTyping.configure({ boardsFor: () => boardsFor?.() }),
+				MoveRefEditing.configure({ boardsFor: () => boardsFor?.(), onMoveClick: playMove }),
 				// an article's headings: the card editors load them on the front
 				// of every card, so its type can turn to Article mid-edit
 				...(headings ? [Heading] : []),
@@ -177,7 +180,27 @@
 	})
 	onDestroy(() => {
 		editor?.destroy()
+		editorAsides.request = null;
 	})
+
+	// A move clicked in the text plays its line to it on the board it names,
+	// and the move each board stands on is marked in the text, as on the card.
+	let clicks = 0;
+	const playMove = ref => {
+		const board = boardsFor?.()?.boards.find(b => b.number === ref.board);
+		if (board) editorAsides.request = { ...ref, id: board.id, nonce: ++clicks };
+	}
+	$effect(() => {
+		const at = Object.entries(editorAsides.at);
+		if (!editor) return;
+		const boards = boardsFor?.()?.boards ?? [];
+		const byNumber = {};
+		for (const [id, stands] of at) {
+			const board = boards.find(b => b.id === id);
+			if (board) byNumber[board.number] = stands;
+		}
+		editor.view.dispatch(editor.state.tr.setMeta(moveRefAtKey, byNumber));
+	});
 </script>
 
 <div class="tiptap" class:duplicate>
@@ -259,15 +282,33 @@
 	/* a move wired to a board wears the same quiet grey it wears on the card
 	   (app.css), so what will be clickable is visible as it is written */
 	.tiptap :global(.move-ref) {
-		--pill: rgba(0, 0, 0, 0.1);
+		--pill: transparent;
+		color: var(--accent);
+		font-weight: bold;
 		border-radius: 3px;
-		padding: 1px 2px;
-		box-shadow: -2px 0 var(--pill), 2px 0 var(--pill);
+		padding: 1px 0;
+		box-shadow: -3px 0 var(--pill), 3px 0 var(--pill);
 		white-space: nowrap;
 		background-color: var(--pill);
+		cursor: pointer;
 	}
 	.tiptap :global(.move-ref:hover) {
-		--pill: rgba(0, 0, 0, 0.18);
+		--pill: color-mix(in srgb, var(--accent) 14%, transparent);
+	}
+	/* the move a board stands on, as the card marks it */
+	.tiptap :global(.move-ref-current) {
+		border-radius: 3px;
+		padding: 1px 0;
+		background-color: var(--accent);
+		box-shadow: -3px 0 var(--accent), 3px 0 var(--accent);
+		color: white;
+	}
+	/* a line that does not play: one typed that plays on no board, or one
+	   whose board's line changed under it — underlined as a misspelling is */
+	.tiptap :global(:is(.move-line-invalid, .move-ref-broken)) {
+		text-decoration: underline wavy #c0392b;
+		text-decoration-skip-ink: none;
+		text-underline-offset: 3px;
 	}
 
 	/* the landing pad: nothing at all until a board drag opens it, and never

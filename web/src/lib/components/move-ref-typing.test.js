@@ -2,12 +2,14 @@ import { describe, it, expect, beforeAll, vi } from "vitest"
 import { mount, unmount, tick } from "svelte"
 import { undo } from "@tiptap/pm/history"
 import { Slice, Fragment } from "@tiptap/pm/model"
+import { TextSelection } from "@tiptap/pm/state"
 
 vi.mock("$app/forms", () => ({ enhance: () => ({ destroy() {} }) }));
 vi.mock("$app/navigation", () => ({ beforeNavigate: () => {} }));
 vi.mock("$app/environment", () => ({ browser: true }));
 
 const { default: CardBlockEdit } = await import("./CardBlockEdit.svelte");
+const { editorAsides } = await import("$lib/editor-asides.svelte.js");
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const text = words => ({ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } });
@@ -153,6 +155,168 @@ describe("the Insert moves panel", () => {
 		view.target.querySelector('[title="Insert moves from a board"]').click();
 		await settle();
 		expect(view.target.querySelector(".move-dialog select").value).toBe("2");
+		view.close();
+	})
+})
+
+// the positions of each move in a side, by its text
+const tokens = editor => {
+	const out = {};
+	editor.state.doc.descendants((node, pos) => {
+		if (node.marks?.some(m => m.type.name === "moveRef")) out[node.text] = { from: pos, to: pos + node.nodeSize };
+	});
+	return out;
+};
+const key = (editor, key, mods = {}) => {
+	const view = editor.view;
+	const event = new KeyboardEvent("keydown", { key, ...mods });
+	if (!view.someProp("handleKeyDown", f => f(view, event))) {
+		// what the browser would do with an unhandled Backspace: one character
+		const { from } = view.state.selection;
+		if (key === "Backspace") view.dispatch(view.state.tr.delete(from - 1, from));
+	}
+};
+const select = (editor, anchor, head = anchor, pointer = false) => {
+	const view = editor.view;
+	const tr = view.state.tr.setSelection(TextSelection.create(view.state.doc, anchor, head));
+	if (pointer) tr.setMeta("pointer", true);
+	view.dispatch(tr);
+};
+
+describe("moves in the editor", () => {
+	const italianLine = async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		view.typeAtEnd(front, "(3...Nf6 4.Ng5)");
+		return { view, front, at: tokens(front) };
+	};
+
+	it("steps over a move whole: the caret never stands inside one", async () => {
+		const { view, front, at } = await italianLine();
+		const move = at["3…Nf6"];
+		select(front, move.from);
+		select(front, move.from + 1);
+		expect(front.state.selection.head).toBe(move.to);
+		select(front, move.to);
+		select(front, move.to - 1);
+		expect(front.state.selection.head).toBe(move.from);
+		select(front, move.from + 1, move.from + 1, true);
+		expect(front.state.selection.head).toBe(move.from);
+		// a selection takes a whole move or none of it
+		select(front, move.from - 1, move.from + 2);
+		expect([front.state.selection.from, front.state.selection.to]).toEqual([move.from - 1, move.to]);
+		view.close();
+	})
+
+	it("Backspace and Delete take a whole move, Ctrl the whole line, and nothing is typed inside one", async () => {
+		const { view, front, at } = await italianLine();
+		select(front, at["4.Ng5"].to);
+		key(front, "Backspace");
+		expect(view.lastText(front)).toBe("Also (3…Nf6 )");
+		expect(view.refs(front)).toEqual(["3…Nf6@1:5"]);
+		select(front, at["3…Nf6"].from);
+		key(front, "Delete");
+		expect(view.lastText(front)).toBe("Also ( )");
+		view.close();
+
+		const again = await italianLine();
+		select(again.front, again.at["4.Ng5"].to);
+		key(again.front, "Backspace", { ctrlKey: true });
+		expect(again.view.lastText(again.front)).toBe("Also ()");
+		expect(again.front.view.someProp("handleTextInput", f => f(again.front.view, 1, 1, "x"))).toBeFalsy();
+		again.view.close();
+	})
+
+	it("double-click selects the whole line, and Ctrl+arrows jump over it", async () => {
+		const { view, front, at } = await italianLine();
+		front.view.someProp("handleDoubleClick", f => f(front.view, at["4.Ng5"].from + 1, new MouseEvent("dblclick")));
+		expect([front.state.selection.from, front.state.selection.to]).toEqual([at["3…Nf6"].from, at["4.Ng5"].to]);
+		select(front, at["4.Ng5"].to);
+		key(front, "ArrowLeft", { ctrlKey: true });
+		expect(front.state.selection.head).toBe(at["3…Nf6"].from);
+		key(front, "ArrowRight", { ctrlKey: true });
+		expect(front.state.selection.head).toBe(at["4.Ng5"].to);
+		view.close();
+	})
+
+	it("takes out a move from inside a line, the rest still playing through it", async () => {
+		const { view, front, at } = await italianLine();
+		select(front, at["3…Nf6"].to);
+		key(front, "Backspace");
+		expect(view.refs(front)).toEqual(["4.Ng5@1:5"]);
+		const ng5 = [...view.target.querySelectorAll(".ProseMirror [data-move-ref]")].find(el => el.textContent === "4.Ng5");
+		expect(ng5.dataset.moves).toBe("Nf6 Ng5");
+		view.close();
+	})
+
+	it("plays the line to a clicked move on its board, and marks the move the board stands on", async () => {
+		const { view, front } = await italianLine();
+		const nf6 = [...view.target.querySelectorAll(".ProseMirror [data-move-ref]")].find(el => el.textContent === "3…Nf6");
+		front.view.someProp("handleClick", f => f(front.view, 1, { target: nf6 }));
+		await settle();
+		expect(editorAsides.request).toMatchObject({ board: 1, from: 5, moves: ["Nf6", "Ng5"], at: 1 });
+		expect(view.target.querySelector('.board-cell .board g[data-square="f6"]')).not.toBeNull();
+		expect(view.target.querySelector(".ProseMirror .move-ref-current")?.textContent).toBe("3…Nf6");
+		view.close();
+	})
+
+	it("underlines a typed line that plays nowhere from the move that fails, and turns it into moves once fixed", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		view.typeAtEnd(front, "(3...Nf6 4.Nh9)");
+		await settle();
+		expect(view.refs(front)).toEqual([]);
+		expect(view.target.querySelector(".ProseMirror .move-line-invalid")?.textContent).toBe("4.Nh9");
+		// "(see below)" and the like are never flagged
+		view.typeAtEnd(front, " (see below)");
+		await settle();
+		expect(view.target.querySelectorAll(".ProseMirror .move-line-invalid")).toHaveLength(1);
+		const written = view.lastText(front);
+		let block = 0;
+		front.state.doc.forEach((node, pos) => { if (node.isTextblock) block = pos + 1 });
+		const h9 = block + written.indexOf("h9");
+		front.view.dispatch(front.state.tr.insertText("g5", h9, h9 + 2));
+		await settle();
+		expect(view.refs(front)).toEqual(["3…Nf6@1:5", "4.Ng5@1:5"]);
+		expect(view.target.querySelector(".ProseMirror .move-line-invalid")).toBeNull();
+		view.close();
+	})
+
+	it("underlines a line whose board's line no longer reaches it", async () => {
+		const front = [
+			{ type: "chessboards", content: [boardOf(["e4"])] },
+			{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [
+				{ type: "text", text: "3…Nf6", marks: [{ type: "moveRef", attrs: { board: 1, from: 5, moves: "Nf6", at: 1 } }] }
+			] }] } }
+		];
+		const view = await open(front);
+		await settle();
+		expect(view.target.querySelector(".ProseMirror .move-ref-broken")?.textContent).toBe("3…Nf6");
+		view.close();
+	})
+})
+
+describe("rewriting a line from the Insert moves panel", () => {
+	it("opens on the line at the caret and puts the new one in its place", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		view.typeAtEnd(front, "(3...Nf6 4.Ng5)");
+		const at = tokens(front);
+		front.commands.focus();
+		select(front, at["4.Ng5"].to);
+		await settle();
+		view.target.querySelector('[title="Insert moves from a board"]').click();
+		await settle();
+		const field = view.target.querySelector('.move-dialog input[aria-label="Moves"]');
+		expect(field.value).toBe("Nf6 Ng5");
+		expect(view.target.querySelector(".move-dialog .note").textContent.trim()).toBe("3…Nf6 4.Ng5");
+		field.value = "Nf6 d3";
+		field.dispatchEvent(new Event("input", { bubbles: true }));
+		await settle();
+		[...view.target.querySelectorAll(".move-dialog button")].find(b => b.textContent === "Insert").click();
+		await settle();
+		expect(view.refs(front)).toEqual(["3…Nf6@1:5", "4.d3@1:5"]);
+		expect(view.lastText(front)).toBe("Also (3…Nf6 4.d3)");
 		view.close();
 	})
 })

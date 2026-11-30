@@ -392,32 +392,39 @@ body.piece-grabbing * {
 	margin-bottom: 0;
 }
 /* A move written in the card's text and wired to one of its boards
-   (tiptap-move-ref.js): a click on it plays that board to the move. The quiet
-   grey is on at all times — a move you can play is worth spotting in a
-   paragraph — and deepens under the pointer. An aside is not listed in the
-   move line under the board, so this is where the board's place in one shows:
-   the move it stands on takes the same blue the move line gives its current
-   move. */
+   (tiptap-move-ref.js): a click on it plays that board to the move. Blue and
+   bold, as Chessable writes the lines a click plays, with a faint blue under
+   the pointer. An aside is not listed in the move line under the board, so
+   this is where the board's place in one shows: the move it stands on takes
+   the blue pill the move line gives its current move. The pill reaches 3px
+   past the word either side as a shadow, not padding or a negative margin:
+   it takes no room, so the prose keeps its rhythm, and Firefox, which left a
+   negative margin out of a line's fit-content width, measures it right. */
 :is(.flashcard, .study-full) .move-ref {
-	--pill: rgba(0, 0, 0, 0.1);
+	--pill: transparent;
 	cursor: pointer;
+	color: var(--accent);
+	font-weight: bold;
 	border-radius: 3px;
-	/* the pill is wider than the word, so it eats into the spaces around it
-	   — the prose keeps its own rhythm: 2px of it is padding, the other 2px
-	   either side a shadow that takes no room. Not a negative margin: Firefox
-	   leaves it out of a line's fit-content width, so a paragraph of moves
-	   alone wrapped, read from the edge, fitted again, and flickered. */
-	padding: 1px 2px;
-	box-shadow: -2px 0 var(--pill), 2px 0 var(--pill);
+	padding: 1px 0;
+	box-shadow: -3px 0 var(--pill), 3px 0 var(--pill);
 	white-space: nowrap;
 	background-color: var(--pill);
 }
 :is(.flashcard, .study-full) .move-ref:hover {
-	--pill: rgba(0, 0, 0, 0.18);
+	--pill: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 :is(.flashcard, .study-full) .move-ref.current {
 	--pill: var(--accent);
 	color: white;
+}
+/* a move whose board's line changed under it, so it no longer plays: the
+   text it was, with nothing to click */
+:is(.flashcard, .study-full) .move-ref.broken {
+	--pill: transparent;
+	color: inherit;
+	font-weight: inherit;
+	cursor: inherit;
 }
 
 /* the sides read as two halves of one card: a divider line with the same

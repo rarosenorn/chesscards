@@ -135,10 +135,24 @@ describe("a move written in a card's text", () => {
 
 		// a move of the board's own line takes it back there
 		[...line().querySelectorAll(".move-btn")].find(b => b.textContent === "e5").click();
-		await settle();
+		await tick();
 		expect(line().classList.contains("off-line")).toBe(false);
-		expect(pieces(target)).toBe(pieces_of(replayMoves({ fen: START, moves: ["e4", "e5"] }).fens.at(-1)));
+		const onLine = pieces_of(replayMoves({ fen: START, moves: ["e4", "e5"] }).fens.at(-1));
+		for (let i = 0; i < 40 && pieces(target) !== onLine; i++) await new Promise(resolve => setTimeout(resolve, 50));
+		expect(pieces(target)).toBe(onLine);
 
+		unmount(app);
+	});
+
+	it("reads as plain text, with nothing to click, once its board's line no longer reaches it", async () => {
+		const content = [{ type: "text", text: "3…Nf6", marks: [{ type: "moveRef", attrs: { board: 1, from: 5, moves: "Nf6", at: 1 } }] }];
+		const { target, app } = mountCard(cardWith(content, ["e4"]));
+		await tick();
+		const token = target.querySelector("[data-move-ref]");
+		expect(token.classList.contains("broken")).toBe(true);
+		token.click();
+		await tick();
+		expect(pieces(target)).toBe(pieces_of(START));
 		unmount(app);
 	});
 

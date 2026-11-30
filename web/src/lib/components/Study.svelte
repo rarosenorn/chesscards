@@ -13,7 +13,7 @@
 	import Chessboard from "$lib/components/Chessboard.svelte"
 	import ArticleView from "$lib/components/ArticleView.svelte"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
-	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
+	import { parseMoveRef, markMoveRefs, moveRefLines, sideBoards } from "$lib/tiptap-move-ref.js"
 	import PartyPopper from "$lib/icons/PartyPopper.svelte"
 	import { confirmModal, modalState, settleModal } from "$lib/modals.svelte.js"
 	import { PRACTICE_AGAIN_MS, startCram, answerCounts, backAt, takeNext, settle, forget, cardsLeft, resumeCram } from "$lib/cram.js"
@@ -487,7 +487,7 @@
 	// showing is marked in the text that named it — an aside is nowhere else
 	let boardAt = $state({});
 	let cardElement = $state();
-	$effect(() => { void currentCard; void isCardTurned; markMoveRefs(cardElement, boardAt) });
+	$effect(() => { void currentCard; void isCardTurned; markMoveRefs(cardElement, boardAt, currentCard && sideBoards(currentCard.front, currentCard.back)) });
 
 	// Study 1 puts the back beside the boards while the room either side of
 	// them can hold a column of text, and under them once it cannot. A card

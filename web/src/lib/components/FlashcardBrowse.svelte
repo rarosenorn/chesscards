@@ -5,7 +5,7 @@
 	import { countBoards, boardsBefore, firstBoardWithMoves, sideHasContent, countPuzzles } from "../card-utils.js"
 	import Chessboard from "./Chessboard.svelte"
 	import ArticleView from "./ArticleView.svelte"
-	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
+	import { parseMoveRef, markMoveRefs, moveRefLines, sideBoards } from "$lib/tiptap-move-ref.js"
 
 	// hidden: the card shown as study shows it before the reveal — the front
 	// alone, its boards' back layers hidden and its puzzles to play; playing
@@ -24,7 +24,7 @@
 	// showing is marked in the text that named it — an aside is nowhere else
 	let boardAt = $state({});
 	let cardElement = $state();
-	$effect(() => { void card; markMoveRefs(cardElement, boardAt) });
+	$effect(() => { void card; markMoveRefs(cardElement, boardAt, sideBoards(card.front, card.back)) });
 	const handleTextClick = e => {
 		const token = e.target.closest?.("[data-move-ref]");
 		if (!token) return;

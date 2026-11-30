@@ -1,5 +1,5 @@
 import { Mark, mergeAttributes } from "@tiptap/core"
-import { looseChess, moveLabel } from "./board-utils.js"
+import { looseChess, moveLabel, replayMoves } from "./board-utils.js"
 
 // A move written in a card's text, wired to one of the card's boards: click it
 // and that board plays it. What the mark stores is where the move sits, not
@@ -60,16 +60,42 @@ export const MoveRef = Mark.create({
 // the text it was written in is where it reads — so this is what says where
 // the board is while one is being followed, and it marks a plain reference to
 // the line just as well.
-export const markMoveRefs = (root, boards) => {
+//
+// `cardBoards`, the card's boards in reading order, marks the moves that no
+// longer play on theirs (its line changed under them) as broken: they read as
+// plain text and take no click.
+export const markMoveRefs = (root, boards, cardBoards = null) => {
 	if (!root) return;
+	const plays = new Map();
 	for (const token of root.querySelectorAll("[data-move-ref]")) {
 		const at = boards[Number(token.dataset.moveRef)];
 		token.classList.toggle("current", !!at
 			&& Number(token.dataset.from) === at.from
 			&& (token.dataset.moves ?? "") === at.moves
 			&& Number(token.dataset.at) === at.at);
+		if (!cardBoards) continue;
+		const ref = { board: Number(token.dataset.moveRef), from: Number(token.dataset.from) || 0, moves: token.dataset.moves ?? "" };
+		const key = `${ref.board} ${ref.from} ${ref.moves}`;
+		if (!plays.has(key)) plays.set(key, refPlays(cardBoards, ref));
+		token.classList.toggle("broken", !plays.get(key));
 	}
 }
+
+// Whether a written move still plays on its board: the board is there, its
+// line reaches the ply the move leaves it at, and the move's line plays from
+// there. `boards` are the card's boards in reading order.
+export const refPlays = (boards, { board, from, moves }) => {
+	const target = boards[board - 1];
+	if (!target) return false;
+	const replay = replayMoves({ fen: target.fen, moves: target.moves ?? [] });
+	if (from > replay.moveInfos.length) return false;
+	const list = (Array.isArray(moves) ? moves.join(" ") : moves ?? "").trim();
+	return !list || !parseAside(replay.fens[from], list).error;
+}
+
+// the boards of a card's sides, in the order the card numbers them
+export const sideBoards = (...sides) => sides.flatMap(side =>
+	(side ?? []).flatMap(block => block.type === "chessboards" ? block.content : []));
 
 // The lines the text writes off a board's own line, once each and in reading
 // order — what Shift+arrows step between. `start` is the first of its moves
@@ -100,7 +126,7 @@ export const moveRefLines = (root, board) => {
 // what a click on a rendered token asks of its board
 export const parseMoveRef = el => {
 	const board = Number(el.dataset.moveRef);
-	if (!board) return null;
+	if (!board || el.classList?.contains("broken")) return null;
 	return {
 		board,
 		from: Number(el.dataset.from) || 0,

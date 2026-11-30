@@ -3,7 +3,7 @@
 	import { boardAlignment } from "$lib/side-alignment.js"
 	import { ttGenerateHTML } from "$lib/tiptap-utility.js"
 	import { countBoards, boardsBefore } from "$lib/card-utils.js"
-	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
+	import { parseMoveRef, markMoveRefs, moveRefLines, sideBoards } from "$lib/tiptap-move-ref.js"
 	import Chessboard from "./Chessboard.svelte"
 
 	// A deck description (DescriptionEditor's blocks) shown the way a card
@@ -18,7 +18,7 @@
 	$effect(() => { void blocks; asides = {} });
 	let boardAt = $state({});
 	let element = $state();
-	$effect(() => { void blocks; markMoveRefs(element, boardAt) });
+	$effect(() => { void blocks; markMoveRefs(element, boardAt, sideBoards(blocks)) });
 	const handleTextClick = e => {
 		const token = e.target.closest?.("[data-move-ref]");
 		if (!token) return;

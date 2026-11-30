@@ -255,14 +255,15 @@
 	/* a move wired to a board wears the same quiet grey it wears on the card
 	   (app.css), so what will be clickable is visible as it is written */
 	.tiptap :global(.move-ref) {
+		--pill: rgba(0, 0, 0, 0.1);
 		border-radius: 3px;
-		padding: 1px 4px;
-		margin: 0 -2px;
+		padding: 1px 2px;
+		box-shadow: -2px 0 var(--pill), 2px 0 var(--pill);
 		white-space: nowrap;
-		background-color: rgba(0, 0, 0, 0.1);
+		background-color: var(--pill);
 	}
 	.tiptap :global(.move-ref:hover) {
-		background-color: rgba(0, 0, 0, 0.18);
+		--pill: rgba(0, 0, 0, 0.18);
 	}
 
 	/* the landing pad: nothing at all until a board drag opens it, and never

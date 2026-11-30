@@ -399,20 +399,24 @@ body.piece-grabbing * {
    the move it stands on takes the same blue the move line gives its current
    move. */
 :is(.flashcard, .study-full) .move-ref {
+	--pill: rgba(0, 0, 0, 0.1);
 	cursor: pointer;
 	border-radius: 3px;
-	padding: 1px 4px;
-	/* the pill is wider than the word, so it eats back into the spaces around
-	   it — the prose keeps its own rhythm */
-	margin: 0 -2px;
+	/* the pill is wider than the word, so it eats into the spaces around it
+	   — the prose keeps its own rhythm: 2px of it is padding, the other 2px
+	   either side a shadow that takes no room. Not a negative margin: Firefox
+	   leaves it out of a line's fit-content width, so a paragraph of moves
+	   alone wrapped, read from the edge, fitted again, and flickered. */
+	padding: 1px 2px;
+	box-shadow: -2px 0 var(--pill), 2px 0 var(--pill);
 	white-space: nowrap;
-	background-color: rgba(0, 0, 0, 0.1);
+	background-color: var(--pill);
 }
 :is(.flashcard, .study-full) .move-ref:hover {
-	background-color: rgba(0, 0, 0, 0.18);
+	--pill: rgba(0, 0, 0, 0.18);
 }
 :is(.flashcard, .study-full) .move-ref.current {
-	background-color: var(--accent);
+	--pill: var(--accent);
 	color: white;
 }
 

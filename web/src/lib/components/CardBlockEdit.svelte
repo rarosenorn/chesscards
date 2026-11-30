@@ -4,7 +4,7 @@
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
 	import { boardAbove } from "$lib/tiptap-move-ref-typing.js"
-	import { lineAt } from "$lib/tiptap-move-ref-editing.js"
+	import { lineAt, lineStillAt } from "$lib/tiptap-move-ref-editing.js"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { createTabTrap } from "$lib/tab-trap.js"
 	import { sideToDoc, docSideJsonBlocks, docHasContentBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage } from "$lib/card-utils.js"
@@ -105,7 +105,9 @@
 	const insertMoves = content => {
 		movesOpen = false;
 		const chain = movesEditor?.chain().focus();
-		if (movesEditing) chain?.insertContentAt(movesEditing.range, content).run();
+		// the text may have changed while the panel was open: a line no longer
+		// where it was is not rewritten, the moves go in at the caret
+		if (movesEditing && lineStillAt(movesEditor.state, movesEditing)) chain.insertContentAt(movesEditing.range, content).run();
 		else chain?.insertContent(content).run();
 	}
 

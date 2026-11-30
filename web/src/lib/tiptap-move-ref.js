@@ -86,44 +86,66 @@ export const markMoveRefs = (root, boards, cardBoards = null) => {
 		const ref = { board: Number(line[0].dataset.moveRef), from: Number(line[0].dataset.from) || 0, moves: line[0].dataset.moves ?? "" };
 		const key = `${ref.board} ${ref.from} ${ref.moves}`;
 		if (!plays.has(key)) plays.set(key, refPlays(cardBoards, ref));
-		const broken = !plays.get(key)
-			|| !readsAsLine(line.map(token => ({ text: token.textContent, at: Number(token.dataset.at) || 0, moves: ref.moves })));
+		const broken = !plays.get(key) || !readsAsLine(
+			line.map(token => ({ text: token.textContent, at: Number(token.dataset.at) || 0, moves: ref.moves })),
+			textBefore(line[0])
+		);
 		for (const token of line) token.classList.toggle("broken", broken);
 	}
 }
 
-// two moves of one line written one after the other, nothing but spaces
-// between them
+// the text of the paragraph a token is in, from its start up to the token
+const blockOf = el => el.closest("p, li, h1, h2, h3, h4, h5, h6, blockquote") ?? el.parentElement;
+const textBefore = token => {
+	const range = document.createRange();
+	range.setStart(blockOf(token), 0);
+	range.setEndBefore(token);
+	return range.toString();
+}
+
+// two moves of one line written one after the other in the same paragraph,
+// nothing but spaces between them, however either is wrapped (a bold line)
 const onlySpaceBetween = (a, b) => {
-	for (let node = a.nextSibling; node; node = node.nextSibling) {
-		if (node === b) return true;
-		if (node.nodeType !== Node.TEXT_NODE || node.textContent.trim()) return false;
-	}
-	return false;
+	if (blockOf(a) !== blockOf(b)) return false;
+	const range = document.createRange();
+	range.setStartAfter(a);
+	range.setEndBefore(b);
+	return !range.toString().trim();
 }
 
 // Whether the moves of one line, as written in order ({ text, at, moves }),
 // still read as a line: the first carries its move number ("4.Ng5", "4…Nd5")
-// or is the line's own first move, written straight after the board's moves
-// it follows ("2.Nf3 Nf6", the 2.Nf3 the board's own), and none is missing
-// between them. Taking a move out of a line can leave it reading wrong — a
-// Black move opening it with no number, or "4.Ng5 5.d4" with Black's 4th
-// gone — and a line that reads wrong is no line to play. A line written from
-// after unwritten moves ("after 7…b6 8.Nc3") reads fine.
-export const readsAsLine = written => written.length === 0 || !written[0].moves
-	|| ((written[0].at === 1 || /^\d+\s*(\.|…)/.test(written[0].text))
-		&& written.every((token, i) => i === 0 || token.at === written[i - 1].at + 1));
+// or is the line's own first move, written straight after the board's own
+// move it follows ("2.Nf3 Nf6", the 2.Nf3 the board's, in `before`, the text
+// ahead of it), and none is missing between them. Taking a move out of a line
+// can leave it reading wrong — a Black move opening it with no number, or
+// "4.Ng5 5.d4" with Black's 4th gone — and a line that reads wrong is no line
+// to play. A line written from after unwritten moves ("after 7…b6 8.Nc3")
+// reads fine.
+export const readsAsLine = (written, before = null) => {
+	if (written.length === 0 || !written[0].moves) return true;
+	const opens = /^\d+\s*(\.|…)/.test(written[0].text)
+		|| (written[0].at === 1 && (before == null || /\d+\.\s*[^\s.…]+\s+$/.test(before)));
+	return opens && written.every((token, i) => i === 0 || token.at === written[i - 1].at + 1);
+}
 
 // Whether a written move still plays on its board: the board is there, its
 // line reaches the ply the move leaves it at, and the move's line plays from
 // there. `boards` are the card's boards in reading order.
+// Remembered by board and line, since the editors ask on every keystroke and
+// a line is replayed move by move.
+const playsSeen = new Map();
 export const refPlays = (boards, { board, from, moves }) => {
 	const target = boards[board - 1];
 	if (!target) return false;
-	const replay = replayMoves({ fen: target.fen, moves: target.moves ?? [] });
-	if (from > replay.moveInfos.length) return false;
 	const list = (Array.isArray(moves) ? moves.join(" ") : moves ?? "").trim();
-	return !list || !parseAside(replay.fens[from], list).error;
+	const key = `${target.fen}|${(target.moves ?? []).join(" ")}|${from}|${list}`;
+	if (playsSeen.has(key)) return playsSeen.get(key);
+	const replay = replayMoves({ fen: target.fen, moves: target.moves ?? [] });
+	const plays = from <= replay.moveInfos.length && (!list || !parseAside(replay.fens[from], list).error);
+	if (playsSeen.size > 2000) playsSeen.clear();
+	playsSeen.set(key, plays);
+	return plays;
 }
 
 // the boards of a card's sides, in the order the card numbers them
@@ -142,7 +164,7 @@ export const moveRefLines = (root, board) => {
 	const seen = new Map();
 	for (const token of root?.querySelectorAll(`[data-move-ref="${board}"]`) ?? []) {
 		const moves = token.dataset.moves ?? "";
-		if (!moves) continue;
+		if (!moves || token.classList.contains("broken")) continue;
 		const key = `${token.dataset.from} ${moves}`;
 		const at = Math.max(Number(token.dataset.at) || 1, 1);
 		if (seen.has(key)) {
@@ -170,10 +192,11 @@ export const parseMoveRef = el => {
 
 // "5...Nf6", "5.", "6" — a move number the author typed or pasted along with
 // the move; the aside is stored as moves alone and numbered from the position
-// it branches at, so a line copied out of a book works as it was written.
+// it branches at, so a line copied out of a book works as it was written. A
+// number is one only with its dots, or standing alone: "0-0" is castling.
 // Trailing !? go the same way: they are the writer's opinion of the move, and
 // chess.js refuses a move wearing more than one of them.
-export const cleanMoveToken = token => token.replace(/^\d+[.…]*/, "").replace(/[!?]+$/, "");
+export const cleanMoveToken = token => token.replace(/^\d+\s*(\.+|…)/, "").replace(/^\d+$/, "").replace(/[!?]+$/, "");
 
 // The moves of an aside, played from `fen`. Returns them normalized (chess.js's
 // own SAN, so "0-0" is stored as "O-O") with the info each needs to be

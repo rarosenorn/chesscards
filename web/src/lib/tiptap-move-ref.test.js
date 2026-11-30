@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { parseAside, moveRefContent, parseMoveRef, readsAsLine } from "./tiptap-move-ref.js"
+import { parseAside, moveRefContent, parseMoveRef, readsAsLine, moveRefLines } from "./tiptap-move-ref.js"
 import { ttGenerateHTML, ttGenerateText } from "./tiptap-utility.js"
 import { replayMoves } from "./board-utils.js"
 import { docToSideBlocks } from "./card-utils.js"
@@ -145,5 +145,29 @@ describe("a written line reading as one", () => {
 		expect(readsAsLine(tokens.slice(2))).toBe(false);
 		expect(readsAsLine([tokens[0], tokens[2]])).toBe(false);
 		expect(readsAsLine(tokens.slice(1))).toBe(true);
+	});
+});
+
+describe("what reads as a line, by what stands ahead of it", () => {
+	const nf6 = [{ text: "Nf6", at: 1, moves: "Nf6 Ng5" }];
+	it("an unnumbered first move reads only straight after the board's own move", () => {
+		expect(readsAsLine(nf6, "Also 2.Nf3 ")).toBe(true);
+		expect(readsAsLine(nf6, "Also ")).toBe(false);
+	});
+});
+
+describe("the lines Shift+arrows step between", () => {
+	it("leave out a line that is broken", () => {
+		const root = document.createElement("div");
+		root.innerHTML = '<p><span data-move-ref="1" data-from="2" data-moves="Nf6" data-at="1" class="move-ref broken">Nd5</span> <span data-move-ref="1" data-from="4" data-moves="Bb5" data-at="1" class="move-ref">3.Bb5</span></p>';
+		expect(moveRefLines(root, 1).map(l => l.moves.join(" "))).toEqual(["Bb5"]);
+	});
+});
+
+describe("castling written with zeros", () => {
+	it("plays, alone or after its number", () => {
+		const fen = "r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1";
+		expect(parseAside(fen, "0-0 0-0-0")).toMatchObject({ moves: ["O-O", "O-O-O"], error: null });
+		expect(parseAside(fen, "1.0-0 1...0-0")).toMatchObject({ moves: ["O-O", "O-O"], error: null });
 	});
 });

@@ -22,8 +22,10 @@
 	// null follows the end of the line — where the board itself leaves off,
 	// and what an aside is usually written against; a shorter line under a
 	// board switch clamps rather than pointing past its own end
+	// a line opened on starts where it does, unless its board's line no longer
+	// reaches that far
 	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
-	let from = $state(editing ? editing.from : null);
+	let from = $state(editing && editing.from <= replay.moveInfos.length ? editing.from : null);
 	let fromPly = $derived(Math.min(from ?? replay.moveInfos.length, replay.moveInfos.length));
 	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
 	let text = $state(editing?.moves ?? "");

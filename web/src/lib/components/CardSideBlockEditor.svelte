@@ -150,7 +150,11 @@
 			editorProps: {
 				attributes: { spellcheck: "false" }
 			},
-			onUpdate: ({ editor }) => { syncHasBlock(editor); onDocChanged?.() },
+			onUpdate: ({ editor }) => {
+				syncHasBlock(editor);
+				onDocChanged?.();
+				editorAsides.edited = { side: sideId, n: (editorAsides.edited?.n ?? 0) + 1 };
+			},
 			onFocus: ({ editor }) => onEditorFocus?.(editor),
 			onBlur: ({ editor }) => onEditorBlur?.(editor),
 			onTransaction: ({ editor }) => { syncHasBlock(editor); onEditorTransaction?.(editor) },
@@ -186,6 +190,14 @@
 	// A move clicked in the text plays its line to it on the board it names,
 	// and the move each board stands on is marked in the text, as on the card.
 	let clicks = 0;
+	// this side, among the card's: an edit to the other side's boards has this
+	// side's lines checked again (the moves' marks are drawn from both)
+	const sideId = Symbol("side");
+	$effect(() => {
+		const edited = editorAsides.edited;
+		if (!editor || !edited || edited.side === sideId) return;
+		editor.view.dispatch(editor.state.tr.setMeta("moveRefRecheck", true));
+	});
 	const playMove = ref => {
 		const board = boardsFor?.()?.boards.find(b => b.number === ref.board);
 		if (board) editorAsides.request = { ...ref, id: board.id, nonce: ++clicks };

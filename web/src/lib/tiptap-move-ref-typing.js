@@ -1,10 +1,10 @@
 import { Extension } from "@tiptap/core"
 import { Plugin, PluginKey } from "@tiptap/pm/state"
 import { Decoration, DecorationSet } from "@tiptap/pm/view"
-import { closeHistory } from "@tiptap/pm/history"
+import { closeHistory, isHistoryTransaction } from "@tiptap/pm/history"
 import { replayMoves } from "./board-utils.js"
 import { parseAside, moveRefContent, cleanMoveToken } from "./tiptap-move-ref.js"
-import { pastingPlain } from "./tiptap-chessboard-block/caret.js"
+import { pastingPlain, virtualActive } from "./tiptap-chessboard-block/caret.js"
 import { boardFromPaste } from "./tiptap-chessboard-block/paste.js"
 
 // A line written in brackets the way a Chessable comment writes one —
@@ -56,8 +56,18 @@ const placeOnBoard = (board, body) => {
 	return { from, parsed: parseAside(replay.fens[from], body), replay };
 }
 
-// the line's moves on one board, or null where they do not play
+// the line's moves on one board, or null where they do not play —
+// remembered, since the editor asks on every keystroke
+const linesSeen = new Map();
 const lineOnBoard = (board, body) => {
+	const key = `${board.number}|${board.fen}|${(board.moves ?? []).join(" ")}|${body}`;
+	if (!linesSeen.has(key)) {
+		if (linesSeen.size > 2000) linesSeen.clear();
+		linesSeen.set(key, writeLine(board, body));
+	}
+	return linesSeen.get(key);
+}
+const writeLine = (board, body) => {
 	const placed = placeOnBoard(board, body);
 	if (!placed || placed.parsed.error || placed.parsed.moves.length === 0) return null;
 	return moveRefContent({
@@ -173,7 +183,7 @@ export const MoveRefTyping = Extension.create({
 				init: () => null,
 				apply: (tr, value) => {
 					if (!tr.docChanged) return value;
-					if (tr.getMeta("history$") || tr.getMeta(CONVERTED) || tr.getMeta("paste")) return null;
+					if (isHistoryTransaction(tr) || tr.getMeta(CONVERTED) || tr.getMeta("paste")) return null;
 					const ranges = [];
 					tr.steps.forEach((step, i) => {
 						const rest = tr.mapping.slice(i + 1);
@@ -218,7 +228,8 @@ export const MoveRefTyping = Extension.create({
 					return true;
 				},
 				handlePaste: (view, event, slice) => {
-					if (pastingPlain()) return false;
+					// a paste between boards is the boards' own to place
+					if (pastingPlain() || virtualActive(view.state)) return false;
 					const text = event.clipboardData?.getData("text/plain") ?? "";
 					// a FEN or a game is the board paste's
 					if (!text.includes("(") || boardFromPaste(text)) return false;
@@ -228,7 +239,7 @@ export const MoveRefTyping = Extension.create({
 						resolveLine(card.boards, null, match[1], match[2].trim()));
 					if (!plays) return false;
 					const start = view.state.selection.from;
-					view.dispatch(view.state.tr.replaceSelection(slice).setMeta("paste", true).setMeta("uiEvent", "paste"));
+					view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView().setMeta("paste", true).setMeta("uiEvent", "paste"));
 					const tr = closeHistory(view.state.tr).setMeta(CONVERTED, true);
 					if (convertRange(tr, start, view.state.selection.to, card)) view.dispatch(tr);
 					return true;

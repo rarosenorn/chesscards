@@ -70,8 +70,13 @@ const linesIn = (doc, block, start) => {
 	}
 	return lines;
 }
-const lineReads = (doc, line) =>
-	readsAsLine(line.map(t => ({ text: doc.textBetween(t.from, t.to), at: t.ref.at, moves: t.ref.moves })));
+const lineReads = (doc, line) => {
+	const start = doc.resolve(line[0].from).start();
+	return readsAsLine(
+		line.map(t => ({ text: doc.textBetween(t.from, t.to), at: t.ref.at, moves: t.ref.moves })),
+		doc.textBetween(start, line[0].from, undefined, "\ufffc")
+	);
+}
 
 // The line the caret is on or beside, or the one the selection holds: what
 // the Insert moves panel opens on to rewrite. { board, from, moves, range }
@@ -85,6 +90,26 @@ export const lineAt = state => {
 	return { board: line.ref.board, from: line.ref.from, moves: line.ref.moves, range: { from: line.from, to: line.to } };
 }
 
+// Whether the line the panel opened on (lineAt) is still where it was, so
+// Insert can rewrite it: the text may have changed while the panel was open.
+export const lineStillAt = (state, editing) => {
+	const { from, to } = editing.range;
+	if (to > state.doc.content.size) return false;
+	const token = tokenStartingAt(state.doc, from);
+	if (!token || !sameLine(token.ref, { board: editing.board, from: editing.from, moves: editing.moves })) return false;
+	return lineOf(state.doc, token).to === to;
+}
+
+// A move's text as it was written: its SAN, after its number or not ("4.Ng5",
+// "4…Nd5", "4...Nd5", "Nd5"). Anything else is what is left of one partly
+// taken out.
+export const wholeMove = (text, ref) => {
+	const san = (ref.moves ?? "").split(" ")[ref.at - 1];
+	if (!ref.moves || !san) return true;
+	const escaped = san.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	return new RegExp(String.raw`^(\d+\s*(\.{1,3}|…)\s*)?${escaped}$`).test(text);
+}
+
 // where a position strictly inside a move goes: past it in the direction the
 // caret was travelling, or to its nearer edge when it arrived from nowhere
 const snap = (token, pos, previous) => {
@@ -93,7 +118,20 @@ const snap = (token, pos, previous) => {
 	return pos - token.from <= token.to - pos ? token.from : token.to;
 }
 
-const isWordKey = e => (e.ctrlKey || e.altKey) && !e.metaKey;
+// the word keys: Alt on a Mac, Ctrl elsewhere (Alt+arrows are the browser's
+// back and forward there)
+const MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform ?? "");
+const isWordKey = e => MAC ? e.altKey && !e.ctrlKey && !e.metaKey : e.ctrlKey && !e.altKey && !e.metaKey;
+
+// from `pos` past the spaces before (left) or after it, within its textblock
+const pastSpaces = (doc, pos, left) => {
+	const $pos = doc.resolve(pos);
+	if (!$pos.parent.isTextblock) return pos;
+	const text = $pos.parent.textBetween(0, $pos.parent.content.size, undefined, "\ufffc");
+	let offset = $pos.parentOffset;
+	while (left ? offset > 0 && text[offset - 1] === " " : offset < text.length && text[offset] === " ") offset += left ? -1 : 1;
+	return $pos.start() + offset;
+}
 
 export const MoveRefEditing = Extension.create({
 	name: "moveRefEditing",
@@ -119,6 +157,23 @@ export const MoveRefEditing = Extension.create({
 			// takes part of one
 			appendTransaction: (transactions, oldState, newState) => {
 				if (!transactions.some(tr => tr.selectionSet || tr.docChanged)) return null;
+				// what is left of a move partly taken out (a word deleted across
+				// it by the browser, say) goes with it: a letter is there or not
+				if (transactions.some(tr => tr.docChanged)) {
+					const remnants = [];
+					newState.doc.descendants((node, pos) => {
+						if (!node.isTextblock) return true;
+						for (const token of tokensIn(node, pos + 1)) {
+							if (!wholeMove(newState.doc.textBetween(token.from, token.to), token.ref)) remnants.push(token);
+						}
+						return false;
+					});
+					if (remnants.length) {
+						const tr = newState.tr;
+						for (const token of remnants.reverse()) tr.delete(token.from, token.to);
+						return tr;
+					}
+				}
 				const sel = newState.selection;
 				if (!(sel instanceof TextSelection)) return null;
 				// a click lands from nowhere: it goes to the nearer edge
@@ -139,23 +194,23 @@ export const MoveRefEditing = Extension.create({
 					const { from, empty } = state.selection;
 					const back = e.key === "Backspace";
 					const forward = e.key === "Delete";
-					if ((back || forward) && empty && !e.shiftKey && !e.metaKey) {
-						const token = back ? tokenEndingAt(state.doc, from) : tokenStartingAt(state.doc, from);
+					if ((back || forward) && empty && !e.shiftKey) {
+						const word = isWordKey(e);
+						if (!word && (e.ctrlKey || e.altKey || e.metaKey)) return false;
+						// the word keys take the spaces between the caret and the line
+						// with it, as they take a word's
+						const edge = word ? pastSpaces(state.doc, from, back) : from;
+						const token = back ? tokenEndingAt(state.doc, edge) : tokenStartingAt(state.doc, edge);
 						if (!token) return false;
-						const range = isWordKey(e) ? lineOf(state.doc, token) : token;
+						const line = word ? lineOf(state.doc, token) : token;
+						const range = back ? { from: line.from, to: from } : { from, to: line.to };
 						view.dispatch(state.tr.delete(range.from, range.to).scrollIntoView());
 						return true;
 					}
 					if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && isWordKey(e)) {
 						const left = e.key === "ArrowLeft";
-						const head = state.selection.head;
-						const $head = state.doc.resolve(head);
-						if (!$head.parent.isTextblock) return false;
 						// spaces before the line are part of the jump, as a word's are
-						const text = $head.parent.textBetween(0, $head.parent.content.size, undefined, "\ufffc");
-						let offset = $head.parentOffset;
-						while (left ? offset > 0 && text[offset - 1] === " " : offset < text.length && text[offset] === " ") offset += left ? -1 : 1;
-						const pos = $head.start() + offset;
+						const pos = pastSpaces(state.doc, state.selection.head, left);
 						const token = left ? tokenEndingAt(state.doc, pos) : tokenStartingAt(state.doc, pos);
 						if (!token) return false;
 						const line = lineOf(state.doc, token);

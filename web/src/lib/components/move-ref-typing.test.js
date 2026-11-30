@@ -10,6 +10,7 @@ vi.mock("$app/environment", () => ({ browser: true }));
 
 const { default: CardBlockEdit } = await import("./CardBlockEdit.svelte");
 const { editorAsides } = await import("$lib/editor-asides.svelte.js");
+const { setBoardCaret, clearBoardCaret } = await import("$lib/block-caret-state.svelte.js");
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const text = words => ({ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } });
@@ -131,7 +132,13 @@ describe("a line typed in brackets", () => {
 	it("turns the lines in pasted text into moves, one undo giving the paste back", async () => {
 		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Note: ")]);
 		const front = view.editors[0];
+		// the paste scrolls to where it lands, as any paste does
+		const dispatched = [];
+		const dispatch = front.view.dispatch.bind(front.view);
+		front.view.dispatch = tr => { dispatched.push(tr); dispatch(tr); };
 		view.paste(front, "Black can also play (3...Nf6 4.d3) or (3...Be7).");
+		front.view.dispatch = dispatch;
+		expect(dispatched.find(tr => tr.getMeta("paste"))?.scrolledIntoView).toBe(true);
 		expect(view.refs(front)).toEqual(["3…Nf6@1:5", "4.d3@1:5", "3…Be7@1:5"]);
 		undo(front.view.state, front.view.dispatch);
 		expect(view.refs(front)).toEqual([]);
@@ -272,6 +279,26 @@ describe("moves in the editor", () => {
 		white.view.close();
 	})
 
+	it("Ctrl+Backspace after a space takes the line and the space; Alt+arrows stay the browser's", async () => {
+		const { view, front, at } = await italianLine();
+		const after = at["4.Ng5"].to + 1;
+		front.view.dispatch(front.state.tr.insertText(" ", at["4.Ng5"].to));
+		select(front, after);
+		const view_ = front.view;
+		expect(view_.someProp("handleKeyDown", f => f(view_, new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true })))).toBeFalsy();
+		key(front, "Backspace", { ctrlKey: true });
+		expect(view.lastText(front)).toBe("Also ()");
+		view.close();
+	})
+
+	it("takes what is left of a move partly taken out", async () => {
+		const { view, front, at } = await italianLine();
+		front.view.dispatch(front.state.tr.delete(at["4.Ng5"].from + 2, at["4.Ng5"].to));
+		expect(view.lastText(front)).toBe("Also (3…Nf6 )");
+		expect(view.refs(front)).toEqual(["3…Nf6@1:5"]);
+		view.close();
+	})
+
 	it("takes out a move from inside a line, the rest still playing through it", async () => {
 		const { view, front, at } = await italianLine();
 		select(front, at["3…Nf6"].to);
@@ -331,7 +358,79 @@ describe("moves in the editor", () => {
 	})
 })
 
+describe("a paste between boards", () => {
+	it("is left to the boards' own paste", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		let blockId = null;
+		front.state.doc.forEach(node => { if (node.type.name === "chessboardBlock") blockId = node.attrs.id });
+		setBoardCaret(blockId, 1, "up");
+		const slice = new Slice(Fragment.from(front.state.schema.text("(3...Nf6)")), 0, 0);
+		const event = { clipboardData: { getData: type => type === "text/plain" ? "(3...Nf6)" : "" } };
+		const typing = front.view.state.plugins.find(p => p.spec.props?.handlePaste && p.spec.props?.handleTextInput && p.spec.state);
+		expect(typing.props.handlePaste(front.view, event, slice)).toBe(false);
+		clearBoardCaret();
+		view.close();
+	})
+})
+
+describe("a line on the back pointing at a front board", () => {
+	it("is checked again when the front's boards change, with no edit to the back", async () => {
+		const view = await open([text("Front"), { type: "chessboards", content: [boardOf(ITALIAN)] }], [text("Back ")]);
+		const [front, back] = view.editors;
+		view.typeAtEnd(back, "(3...Nf6)");
+		await settle();
+		expect(view.refs(back)).toEqual(["3…Nf6@1:5"]);
+		expect(view.target.querySelector(".ProseMirror .move-ref-broken")).toBeNull();
+		// the front board taken out: the back's line has no board left
+		let blockPos = null;
+		front.state.doc.forEach((node, pos) => { if (node.type.name === "chessboardBlock") blockPos = pos });
+		front.view.dispatch(front.state.tr.delete(blockPos, blockPos + front.state.doc.nodeAt(blockPos).nodeSize));
+		await settle();
+		expect(view.target.querySelectorAll(".ProseMirror")[1].querySelector(".move-ref-broken")?.textContent).toBe("3…Nf6");
+		view.close();
+	})
+})
+
 describe("rewriting a line from the Insert moves panel", () => {
+	it("puts the moves in at the caret when the line it opened on is gone by Insert", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		view.typeAtEnd(front, "(3...Nf6 4.Ng5) end");
+		const at = tokens(front);
+		front.commands.focus();
+		select(front, at["4.Ng5"].to);
+		await settle();
+		view.target.querySelector('[title="Insert moves from a board"]').click();
+		await settle();
+		// the line taken out while the panel is open
+		front.view.dispatch(front.state.tr.delete(at["3…Nf6"].from, at["4.Ng5"].to));
+		[...view.target.querySelectorAll(".move-dialog button")].find(b => b.textContent === "Insert").click();
+		await settle();
+		expect(view.lastText(front)).toContain(" end");
+		expect(view.refs(front)).toEqual(["3…Nf6@1:5", "4.Ng5@1:5"]);
+		view.close();
+	})
+
+	it("opens on the board's end when a broken line starts past it", async () => {
+		const front = [
+			{ type: "chessboards", content: [boardOf(["e4"])] },
+			{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [
+				{ type: "text", text: "3…Nf6", marks: [{ type: "moveRef", attrs: { board: 1, from: 5, moves: "Nf6", at: 1 } }] }
+			] }] } }
+		];
+		const view = await open(front);
+		const editor = view.editors[0];
+		editor.commands.focus();
+		select(editor, tokens(editor)["3…Nf6"].to);
+		await settle();
+		view.target.querySelector('[title="Insert moves from a board"]').click();
+		await settle();
+		const after = [...view.target.querySelectorAll(".move-dialog label")].find(l => l.textContent.trim().startsWith("After")).querySelector("select");
+		expect(after.selectedIndex).toBe(0);
+		view.close();
+	})
+
 	it("opens on the line at the caret and puts the new one in its place", async () => {
 		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
 		const front = view.editors[0];

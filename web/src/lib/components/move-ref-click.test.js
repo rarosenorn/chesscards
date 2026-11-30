@@ -156,6 +156,19 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
+	it("reads a bolded line as one line, its unnumbered Black moves and all", async () => {
+		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
+		const parsed = parseAside(branchFen, "Nc6 Bb5 a6");
+		const content = moveRefContent({ board: 1, from: 3, moves: parsed.moves, infos: parsed.infos })
+			.map(node => node.marks ? { ...node, marks: [{ type: "bold" }, ...node.marks] } : node);
+		const { target, app } = mountCard(cardWith(content, ["e4", "e5", "Nf3"]));
+		await tick();
+		const tokens = [...target.querySelectorAll("[data-move-ref]")];
+		expect(tokens.map(el => el.textContent)).toEqual(["2…Nc6", "3.Bb5", "a6"]);
+		expect(tokens.some(el => el.classList.contains("broken"))).toBe(false);
+		unmount(app);
+	});
+
 	it("hands the board the keyboard, so the arrows walk back out of it", async () => {
 		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
 		const parsed = parseAside(branchFen, "Nc6 Bb5");

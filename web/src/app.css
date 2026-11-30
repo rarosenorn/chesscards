@@ -485,6 +485,12 @@ body.piece-grabbing * {
 	position: relative;
 }
 
+/* the piece in hand while dragging: cm-chessboard hangs it off <body> with
+   no z-index, so a board lifted above its neighbours (one recording moves)
+   would paint over it */
+.cm-chessboard-draggable-piece {
+	z-index: 100;
+}
 /* the dot that marks an arrow from the card's answer (layered-arrows.js) */
 .cm-chessboard .arrow-back-dot {
 	fill: #1a1a1a;

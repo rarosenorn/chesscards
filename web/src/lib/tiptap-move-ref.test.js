@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { parseAside, moveRefContent, parseMoveRef } from "./tiptap-move-ref.js"
+import { parseAside, moveRefContent, parseMoveRef, readsAsLine } from "./tiptap-move-ref.js"
 import { ttGenerateHTML, ttGenerateText } from "./tiptap-utility.js"
 import { replayMoves } from "./board-utils.js"
 import { docToSideBlocks } from "./card-utils.js"
@@ -122,5 +122,28 @@ describe("an aside with a lead-in", () => {
 	it("but plays the whole aside, lead-in included", () => {
 		expect(content[0].marks[0].attrs).toEqual({ board: 1, from: 4, moves: "Nc3 Nc6 d4", at: 2 });
 		expect(content[2].marks[0].attrs.at).toBe(3);
+	});
+});
+
+describe("a written line reading as one", () => {
+	const written = content => content.filter(c => c.marks).map(c => ({ text: c.text, at: c.marks[0].attrs.at, moves: c.marks[0].attrs.moves }));
+	const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	const line = ["e4", "e5", "Nf3", "Nc6", "Bc4"];
+	const fen = replayMoves({ fen: START, moves: line }).fens[2];
+
+	it("reads when it opens on a Black move straight after the board's own moves", () => {
+		const parsed = parseAside(fen, "Nf3 Nf6 Ng5");
+		const content = moveRefContent({ board: 1, from: 2, moves: parsed.moves, infos: parsed.infos, line });
+		expect(content.map(c => c.text).join("")).toBe("2.Nf3 Nf6 3.Ng5");
+		expect(readsAsLine(written(content))).toBe(true);
+	});
+
+	it("does not, once its opening move is gone and a Black move is left without its number", () => {
+		const parsed = parseAside(fen, "Nf3 Nf6 Ng5 d5");
+		const tokens = written(moveRefContent({ board: 1, from: 2, moves: parsed.moves, infos: parsed.infos, line }));
+		expect(tokens.map(t => t.text)).toEqual(["Nf6", "3.Ng5", "d5"]);
+		expect(readsAsLine(tokens.slice(2))).toBe(false);
+		expect(readsAsLine([tokens[0], tokens[2]])).toBe(false);
+		expect(readsAsLine(tokens.slice(1))).toBe(true);
 	});
 });

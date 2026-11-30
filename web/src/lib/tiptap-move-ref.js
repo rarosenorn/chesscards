@@ -104,12 +104,15 @@ const onlySpaceBetween = (a, b) => {
 
 // Whether the moves of one line, as written in order ({ text, at, moves }),
 // still read as a line: the first carries its move number ("4.Ng5", "4…Nd5")
-// and none is missing between them. Taking a move out of a line can leave it
-// reading wrong — a Black move opening it with no number, or "4.Ng5 5.d4"
-// with Black's 4th gone — and a line that reads wrong is no line to play. A
-// line written from after unwritten moves ("after 7…b6 8.Nc3") reads fine.
+// or is the line's own first move, written straight after the board's moves
+// it follows ("2.Nf3 Nf6", the 2.Nf3 the board's own), and none is missing
+// between them. Taking a move out of a line can leave it reading wrong — a
+// Black move opening it with no number, or "4.Ng5 5.d4" with Black's 4th
+// gone — and a line that reads wrong is no line to play. A line written from
+// after unwritten moves ("after 7…b6 8.Nc3") reads fine.
 export const readsAsLine = written => written.length === 0 || !written[0].moves
-	|| (/^\d+\s*(\.|…)/.test(written[0].text) && written.every((token, i) => i === 0 || token.at === written[i - 1].at + 1));
+	|| ((written[0].at === 1 || /^\d+\s*(\.|…)/.test(written[0].text))
+		&& written.every((token, i) => i === 0 || token.at === written[i - 1].at + 1));
 
 // Whether a written move still plays on its board: the board is there, its
 // line reaches the ply the move leaves it at, and the move's line plays from

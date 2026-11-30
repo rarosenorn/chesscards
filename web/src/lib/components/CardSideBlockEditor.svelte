@@ -16,6 +16,7 @@
 	import { blockDnd } from "$lib/block-dnd-state.svelte.js"
 	import { BlockNode, BlockNavigation, BoardPaste, insertChessboardBlock, insertBoardAtCaret, appendBlockWithBoards, configureBlockUiCleanup } from "$lib/tiptap-chessboard-block/index.js"
 	import { MoveRef } from "$lib/tiptap-move-ref.js"
+	import { MoveRefTyping } from "$lib/tiptap-move-ref-typing.js"
 	import { Heading } from "$lib/tiptap-heading.js"
 
 	// One side of the add-cards editor: a tiptap document where a whole
@@ -25,7 +26,9 @@
 	// inside the blocks (tiptap-chessboard-block/).
 	let element = $state()
 	let editor = $state(null)
-	let { boardUi, isBack = false, initialDoc = null, duplicate = false, headings = false, onDocChanged = null, onEditorFocus = null, onEditorBlur = null, onEditorTransaction = null } = $props();
+	// boardsFor(): the card's boards and how many stand before this side, for
+	// a line typed in brackets to find its board (tiptap-move-ref-typing.js)
+	let { boardUi, isBack = false, initialDoc = null, duplicate = false, headings = false, boardsFor = null, onDocChanged = null, onEditorFocus = null, onEditorBlur = null, onEditorTransaction = null } = $props();
 
 	export const getJson = () => editor?.getJSON();
 	export const getEditor = () => editor;
@@ -133,6 +136,7 @@
 				customOrderedList, customBulletList, ListItem, UndoRedo,
 				Dropcursor, BlockNavigation, Gapcursor, chessboardShortcut,
 				MoveRef,
+				MoveRefTyping.configure({ boardsFor: () => boardsFor?.() }),
 				// an article's headings: the card editors load them on the front
 				// of every card, so its type can turn to Article mid-edit
 				...(headings ? [Heading] : []),

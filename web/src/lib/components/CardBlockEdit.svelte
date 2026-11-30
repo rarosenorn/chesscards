@@ -3,6 +3,7 @@
 	import CardSideBlockEditor from "$lib/components/CardSideBlockEditor.svelte"
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
+	import { boardAbove } from "$lib/tiptap-move-ref-typing.js"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { createTabTrap } from "$lib/tab-trap.js"
 	import { sideToDoc, docSideJsonBlocks, docHasContentBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage } from "$lib/card-utils.js"
@@ -83,9 +84,17 @@
 	const cardBoards = () =>
 		[...docBoardsBlocks(frontEditor?.getJson()), ...(article ? [] : docBoardsBlocks(backEditor?.getJson()))]
 			.map((board, i) => ({ id: board.id, number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
+	// how many boards stand before the back's: the front's
+	const frontCount = () => docBoardsBlocks(frontEditor?.getJson()).length;
+	const frontBoardsFor = () => ({ boards: cardBoards(), offset: 0 });
+	const backBoardsFor = () => ({ boards: cardBoards(), offset: frontCount() });
+	// the panel opens on the board nearest above the caret
+	let movesInitial = $state(null);
 	const openMoves = () => {
 		movesEditor = menu.editor ?? frontEditor?.getEditor();
 		movesBoards = cardBoards();
+		const offset = movesEditor && movesEditor === backEditor?.getEditor() ? frontCount() : 0;
+		movesInitial = movesEditor ? boardAbove(movesEditor.state.doc, movesEditor.state.selection.from, offset) : null;
 		movesOpen = movesBoards.length > 0;
 	}
 	const insertMoves = content => {
@@ -190,6 +199,7 @@
 	{#if movesOpen}
 		<MoveRefDialog
 			boards={movesBoards}
+			initialBoard={movesInitial}
 			onInsert={insertMoves}
 			onClose={() => movesOpen = false}
 		/>
@@ -210,6 +220,7 @@
 <div class="editor-wrap" class:show-board-numbers={frontBoards + (article ? 0 : backBoards) > 1} class:boards-solo={!frontPair} class:boards-left={frontPair} style="--board-offset: 0">
 	<CardSideBlockEditor
 		bind:this={frontEditor}
+		boardsFor={frontBoardsFor}
 		{boardUi}
 		headings
 		initialDoc={initialFront}
@@ -223,6 +234,7 @@
 <div class="editor-wrap" hidden={article} class:show-board-numbers={frontBoards + backBoards > 1} class:boards-solo={!backPair} class:boards-left={backPair} style="--board-offset: {frontBoards}">
 	<CardSideBlockEditor
 		bind:this={backEditor}
+		boardsFor={backBoardsFor}
 		{boardUi}
 		isBack
 		initialDoc={initialBack}

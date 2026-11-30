@@ -3,6 +3,7 @@
 	import CardSideBlockEditor from "$lib/components/CardSideBlockEditor.svelte"
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
+	import { boardAbove } from "$lib/tiptap-move-ref-typing.js"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { sideToDoc, docToSideBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage } from "$lib/card-utils.js"
 
@@ -54,9 +55,14 @@
 
 	let movesOpen = $state(false);
 	let movesBoards = $state([]);
+	let movesInitial = $state(null);
+	const descriptionBoards = () => docBoardsBlocks(editor?.getJson())
+		.map((board, i) => ({ id: board.id, number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
+	const boardsFor = () => ({ boards: descriptionBoards(), offset: 0 });
 	const openMoves = () => {
-		movesBoards = docBoardsBlocks(editor?.getJson())
-			.map((board, i) => ({ id: board.id, number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
+		movesBoards = descriptionBoards();
+		const ed = editor?.getEditor();
+		movesInitial = ed ? boardAbove(ed.state.doc, ed.state.selection.from) : null;
 		movesOpen = movesBoards.length > 0;
 	}
 	const insertMoves = content => {
@@ -93,6 +99,7 @@
 		{#if movesOpen}
 			<MoveRefDialog
 				boards={movesBoards}
+				initialBoard={movesInitial}
 				onInsert={insertMoves}
 				onClose={() => movesOpen = false}
 			/>
@@ -102,6 +109,7 @@
 		<CardSideBlockEditor
 			bind:this={editor}
 			{boardUi}
+			{boardsFor}
 			isBack
 			{initialDoc}
 			onEditorFocus={handleEditorFocus}

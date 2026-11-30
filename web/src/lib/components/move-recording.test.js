@@ -42,6 +42,14 @@ const open = async (boards, { editFirst = false } = {}) => {
 	}
 	target.querySelector('[title="Insert moves from a board"]').click();
 	await settle();
+	// the caret stands after the boards, so the panel opens on the last of
+	// them; these walk through board 1
+	const select = [...target.querySelectorAll(".move-dialog label")].find(label => label.textContent.trim().startsWith("Board"))?.querySelector("select");
+	if (select && select.value !== "1") {
+		select.value = "1";
+		select.dispatchEvent(new Event("change", { bubbles: true }));
+		await settle();
+	}
 	const field = target.querySelector('.move-dialog input[aria-label="Moves"]');
 	const cells = () => [...target.querySelectorAll(".board-cell")];
 	return {

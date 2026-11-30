@@ -9,11 +9,12 @@
 	// leaves it are the same thing here: pick the board, pick the position the
 	// moves follow from, type them or play them on that board, which records
 	// while the panel is open (move-recording.svelte.js).
-	// `boards` is the card's boards in reading order, [{ id, number, fen, moves }].
-	let { boards, onInsert, onClose } = $props();
+	// `boards` is the card's boards in reading order, [{ id, number, fen, moves }];
+	// `initialBoard` the one the panel opens on, the nearest above the caret.
+	let { boards, initialBoard = null, onInsert, onClose } = $props();
 
 	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
-	let boardNumber = $state(boards[0]?.number ?? 1);
+	let boardNumber = $state(boards.some(b => b.number === initialBoard) ? initialBoard : boards[0]?.number ?? 1);
 	let chosen = $derived(boards.find(b => b.number === boardNumber) ?? boards[0]);
 	let replay = $derived(chosen ? replayMoves(chosen) : { fens: [], moveInfos: [] });
 	// null follows the end of the line — where the board itself leaves off,

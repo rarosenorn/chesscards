@@ -109,6 +109,39 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
+	it("fades the board's own moves while on an alt line; the arrows walk the alt line and a board move brings it back", async () => {
+		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
+		const parsed = parseAside(branchFen, "Nc6 Bb5");
+		const content = moveRefContent({ board: 1, from: 3, moves: parsed.moves, infos: parsed.infos });
+		const { target, app } = mountCard(cardWith(content, ["e4", "e5", "Nf3"]));
+		await tick();
+		const line = () => target.querySelector(".move-line");
+		const tokens = [...target.querySelectorAll("[data-move-ref]")];
+		expect(line().classList.contains("off-line")).toBe(false);
+
+		tokens[1].click();
+		await tick();
+		expect(line().classList.contains("off-line")).toBe(true);
+
+		// the back arrow steps the alt line, and stops at its start
+		const back = line().querySelector('[aria-label="Previous move"]');
+		back.click();
+		await tick();
+		expect(tokens.map(el => el.classList.contains("current"))).toEqual([true, false]);
+		back.click();
+		await tick();
+		expect(back.disabled).toBe(true);
+		expect(line().classList.contains("off-line")).toBe(true);
+
+		// a move of the board's own line takes it back there
+		[...line().querySelectorAll(".move-btn")].find(b => b.textContent === "e5").click();
+		await settle();
+		expect(line().classList.contains("off-line")).toBe(false);
+		expect(pieces(target)).toBe(pieces_of(replayMoves({ fen: START, moves: ["e4", "e5"] }).fens.at(-1)));
+
+		unmount(app);
+	});
+
 	it("hands the board the keyboard, so the arrows walk back out of it", async () => {
 		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
 		const parsed = parseAside(branchFen, "Nc6 Bb5");

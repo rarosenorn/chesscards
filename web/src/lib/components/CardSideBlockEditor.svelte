@@ -310,6 +310,14 @@
 		text-decoration-skip-ink: none;
 		text-underline-offset: 3px;
 	}
+	/* a broken line is no line to play: it reads as the text around it, the
+	   underline its only mark (the decoration sits inside the move's span) */
+	.tiptap :global(.move-ref:has(.move-ref-broken)) {
+		--pill: transparent;
+		color: inherit;
+		font-weight: inherit;
+		cursor: inherit;
+	}
 
 	/* the landing pad: nothing at all until a board drag opens it, and never
 	   a pointer target — svelte-dnd finds it by cursor geometry, not by hit

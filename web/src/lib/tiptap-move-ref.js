@@ -61,25 +61,55 @@ export const MoveRef = Mark.create({
 // the board is while one is being followed, and it marks a plain reference to
 // the line just as well.
 //
-// `cardBoards`, the card's boards in reading order, marks the moves that no
-// longer play on theirs (its line changed under them) as broken: they read as
-// plain text and take no click.
+// `cardBoards`, the card's boards in reading order, marks as broken the moves
+// that no longer play on theirs (its line changed under them) and the lines
+// that no longer read as one (readsAsLine): they read as plain text and take
+// no click.
 export const markMoveRefs = (root, boards, cardBoards = null) => {
 	if (!root) return;
 	const plays = new Map();
+	const lines = [];
+	let previous = null;
 	for (const token of root.querySelectorAll("[data-move-ref]")) {
 		const at = boards[Number(token.dataset.moveRef)];
 		token.classList.toggle("current", !!at
 			&& Number(token.dataset.from) === at.from
 			&& (token.dataset.moves ?? "") === at.moves
 			&& Number(token.dataset.at) === at.at);
-		if (!cardBoards) continue;
-		const ref = { board: Number(token.dataset.moveRef), from: Number(token.dataset.from) || 0, moves: token.dataset.moves ?? "" };
+		const key = `${token.dataset.moveRef} ${Number(token.dataset.from) || 0} ${token.dataset.moves ?? ""}`;
+		if (previous?.key === key && onlySpaceBetween(previous.token, token)) lines.at(-1).push(token);
+		else lines.push([token]);
+		previous = { key, token };
+	}
+	if (!cardBoards) return;
+	for (const line of lines) {
+		const ref = { board: Number(line[0].dataset.moveRef), from: Number(line[0].dataset.from) || 0, moves: line[0].dataset.moves ?? "" };
 		const key = `${ref.board} ${ref.from} ${ref.moves}`;
 		if (!plays.has(key)) plays.set(key, refPlays(cardBoards, ref));
-		token.classList.toggle("broken", !plays.get(key));
+		const broken = !plays.get(key)
+			|| !readsAsLine(line.map(token => ({ text: token.textContent, at: Number(token.dataset.at) || 0, moves: ref.moves })));
+		for (const token of line) token.classList.toggle("broken", broken);
 	}
 }
+
+// two moves of one line written one after the other, nothing but spaces
+// between them
+const onlySpaceBetween = (a, b) => {
+	for (let node = a.nextSibling; node; node = node.nextSibling) {
+		if (node === b) return true;
+		if (node.nodeType !== Node.TEXT_NODE || node.textContent.trim()) return false;
+	}
+	return false;
+}
+
+// Whether the moves of one line, as written in order ({ text, at, moves }),
+// still read as a line: the first carries its move number ("4.Ng5", "4…Nd5")
+// and none is missing between them. Taking a move out of a line can leave it
+// reading wrong — a Black move opening it with no number, or "4.Ng5 5.d4"
+// with Black's 4th gone — and a line that reads wrong is no line to play. A
+// line written from after unwritten moves ("after 7…b6 8.Nc3") reads fine.
+export const readsAsLine = written => written.length === 0 || !written[0].moves
+	|| (/^\d+\s*(\.|…)/.test(written[0].text) && written.every((token, i) => i === 0 || token.at === written[i - 1].at + 1));
 
 // Whether a written move still plays on its board: the board is there, its
 // line reaches the ply the move leaves it at, and the move's line plays from

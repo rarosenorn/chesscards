@@ -239,6 +239,39 @@ describe("moves in the editor", () => {
 		view.close();
 	})
 
+	it("a line left reading wrong — a gap, or a Black move opening it with no number — is broken; one left reading right still plays", async () => {
+		const sicilian = async () => {
+			const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+			const front = view.editors[0];
+			view.typeAtEnd(front, "(4.Ng5 d5 5.exd5)");
+			return { view, front, at: tokens(front) };
+		};
+		const broken = view => [...view.target.querySelectorAll(".ProseMirror .move-ref-broken")].map(el => el.textContent);
+		const gap = await sicilian();
+		select(gap.front, gap.at["d5"].to);
+		key(gap.front, "Backspace");
+		await settle();
+		expect(broken(gap.view)).toEqual(["4.Ng5", "5.exd5"]);
+		gap.view.close();
+
+		const opening = await sicilian();
+		select(opening.front, opening.at["4.Ng5"].to);
+		key(opening.front, "Backspace");
+		await settle();
+		expect(broken(opening.view)).toEqual(["d5", "5.exd5"]);
+		opening.view.close();
+
+		const white = await sicilian();
+		select(white.front, white.at["4.Ng5"].from);
+		key(white.front, "Delete");
+		select(white.front, tokens(white.front)["d5"].from);
+		key(white.front, "Delete");
+		await settle();
+		expect(white.view.lastText(white.front)).toBe("Also (  5.exd5)");
+		expect(broken(white.view)).toEqual([]);
+		white.view.close();
+	})
+
 	it("takes out a move from inside a line, the rest still playing through it", async () => {
 		const { view, front, at } = await italianLine();
 		select(front, at["3…Nf6"].to);
@@ -292,6 +325,8 @@ describe("moves in the editor", () => {
 		const view = await open(front);
 		await settle();
 		expect(view.target.querySelector(".ProseMirror .move-ref-broken")?.textContent).toBe("3…Nf6");
+		// inside the move's own span, which the editor's style reads it from
+		expect(view.target.querySelector(".ProseMirror .move-ref .move-ref-broken")).not.toBeNull();
 		view.close();
 	})
 })

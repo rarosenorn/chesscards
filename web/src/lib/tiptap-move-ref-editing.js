@@ -1,7 +1,7 @@
 import { Extension } from "@tiptap/core"
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state"
 import { Decoration, DecorationSet } from "@tiptap/pm/view"
-import { parseMoveRef, refPlays } from "./tiptap-move-ref.js"
+import { parseMoveRef, refPlays, readsAsLine } from "./tiptap-move-ref.js"
 
 // The moves written in a card's text (tiptap-move-ref.js) as the editor
 // handles them: a move is a letter and a line of them a word. The caret steps
@@ -57,6 +57,21 @@ const lineOf = (doc, token) => {
 	while (last < tokens.length - 1 && gapFree(tokens[last], tokens[last + 1])) last += 1;
 	return { from: tokens[first].from, to: tokens[last].to, ref: token.ref };
 }
+
+// a textblock's lines: its moves grouped as lineOf groups them, each line's
+// moves in order
+const linesIn = (doc, block, start) => {
+	const lines = [];
+	for (const token of tokensIn(block, start)) {
+		const line = lines.at(-1);
+		const last = line?.at(-1);
+		if (last && sameLine(last.ref, token.ref) && /^\s*$/.test(doc.textBetween(last.to, token.from))) line.push(token);
+		else lines.push([token]);
+	}
+	return lines;
+}
+const lineReads = (doc, line) =>
+	readsAsLine(line.map(t => ({ text: doc.textBetween(t.from, t.to), at: t.ref.at, moves: t.ref.moves })));
 
 // The line the caret is on or beside, or the one the selection holds: what
 // the Insert moves panel opens on to rewrite. { board, from, moves, range }
@@ -165,8 +180,13 @@ export const MoveRefEditing = Extension.create({
 				handleClick: (view, pos, e) => {
 					const el = e.target?.closest?.("[data-move-ref]");
 					const ref = el ? parseMoveRef(el) : null;
+					if (!ref) return false;
 					const boards = options.boardsFor?.()?.boards;
-					if (ref && (!boards || refPlays(boards, ref))) options.onMoveClick?.(ref);
+					const $pos = view.state.doc.resolve(pos);
+					const line = $pos.parent.isTextblock
+						? linesIn(view.state.doc, $pos.parent, $pos.start()).find(l => l.some(t => t.from <= pos && pos <= t.to))
+						: null;
+					if ((!boards || refPlays(boards, ref)) && (!line || lineReads(view.state.doc, line))) options.onMoveClick?.(ref);
 					return false;
 				},
 				// the move each board stands on, as the card marks it, and the
@@ -178,16 +198,18 @@ export const MoveRefEditing = Extension.create({
 					const plays = new Map();
 					state.doc.descendants((node, pos) => {
 						if (!node.isTextblock) return true;
-						for (const token of tokensIn(node, pos + 1)) {
-							const { board, from, moves, at: ply } = token.ref;
-							const stands = at[board];
-							if (stands && stands.from === from && stands.moves === moves && stands.at === ply) {
-								decorations.push(Decoration.inline(token.from, token.to, { class: "move-ref-current" }));
-							}
-							if (!boards) continue;
+						for (const line of linesIn(state.doc, node, pos + 1)) {
+							const { board, from, moves } = line[0].ref;
 							const key = `${board} ${from} ${moves}`;
-							if (!plays.has(key)) plays.set(key, refPlays(boards, token.ref));
-							if (!plays.get(key)) decorations.push(Decoration.inline(token.from, token.to, { class: "move-ref-broken" }));
+							if (boards && !plays.has(key)) plays.set(key, refPlays(boards, line[0].ref));
+							const broken = (boards && !plays.get(key)) || !lineReads(state.doc, line);
+							for (const token of line) {
+								const stands = at[board];
+								if (!broken && stands && stands.from === from && stands.moves === moves && stands.at === token.ref.at) {
+									decorations.push(Decoration.inline(token.from, token.to, { class: "move-ref-current" }));
+								}
+								if (broken) decorations.push(Decoration.inline(token.from, token.to, { class: "move-ref-broken" }));
+							}
 						}
 						return false;
 					});

@@ -382,7 +382,8 @@
 		</label>
 	</div>
 	{/if}
-	<button type="button" class="std-btn preview-btn" aria-pressed={!!previewCard} onclick={togglePreview}>{previewCard ? "Edit" : "Preview"}</button>
+	<!-- its label says what it does next, so it is no pressed toggle too -->
+	<button type="button" class="std-btn preview-btn" onclick={togglePreview}>{previewCard ? "Edit" : "Preview"}</button>
 	<!-- the other way to add cards: a game's mistakes, made into cards -->
 	<a class="std-btn from-game" href="/my-flashcards/{page.params.id}/add-cards/from-game">Import from game</a>
 </div>

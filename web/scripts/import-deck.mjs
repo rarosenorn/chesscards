@@ -116,6 +116,8 @@
 //   "[4.d4 | 4...exd4 5.Nxd4]"       the moves before the bar are written too,
 //                                    as the line's start: a line plays only
 //                                    what it shows
+//   "[3...Qh4? 4.Nxe5!!]"            an annotation straight after a move (! ?
+//                                    !! ?? !? ?!) is kept after it in the line
 //
 // A move that does not play from where it is hung fails validation, so the
 // prose and the boards cannot drift apart unnoticed.

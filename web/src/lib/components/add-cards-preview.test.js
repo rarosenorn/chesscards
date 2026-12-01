@@ -54,8 +54,7 @@ describe("Preview on the add-cards page", () => {
 		expect(card).not.toBeNull();
 		expect(target.querySelector(".container").classList.contains("previewing")).toBe(true);
 		expect([...card.querySelectorAll("[data-move-ref]")].map(el => el.textContent)).toEqual(["3.Bc4", "Bc5"]);
-		expect(card.textContent).toContain("3.Bc4 Bc5 ?");
-		expect(card.textContent).not.toContain("{");
+		expect(card.textContent).toContain("Or 3.Bc4 Bc5 and {3.Bc4 Bc5 ?}");
 		expect(card.textContent).toContain("The back");
 
 		button("Edit").click();

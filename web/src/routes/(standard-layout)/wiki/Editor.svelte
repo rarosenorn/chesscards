@@ -27,8 +27,8 @@
 	<li>the one freedom: an annotation straight after a move, <code>!</code> <code>?</code> <code>!!</code> <code>??</code> <code>!?</code> <code>?!</code>, after any <code>+</code> or <code>#</code></li>
 </ul>
 <p>
-	Written any other way, the line is underlined in red from where it goes wrong, and the card shows it as plain
-	text. Preview on the Add cards page shows the card as it will look.
+	Written any other way, the line is underlined in red from where it goes wrong, and the card shows it as it was
+	written, braces and all. Preview on the Add cards page shows the card as it will look.
 </p>
 
 <h3>Insert moves</h3>

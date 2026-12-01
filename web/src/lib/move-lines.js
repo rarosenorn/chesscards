@@ -1,4 +1,5 @@
 import { replayMoves, moveLabel, looseChess } from "./board-utils.js"
+import { ttGenerateText } from "./tiptap-utility.js"
 
 // A line of moves written in a card's text, between braces: {4...Nd5 5.Nxd5
 // Qxd5}. The editor keeps it as that text; the card shows its moves, blue,
@@ -18,7 +19,8 @@ import { replayMoves, moveLabel, looseChess } from "./board-utils.js"
 // board's number, with one space after it, only when the line is not for
 // the text's default board. The one freedom is an annotation straight after
 // a move ("4...Qh4?"). Anything else is not a line: the editor underlines it
-// in red from where it goes wrong, and the card shows its text plain.
+// in red from where it goes wrong, and the card shows it as it was written,
+// braces and all.
 
 // a line is on one line of text: a break (an inline atom, ￼ in the text the
 // editor and the card read) inside the braces makes it none
@@ -136,11 +138,29 @@ export const lineText = ({ board, fen, moves, fallback, glyphs = [] }) =>
 	`{${board !== fallback ? `${board} ` : ""}${movesText({ fen, moves, glyphs })}}`;
 
 // what the inside of a line reads as text, without its board's number: what
-// a line that does not play shows, and what lists of cards show of one
+// lists of cards show of one
 export const lineBodyText = body => body.replace(NAMED, "").trim();
 
-// a card's lines read as text, braces and board numbers gone (the Cards list)
-export const plainLines = text => text.replace(LINE, (_, body) => lineBodyText(body));
+// A card's lines read as text (the Cards list): braces and board numbers
+// gone — but, given the card's { boards, fallback } as `ctx`, one that does
+// not play kept as it was written, as the card shows it. Search reads them
+// all without.
+export const plainLines = (text, ctx = null) => text.replace(LINE, (whole, body) =>
+	ctx && resolveLine(body, ctx.boards, ctx.fallback).error ? whole : lineBodyText(body));
+
+// What a list of cards shows of one: the first text on its front, its lines
+// read as plainLines reads them against the card's boards; null with none.
+export const frontLabel = (front, back) => {
+	const boards = numberedBoards(front, back);
+	let before = 0;
+	for (const block of front ?? []) {
+		if (block.type === "chessboards") before += block.content.length;
+		if (block.type !== "text") continue;
+		const text = plainLines(ttGenerateText(block.content), { boards, fallback: defaultBoard(before, boards.length) });
+		if (text.length > 0) return text;
+	}
+	return null;
+}
 
 // A document with the move marks of before lines were text taken off, their
 // words left as text: the editor has no such mark, and tiptap opens a document
@@ -199,8 +219,8 @@ const inlineTexts = doc => {
 
 // A text block's document with its lines made into the moves the card shows:
 // each move its own span, marked as a move (tiptap-move-ref.js) so study and
-// browse play it on a click. A line that does not play is left as its text,
-// without the braces. `ctx` is { boards, fallback } (numberedBoards and the
+// browse play it on a click. A line that does not play is left as it was
+// written. `ctx` is { boards, fallback } (numberedBoards and the
 // block's defaultBoard).
 export const withMoveLines = (doc, ctx) => {
 	if (!doc) return doc;
@@ -243,8 +263,7 @@ const renderInline = (content, ctx) => {
 		const marks = marksAt(match.index + 1);
 		const line = ctx?.boards ? resolveLine(match[1], ctx.boards, ctx.fallback) : fail(0, "");
 		if (line.error) {
-			const plain = lineBodyText(match[1]);
-			if (plain) out.push(text(plain, marks));
+			take(match.index, pos);
 			continue;
 		}
 		line.labels.forEach((label, i) => {

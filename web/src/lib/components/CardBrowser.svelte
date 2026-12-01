@@ -3,7 +3,7 @@
 	// Same interaction as the my-flashcards browse page, without editing.
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
-	import { plainLines } from "$lib/move-lines.js"
+	import { plainLines, frontLabel } from "$lib/move-lines.js"
 
 	let { cards } = $props();
 
@@ -30,15 +30,6 @@
 		if (!filteredCards.includes(selectedCard)) selectedCard = filteredCards[0];
 	}
 
-	const getFrontIndicator = front => {
-		for (let i = 0; i < front.length; i++) {
-			if (front[i].type === "text") {
-				const ttGeneratedText = plainLines(ttGenerateText(front[i].content));
-				if (ttGeneratedText.length > 0) return ttGeneratedText;
-			}
-		}
-		return null;
-	}
 
 	const handleTableNav = e => {
 		if (!(e.ctrlKey || e.metaKey) || e.altKey || e.target.tagName === "INPUT") return;
@@ -71,7 +62,7 @@
 				</thead>
 				<tbody>
 					{#each filteredCards as card (card.id)}
-						{@const indicator = getFrontIndicator(card.front)}
+						{@const indicator = frontLabel(card.front, card.back)}
 						{@const boardCount = card.front.find(block => block.type === "chessboards")?.content.length ?? 0}
 						<tr
 							class:active={selectedCard && card.id === selectedCard.id}

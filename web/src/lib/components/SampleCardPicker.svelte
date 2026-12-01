@@ -2,7 +2,7 @@
 	import { tick } from "svelte"
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
-	import { plainLines } from "$lib/move-lines.js"
+	import { plainLines, frontLabel } from "$lib/move-lines.js"
 
 	// Choosing a deck's sample cards: the deck's cards on the left, the chosen
 	// ones stacked in the middle as buyers will see them, their order on the
@@ -32,15 +32,7 @@
 			: cards
 	);
 
-	const cardLabel = card => {
-		for (const block of card.front) {
-			if (block.type === "text") {
-				const text = plainLines(ttGenerateText(block.content));
-				if (text.length > 0) return text;
-			}
-		}
-		return "{{chessboard}}";
-	}
+	const cardLabel = card => frontLabel(card.front, card.back) ?? "{{chessboard}}";
 
 	const cardById = id => cards.find(card => card.id === id);
 

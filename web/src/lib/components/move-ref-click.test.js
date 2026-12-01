@@ -205,12 +205,12 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
-	it("shows a line that does not play as its text, plain", async () => {
+	it("shows a line that does not play as it was written, braces and all", async () => {
 		const content = [{ type: "text", text: "Not {2...Nc6 3.Bb9} here" }];
 		const { target, app } = mountCard(cardWith(content, ["e4", "e5", "Nf3"]));
 		await tick();
 		expect(target.querySelector("[data-move-ref]")).toBeNull();
-		expect(target.querySelector(".text-block").textContent).toBe("Not 2...Nc6 3.Bb9 here");
+		expect(target.querySelector(".text-block").textContent).toBe("Not {2...Nc6 3.Bb9} here");
 		unmount(app);
 	});
 

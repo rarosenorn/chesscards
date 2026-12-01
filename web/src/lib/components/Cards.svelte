@@ -19,7 +19,7 @@
 	import CardBlockEdit from "$lib/components/CardBlockEdit.svelte"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
-	import { plainLines } from "$lib/move-lines.js"
+	import { plainLines, frontLabel } from "$lib/move-lines.js"
 	import { canonicalSideJson } from "$lib/card-utils.js"
 	import { deckOutline } from "$lib/deck-tree.js"
 	import { confirmModal } from "$lib/modals.svelte.js"
@@ -174,7 +174,7 @@
 	// than crowding whichever end is being read.
 	const sortValues = {
 		order: card => deckIndex.get(card.deck_id) * 100000 + card.position,
-		front: card => getFrontIndicator(card.front)?.toLowerCase() ?? null,
+		front: card => frontLabel(card.front, card.back)?.toLowerCase() ?? null,
 		type: card => ["basic", "tactic", "article"].indexOf(card.card_type),
 		// the due date itself, so ascending is soonest-due first — the order
 		// study takes them in — with cards finished for good last
@@ -691,16 +691,6 @@
 		selectedCard = filteredCards[Math.min(index, filteredCards.length - 1)];
 	}
 
-	const getFrontIndicator = front => {
-		for (let i = 0; i < front.length; i++) {
-			if (front[i].type === "text") {
-				// lines of moves read as their moves, braces and board numbers gone
-				const ttGeneratedText = plainLines(ttGenerateText(front[i].content));
-				if (ttGeneratedText.length > 0) return ttGeneratedText;
-			}
-		}
-		return null;
-	}
 
 	const stateNames = ["New", "Learning", "Review", "Relearning"];
 	const typeNames = { basic: "Basic", tactic: "Tactic", article: "Article" };
@@ -861,7 +851,7 @@
 	<div class="drag-ghost" style="left: {reorderDrag.x + 14}px; top: {reorderDrag.y + 10}px">
 		{reorderDrag.cardIds.length > 1
 			? `${reorderDrag.cardIds.length} cards`
-			: (getFrontIndicator(reorderDrag.card.front) ?? "{{chessboard}}")}
+			: (frontLabel(reorderDrag.card.front, reorderDrag.card.back) ?? "{{chessboard}}")}
 	</div>
 {/if}
 
@@ -943,7 +933,7 @@
 				{/if}
 			{/snippet}
 			{#snippet cardCells(card)}
-				{@const indicator = getFrontIndicator(card.front)}
+				{@const indicator = frontLabel(card.front, card.back)}
 				{@const boardCount = card.front.find(block => block.type === "chessboards")?.content.length ?? 0}
 					<!-- the Order cell is the reorder handle: drag moves the row,
 					     a plain click opens the number for typing. The grip

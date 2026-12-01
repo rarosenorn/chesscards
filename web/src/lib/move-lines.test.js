@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { resolveLine, lineText, withMoveLines, defaultBoard, plainLines, numberedBoards, firstSteppableBoard } from "./move-lines.js"
+import { resolveLine, lineText, withMoveLines, defaultBoard, plainLines, numberedBoards, firstSteppableBoard, frontLabel } from "./move-lines.js"
 import { replayMoves } from "./board-utils.js"
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -94,10 +94,9 @@ describe("a card's text with lines", () => {
 		expect(doc.content[0].content.map(n => n.text)).toEqual(["3…Nf6", " ", "4.Ng5"]);
 	});
 
-	it("leaves a line that does not play as its text, without braces or board number", () => {
-		const doc = withMoveLines(para([{ type: "text", text: "Not {2 3...Qh9} here" }]), { boards, fallback: 1 });
-		expect(doc.content[0].content.map(n => n.text).join("")).toBe("Not 3...Qh9 here");
-		expect(doc.content[0].content.some(n => n.marks)).toBe(false);
+	it("leaves a line that does not play as it was written, braces, board number and bold", () => {
+		const doc = withMoveLines(para([{ type: "text", text: "Not {2 3...Qh9 " }, { type: "text", text: "4.g3}", marks: [{ type: "bold" }] }, { type: "text", text: " here" }]), { boards, fallback: 1 });
+		expect(doc.content[0].content).toEqual([{ type: "text", text: "Not " }, { type: "text", text: "{2 3...Qh9 " }, { type: "text", text: "4.g3}", marks: [{ type: "bold" }] }, { type: "text", text: " here" }]);
 	});
 
 	it("is not a line across a line break: the text stays as written, break and braces", () => {
@@ -107,6 +106,18 @@ describe("a card's text with lines", () => {
 
 	it("reads without braces in a list of cards", () => {
 		expect(plainLines("Play {2 3.d4 cxd4} now")).toBe("Play 3.d4 cxd4 now");
+	});
+
+	it("keeps a line that does not play as written in a list of cards, given the card's boards", () => {
+		expect(plainLines("Play {2 3.d4 cxd4} or {3.d9}", { boards, fallback: 1 })).toBe("Play 3.d4 cxd4 or {3.d9}");
+	});
+
+	it("labels a card in a list by its front's first text, its lines read against the card's boards", () => {
+		const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+		const words = t => ({ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: t ? [{ type: "text", text: t }] : [] }] } });
+		const board = { type: "chessboards", content: [{ fen: START, moves: [] }] };
+		expect(frontLabel([words(""), board, words("Try {1.e4 d6} or {1.e9}")], [])).toBe("Try 1.e4 d6 or {1.e9}");
+		expect(frontLabel([board], [words("back")])).toBe(null);
 	});
 
 	it("numbers the card's boards front then back", () => {

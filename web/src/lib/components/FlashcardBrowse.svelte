@@ -129,7 +129,7 @@
 		/* the same floor the study card keeps, so a card does not change
 		   size between the two views */
 		min-height: calc(var(--solo-board-size) + var(--card-stack) - var(--grade-row));
-		/* the card's rim, a little wider than the divider's 18px between the
+		/* the card's rim, wider than the divider's 12px between the
 		   sides — same relation as on the study card */
 		padding: 24px 37px;
 	}

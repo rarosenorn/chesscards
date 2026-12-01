@@ -2,8 +2,8 @@
 	// once per app load, across every deck the tab visits
 	let editorWarmed = false;
 	// the deck's tabs, a marketplace deck's without the editing one
-	const PATHS = ["study", "study-1", "browse", "add-cards", "deck", "settings"];
-	const MARKETPLACE_PATHS = ["study", "study-1", "browse", "deck", "settings"];
+	const PATHS = ["study", "browse", "add-cards", "deck", "settings"];
+	const MARKETPLACE_PATHS = ["study", "browse", "deck", "settings"];
 </script>
 
 <script>
@@ -146,7 +146,7 @@
 	let switcher = $derived.by(() => {
 		if (deck.tree.length === 1) return null;
 		return {
-			label: tab === "study" || tab === "study-1" ? "Choose what to study" : "Choose a deck",
+			label: tab === "study" ? "Choose what to study" : "Choose a deck",
 			options: deck.tree.map(entry => ({
 				name: entry.name, href: tabOf(entry.id, entry.bought), depth: entry.level, current: entry.id === deck.id
 			}))
@@ -162,8 +162,8 @@
 	// without leaving this layout)
 	let paths = $derived(deck.isMarketplace ? MARKETPLACE_PATHS : PATHS);
 	let names = $derived(deck.isMarketplace
-		? ["Study 0", "Study 1", "Cards", "Deck", "Settings"]
-		: ["Study 0", "Study 1", "Cards", "Add cards", "Deck", "Settings"]);
+		? ["Study", "Cards", "Deck", "Settings"]
+		: ["Study", "Cards", "Add cards", "Deck", "Settings"]);
 
 	// s/c/a/d/i jump between the deck's tabs (the bar listens for them).
 	// Settings takes i, not its own t: a focused board answers t by turning

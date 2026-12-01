@@ -1444,7 +1444,7 @@
 	}
 	/* As study has it: the card fills the pane's height, --card-air above it
 	   and under its toolbar, and a lone board takes what that leaves after
-	   the card's furniture (study's, less the grade row, its rims 6px deeper)
+	   the card's furniture (study's, less the grade row, its rims 14px deeper)
 	   up to the card's width. The card grows into the pane to its toolbar
 	   whatever the board left, so only the board's size rests on the sum. */
 	.preview-stack {
@@ -1459,7 +1459,7 @@
 		margin-bottom: 0;
 		--board-height-budget: calc(
 			var(--top-bar-height, 72px) + 2 * var(--card-air) + 8px + var(--browse-toolbar)
-				+ var(--card-furniture) - var(--grade-row) + 6px
+				+ var(--card-furniture) - var(--grade-row) + 14px
 		);
 	}
 	/* same inner inset as the add-cards page, whose editor this hosts */

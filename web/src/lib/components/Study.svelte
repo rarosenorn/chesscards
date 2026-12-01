@@ -29,8 +29,7 @@
 	// defaults, and a refit under way, which takes over when it lands
 	// (lib/server/fsrs-optimizer.js); the recall it schedules for, the user's
 	// choice in Settings (lib/retention.js)
-	// `full`: the Study 1 trial, the page itself the card (see .study-full)
-	let { fsrsParameters = null, refitted = null, desiredRetention = DEFAULT_RETENTION, full = false } = $props();
+	let { fsrsParameters = null, refitted = null, desiredRetention = DEFAULT_RETENTION } = $props();
 	const rolloverHour = getContext("rolloverHour") ?? (() => DEFAULT_ROLLOVER_HOUR);
 
 	// a marketplace deck's cards can only be viewed, not edited: said of the
@@ -493,13 +492,6 @@
 	let lineBoards = $derived(currentCard ? numberedBoards(currentCard.front, currentCard.back) : []);
 	$effect(() => { void currentCard; void isCardTurned; markMoveRefs(cardElement, boardAt) });
 
-	// Study 1 puts the back beside the boards while the room either side of
-	// them can hold a column of text, and under them once it cannot. A card
-	// with no board on its front has nothing to stand beside.
-	let fullStageWidth = $state(0);
-	let fullBoardsWidth = $state(0);
-	let fullStacked = $derived(frontBoardCount === 0 || (fullStageWidth - fullBoardsWidth) / 2 < 260);
-	let fullCardUp = $derived(full && !!currentCard && !isArticle && !(editingCard && CardBlockEdit));
 	const handleTextClick = e => {
 		const token = e.target.closest?.("[data-move-ref]");
 		if (!token) return;
@@ -1040,47 +1032,6 @@
 	<div class="flashcard-edit">
 		<CardBlockEdit card={currentCard} article={editCardType === "article"} onSave={saveEdit} onCancel={() => editingCard = false} />
 	</div>
-{:else if currentCard && full}
-	<!-- Study 1: no card, the page is the card. The question on one line at
-	     the top, the front's boards as large as the window leaves, the back
-	     to their right (below them on a narrow window), and the grade row at
-	     the window's bottom. -->
-	<div
-		class="study-full"
-		class:zen={zenActive()}
-		class:stacked={fullStacked}
-		bind:this={cardElement}
-	>
-		<div class="full-question card-side">
-			{#each currentCard.front as block, blockIndex}
-				{#if block.type === "text"}{@render textBlock(block, boardsBefore(currentCard.front, blockIndex))}{/if}
-			{/each}
-		</div>
-		<div class="full-stage" bind:clientWidth={fullStageWidth}>
-			{#if frontBoardCount}
-				<div class="full-boards" bind:clientWidth={fullBoardsWidth}>
-					{#each currentCard.front as block, blockIndex}
-						{#if block.type === "chessboards"}
-							<div class="full-board-row" style:--n={block.content.length}>
-								{#each block.content as chessboard, boardIndex}
-									<div class="full-board">
-										{@render studyBoard(chessboard, boardsBefore(currentCard.front, blockIndex) + boardIndex + 1, isCardTurned, isCardTurned, false)}
-									</div>
-								{/each}
-							</div>
-						{/if}
-					{/each}
-				</div>
-			{/if}
-			<div class="full-back">
-				{#if isCardTurned}
-					{@render side(currentCard.back, frontBoardCount, true, false, true)}
-				{/if}
-			</div>
-		</div>
-		{@render actions()}
-		{#if !zen.on}{@render pageBtns()}{/if}
-	</div>
 {:else if currentCard}
 	<div
 		class="flashcard card-surface"
@@ -1126,7 +1077,7 @@
 <!-- The way in, for a pointer: zen's own key is z, but a mode with no button
      is a mode nobody finds. It shows only while the chrome does, and once zen
      is on the top-edge peek and Escape are the ways back. -->
-{#if !zen.on && !fullCardUp}
+{#if !zen.on}
 	{@render pageBtns()}
 {/if}
 
@@ -1240,10 +1191,10 @@
 		margin-top: var(--card-air);
 		--board-height-budget: calc(var(--study-chrome, 110px) + var(--card-air) + var(--card-furniture));
 		min-height: calc(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air));
-		/* the top is the card's rim, wider than the divider's 18px between
+		/* the top is the card's rim, wider than the divider's 12px between
 		   the sides; the row below closes the card at the 10px it has always
 		   kept from the bottom edge */
-		padding: 32px 37px 10px 37px;
+		padding: 24px 37px 10px 37px;
 	}
 	/* The controls close the card, one centred row on one 20px rhythm. The
 	   auto margin drops the row to the card's floor — on a card shorter than
@@ -1402,106 +1353,5 @@
 	}
 	.again-btn {
 		margin-top: 8px;
-	}
-
-	/* Study 1: the window below the bars is the card. The board takes what
-	   the height leaves after the question line, the move line under it and
-	   the grade row, or the width, whichever is less; zen hands it the bars'
-	   room too, and keeps it through a peek, which the page scrolls for. */
-	.study-full {
-		--full-chrome: var(--study-chrome, 110px);
-		--full-question: 50px;
-		--full-under-board: 56px;
-		--full-actions: 74px;
-		--full-height: calc(
-			100dvh - var(--full-chrome) - var(--full-question) - var(--full-under-board) - var(--full-actions)
-		);
-		container-type: inline-size;
-		position: relative;
-		box-sizing: border-box;
-		min-height: calc(100dvh - var(--full-chrome));
-		display: flex;
-		flex-direction: column;
-		padding: 0 16px;
-		background-color: white;
-	}
-	.study-full.zen {
-		--full-chrome: 0px;
-	}
-	.full-question {
-		box-sizing: border-box;
-		min-height: var(--full-question);
-		padding: 14px 0 12px;
-	}
-	/* the boards in the middle column, the back in the room to their right;
-	   the left column is that room's twin, so the boards stay centred */
-	.full-stage {
-		flex: 1 0 auto;
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: start;
-	}
-	.full-boards {
-		grid-column: 2;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-	.full-board-row {
-		display: flex;
-		justify-content: center;
-		gap: var(--board-col-gap);
-	}
-	.full-board {
-		position: relative;
-		width: min((100cqw - (var(--n) - 1) * var(--board-col-gap)) / var(--n), var(--full-height));
-	}
-	.full-back {
-		grid-column: 3;
-		min-width: 0;
-		padding-left: 32px;
-		/* a board on the back fills the column, not the card's solo share */
-		--solo-board-size: 100%;
-	}
-	.full-back :global(.card-side) {
-		align-items: flex-start;
-	}
-	.full-back :global(.text-block > p) {
-		width: auto;
-		margin-inline: 0;
-	}
-	.study-full.stacked .full-stage {
-		grid-template-columns: minmax(0, 1fr);
-		justify-items: center;
-	}
-	.study-full.stacked .full-boards,
-	.study-full.stacked .full-back {
-		grid-column: 1;
-	}
-	.study-full.stacked .full-back {
-		width: 100%;
-		padding: 18px 0 0;
-	}
-	.study-full.stacked .full-back :global(.card-side) {
-		align-items: center;
-	}
-	.study-full.stacked .full-back :global(.text-block:not(.wraps) > p) {
-		width: fit-content;
-		margin-inline: auto;
-	}
-	/* the grade row at the window's bottom, as wide as the boards (or room
-	   enough for the buttons and the counts beside them) */
-	.study-full > .card-actions {
-		align-self: center;
-		box-sizing: border-box;
-		width: min(100%, max(var(--full-height), 760px));
-		padding-bottom: 12px;
-	}
-	/* Cram and Zen mode up in the question line's corner: at the bottom they
-	   would sit on the counts */
-	.study-full > .page-btns {
-		position: absolute;
-		top: 12px;
-		right: 16px;
 	}
 </style>

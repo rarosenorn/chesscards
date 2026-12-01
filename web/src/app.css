@@ -14,11 +14,11 @@
 	/* how wide a flashcard renders, wherever one is shown. It is a board
 	   size in disguise — a board is half the card — so anything that has to
 	   line up with a card's edge reads it from here rather than repeating
-	   the number (browse's toolbar does). 892 less the card's 37px rims
-	   leaves 818 of content: two 399 cells with the gap below between
+	   the number (browse's toolbar does). 920 less the card's 37px rims
+	   leaves 846 of content: two 413 cells with the gap below between
 	   them. The rim and the gap are fixed, so trimming this number is a way
 	   of trimming the boards. */
-	--flashcard-width: 892px;
+	--flashcard-width: 920px;
 	/* Card prose: the page's own 16px. The card is wide for the boards' sake,
 	   so its measure runs long whatever the inset is — the leading below is
 	   what makes that line readable, by giving the eye's return sweep a
@@ -43,7 +43,7 @@
 	--board-col-gap: 20px;
 	/* A card whose boards all stand alone has no column to line up with, so
 	   its boards take this much more than a grid cell — 2.05 lets a lone
-	   board reach the card's whole 818px of content, the rim its only air
+	   board reach the card's whole 846px of content, the rim its only air
 	   at the sides. On most windows the height stops it first. */
 	--board-solo-scale: 2.05;
 	/* The air above and below a study card, and the Cards tab's preview: the
@@ -62,20 +62,19 @@
 	   The furniture is the card with its board taken out, and it is a whole
 	   card, answer included, not just the question: the rim, a one-line
 	   prompt, the strip above the board, the move line under it, the divider
-	   and two lines of answer text, and the grade row. Budgeting for the
+	   and a line of answer text, and the grade row. Budgeting for the
 	   question alone is what made a revealed card push its own bottom edge
 	   off the window — the answer is what the card is FOR, so the board takes
 	   what is left after it, and the same board serves both states. A longer
-	   answer than two lines scrolls, and that is the rare card.
+	   answer than a line grows the card and the page scrolls a little: the
+	   board is worth more than that room.
 
 	   It holds no air of its own: what a card keeps above and under itself
 	   is --card-air, the same in every mode. */
 	--card-furniture: calc(var(--card-stack) + var(--card-answer));
-	/* The part of the furniture the answer brings: the divider (18px either
-	   side of its line) and two lines of text. Named because zen has to
-	   place a card by the size it will have once revealed, not by the
-	   question it starts as. */
-	--card-answer: 86px;
+	/* The part of the furniture the answer brings: the divider (12px either
+	   side of its line) and a line of text. */
+	--card-answer: 49px;
 	--board-height-budget: 384px;
 	/* The card's floor is composed on the card itself (see .flashcard below),
 	   not here: it has to read --board-height-budget, and a custom property
@@ -83,14 +82,14 @@
 	   floor came to use a different budget from the board it was sizing for.
 	   What lives here is the part that never moves. */
 	/* The card's stack around a lone board, measured rather than guessed: the
-	   32/10 rims, a one-line prompt, the board block's 12px margins, and the
+	   24/10 rims, a one-line prompt, the board block's 12px margins, and the
 	   grade row with its padding, plus the move line under the board (all
 	   measured on a live card, not guessed).
 	   The move line IS reserved: a question and its answer show the same
 	   board, so without it the card would grow under the pointer the moment
 	   the answer came in. The cost is that much air under a board with no
 	   moves to name. */
-	--card-stack: 207px;
+	--card-stack: 199px;
 	--grade-row: 48px;
 	/* A lone board's size for everything that is not a study card: browse's
 	   preview and the editors, which show the board at the size the card will
@@ -317,20 +316,15 @@ body.piece-grabbing * {
 		--card-air: 32px;
 	}
 }
-/* Study 1 is the window itself, down to its bottom edge: no room under it */
-.layout main:has(.study-full),
-.layout.zen main:has(.study-full) {
-	padding-bottom: 0;
-}
 /* one side of a card: the blocks stack here rather than directly in the
    card, so the side can carry its own reading axis (see side-alignment.js) */
-:is(.flashcard, .study-full) .card-side {
+.flashcard .card-side {
 	align-self: stretch;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 }
-:is(.flashcard, .study-full) .text-block {
+.flashcard .text-block {
 	/* Text carries its own measure, apart from the boards: the card is wide
 	   for their sake, and prose is held to a readable column while the boards
 	   break out wider than it. The min keeps the column from outrunning a
@@ -351,41 +345,41 @@ body.piece-grabbing * {
    the column: one that wraps fills the column and reads left-aligned, one
    that does not is centered, per paragraph and with no threshold. Lists
    never center; they hold the column's edge. */
-:is(.flashcard, .study-full) .text-block > p {
+.flashcard .text-block > p {
 	width: fit-content;
 	margin-inline: auto;
 }
 /* ...but only while nothing on the side reads from the edge: once a line
    anywhere on it wraps, or it has a list, every paragraph on the side reads
    from the column's edge (text-block-wrap.js) */
-:is(.flashcard, .study-full) .text-block.wraps > p {
+.flashcard .text-block.wraps > p {
 	width: auto;
 	margin-inline: 0;
 }
 /* boards are decided by the card's data: a lone board sits centered only
    while every board block on the side is a lone board */
-:is(.flashcard, .study-full) .card-side[data-board-align="left"] .single-board-block {
+.flashcard .card-side[data-board-align="left"] .single-board-block {
 	align-items: flex-start;
 }
 /* Lists sit flush with the prose around them: the marker takes the column's
    left edge and the text hangs in from it, rather than the browser's 40px
    which pushed a whole list — and any paragraph tiptap nests inside a list
    item — away from the paragraphs above it. */
-:is(.flashcard, .study-full) .text-block :is(ul, ol) {
+.flashcard .text-block :is(ul, ol) {
 	padding-inline-start: 1.2em;
 	margin: 0.6em 0;
 }
-:is(.flashcard, .study-full) .text-block :is(ul, ol) li p {
+.flashcard .text-block :is(ul, ol) li p {
 	margin: 0;
 }
 /* paragraph rhythm inside card text, matching the editor's 0.6em */
-:is(.flashcard, .study-full) .text-block p {
+.flashcard .text-block p {
 	margin-block: 0.6em;
 }
-:is(.flashcard, .study-full) .text-block p:first-child {
+.flashcard .text-block p:first-child {
 	margin-top: 0;
 }
-:is(.flashcard, .study-full) .text-block p:last-child {
+.flashcard .text-block p:last-child {
 	margin-bottom: 0;
 }
 /* A move written in the card's text and wired to one of its boards
@@ -397,7 +391,7 @@ body.piece-grabbing * {
    past the word either side as a shadow, not padding or a negative margin:
    it takes no room, so the prose keeps its rhythm, and Firefox, which left a
    negative margin out of a line's fit-content width, measures it right. */
-:is(.flashcard, .study-full) .move-ref {
+.flashcard .move-ref {
 	--pill: transparent;
 	cursor: pointer;
 	color: var(--accent);
@@ -408,35 +402,35 @@ body.piece-grabbing * {
 	white-space: nowrap;
 	background-color: var(--pill);
 }
-:is(.flashcard, .study-full) .move-ref:hover {
+.flashcard .move-ref:hover {
 	--pill: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-:is(.flashcard, .study-full) .move-ref.current {
+.flashcard .move-ref.current {
 	--pill: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 /* the sides read as two halves of one card: a divider line with the same
    breathing room on both sides, a little less than the 24px the card's own
    rim keeps, so the line reads as the lighter break of the two; the gap only
    renders once the answer shows, so the line does too */
-:is(.flashcard, .study-full) .side-gap {
+.flashcard .side-gap {
 	align-self: stretch;
 	height: 0;
 	border-top: 1px solid rgba(0, 0, 0, 0.15);
-	margin: 18px 0;
+	margin: 12px 0;
 }
 /* A side's blocks breathe against each other, not against the side's own
    edges: the card padding above and the divider below already set that
    distance, and a block margin on top of them stacks (no collapsing in
    this flex column) — which is why a board above the divider used to sit
    36px clear of it against the back text's 20px. */
-:is(.flashcard, .study-full) .card-side > :first-child {
+.flashcard .card-side > :first-child {
 	margin-top: 0;
 }
-:is(.flashcard, .study-full) .card-side > :last-child {
+.flashcard .card-side > :last-child {
 	margin-bottom: 0;
 }
 /* boards breathe: extra space between board blocks and neighboring text */
-:is(.flashcard, .study-full) .single-board-block {
+.flashcard .single-board-block {
 	display: flex;
 	position: relative;
 	flex-direction: column;
@@ -448,7 +442,7 @@ body.piece-grabbing * {
 	margin: 12px 0;
 }
 /* a lone board keeps the same size as a 2-column grid cell, centered */
-:is(.flashcard, .study-full) .single-board-block > .board-container {
+.flashcard .single-board-block > .board-container {
 	/* exactly one 2-column cell of the grid below: half the side, less half
 	   the gap between the columns */
 	width: calc(50% - var(--board-col-gap) / 2);
@@ -459,7 +453,7 @@ body.piece-grabbing * {
 /* Nothing on this side sits in a two-board row, so no board has a column to
    line up with and the half-width cell is only a habit — the boards take
    the solo share of the card instead. */
-:is(.flashcard, .study-full) .card-side[data-board-align="center"] .single-board-block > .board-container {
+.flashcard .card-side[data-board-align="center"] .single-board-block > .board-container {
 	/* the card's share, or what the window's height leaves — whichever is
 	   smaller, and never wider than a card a narrow window has squeezed.
 	   min-width above still holds the floor, so a very short window
@@ -467,7 +461,7 @@ body.piece-grabbing * {
 	width: var(--solo-board-size);
 	max-width: 100%;
 }
-:is(.flashcard, .study-full) .board-grid-block {
+.flashcard .board-grid-block {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	/* no inset of its own: the card's 37px rim already holds the boards off
@@ -481,7 +475,7 @@ body.piece-grabbing * {
 	margin-top: 12px;
 	margin-bottom: 12px;
 }
-:is(.flashcard, .study-full) .board-container {
+.flashcard .board-container {
 	position: relative;
 }
 

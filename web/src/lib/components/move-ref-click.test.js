@@ -266,6 +266,25 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
+	it("goes round the text's lines on Shift+arrows on a board with no moves of its own: one line, back to its start", async () => {
+		const parsed = parseAside(START, "e4 d6 d4");
+		const content = moveRefContent({ board: 1, from: 0, moves: parsed.moves, infos: parsed.infos });
+		const { target, app } = mountCard(cardWith(content, []));
+		await tick();
+
+		target.querySelectorAll("[data-move-ref]")[2].click();
+		await tick();
+		const wrapper = target.querySelector(".board-wrapper");
+		const afterE4 = pieces_of(replayMoves({ fen: START, moves: ["e4"] }).fens.at(-1));
+		for (const key of ["ArrowRight", "ArrowLeft"]) {
+			wrapper.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey: true, bubbles: true }));
+			await settle();
+			expect(pieces(target)).toBe(afterE4);
+		}
+
+		unmount(app);
+	});
+
 	it("steps back to the position its first move is played in, and no further", async () => {
 		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
 		const parsed = parseAside(branchFen, "Nc6 Bb5");

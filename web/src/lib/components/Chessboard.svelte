@@ -1094,7 +1094,9 @@
 	// Shift+arrows walk the text's lines as one more line each: the next (or
 	// previous) one opens on its first move, played and tinted on the board
 	// as the move a board opens on is — and past either end the board is
-	// back on its own line, at the ply it stood on when it left. Jumps, like a
+	// back on its own line, at the ply it stood on when it left. A board with
+	// no moves of its own has no line to be back on: they go round to the
+	// other end, and a lone line opens on its start again. Jumps, like a
 	// click on the text, so unsounded.
 	let lineReturn = null;
 	const stepLine = dir => {
@@ -1107,6 +1109,11 @@
 			: -1;
 		if (current === -1) lineReturn = displayIndex;
 		const target = current === -1 ? (dir > 0 ? 0 : all.length - 1) : current + dir;
+		if ((target < 0 || target >= all.length) && positions.length === 1) {
+			const round = all[(target + all.length) % all.length];
+			followAside({ ...round, at: round.start });
+			return;
+		}
 		if (target < 0 || target >= all.length) {
 			following = null;
 			asidePly = null;

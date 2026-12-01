@@ -7,6 +7,7 @@ vi.mock("$app/navigation", () => ({ beforeNavigate: () => {} }));
 vi.mock("$app/environment", () => ({ browser: true }));
 
 const { default: CardBlockEdit } = await import("./CardBlockEdit.svelte");
+const { moveRecording } = await import("$lib/move-recording.svelte.js");
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const text = words => ({ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } });
@@ -60,9 +61,8 @@ const open = async (front, back = [text("Back")]) => {
 		target.querySelector('[title="Insert moves from a board"]').click();
 		await settle();
 		return {
-			field: target.querySelector('.move-dialog input[aria-label="Moves"]'),
 			board: [...target.querySelectorAll(".move-dialog label")].find(l => l.textContent.trim().startsWith("Board"))?.querySelector("select"),
-			note: () => target.querySelector(".move-dialog .note").textContent.trim(),
+			line: () => target.querySelector(".move-dialog .line").textContent.trim(),
 			insert: async () => { [...target.querySelectorAll(".move-dialog button")].find(b => b.textContent === "Insert").click(); await settle(); }
 		};
 	};
@@ -194,16 +194,18 @@ describe("a line of moves in the editor", () => {
 })
 
 describe("the Insert moves panel", () => {
-	it("writes the line as text at the caret, numbered as it is typed", async () => {
+	it("writes the line played at the caret, as the text has it", async () => {
 		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
 		const front = view.editors[0];
 		front.commands.focus();
 		view.caretAt(front, 5);
 		await settle();
 		const panel = await view.openPanel();
-		panel.field.value = "c3 Nf6 d4";
-		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
+		moveRecording.onMove("c3", { from: 6, ply: 0 });
+		moveRecording.onMove("Nf6", { from: 6, ply: 1 });
+		moveRecording.onMove("d4", { from: 6, ply: 2 });
 		await settle();
+		expect(panel.line()).toBe("{4.c3 Nf6 5.d4}");
 		await panel.insert();
 		expect(view.lastText(front)).toBe("Also {4.c3 Nf6 5.d4}");
 		view.close();
@@ -225,85 +227,25 @@ describe("the Insert moves panel", () => {
 		panel.board.value = "1";
 		panel.board.dispatchEvent(new Event("change", { bubbles: true }));
 		await settle();
-		panel.field.value = "c3";
-		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
+		moveRecording.onMove("c3", { from: 6, ply: 0 });
 		await settle();
 		await panel.insert();
 		expect(view.lastText(front)).toBe("Sicilian {1 4.c3}");
 		view.close();
 	})
 
-	it("opens on the line at the caret and rewrites it in place", async () => {
+	it("puts the new line after the line the caret is in, never inside it", async () => {
 		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
 		const front = view.editors[0];
 		view.type(front, "{3...Nf6 4.Ng5} then");
 		front.commands.focus();
-		view.caretAt(front, "Also {3...Nf6 4.Ng5}".length);
-		await settle();
-		const panel = await view.openPanel();
-		expect(panel.field.value).toBe("3...Nf6 4.Ng5");
-		expect(panel.note()).toBe("3…Nf6 4.Ng5");
-		panel.field.value = "Nf6 d3";
-		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
-		await settle();
-		await panel.insert();
-		expect(view.lastText(front)).toBe("Also {3...Nf6 4.d3} then");
-		view.close();
-	})
-
-	it("keeps a line's annotations through a rewrite, and writes those typed in the field", async () => {
-		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
-		const front = view.editors[0];
-		view.type(front, "{3...Nf6? 4.Ng5!}");
-		front.commands.focus();
 		view.caretAt(front, "Also {3...Nf6".length);
 		await settle();
 		const panel = await view.openPanel();
-		expect(panel.field.value).toBe("3...Nf6? 4.Ng5!");
-		panel.field.value = "Nf6? Ng5! d5!?";
-		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
-		await settle();
-		expect(panel.note()).toBe("3…Nf6? 4.Ng5! d5!?");
-		await panel.insert();
-		expect(view.lastText(front)).toBe("Also {3...Nf6? 4.Ng5! d5!?}");
-		view.close();
-	})
-
-	it("keeps a line's bold through a rewrite", async () => {
-		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
-		const front = view.editors[0];
-		view.type(front, "{3...Nf6}");
-		let block = 0;
-		front.state.doc.forEach((node, pos) => { if (node.isTextblock) block = pos + 1 });
-		front.view.dispatch(front.state.tr.addMark(block + 5, block + 14, front.schema.marks.bold.create()));
-		front.commands.focus();
-		view.caretAt(front, "Also {3...Nf6".length);
-		await settle();
-		const panel = await view.openPanel();
-		panel.field.value = "Nf6 d3";
-		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
+		moveRecording.onMove("c3", { from: 6, ply: 0 });
 		await settle();
 		await panel.insert();
-		const nodes = front.getJSON().content.at(-1).content;
-		expect(nodes.map(n => n.text)).toEqual(["Also ", "{3...Nf6 4.d3}"]);
-		expect(nodes[1].marks).toEqual([{ type: "bold" }]);
-		view.close();
-	})
-
-	it("puts the line in at the caret when the one it opened on is gone by Insert", async () => {
-		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
-		const front = view.editors[0];
-		view.type(front, "{3...Nf6} end");
-		front.commands.focus();
-		view.caretAt(front, "Also {3...Nf6}".length);
-		await settle();
-		const panel = await view.openPanel();
-		let block = 0;
-		front.state.doc.forEach((node, pos) => { if (node.isTextblock) block = pos + 1 });
-		front.view.dispatch(front.state.tr.delete(block + 5, block + 14));
-		await panel.insert();
-		expect(view.lastText(front)).toContain("end");
-		expect(view.lastText(front)).toContain("{3...Nf6}");
+		expect(view.lastText(front)).toBe("Also {3...Nf6 4.Ng5} {4.c3} then");
 		view.close();
 	})
 })

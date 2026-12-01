@@ -318,68 +318,56 @@ describe("writing one", () => {
 		const app = mount(MoveRefDialog, {
 			target,
 			props: {
-				boards: [{ number: 1, fen: START, moves: ["e4", "e5", "Nf3"] }],
+				boards: [{ id: "b1", number: 1, fen: START, moves: ["e4", "e5", "Nf3"] }],
 				fallback: 1,
 				onInsert: content => inserted = content,
 				onClose: () => {}
 			}
 		});
-		return { target, app, read: () => inserted };
-	}
-	const type = async (target, text) => {
-		const input = target.querySelector("input");
-		input.value = text;
-		input.dispatchEvent(new Event("input"));
-		await tick();
+		const button = label => [...target.querySelectorAll("button")].find(b => b.textContent === label);
+		return { target, app, button, line: () => target.querySelector(".line").textContent.trim(), read: () => inserted };
 	}
 
-	it("hangs the moves off the end of the board's line by default", async () => {
-		const { target, app, read } = openDialog();
-		await type(target, "Nc6 Bb5");
-		target.querySelector(".insert-btn").click();
+	it("hangs the moves off the end of the board's line by default, and shows the line as the text will have it", async () => {
+		const { app, button, line, read } = openDialog();
+		await tick();
+		expect(button("Insert").disabled).toBe(true);
+		expect(moveRecording.from).toBe(3);
+		moveRecording.onMove("Nc6", { from: 3, ply: 0 });
+		moveRecording.onMove("Bb5", { from: 3, ply: 1 });
+		await tick();
+		expect(line()).toBe("{2...Nc6 3.Bb5}");
+		button("Insert").click();
 		expect(read()).toBe("{2...Nc6 3.Bb5}");
 		unmount(app);
 	});
 
-	it("takes the position from the line, and numbers from there", async () => {
-		const { target, app, read } = openDialog();
-		// "after 1.e4": the board's first ply
-		const select = target.querySelectorAll("select")[0];
-		select.value = "1";
-		select.dispatchEvent(new Event("change"));
+	it("starts where its first move is played on the board's own line", async () => {
+		const { app, line } = openDialog();
+		moveRecording.onMove("c5", { from: 1, ply: 0 });
+		moveRecording.onMove("Nf3", { from: 1, ply: 1 });
 		await tick();
-		await type(target, "c5 Nf3");
-		target.querySelector(".insert-btn").click();
-		expect(read()).toBe("{1...c5 2.Nf3}");
+		expect(line()).toBe("{1...c5 2.Nf3}");
+		expect(moveRecording.from).toBe(1);
+		moveRecording.onMove("d6", { from: 3, ply: 0 });
+		await tick();
+		expect(line()).toBe("{2...d6}");
 		unmount(app);
 	});
 
-	it("shows moves played on the board as the line will be written, and still takes typed ones as they come", async () => {
-		const { target, app, read } = openDialog();
-		const field = target.querySelector("input");
-		await type(target, "Nc6?");
-		moveRecording.onMove("Bb5", 1);
+	it("puts a move played back in the line in place of the rest, and Take back takes the last one off", async () => {
+		const { app, button, line } = openDialog();
+		for (const [i, san] of ["Nc6", "Bb5", "a6"].entries()) moveRecording.onMove(san, { from: 3, ply: i });
+		moveRecording.onMove("Bc4", { from: 3, ply: 1 });
 		await tick();
-		expect(field.value).toBe("2...Nc6? 3.Bb5");
-		moveRecording.onMove("a6", 2);
+		expect(line()).toBe("{2...Nc6 3.Bc4}");
+		button("Take back").click();
 		await tick();
-		expect(field.value).toBe("2...Nc6? 3.Bb5 a6");
-		moveRecording.onMove("Bc4", 1);
+		expect(line()).toBe("{2...Nc6}");
+		button("Take back").click();
 		await tick();
-		expect(field.value).toBe("2...Nc6? 3.Bc4");
-		await type(target, "2...Nc6? 3.Bc4 Bc5 c3");
-		target.querySelector(".insert-btn").click();
-		expect(read()).toBe("{2...Nc6? 3.Bc4 Bc5 4.c3}");
-		unmount(app);
-	});
-
-	it("will not write a move that does not play, and says which", async () => {
-		const { target, app, read } = openDialog();
-		await type(target, "Nc6 Qh9");
-		expect(target.querySelector(".insert-btn").disabled).toBe(true);
-		expect(target.querySelector(".note").textContent).toContain("Qh9");
-		target.querySelector(".insert-btn").click();
-		expect(read()).toBe(null);
+		expect(button("Take back").disabled).toBe(true);
+		expect(line()).toBe("Play the moves on the board, from where the line starts");
 		unmount(app);
 	});
 });

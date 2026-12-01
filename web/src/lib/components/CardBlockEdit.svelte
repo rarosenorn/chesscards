@@ -3,7 +3,7 @@
 	import CardSideBlockEditor from "$lib/components/CardSideBlockEditor.svelte"
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
-	import { defaultBoardAt, lineAt, lineStillAt } from "$lib/tiptap-move-lines.js"
+	import { defaultBoardAt, insertLine } from "$lib/tiptap-move-lines.js"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { createTabTrap } from "$lib/tab-trap.js"
 	import { sideToDoc, docSideJsonBlocks, docHasContentBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage } from "$lib/card-utils.js"
@@ -91,25 +91,17 @@
 	// the board the text at the caret plays its lines on by default, which the
 	// panel opens on
 	let movesInitial = $state(null);
+	let movesCard = null;
 	const openMoves = () => {
 		movesEditor = menu.editor ?? frontEditor?.getEditor();
 		movesBoards = cardBoards();
-		const card = movesEditor === backEditor?.getEditor() ? backBoardsFor() : frontBoardsFor();
-		movesInitial = movesEditor ? defaultBoardAt(movesEditor.state.doc, movesEditor.state.selection.from, card) : null;
-		movesEditing = movesEditor ? lineAt(movesEditor.state, card) : null;
+		movesCard = movesEditor === backEditor?.getEditor() ? backBoardsFor() : frontBoardsFor();
+		movesInitial = movesEditor ? defaultBoardAt(movesEditor.state.doc, movesEditor.state.selection.from, movesCard) : null;
 		movesOpen = movesBoards.length > 0;
 	}
-	// a line at the caret is rewritten in place; otherwise the moves go in
-	// at the caret
-	let movesEditing = $state(null);
 	const insertMoves = text => {
 		movesOpen = false;
-		const chain = movesEditor?.chain().focus();
-		const content = { type: "text", text };
-		// the text may have changed while the panel was open: a line no longer
-		// where it was is not rewritten, the moves go in at the caret
-		if (movesEditing && lineStillAt(movesEditor.state, movesEditing)) chain.insertContentAt(movesEditing.range, content).run();
-		else chain?.insertContent(content).run();
+		insertLine(movesEditor, movesCard, text);
 	}
 
 	const addChessboard = () => {
@@ -210,7 +202,6 @@
 		<MoveRefDialog
 			boards={movesBoards}
 			fallback={movesInitial}
-			editing={movesEditing}
 			onInsert={insertMoves}
 			onClose={() => movesOpen = false}
 		/>

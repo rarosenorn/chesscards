@@ -50,20 +50,14 @@ const open = async (boards, { editFirst = false } = {}) => {
 		select.dispatchEvent(new Event("change", { bubbles: true }));
 		await settle();
 	}
-	const field = target.querySelector('.move-dialog input[aria-label="Moves"]');
 	const cells = () => [...target.querySelectorAll(".board-cell")];
 	return {
 		target,
-		field,
 		cells,
+		line: () => target.querySelector(".move-dialog .line").textContent.trim(),
+		button: label => [...target.querySelectorAll(".move-dialog button")].find(b => b.textContent === label),
 		recording: () => cells().map(cell => !!cell.querySelector(".board.move-recording")),
 		pieceOn: (i, square) => !!cells()[i].querySelector(`.board g[data-square="${square}"]`),
-		note: () => target.querySelector(".move-dialog .note").textContent.trim(),
-		type: async words => {
-			field.value = words;
-			field.dispatchEvent(new Event("input", { bubbles: true }));
-			await settle();
-		},
 		// a move made the way a mouse makes it: press the piece, let go, press
 		// the square it goes to
 		play: async (i, from, to) => {
@@ -80,25 +74,36 @@ const open = async (boards, { editFirst = false } = {}) => {
 	};
 }
 
+// The card's front holds both boards in one block, and the caret stands
+// after it, so the text's default board is 2: board 1's lines are written
+// with its number.
 describe("recording moves on the board", () => {
-	it("frames the board the moves are for, and plays the field's moves on it", async () => {
+	it("frames the board the moves are for, and writes nothing until one is played", async () => {
 		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
 		expect(view.recording()).toEqual([true, false]);
-		await view.type("Nf3");
-		expect(view.pieceOn(0, "f3")).toBe(true);
-		await view.type("");
-		expect(view.pieceOn(0, "f3")).toBe(false);
+		expect(view.line()).toBe("Play the moves on the board, from where the line starts");
+		expect(view.button("Insert").disabled).toBe(true);
 		view.close();
 	})
 
-	it("writes a move played on the board into the field, after the ones there", async () => {
+	it("writes the moves played on the board as the line will read, off the end of the board's line", async () => {
 		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
-		await view.type("2.Nf3");
+		await view.play(0, "g1", "f3");
+		expect(view.line()).toBe("{1 2.Nf3}");
 		await view.play(0, "b8", "c6");
-		expect(view.field.value).toBe("2.Nf3 Nc6");
+		expect(view.line()).toBe("{1 2.Nf3 Nc6}");
 		expect(view.pieceOn(0, "c6")).toBe(true);
-		await view.play(0, "f1", "b5");
-		expect(view.field.value).toBe("2.Nf3 Nc6 3.Bb5");
+		view.close();
+	})
+
+	it("starts the line where the board was stepped back to on its own line", async () => {
+		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
+		view.cells()[0].querySelector('[aria-label="Previous move"]').click();
+		await settle();
+		await view.play(0, "c7", "c5");
+		expect(view.line()).toBe("{1 1...c5}");
+		await view.play(0, "g1", "f3");
+		expect(view.line()).toBe("{1 1...c5 2.Nf3}");
 		view.close();
 	})
 
@@ -114,15 +119,21 @@ describe("recording moves on the board", () => {
 		view.close();
 	})
 
-	it("puts a move played on a board stepped back in place of the moves after it", async () => {
+	it("puts a move played on a board stepped back in place of the moves after it; Take back takes the last off", async () => {
 		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
-		await view.type("2.Nf3 Nc6 3.Bb5 a6");
+		await view.play(0, "g1", "f3");
+		await view.play(0, "b8", "c6");
+		await view.play(0, "f1", "b5");
 		const back = view.cells()[0].querySelector('[aria-label="Previous move"]');
-		back.click();
 		back.click();
 		await settle();
 		await view.play(0, "f1", "c4");
-		expect(view.field.value).toBe("2.Nf3 Nc6 3.Bc4");
+		expect(view.line()).toBe("{1 2.Nf3 Nc6 3.Bc4}");
+		view.button("Take back").click();
+		await settle();
+		expect(view.line()).toBe("{1 2.Nf3 Nc6}");
+		expect(view.pieceOn(0, "c4")).toBe(false);
+		expect(view.pieceOn(0, "c6")).toBe(true);
 		view.close();
 	})
 
@@ -132,57 +143,47 @@ describe("recording moves on the board", () => {
 		view.cells()[0].querySelector('.board rect.promotion-dialog-button[data-piece="wn"]')
 			.dispatchEvent(new MouseEvent("pointerdown", { button: 0, bubbles: true }));
 		await settle();
-		expect(view.field.value).toBe("1.b8=N");
+		expect(view.line()).toBe("{1.b8=N}");
 		view.close();
 	})
 
-	it("takes no move while the field holds one that does not play", async () => {
+	it("moves to another board when it is clicked, starting afresh there, the board before back on its own line", async () => {
 		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
-		await view.type("Nf3 Qh9");
-		await view.play(0, "b8", "c6");
-		expect(view.field.value).toBe("Nf3 Qh9");
-		view.close();
-	})
-
-	it("moves to another board when it is clicked, the board before back on its own line", async () => {
-		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
-		await view.type("Nf3");
+		await view.play(0, "g1", "f3");
 		view.cells()[1].click();
 		await settle();
 		expect(view.target.querySelector(".move-dialog select").value).toBe("2");
 		expect(view.recording()).toEqual([false, true]);
 		expect(view.pieceOn(0, "f3")).toBe(false);
-		await view.type("");
 		await view.play(1, "g1", "f3");
-		expect(view.field.value).toBe("1.Nf3");
+		expect(view.line()).toBe("{1.Nf3}");
 		view.close();
 	})
 
 	it("says so when the board is open in its editor, and records once it is closed", async () => {
 		const view = await open([boardOf(["e4", "e5"])], { editFirst: true });
-		expect(view.note()).toBe("Board 1 is open in its editor: close it to play the moves on it");
+		expect(view.line()).toBe("Board 1 is open in its editor: close it to play the moves on it");
 		[...view.target.querySelectorAll(".board-cell button")].find(b => b.textContent.trim() === "Cancel").click();
 		await settle();
 		expect(view.recording()).toEqual([true]);
-		expect(view.note()).toBe("Play the moves on the board, or type them");
+		expect(view.line()).toBe("Play the moves on the board, from where the line starts");
 		view.close();
 	})
 
 	it("lets the board go when the panel closes, its line as it was", async () => {
 		const view = await open([boardOf(["e4", "e5"]), boardOf([])]);
-		await view.type("Nf3 Nc6");
-		[...view.target.querySelectorAll(".move-dialog button")].find(b => b.textContent === "Cancel").click();
+		await view.play(0, "g1", "f3");
+		view.button("Cancel").click();
 		await settle();
 		expect(view.recording()).toEqual([false, false]);
 		expect(view.pieceOn(0, "f3")).toBe(false);
-		expect(view.pieceOn(0, "e5")).toBe(false);
 		view.close();
 	})
 
 	it("castles with the king put on its rook, on a board set up with rights it cannot have", async () => {
 		const view = await open([boardOf([], "r3k3/8/8/8/8/8/8/4K2R w KQq - 0 1")]);
 		await view.play(0, "e1", "h1");
-		expect(view.field.value).toBe("1.O-O");
+		expect(view.line()).toBe("{1.O-O}");
 		view.close();
 	})
 })

@@ -54,9 +54,10 @@
 	// in the same terms, so the text can mark the move it is showing.
 	// `lines` returns the asides the card's text writes for this board, in
 	// reading order, for Shift+arrows to step between.
-	// `recording` is the "Insert moves" panel writing an aside on this board
+	// `recording` is the "Insert moves" panel making a line on this board
 	// (move-recording.svelte.js): the board stands where its moves have got
-	// to and takes the next one, which it hands back to the panel.
+	// to and takes the next one, which it hands back to the panel — or, stepped
+	// back onto its own line, takes the first move of a line starting there.
 	// `onSolved` makes a board marked `puzzle` one to be played: until the
 	// reveal, the back moves of the side to move are made on the board, the
 	// other side's replies play themselves, and onSolved is called when the
@@ -176,16 +177,16 @@
 			asidePly = moves.length > 0 ? moves.length : null;
 		});
 	});
-	// how many of the recorded moves the board stands after — any of them,
-	// stepped back to, as well as the last — or null off them (stepped back
-	// into the board's own line, before they start)
-	let recordPly = $derived(
+	// Where a move played now goes: after how many of the recorded moves the
+	// board stands — any of them, stepped back to, as well as the last — or,
+	// on the board's own line, at the ply it stands on, the first move of a
+	// line starting there.
+	let recordAt = $derived(
 		!recording ? null
-			: following && asidePly != null ? asidePly
-			: following == null && displayIndex === Math.min(recording.from, replay.moveInfos.length) ? 0
-			: null
+			: following && asidePly != null ? { from: following.from, ply: asidePly }
+			: { from: displayIndex, ply: 0 }
 	);
-	let recordingOn = $derived(recordPly != null && !recording.blocked);
+	let recordingOn = $derived(recordAt != null);
 	// a recording board's pieces move, the board itself does not: presses
 	// never reach the drag that moves the board between cells
 	$effect(() => {
@@ -562,7 +563,7 @@
 	let pendingPromotion = null;
 	const recordMove = san => {
 		playMoveSound(san);
-		recording?.onMove?.(san, recordPly ?? 0);
+		if (recordAt) recording?.onMove?.(san, recordAt);
 	}
 	const handleRecordInput = event => {
 		if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {

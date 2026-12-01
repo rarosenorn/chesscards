@@ -33,6 +33,8 @@
 
 <h3>Insert moves</h3>
 <p>
-	The Insert moves button in the toolbar writes a line for you: choose the board, then type the moves or play
-	them on the board. With the caret in a line, it opens on that line and rewrites it.
+	The Insert moves button in the toolbar makes a new line by playing it: the board stands at the end of its
+	line, or step it back to where the line should start, then play the moves. Take back removes the last one,
+	and Insert writes the line at the caret (after the line the caret is in, if it is in one). A line already
+	written is changed by editing its text.
 </p>

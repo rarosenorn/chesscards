@@ -1,7 +1,7 @@
 import { Extension } from "@tiptap/core"
 import { Plugin, PluginKey } from "@tiptap/pm/state"
 import { Decoration, DecorationSet } from "@tiptap/pm/view"
-import { LINE, resolveLine, defaultBoard, lineBodyText } from "./move-lines.js"
+import { LINE, resolveLine, defaultBoard } from "./move-lines.js"
 
 // The lines of moves in a card's text (move-lines.js) as the editor shows
 // them: plain text, like the text around them, underlined in red from where
@@ -46,25 +46,17 @@ const linesIn = (doc, card) => {
 	return found;
 }
 
-// The line the caret is in or right beside: what the Insert moves panel opens
-// on to rewrite — { board, from, moves, range, source }, `moves` its inside
-// as written, without the board's number ("3...Qh4? 4.g3"). A line that does
-// not play opens with the board it names or its default, from the line's end.
-export const lineAt = (state, card) => {
-	if (!card) return null;
-	const { from, to } = state.selection;
-	const found = linesIn(state.doc, card).find(l => l.open <= from && to <= l.close + 1);
-	if (!found) return null;
-	const range = { from: found.open, to: found.close + 1 };
-	const source = state.doc.textBetween(range.from, range.to);
-	if (!found.line.error) return { board: found.line.board, from: found.line.from, moves: lineBodyText(found.body), range, source };
-	const named = /^\s*(\d+)\s+(?=\d)/.exec(found.body);
-	return { board: named ? Number(named[1]) : defaultBoardAt(state.doc, found.open, card), from: null, moves: lineBodyText(found.body), range, source };
+// Puts a line the Insert moves panel made in at the caret — after the line
+// the caret is in, if it is in one, so that one line never lands inside
+// another. `card` is boardsFor()'s { boards, offset } for the editor's side.
+export const insertLine = (editor, card, text) => {
+	if (!editor) return;
+	const { from } = editor.state.selection;
+	const inside = card && linesIn(editor.state.doc, card).find(l => l.open < from && from <= l.close);
+	const chain = editor.chain().focus();
+	if (inside) chain.insertContentAt(inside.close + 1, { type: "text", text: ` ${text}` }).run();
+	else chain.insertContent({ type: "text", text }).run();
 }
-
-// whether the line the panel opened on is still where it was, as it was
-export const lineStillAt = (state, editing) =>
-	editing.range.to <= state.doc.content.size && state.doc.textBetween(editing.range.from, editing.range.to) === editing.source;
 
 // whether a line's mistake, at `offset` in its inside, is the move being
 // typed at `caret` (an offset in the inside too)

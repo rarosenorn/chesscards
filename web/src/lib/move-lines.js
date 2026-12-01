@@ -22,7 +22,7 @@ export const LINE = /\{([^{}\n]*)\}/g;
 const NUMBERED = /^(\d+)(\.\.\.|…|\.)(.*)$/;
 const NUMBER_ALONE = /^\d+(\.\.\.|…|\.)$/;
 const GLYPH = /(!!|\?\?|!\?|\?!|!|\?)$/;
-const NAMED = /^(\d+)\s+(?=\d+\s*(\.\.\.|…|\.))/;
+const NAMED = /^\s*(\d+)\s+(?=\d+\s*(\.\.\.|…|\.))/;
 
 // a body's moves as written: { number, black, san, glyph, offset, length }
 const tokenize = (body, start) => {

@@ -16,6 +16,7 @@ describe("a line's text", () => {
 
 	it("names another board with a number in front", () => {
 		expect(resolveLine("2 3.d4", boards, 1)).toMatchObject({ board: 2, from: 4, moves: ["d4"] });
+		expect(resolveLine(" 2  3.d4 ", boards, 1)).toMatchObject({ board: 2, from: 4, moves: ["d4"] });
 	});
 
 	it("is written exactly: numbers where they belong and nowhere else", () => {

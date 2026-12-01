@@ -55,7 +55,7 @@ export const lineAt = (state, card) => {
 	const range = { from: found.open, to: found.close + 1 };
 	const source = state.doc.textBetween(range.from, range.to);
 	if (!found.line.error) return { board: found.line.board, from: found.line.from, moves: found.line.moves.join(" "), range, source };
-	const named = /^(\d+)\s+(?=\d)/.exec(found.body);
+	const named = /^\s*(\d+)\s+(?=\d)/.exec(found.body);
 	return { board: named ? Number(named[1]) : defaultBoardAt(state.doc, found.open, card), from: null, moves: lineBodyText(found.body), range, source };
 }
 

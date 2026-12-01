@@ -76,6 +76,12 @@ describe("an article written in a deck spec", () => {
 		expect(named(blocks[4], 2)).toEqual(['data-move-ref="2"', 'data-move-ref="1"']);
 	})
 
+	it("keeps the annotations written in the brackets", () => {
+		const { blocks, problems } = build([{ boards: [{ fen: start, moves: ["e4", "e5", "Nf3", "Nc6", "Bc4"] }] }, "Not [3...Qh4? 4.Nxe5!!]."]);
+		expect(problems).toEqual([]);
+		expect(ttGenerateText(blocks[1].content)).toBe("Not {3...Qh4? 4.Nxe5!!}.");
+	})
+
 	it("says what is wrong with one that is not that", () => {
 		expect(build({ text: "x" }).problems).toHaveLength(1);
 		expect(build([{ boards: [{ fen: "nope" }] }]).problems).toHaveLength(1);

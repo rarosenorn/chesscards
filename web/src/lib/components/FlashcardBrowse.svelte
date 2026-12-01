@@ -5,7 +5,7 @@
 	import { countBoards, boardsBefore, firstBoardWithMoves, sideHasContent, countPuzzles } from "../card-utils.js"
 	import Chessboard from "./Chessboard.svelte"
 	import ArticleView from "./ArticleView.svelte"
-	import { parseMoveRef, markMoveRefs, moveRefLines, sideBoards } from "$lib/tiptap-move-ref.js"
+	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
 	import { withMoveLines, numberedBoards, defaultBoard } from "$lib/move-lines.js"
 
 	// hidden: the card shown as study shows it before the reveal — the front
@@ -27,7 +27,7 @@
 	let cardElement = $state();
 	// the card's boards as its lines name them
 	let lineBoards = $derived(numberedBoards(card.front, card.back));
-	$effect(() => { void card; markMoveRefs(cardElement, boardAt, sideBoards(card.front, card.back)) });
+	$effect(() => { void card; void hidden; markMoveRefs(cardElement, boardAt) });
 	const handleTextClick = e => {
 		const token = e.target.closest?.("[data-move-ref]");
 		if (!token) return;

@@ -2,7 +2,7 @@ import { Chess } from "chess.js"
 import { isValidFen } from "./isValidFen.js"
 import { possibleCastling } from "./castling.js"
 import { replayMoves, looseChess } from "./board-utils.js"
-import { parseAside } from "./tiptap-move-ref.js"
+import { parseAside, annotationsOf } from "./tiptap-move-ref.js"
 import { lineText, defaultBoard } from "./move-lines.js"
 
 // A card written as a spec — text with [moves], boards as FEN + SAN — built
@@ -83,7 +83,7 @@ export const cardBuilder = bad => {
 			bad(`${label}: [${raw}] — no moves in the brackets`)
 			return [text(raw)]
 		}
-		return [text(lineText({ board: board.number, fen: line.fens[from], moves: parsed.moves, fallback: ctx.fallback }))]
+		return [text(lineText({ board: board.number, fen: line.fens[from], moves: parsed.moves, fallback: ctx.fallback, glyphs: annotationsOf(written) }))]
 	}
 
 	const inline = (str, ctx) => {

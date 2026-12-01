@@ -4,7 +4,7 @@ import FlashcardBrowse from "./FlashcardBrowse.svelte"
 import MoveRefDialog from "./MoveRefDialog.svelte"
 import { parseAside, moveRefContent } from "$lib/tiptap-move-ref.js"
 import { replayMoves } from "$lib/board-utils.js"
-import { reactiveCard } from "./move-ref-click.svelte.js"
+import { reactiveCard, reactiveProps } from "./move-ref-click.svelte.js"
 
 // A move written in a card's text plays it on the board it names — the whole
 // path, from the click on the rendered token to the pieces on the board.
@@ -144,18 +144,6 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
-	it("reads as plain text, with nothing to click, once its board's line no longer reaches it", async () => {
-		const content = [{ type: "text", text: "3…Nf6", marks: [{ type: "moveRef", attrs: { board: 1, from: 5, moves: "Nf6", at: 1 } }] }];
-		const { target, app } = mountCard(cardWith(content, ["e4"]));
-		await tick();
-		const token = target.querySelector("[data-move-ref]");
-		expect(token.classList.contains("broken")).toBe(true);
-		token.click();
-		await tick();
-		expect(pieces(target)).toBe(pieces_of(START));
-		unmount(app);
-	});
-
 	it("reads a bolded line as one line, its unnumbered Black moves and all", async () => {
 		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
 		const parsed = parseAside(branchFen, "Nc6 Bb5 a6");
@@ -165,7 +153,6 @@ describe("a move written in a card's text", () => {
 		await tick();
 		const tokens = [...target.querySelectorAll("[data-move-ref]")];
 		expect(tokens.map(el => el.textContent)).toEqual(["2…Nc6", "3.Bb5", "a6"]);
-		expect(tokens.some(el => el.classList.contains("broken"))).toBe(false);
 		unmount(app);
 	});
 
@@ -179,6 +166,41 @@ describe("a move written in a card's text", () => {
 		tokens[1].click();
 		await tick();
 		expect(pieces(target)).toBe(pieces_of(replayMoves({ fen: START, moves: ["e4", "e5", "Nf3", "Nc6", "Bb5"] }).fens.at(-1)));
+		unmount(app);
+	});
+
+	it("plays the same line written twice side by side, from either", async () => {
+		const content = [{ type: "text", text: "{2...Nc6} {2...Nc6}" }];
+		const { target, app } = mountCard(cardWith(content, ["e4", "e5", "Nf3"]));
+		await tick();
+		const tokens = [...target.querySelectorAll("[data-move-ref]")];
+		expect(tokens).toHaveLength(2);
+		tokens[1].click();
+		await tick();
+		expect(pieces(target)).toBe(pieces_of(replayMoves({ fen: START, moves: ["e4", "e5", "Nf3", "Nc6"] }).fens.at(-1)));
+		unmount(app);
+	});
+
+	it("marks the move the board stands on in the back's text too, once the back is shown", async () => {
+		const para = words => ({ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } });
+		const card = {
+			id: "card",
+			front: [para("Front {2...Nc6 3.Bb5}"), { type: "chessboards", content: [boardOf(["e4", "e5", "Nf3"])] }],
+			back: [para("Back {2...Nc6 3.Bb5}")]
+		};
+		const target = document.createElement("div");
+		document.body.appendChild(target);
+		const props = reactiveProps({ card, hidden: true });
+		const app = mount(FlashcardBrowse, { target, props });
+		await tick();
+		target.querySelectorAll("[data-move-ref]")[1].click();
+		await tick();
+		await tick();
+		props.hidden = false;
+		await tick();
+		await tick();
+		const current = [...target.querySelectorAll("[data-move-ref].current")].map(el => el.closest(".text-block").textContent);
+		expect(current).toEqual(["Front 2…Nc6 3.Bb5", "Back 2…Nc6 3.Bb5"]);
 		unmount(app);
 	});
 

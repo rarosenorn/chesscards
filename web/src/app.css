@@ -417,15 +417,6 @@ body.piece-grabbing * {
 :is(.flashcard, .study-full) .move-ref.current {
 	--pill: color-mix(in srgb, var(--accent) 26%, transparent);
 }
-/* a move whose board's line changed under it, so it no longer plays: the
-   text it was, with nothing to click */
-:is(.flashcard, .study-full) .move-ref.broken {
-	--pill: transparent;
-	color: inherit;
-	font-weight: inherit;
-	cursor: inherit;
-}
-
 /* the sides read as two halves of one card: a divider line with the same
    breathing room on both sides, a little less than the 24px the card's own
    rim keeps, so the line reads as the lighter break of the two; the gap only

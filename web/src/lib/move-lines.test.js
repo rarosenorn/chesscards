@@ -100,6 +100,11 @@ describe("a card's text with lines", () => {
 		expect(doc.content[0].content.some(n => n.marks)).toBe(false);
 	});
 
+	it("is not a line across a line break: the text stays as written, break and braces", () => {
+		const doc = withMoveLines(para([{ type: "text", text: "{3...Nf6" }, { type: "hardBreak" }, { type: "text", text: "4.Ng5}" }]), { boards, fallback: 1 });
+		expect(doc.content[0].content).toEqual([{ type: "text", text: "{3...Nf6" }, { type: "hardBreak" }, { type: "text", text: "4.Ng5}" }]);
+	});
+
 	it("reads without braces in a list of cards", () => {
 		expect(plainLines("Play {2 3.d4 cxd4} now")).toBe("Play 3.d4 cxd4 now");
 	});

@@ -317,6 +317,9 @@
 		if (e.ctrlKey || e.metaKey) {
 			if (e.key === "Enter") {
 				e.preventDefault();
+				// added from the preview: back to the editors, where the card
+				// clears and "Card added" (or what stops it) shows
+				previewCard = null;
 				addCardForm.requestSubmit();
 			}
 			if (e.key === "u" || e.key === "o" || e.key === "k") {

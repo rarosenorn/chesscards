@@ -20,10 +20,11 @@ import { replayMoves, moveLabel, looseChess } from "./board-utils.js"
 // a move ("4...Qh4?"). Anything else is not a line: the editor underlines it
 // in red from where it goes wrong, and the card shows its text plain.
 
-export const LINE = /\{([^{}\n]*)\}/g;
+// a line is on one line of text: a break (an inline atom, ￼ in the text the
+// editor and the card read) inside the braces makes it none
+export const LINE = /\{([^{}\n￼]*)\}/g;
 
-// the annotations a move may carry, straight after it
-export const ANNOTATIONS = ["!!", "??", "!?", "?!", "!", "?"];
+// the annotation a move may carry, straight after it
 const GLYPH = /(!!|\?\?|!\?|\?!|!|\?)$/;
 // a move's number as it might be written, "4." "4..." "4…": read loosely to
 // find where the line starts, then held to the one spelling

@@ -15,7 +15,6 @@
 	import { setBoardCaret, clearBoardCaret } from "$lib/block-caret-state.svelte.js"
 	import { blockDnd } from "$lib/block-dnd-state.svelte.js"
 	import { BlockNode, BlockNavigation, BoardPaste, insertChessboardBlock, insertBoardAtCaret, appendBlockWithBoards, configureBlockUiCleanup } from "$lib/tiptap-chessboard-block/index.js"
-	import { MoveRef } from "$lib/tiptap-move-ref.js"
 	import { MoveLines } from "$lib/tiptap-move-lines.js"
 	import { editorAsides } from "$lib/editor-asides.svelte.js"
 	import { Heading } from "$lib/tiptap-heading.js"
@@ -136,8 +135,6 @@
 				Document, Paragraph, customHardBreak, Text, Bold, Italic,
 				customOrderedList, customBulletList, ListItem, UndoRedo,
 				Dropcursor, BlockNavigation, Gapcursor, chessboardShortcut,
-				// moves written as marks before lines were text: kept readable
-				MoveRef,
 				MoveLines.configure({ boardsFor: () => boardsFor?.() }),
 				// an article's headings: the card editors load them on the front
 				// of every card, so its type can turn to Article mid-edit
@@ -271,10 +268,9 @@
 		line-height: var(--card-text-leading);
 	}
 
-	/* a line of moves, {4...Nd5 5.Nxd5}, is text here: code type on a grey
-	   ground, so what will be a line on the card stands out as it is written
+	/* a line of moves, {4...Nd5 5.Nxd5}, is plain text here; from where one
+	   stops being written right it is underlined, as a misspelling is
 	   (tiptap-move-lines.js) */
-	/* from where a line stops being one: underlined as a misspelling is */
 	.tiptap :global(.line-code-invalid) {
 		text-decoration: underline wavy #c0392b;
 		text-decoration-skip-ink: none;

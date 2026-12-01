@@ -117,6 +117,16 @@ describe("a line of moves in the editor", () => {
 		spaced.close();
 	})
 
+	it("takes moves pasted from a rendered card as plain text, not as moves of their own", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		front.commands.insertContent('<span class="move-ref" data-move-ref="1" data-from="5" data-moves="Nf6 Ng5" data-at="1">3…Nf6</span>');
+		await settle();
+		expect(JSON.stringify(front.getJSON())).not.toContain("moveRef");
+		expect(view.lastText(front)).toContain("3…Nf6");
+		view.close();
+	})
+
 	it("plays on the nearest board above, or the one it names", async () => {
 		const view = await open([
 			{ type: "chessboards", content: [boardOf(ITALIAN)] },
@@ -244,6 +254,27 @@ describe("the Insert moves panel", () => {
 		expect(panel.note()).toBe("3…Nf6? 4.Ng5! d5!?");
 		await panel.insert();
 		expect(view.lastText(front)).toBe("Also {3...Nf6? 4.Ng5! d5!?}");
+		view.close();
+	})
+
+	it("keeps a line's bold through a rewrite", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		view.type(front, "{3...Nf6}");
+		let block = 0;
+		front.state.doc.forEach((node, pos) => { if (node.isTextblock) block = pos + 1 });
+		front.view.dispatch(front.state.tr.addMark(block + 5, block + 14, front.schema.marks.bold.create()));
+		front.commands.focus();
+		view.caretAt(front, "Also {3...Nf6".length);
+		await settle();
+		const panel = await view.openPanel();
+		panel.field.value = "Nf6 d3";
+		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
+		await settle();
+		await panel.insert();
+		const nodes = front.getJSON().content.at(-1).content;
+		expect(nodes.map(n => n.text)).toEqual(["Also ", "{3...Nf6 4.d3}"]);
+		expect(nodes[1].marks).toEqual([{ type: "bold" }]);
 		view.close();
 	})
 

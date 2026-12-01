@@ -233,6 +233,39 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
+	it("hands a board with no moves of its own the keyboard too, from the first click", async () => {
+		const parsed = parseAside(START, "e4 d6 d4");
+		const content = moveRefContent({ board: 1, from: 0, moves: parsed.moves, infos: parsed.infos });
+		const { target, app } = mountCard(cardWith(content, []));
+		await tick();
+
+		target.querySelectorAll("[data-move-ref]")[0].click();
+		await tick();
+		const wrapper = target.querySelector(".board-wrapper");
+		expect(document.activeElement).toBe(wrapper);
+
+		wrapper.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+		await settle();
+		expect(pieces(target)).toBe(pieces_of(replayMoves({ fen: START, moves: ["e4", "d6"] }).fens.at(-1)));
+
+		unmount(app);
+	});
+
+	it("opens the text's first line on Shift+→ with no line followed, on a board with no moves of its own", async () => {
+		const parsed = parseAside(START, "e4 d6");
+		const content = moveRefContent({ board: 1, from: 0, moves: parsed.moves, infos: parsed.infos });
+		const { target, app } = mountCard(cardWith(content, []));
+		await tick();
+
+		const wrapper = target.querySelector(".board-wrapper");
+		expect(wrapper.tabIndex).toBe(0);
+		wrapper.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true }));
+		await settle();
+		expect(pieces(target)).toBe(pieces_of(replayMoves({ fen: START, moves: ["e4"] }).fens.at(-1)));
+
+		unmount(app);
+	});
+
 	it("steps back to the position its first move is played in, and no further", async () => {
 		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
 		const parsed = parseAside(branchFen, "Nc6 Bb5");

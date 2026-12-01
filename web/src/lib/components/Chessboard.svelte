@@ -94,6 +94,16 @@
 	// something to step through: the board's own line, or an aside followed
 	// onto a board that has none
 	let hasMoves = $derived(positions.length > 1 || following != null);
+	// the card's text writes lines for it: a board with none of its own moves
+	// takes the keyboard all the same, for Shift+arrows to open them. Read off
+	// the text once it is on the page, again for each card and each reveal.
+	let hasLines = $state(false);
+	$effect(() => {
+		void board;
+		void revealed;
+		hasLines = !inEditor && (lines?.() ?? []).length > 0;
+	});
+	let takesKeys = $derived((hasMoves || hasLines) && !inEditor);
 	// author view lists the whole line at all times (a divider marks where
 	// the back begins); the eye only governs what the board itself shows,
 	// so back moves are inert while it is closed
@@ -945,7 +955,7 @@
 	// the user did not tab to draws no keyboard ring, like takeFocus above.
 	$effect(() => {
 		void normalized;
-		if (!autoFocus || !hasMoves || !wrapperElement) return;
+		if (!autoFocus || !takesKeys || !wrapperElement) return;
 		const active = document.activeElement;
 		if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.isContentEditable)) return;
 		pointerFocus = true;
@@ -1207,10 +1217,10 @@
 	}}
 	bind:this={wrapperElement}
 	onfocusin={() => lastBoard = wrapperElement}
-	tabindex={hasMoves && !inEditor ? 0 : undefined}
+	tabindex={takesKeys ? 0 : undefined}
 	role="group"
-	aria-label={hasMoves && !inEditor ? "Chessboard, use arrow keys to step through moves" : "Chessboard"}
-	onkeydown={hasMoves && !inEditor ? handleKeyDown : undefined}
+	aria-label={takesKeys ? "Chessboard, use arrow keys to step through moves" : "Chessboard"}
+	onkeydown={takesKeys ? handleKeyDown : undefined}
 >
 	<!-- The strip above every board: its number (when the card has more than
 	     one) and the side to move, which takes the number's place on a lone
@@ -1245,7 +1255,7 @@
 		class:grab-squares={hoverPiece && !clickMoving}
 		class:grabbing-squares={draggingPiece}
 		bind:this={chessboardElement}
-		onclick={hasMoves ? takeFocus : undefined}
+		onclick={takesKeys ? takeFocus : undefined}
 	></div>
 	{#each endBadges as badge}
 		<span

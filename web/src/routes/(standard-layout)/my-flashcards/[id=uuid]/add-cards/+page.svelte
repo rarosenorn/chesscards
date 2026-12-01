@@ -5,7 +5,7 @@
 	// the blocks, and boards are managed with buttons and svelte-dnd
 	// dragging (within and between blocks). Submit converts each doc to the
 	// stored block-array format, so study/browse need no changes.
-	import { getContext, onMount } from "svelte"
+	import { getContext, onMount, tick } from "svelte"
 	import { enhance } from "$app/forms"
 	import { beforeNavigate } from "$app/navigation"
 	import { browser } from "$app/environment"
@@ -37,12 +37,19 @@
 
 	// The card as study shows it, in place of the editors until Edit: its
 	// lines of moves blue and playing, which the editor keeps as their text
+	// Back to the editors, the caret is where it was.
 	let previewCard = $state(null);
-	const togglePreview = () => {
-		previewCard = previewCard ? null : {
-			front: docToSideBlocks(frontEditor.getJson()),
-			back: docToSideBlocks(backEditor.getJson())
-		};
+	const togglePreview = async () => {
+		if (!previewCard) {
+			previewCard = {
+				front: docToSideBlocks(frontEditor.getJson()),
+				back: docToSideBlocks(backEditor.getJson())
+			};
+			return;
+		}
+		previewCard = null;
+		await tick();
+		(menu.editor ?? frontEditor.getEditor())?.commands.focus();
 	}
 
 	// Anki-style mode: applies to every card added until changed
@@ -320,6 +327,10 @@
 				// clears and "Card added" (or what stops it) shows
 				previewCard = null;
 				addCardForm.requestSubmit();
+			}
+			if (e.key === "e") {
+				e.preventDefault();
+				togglePreview();
 			}
 			if (e.key === "u" || e.key === "o" || e.key === "k") {
 				e.preventDefault();

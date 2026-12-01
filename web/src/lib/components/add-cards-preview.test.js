@@ -73,4 +73,26 @@ describe("Preview on the add-cards page", () => {
 		unmount(app);
 		target.remove();
 	});
+	it("goes to the preview and back on Ctrl+E, the caret back where it was", async () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
+		await settle();
+		const [, back] = [...target.querySelectorAll(".editor-wrap .text-area > .ProseMirror")].map(dom => dom.editor);
+		back.commands.setContent(sideToDoc([{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "The back" }] }] } }]));
+		back.commands.focus(4);
+		await settle();
+		const ctrlE = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "e", ctrlKey: true, bubbles: true, cancelable: true }));
+
+		ctrlE();
+		await settle();
+		expect(target.querySelector(".flashcard")).not.toBeNull();
+		ctrlE();
+		await settle();
+		expect(target.querySelector(".flashcard")).toBeNull();
+		expect(document.activeElement).toBe(back.view.dom);
+		expect(back.state.selection.from).toBe(4);
+		unmount(app);
+		target.remove();
+	});
 });

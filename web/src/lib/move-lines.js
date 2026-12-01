@@ -138,6 +138,20 @@ export const lineBodyText = body => body.replace(NAMED, "").trim();
 // a card's lines read as text, braces and board numbers gone (the Cards list)
 export const plainLines = text => text.replace(LINE, (_, body) => lineBodyText(body));
 
+// A document with the move marks of before lines were text taken off, their
+// words left as text: the editor has no such mark, and tiptap opens a document
+// holding one as an empty one (an add-cards draft kept from back then).
+export const withoutMoveMarks = doc => {
+	if (!doc || typeof doc !== "object") return doc;
+	const marks = doc.marks?.filter(mark => mark.type !== "moveRef");
+	const { marks: _marks, ...rest } = doc;
+	return {
+		...rest,
+		...(marks?.length ? { marks } : {}),
+		...(Array.isArray(doc.content) ? { content: doc.content.map(withoutMoveMarks) } : {})
+	};
+}
+
 // --- cards: lines into clickable moves --------------------------------------
 
 // The card's boards numbered as the card numbers them, front then back.

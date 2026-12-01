@@ -16,6 +16,7 @@
 	import { blockDnd } from "$lib/block-dnd-state.svelte.js"
 	import { BlockNode, BlockNavigation, BoardPaste, insertChessboardBlock, insertBoardAtCaret, appendBlockWithBoards, configureBlockUiCleanup } from "$lib/tiptap-chessboard-block/index.js"
 	import { MoveLines } from "$lib/tiptap-move-lines.js"
+	import { withoutMoveMarks } from "$lib/move-lines.js"
 	import { editorAsides } from "$lib/editor-asides.svelte.js"
 	import { Heading } from "$lib/tiptap-heading.js"
 
@@ -142,7 +143,7 @@
 				BlockNode.configure({ ui: boardUi, isBack }),
 				BoardPaste.configure({ ui: boardUi })
 			],
-			content: initialDoc ?? "",
+			content: initialDoc ? withoutMoveMarks(initialDoc) : "",
 			editorProps: {
 				attributes: { spellcheck: "false" }
 			},

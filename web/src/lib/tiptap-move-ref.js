@@ -1,5 +1,5 @@
 import { Mark, mergeAttributes } from "@tiptap/core"
-import { looseChess, moveLabel, replayMoves } from "./board-utils.js"
+import { looseChess, moveLabel } from "./board-utils.js"
 
 // A move written in a card's text, wired to one of the card's boards: click it
 // and that board plays it. What the mark stores is where the move sits, not

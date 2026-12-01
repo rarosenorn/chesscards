@@ -127,6 +127,18 @@ describe("a line of moves in the editor", () => {
 		view.close();
 	})
 
+	it("opens a card or draft still holding the old move marks with their words as text, not empty", async () => {
+		const marked = { type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [
+			{ type: "text", text: "Also " },
+			{ type: "text", text: "3…Nf6", marks: [{ type: "bold" }, { type: "moveRef", attrs: { board: 1, from: 5, moves: "Nf6", at: 1 } }] }
+		] }] } };
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, marked]);
+		const front = view.editors[0];
+		expect(view.lastText(front)).toBe("Also 3…Nf6");
+		expect(front.getJSON().content.at(-1).content[1].marks).toEqual([{ type: "bold" }]);
+		view.close();
+	})
+
 	it("plays on the nearest board above, or the one it names", async () => {
 		const view = await open([
 			{ type: "chessboards", content: [boardOf(ITALIAN)] },

@@ -138,7 +138,7 @@
 				Dropcursor, BlockNavigation, Gapcursor, chessboardShortcut,
 				// moves written as marks before lines were text: kept readable
 				MoveRef,
-				MoveLines.configure({ boardsFor: () => boardsFor?.(), onMoveClick: playMove }),
+				MoveLines.configure({ boardsFor: () => boardsFor?.() }),
 				// an article's headings: the card editors load them on the front
 				// of every card, so its type can turn to Article mid-edit
 				...(headings ? [Heading] : []),
@@ -183,11 +183,8 @@
 	})
 	onDestroy(() => {
 		editor?.destroy()
-		editorAsides.request = null;
 	})
 
-	// A move Ctrl+clicked in a line plays the line to it on the board it names.
-	let clicks = 0;
 	// this side, among the card's: an edit to the other side's boards has this
 	// side's lines checked again (a line can name a board on either side)
 	const sideId = Symbol("side");
@@ -196,10 +193,6 @@
 		if (!editor || !edited || edited.side === sideId) return;
 		editor.view.dispatch(editor.state.tr.setMeta("moveLinesRecheck", true));
 	});
-	const playMove = ref => {
-		const board = boardsFor?.()?.boards.find(b => b.number === ref.board);
-		if (board) editorAsides.request = { ...ref, id: board.id, nonce: ++clicks };
-	}
 </script>
 
 <div class="tiptap" class:duplicate>
@@ -281,14 +274,6 @@
 	/* a line of moves, {4...Nd5 5.Nxd5}, is text here: code type on a grey
 	   ground, so what will be a line on the card stands out as it is written
 	   (tiptap-move-lines.js) */
-	.tiptap :global(.line-code) {
-		font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-		font-size: 0.92em;
-		background-color: rgba(0, 0, 0, 0.06);
-		border-radius: 3px;
-		padding: 1px 0;
-		box-shadow: -2px 0 rgba(0, 0, 0, 0.06), 2px 0 rgba(0, 0, 0, 0.06);
-	}
 	/* from where a line stops being one: underlined as a misspelling is */
 	.tiptap :global(.line-code-invalid) {
 		text-decoration: underline wavy #c0392b;

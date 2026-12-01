@@ -11,45 +11,23 @@ import { replayMoves, moveLabel, looseChess } from "./board-utils.js"
 // names: "4." is White's 4th, "4..." Black's. The position before its first
 // move belongs to the line, so the board can step back to it.
 //
-// It is written exactly: every White move carries its number, a Black move
-// only when it opens the line ("4...Nd5", "4… Nd5" too), each move one that
-// plays. An annotation may follow a move ("4...Qh4?"), and a number may stand
-// apart from its move ("4. Ng5"). Anything else is not a line: the editor
-// underlines it in red, and the card shows its text plain.
+// It is written one way only, the way Insert moves writes it: each move in
+// standard notation (O-O, Nf3+, e8=Q, Qxf7#), every White move with its
+// number, a Black move only when it opens the line ("4...Nd5"), one space
+// between moves and none after a number or inside the braces, and the
+// board's number, with one space after it, only when the line is not for
+// the text's default board. The one freedom is an annotation straight after
+// a move ("4...Qh4?"). Anything else is not a line: the editor underlines it
+// in red from where it goes wrong, and the card shows its text plain.
 
 export const LINE = /\{([^{}\n]*)\}/g;
 
-const NUMBERED = /^(\d+)(\.\.\.|…|\.)(.*)$/;
-const NUMBER_ALONE = /^\d+(\.\.\.|…|\.)$/;
 const GLYPH = /(!!|\?\?|!\?|\?!|!|\?)$/;
+// a move's number as it might be written, "4." "4..." "4…": read loosely to
+// find where the line starts, then held to the one spelling
+const NUMBER = /^(\d+)(\.\.\.|…|\.\.|\.)/;
+// the board's number, for reading a line's text without it
 const NAMED = /^\s*(\d+)\s+(?=\d+\s*(\.\.\.|…|\.))/;
-
-// a body's moves as written: { number, black, san, glyph, offset, length }
-const tokenize = (body, start) => {
-	const words = [...body.slice(start).matchAll(/\S+/g)].map(m => ({ text: m[0], offset: start + m.index }));
-	const tokens = [];
-	for (let i = 0; i < words.length; i++) {
-		let { text, offset } = words[i];
-		let length = text.length;
-		if (NUMBER_ALONE.test(text) && i + 1 < words.length) {
-			const next = words[++i];
-			length = next.offset + next.text.length - offset;
-			text += next.text;
-		}
-		const numbered = NUMBERED.exec(text);
-		const rest = numbered ? numbered[3] : text;
-		const glyph = GLYPH.exec(rest)?.[0] ?? "";
-		tokens.push({
-			number: numbered ? Number(numbered[1]) : null,
-			black: numbered ? numbered[2] !== "." : null,
-			san: glyph ? rest.slice(0, -glyph.length) : rest,
-			glyph,
-			offset,
-			length
-		});
-	}
-	return tokens;
-}
 
 const fail = (offset, message) => ({ error: { offset, message } });
 
@@ -75,21 +53,32 @@ export const resolveLine = (body, boards, fallback) => {
 }
 
 const playLine = (body, boards, fallback) => {
-	const named = NAMED.exec(body);
+	if (/^\s/.test(body)) return fail(0, "No space after {");
+	const named = /^(\d+)(?= )/.exec(body);
 	const number = named ? Number(named[1]) : fallback;
+	if (named && named[1] !== String(number)) return fail(0, `Write board ${number}`);
+	if (named && number === fallback) return fail(0, `Board ${number} is this text's board already: leave its number out`);
 	const board = boards.find(b => b.number === number);
 	if (!board) return fail(0, named ? `The card has no board ${number}` : "The card has no board");
-	const tokens = tokenize(body, named ? named[0].length : 0);
-	if (tokens.length === 0) return fail(0, "No moves");
-	const first = tokens[0];
-	if (first.number == null) return fail(first.offset, "The first move needs its number");
+	const start = named ? named[0].length + 1 : 0;
+	if (start >= body.length) return fail(0, "No moves");
+	let at = start;
+	const words = body.slice(start).split(" ").map(text => {
+		const word = { text, offset: at };
+		at += text.length + 1;
+		return word;
+	});
+	const gap = words.find(word => word.text === "");
+	if (gap) return fail(Math.max(gap.offset - 1, 0), "One space between moves, none inside the braces");
+	const first = NUMBER.exec(words[0].text);
+	if (!first) return fail(words[0].offset, "The first move needs its number");
+	const turn = first[2] === "." ? "w" : "b";
 	const replay = replayMoves({ fen: board.fen, moves: board.moves ?? [] });
-	const turn = first.black ? "b" : "w";
 	const from = replay.fens.findIndex(fen => {
 		const fields = fen.trim().split(/\s+/);
-		return fields[1] === turn && Number(fields[5]) === first.number;
+		return fields[1] === turn && Number(fields[5]) === Number(first[1]);
 	});
-	if (from < 0) return fail(first.offset, `Board ${board.number}'s line has no move ${first.number}${first.black ? "..." : "."}`);
+	if (from < 0) return fail(words[0].offset, `Board ${board.number}'s line has no move ${first[1]}${turn === "b" ? "..." : "."}`);
 	let chess;
 	try {
 		chess = looseChess(replay.fens[from]);
@@ -98,23 +87,25 @@ const playLine = (body, boards, fallback) => {
 	}
 	const moves = [];
 	const labels = [];
-	for (const [i, token] of tokens.entries()) {
+	for (const [i, word] of words.entries()) {
 		const color = chess.turn();
 		const moveNumber = chess.moveNumber();
-		const numbered = color === "w" || i === 0;
-		const written = token.number == null ? "" : `${token.number}${token.black ? "..." : "."}`;
-		const wanted = numbered ? `${moveNumber}${color === "b" ? "..." : "."}` : "";
-		if (written !== wanted) {
-			return fail(token.offset, wanted ? `${token.san} needs ${wanted} before it` : `${token.san} takes no number here`);
-		}
+		const prefix = NUMBER.exec(word.text)?.[0] ?? "";
+		const rest = word.text.slice(prefix.length);
+		const glyph = GLYPH.exec(rest)?.[0] ?? "";
+		const san = rest.slice(0, rest.length - glyph.length);
+		if (!san) return fail(word.offset, prefix ? "No space after a move's number" : "No move here");
 		let move;
 		try {
-			move = chess.move(token.san);
+			move = chess.move(san);
 		} catch {
-			return fail(token.offset, `${token.san} cannot be played here`);
+			return fail(word.offset, `${san} cannot be played here`);
 		}
+		const numbered = color === "w" || i === 0;
+		const written = (numbered ? `${moveNumber}${color === "w" ? "." : "..."}` : "") + move.san + glyph;
+		if (word.text !== written) return fail(word.offset, `Write it ${written}`);
 		moves.push(move.san);
-		labels.push({ text: moveLabel({ san: move.san, color, number: moveNumber }, i) + token.glyph, offset: token.offset, length: token.length });
+		labels.push({ text: moveLabel({ san: move.san, color, number: moveNumber }, i) + glyph, offset: word.offset, length: word.text.length });
 	}
 	return { board: board.number, from, moves, labels, error: null };
 }

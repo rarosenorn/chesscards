@@ -4,10 +4,8 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view"
 import { LINE, resolveLine, defaultBoard, lineBodyText } from "./move-lines.js"
 
 // The lines of moves in a card's text (move-lines.js) as the editor shows
-// them: the text they are, in code type, underlined in red from where one
-// stops being a line. A Ctrl+click (Cmd on a Mac) on a move of one plays the
-// line to it on its board, so a line can be checked without leaving the
-// editor; an ordinary click places the caret, as in any text.
+// them: plain text, like the text around them, underlined in red from where
+// one stops being written the one right way.
 
 // a textblock's text, one character per position
 const blockText = node => node.textBetween(0, node.content.size, undefined, "￼");
@@ -68,9 +66,8 @@ export const MoveLines = Extension.create({
 
 	addOptions() {
 		// boardsFor(): { boards: the card's boards [{ number, fen, moves }],
-		// offset: how many of them come before this side }; onMoveClick(ref)
-		// for a Ctrl+click on a move
-		return { boardsFor: null, onMoveClick: null }
+		// offset: how many of them come before this side }
+		return { boardsFor: null }
 	},
 
 	addProseMirrorPlugins() {
@@ -82,27 +79,10 @@ export const MoveLines = Extension.create({
 					if (!card) return null;
 					const decorations = [];
 					for (const { open, close, line } of linesIn(state.doc, card)) {
-						decorations.push(Decoration.inline(open, close + 1, { class: "line-code" }));
 						// the inside starts one past the brace
 						if (line.error) decorations.push(Decoration.inline(open + 1 + line.error.offset, close, { class: "line-code-invalid" }));
 					}
 					return decorations.length ? DecorationSet.create(state.doc, decorations) : null;
-				},
-				handleClick: (view, pos, event) => {
-					if (!(event.ctrlKey || event.metaKey)) return false;
-					const card = options.boardsFor?.();
-					if (!card) return false;
-					const found = linesIn(view.state.doc, card).find(l => l.open <= pos && pos <= l.close);
-					if (!found || found.line.error) return false;
-					const offset = pos - found.open - 1;
-					const index = found.line.labels.findIndex(l => offset < l.offset + l.length);
-					options.onMoveClick?.({
-						board: found.line.board,
-						from: found.line.from,
-						moves: found.line.moves,
-						at: (index < 0 ? found.line.labels.length - 1 : index) + 1
-					});
-					return true;
 				}
 			}
 		})];

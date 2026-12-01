@@ -17,6 +17,7 @@
 	import CardSideBlockEditor from "$lib/components/CardSideBlockEditor.svelte"
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
+	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
 	import { defaultBoardAt, lineAt, lineStillAt } from "$lib/tiptap-move-lines.js"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
@@ -33,6 +34,16 @@
 	// stored document; the server render has no storage and uses the defaults.
 	const deckId = page.params.id;
 	const storedDraft = browser ? loadDraft(deckId) : null;
+
+	// The card as study shows it, in place of the editors until Edit: its
+	// lines of moves blue and playing, which the editor keeps as their text
+	let previewCard = $state(null);
+	const togglePreview = () => {
+		previewCard = previewCard ? null : {
+			front: docToSideBlocks(frontEditor.getJson()),
+			back: docToSideBlocks(backEditor.getJson())
+		};
+	}
 
 	// Anki-style mode: applies to every card added until changed
 	let cardType = $state(browser ? loadCardType(deckId) : DEFAULT_CARD_TYPE);
@@ -368,12 +379,17 @@
 		</label>
 	</div>
 	{/if}
+	<button type="button" class="std-btn preview-btn" aria-pressed={!!previewCard} onclick={togglePreview}>{previewCard ? "Edit" : "Preview"}</button>
 	<!-- the other way to add cards: a game's mistakes, made into cards -->
 	<a class="std-btn from-game" href="/my-flashcards/{page.params.id}/add-cards/from-game">Import from game</a>
 </div>
 <!-- svelte-ignore a11y_no_static_element_interactions -->
+{#if previewCard}
+	<FlashcardBrowse card={{ id: "preview", card_type: cardType, front: previewCard.front, back: article ? [] : previewCard.back }} />
+{/if}
 <div
 	class="container card-surface"
+	class:previewing={previewCard}
 	bind:this={container}
 	onkeydowncapture={handleTrapKeydown}
 	onfocusin={handleFocusIn}
@@ -553,8 +569,16 @@
 		font-size: 0.85rem;
 		color: rgba(0, 0, 0, 0.6);
 	}
-	.from-game {
+	.container.previewing {
+		display: none;
+	}
+	.preview-btn {
 		margin-left: auto;
+		padding: 4px 10px;
+		border-radius: 4px;
+		font-size: inherit;
+	}
+	.from-game {
 		padding: 4px 10px;
 		border-radius: 4px;
 		color: inherit;

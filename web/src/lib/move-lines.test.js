@@ -14,14 +14,9 @@ describe("a line's text", () => {
 		expect(line.labels.map(l => l.text)).toEqual(["3…Nf6", "4.Ng5"]);
 	});
 
-	it("names another board with a number in front", () => {
-		expect(resolveLine("2 3.d4", boards, 1)).toMatchObject({ board: 2, from: 4, moves: ["d4"] });
-		expect(resolveLine(" 2  3.d4 ", boards, 1)).toMatchObject({ board: 2, from: 4, moves: ["d4"] });
-	});
-
-	it("is written exactly: numbers where they belong and nowhere else", () => {
+	it("has one spelling: numbers where they belong and nowhere else", () => {
 		expect(resolveLine("3...Nf6 Ng5", boards, 1).error.offset).toBe(8);
-		expect(resolveLine("3...Nf6 4.Ng5 4...d5", boards, 1).error.message).toBe("d5 takes no number here");
+		expect(resolveLine("3...Nf6 4.Ng5 4...d5", boards, 1).error).toMatchObject({ offset: 14, message: "Write it d5" });
 		expect(resolveLine("Nf6 4.Ng5", boards, 1).error.message).toBe("The first move needs its number");
 		expect(resolveLine("4...Nf6", boards, 1).error.message).toBe("Board 1's line has no move 4...");
 		expect(resolveLine("3...Nf6 4.Qh9", boards, 1).error).toMatchObject({ offset: 8, message: "Qh9 cannot be played here" });
@@ -29,12 +24,41 @@ describe("a line's text", () => {
 		expect(resolveLine("5 3...Nf6", boards, 1).error.message).toBe("The card has no board 5");
 	});
 
-	it("takes annotations, a number apart from its move, the … and castling with zeros", () => {
+	it("has one spelling: … , castling with zeros, a missing check sign, a spare letter are all wrong", () => {
+		expect(resolveLine("3…Nf6", boards, 1).error.offset).toBe(0);
+		expect(resolveLine("3..Nf6", boards, 1).error.offset).toBe(0);
+		expect(resolveLine("4.0-0", boards, 1).error.message).toBe("Write it 4.O-O");
+		expect(resolveLine("4.O-O", boards, 1)).toMatchObject({ moves: ["O-O"], error: null });
+		expect(resolveLine("4.Bxf7+", boards, 1)).toMatchObject({ error: null });
+		expect(resolveLine("4.Bxf7", boards, 1).error.message).toBe("Write it 4.Bxf7+");
+		expect(resolveLine("4.Ngg5", boards, 1).error.offset).toBe(0);
+		expect(resolveLine("04.c3", boards, 1).error.offset).toBe(0);
+	});
+
+	it("has one spelling: one space between moves, none after a number or inside the braces", () => {
+		expect(resolveLine("4.c3 Nf6", boards, 1).error).toBeNull();
+		expect(resolveLine("4.c3  Nf6", boards, 1).error.offset).toBe(4);
+		expect(resolveLine("4. c3 Nf6", boards, 1).error).toMatchObject({ offset: 0, message: "No space after a move's number" });
+		expect(resolveLine("3... Nf6", boards, 1).error.offset).toBe(0);
+		expect(resolveLine(" 4.c3", boards, 1).error.offset).toBe(0);
+		expect(resolveLine("4.c3 ", boards, 1).error.offset).toBe(4);
+		expect(resolveLine("4.c3\tNf6", boards, 1).error.offset).toBe(0);
+	});
+
+	it("names its board only when it is not the default, with one space after", () => {
+		expect(resolveLine("2 3.d4", boards, 1)).toMatchObject({ board: 2, error: null });
+		expect(resolveLine("1 4.c3", boards, 1).error).toMatchObject({ offset: 0, message: "Board 1 is this text's board already: leave its number out" });
+		expect(resolveLine("2  3.d4", boards, 1).error.offset).toBe(1);
+		expect(resolveLine(" 2 3.d4", boards, 1).error.offset).toBe(0);
+		expect(resolveLine("02 3.d4", boards, 1).error.offset).toBe(0);
+	});
+
+	it("takes an annotation straight after a move, after its check sign", () => {
 		const bishop = [{ number: 1, fen: START, moves: ["e4", "e5", "Nf3", "Nc6", "Bc4"] }];
 		expect(resolveLine("3...Qh4? 4.Nxe5!!", bishop, 1).labels.map(l => l.text)).toEqual(["3…Qh4?", "4.Nxe5!!"]);
-		expect(resolveLine("4. Ng5 d5", boards, 1)).toMatchObject({ moves: ["Ng5", "d5"], error: null });
-		expect(resolveLine("3… Nf6", boards, 1)).toMatchObject({ moves: ["Nf6"], error: null });
-		expect(resolveLine("4.0-0", boards, 1)).toMatchObject({ moves: ["O-O"], error: null });
+		expect(resolveLine("4.Bxf7+?!", boards, 1)).toMatchObject({ error: null });
+		expect(resolveLine("4.Bxf7?!+", boards, 1).error.offset).toBe(0);
+		expect(resolveLine("4.c3 Nf6 ?", boards, 1).error.offset).toBe(9);
 	});
 
 	it("is written back as it is typed, with the board's number only when it is not the default", () => {

@@ -7,7 +7,6 @@ vi.mock("$app/navigation", () => ({ beforeNavigate: () => {} }));
 vi.mock("$app/environment", () => ({ browser: true }));
 
 const { default: CardBlockEdit } = await import("./CardBlockEdit.svelte");
-const { editorAsides } = await import("$lib/editor-asides.svelte.js");
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const text = words => ({ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } });
@@ -71,15 +70,14 @@ const open = async (front, back = [text("Back")]) => {
 }
 
 describe("a line of moves in the editor", () => {
-	it("is its text, in code type; one that is not exactly right is underlined from where it goes wrong", async () => {
+	it("is plain text; one not written the one right way is underlined from where it goes wrong", async () => {
 		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
 		const front = view.editors[0];
-		view.type(front, "{3...Nf6 4.Ng5} or {3...Nf6 Ng5} or {3...Nf6 4.Nh9}");
+		view.type(front, "{3...Nf6 4.Ng5} or {3...Nf6 Ng5} or {3...Nf6 4.Nh9} or {3...Nf6  4.Ng5} or {4.0-0}");
 		await settle();
-		expect(view.lastText(front)).toBe("Also {3...Nf6 4.Ng5} or {3...Nf6 Ng5} or {3...Nf6 4.Nh9}");
-		const coded = [...view.side(0).querySelectorAll(".line-code")].filter(el => !el.parentElement.closest(".line-code")).map(el => el.textContent).join("");
-		expect(coded).toBe("{3...Nf6 4.Ng5}{3...Nf6 Ng5}{3...Nf6 4.Nh9}");
-		expect([...view.side(0).querySelectorAll(".line-code-invalid")].map(el => el.textContent)).toEqual(["Ng5", "4.Nh9"]);
+		expect(view.lastText(front)).toBe("Also {3...Nf6 4.Ng5} or {3...Nf6 Ng5} or {3...Nf6 4.Nh9} or {3...Nf6  4.Ng5} or {4.0-0}");
+		expect(view.side(0).querySelector(".line-code")).toBeNull();
+		expect([...view.side(0).querySelectorAll(".line-code-invalid")].map(el => el.textContent)).toEqual(["Ng5", "4.Nh9", "  4.Ng5", "4.0-0"]);
 		view.close();
 	})
 
@@ -102,10 +100,9 @@ describe("a line of moves in the editor", () => {
 		const back = view.editors[1];
 		let first = null;
 		back.state.doc.forEach((node, pos) => { if (node.isTextblock && first == null) first = pos + node.nodeSize - 1 });
-		back.view.dispatch(back.state.tr.insertText("{3...Nf6}", first));
+		back.view.dispatch(back.state.tr.insertText("{3...Nf6} {1 3...Nf6}", first));
 		await settle();
-		expect(view.side(1).querySelector(".line-code")?.textContent).toBe("{3...Nf6}");
-		expect(view.side(1).querySelector(".line-code-invalid")).toBeNull();
+		expect([...view.side(1).querySelectorAll(".line-code-invalid")].map(el => el.textContent)).toEqual(["1 3...Nf6"]);
 		view.close();
 	})
 
@@ -123,20 +120,17 @@ describe("a line of moves in the editor", () => {
 		view.close();
 	})
 
-	it("plays to a move on its board on a Ctrl+click, and an ordinary click just places the caret", async () => {
-		editorAsides.request = null;
+	it("takes a Ctrl+click as any click: the caret goes there, no board plays", async () => {
 		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
 		const front = view.editors[0];
 		view.type(front, "{3...Nf6 4.Ng5}");
 		await settle();
-		const { pos } = (() => { let at = null; front.state.doc.forEach((node, p) => { if (node.isTextblock) at = { pos: p } }); return at; })();
-		const onNg5 = pos + 1 + "Also {3...Nf6 4.N".length;
-		expect(front.view.someProp("handleClick", f => f(front.view, onNg5, { ctrlKey: false }))).toBeFalsy();
-		expect(editorAsides.request).toBeNull();
-		expect(front.view.someProp("handleClick", f => f(front.view, onNg5, { ctrlKey: true }))).toBe(true);
+		let block = null;
+		front.state.doc.forEach((node, p) => { if (node.isTextblock) block = p });
+		const onNg5 = block + 1 + "Also {3...Nf6 4.N".length;
+		expect(front.view.someProp("handleClick", f => f(front.view, onNg5, { ctrlKey: true }))).toBeFalsy();
 		await settle();
-		expect(editorAsides.request).toMatchObject({ board: 1, from: 5, moves: ["Nf6", "Ng5"], at: 2 });
-		expect(view.target.querySelector('.board-cell .board g[data-square="g5"]')).not.toBeNull();
+		expect(view.target.querySelector('.board-cell .board g[data-square="g5"]')).toBeNull();
 		view.close();
 	})
 })

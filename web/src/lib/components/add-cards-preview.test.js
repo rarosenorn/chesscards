@@ -1,0 +1,69 @@
+import { describe, it, expect, beforeAll, vi } from "vitest"
+import { mount, unmount, tick } from "svelte"
+import { reactiveProps } from "./move-ref-click.svelte.js"
+import { sideToDoc } from "$lib/card-utils.js"
+
+vi.mock("$app/forms", () => ({ enhance: () => ({ destroy() {} }) }));
+vi.mock("$app/navigation", () => ({ beforeNavigate: () => {} }));
+vi.mock("$app/environment", () => ({ browser: true }));
+vi.mock("$app/state", () => ({ page: { url: new URL("http://localhost/my-flashcards/deck/add-cards"), params: { id: "deck" } } }));
+
+const { default: AddCards } = await import("../../routes/(standard-layout)/my-flashcards/[id=uuid]/add-cards/+page.svelte");
+
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const deck = { id: "deck", name: "The deck", isMarketplace: false, ancestors: [], decks: [{ id: "deck", name: "The deck", position: 1, parent_id: null }], cards: [] };
+
+beforeAll(() => {
+	globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+	globalThis.AudioContext = class { constructor() { this.state = "running" } createBufferSource() { return { connect() {}, start() {} } } };
+	Object.defineProperty(HTMLElement.prototype, "offsetParent", { configurable: true, get() { return this.parentNode } });
+	Element.prototype.getAnimations ??= () => [];
+	const lists = new WeakMap();
+	SVGSVGElement.prototype.createSVGTransform ??= () => ({ setTranslate() {}, setScale() {}, setRotate() {} });
+	if (!Object.getOwnPropertyDescriptor(SVGElement.prototype, "transform")) {
+		Object.defineProperty(SVGElement.prototype, "transform", { get() {
+			if (!lists.has(this)) { const items = []; lists.set(this, { baseVal: { get numberOfItems() { return items.length }, appendItem: t => (items.push(t), t), removeItem: i => items.splice(i, 1)[0], getItem: i => items[i], clear: () => { items.length = 0 } } }); }
+			return lists.get(this);
+		} });
+	}
+	document.elementFromPoint ??= () => null;
+	Range.prototype.getClientRects ??= () => [];
+	Range.prototype.getBoundingClientRect ??= () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 });
+});
+
+const settle = async () => { for (let i = 0; i < 6; i++) { await tick(); await new Promise(resolve => setTimeout(resolve)); } };
+
+describe("Preview on the add-cards page", () => {
+	it("shows the card as study does, its lines of moves playing, and Edit brings the editors back as they were", async () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
+		await settle();
+		const [front, back] = [...target.querySelectorAll(".editor-wrap .text-area > .ProseMirror")].map(dom => dom.editor);
+		front.commands.setContent(sideToDoc([
+			{ type: "chessboards", content: [{ fen: START, moves: ["e4", "e5", "Nf3", "Nc6"], annotations: {}, orientation: "w" }] },
+			{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Or {3.Bc4 Bc5} and {3.Bc4 Bc5 ?}" }] }] } }
+		]));
+		back.commands.setContent(sideToDoc([{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "The back" }] }] } }]));
+		await settle();
+		const button = label => [...target.querySelectorAll("button")].find(el => el.textContent.trim() === label);
+
+		button("Preview").click();
+		await settle();
+		const card = target.querySelector(".flashcard");
+		expect(card).not.toBeNull();
+		expect(target.querySelector(".container").classList.contains("previewing")).toBe(true);
+		expect([...card.querySelectorAll("[data-move-ref]")].map(el => el.textContent)).toEqual(["3.Bc4", "Bc5"]);
+		expect(card.textContent).toContain("3.Bc4 Bc5 ?");
+		expect(card.textContent).not.toContain("{");
+		expect(card.textContent).toContain("The back");
+
+		button("Edit").click();
+		await settle();
+		expect(target.querySelector(".flashcard")).toBeNull();
+		expect(target.querySelector(".container").classList.contains("previewing")).toBe(false);
+		expect(front.getText()).toContain("Or {3.Bc4 Bc5} and {3.Bc4 Bc5 ?}");
+		unmount(app);
+		target.remove();
+	});
+});

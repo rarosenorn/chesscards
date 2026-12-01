@@ -8,7 +8,6 @@
 	import { isValidFen } from "$lib/isValidFen.js"
 	import { boardFromPgn } from "$lib/pgn.js"
 	import { moveRecording } from "$lib/move-recording.svelte.js"
-	import { editorAsides } from "$lib/editor-asides.svelte.js"
 
 	// The Svelte face of a chessboard PM node (mounted by tiptap-chessboard's
 	// node view). board comes from the node's attrs; every change goes back out
@@ -248,7 +247,6 @@
 		<Chessboard
 			{board}
 			recording={recordingHere ? moveRecording : null}
-			aside={editorAsides.request?.id === board.id ? editorAsides.request : null}
 			minWidth={boardMinWidth}
 			flushBottom
 			inEditor

@@ -14,8 +14,6 @@
 	import { SvelteSet } from "svelte/reactivity"
 	import { page } from "$app/state"
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
-	import EyeIcon from "$lib/icons/Eye.svelte"
-	import EyeOffIcon from "$lib/icons/EyeOff.svelte"
 	import CardBlockEdit from "$lib/components/CardBlockEdit.svelte"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
@@ -1083,17 +1081,19 @@
 			{:else}
 				<FlashcardBrowse card={selectedCard} hidden={hidingBack} onReveal={() => shown = true} />
 				<div class="card-toolbar">
+					<!-- Show and Hide as study has them, in the one place -->
 					{#if hidingBack}
-						<button class="std-btn show-btn" onclick={() => shown = true}>Show</button>
+						<button class="std-btn show-btn" title="Shortcut key: Space" onclick={() => shown = true}>Show</button>
+					{:else if draft.hideBack && shown}
+						<button class="std-btn show-btn" title="Shortcut key: h" onclick={() => shown = false}>Hide</button>
 					{/if}
 					<div class="toolbar-end">
 						<button
 							class="std-btn back-toggle"
-							aria-pressed={!draft.hideBack}
+							aria-pressed={draft.hideBack}
 							onclick={() => draft.hideBack = !draft.hideBack}
 						>
-							{#if draft.hideBack}<EyeOffIcon />{:else}<EyeIcon />{/if}
-							<span>Back</span>
+							Toggle hide
 						</button>
 						{#if !selectedBought}
 							<button class="std-btn" onclick={startEditing}>Edit card</button>
@@ -1426,15 +1426,11 @@
 		display: flex;
 		gap: 8px;
 	}
-	/* the editor's eye, fixed width so it toggles without shifting the row */
-	.back-toggle {
-		width: 76px;
-		padding-left: 0;
-		padding-right: 0;
-		display: flex;
-		gap: 5px;
-		align-items: center;
-		justify-content: center;
+	/* on, it is pressed in the board editor's Open here way */
+	.back-toggle[aria-pressed="true"] {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: white;
 	}
 	.selected-card-container :global(.flashcard) {
 		margin-top: 16px;

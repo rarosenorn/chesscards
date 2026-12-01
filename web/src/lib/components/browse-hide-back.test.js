@@ -88,19 +88,22 @@ describe("the Browse preview with the back hidden", () => {
 		};
 	}
 
-	it("shows the back until the eye hides it; then each card comes up front only until Show, Space, or H back", async () => {
+	it("shows the back until Toggle hide is on; then each card comes up front only, Show and Hide (or Space and H) turning it as in study", async () => {
 		const view = await open([card("x1", 1), card("x2", 2)]);
 		expect(view.preview()).toContain("Back x1");
-		expect(view.buttons()).toEqual(["Back", "Edit card"]);
+		expect(view.buttons()).toEqual(["Toggle hide", "Edit card"]);
 
-		await view.press("Back");
+		await view.press("Toggle hide");
 		expect(view.preview()).toContain("Front x1");
 		expect(view.preview()).not.toContain("Back x1");
-		expect(view.buttons()).toEqual(["Show", "Back", "Edit card"]);
+		expect(view.buttons()).toEqual(["Show", "Toggle hide", "Edit card"]);
 
 		await view.press("Show");
 		expect(view.preview()).toContain("Back x1");
-		expect(view.buttons()).toEqual(["Back", "Edit card"]);
+		expect(view.buttons()).toEqual(["Hide", "Toggle hide", "Edit card"]);
+		await view.press("Hide");
+		expect(view.preview()).not.toContain("Back x1");
+		expect(view.buttons()).toEqual(["Show", "Toggle hide", "Edit card"]);
 
 		// the next card comes up hidden
 		await view.key("ArrowDown", { ctrlKey: true });
@@ -112,31 +115,31 @@ describe("the Browse preview with the back hidden", () => {
 		await view.key("h");
 		expect(view.preview()).not.toContain("Back x2");
 
-		// the eye open again shows everything
-		await view.press("Back");
+		// toggled off again, everything shows
+		await view.press("Toggle hide");
 		expect(view.preview()).toContain("Back x2");
-		expect(view.buttons()).toEqual(["Back", "Edit card"]);
+		expect(view.buttons()).toEqual(["Toggle hide", "Edit card"]);
 		view.close();
 	})
 
 	it("is there on a marketplace card too, which has no Edit", async () => {
 		const view = await open([card("m1", 1, { deck_id: "t", marketplace_deck_instance_id: "t" })]);
-		expect(view.buttons()).toEqual(["Back"]);
-		await view.press("Back");
+		expect(view.buttons()).toEqual(["Toggle hide"]);
+		await view.press("Toggle hide");
 		expect(view.preview()).not.toContain("Back m1");
-		expect(view.buttons()).toEqual(["Show", "Back"]);
+		expect(view.buttons()).toEqual(["Show", "Toggle hide"]);
 		view.close();
 	})
 
 	it("hides a front board's back moves, and turns the card once its puzzle is played", async () => {
 		const view = await open([card("p", 1, { card_type: "tactic", front: [...text("White to play"), { type: "chessboards", content: [puzzle] }], back: text("Develop.") })]);
 		expect(view.preview()).toContain("Nf3");
-		await view.press("Back");
+		await view.press("Toggle hide");
 		expect(view.preview()).not.toContain("Nf3");
 		expect(view.preview()).not.toContain("Develop.");
 		await view.move("g1", "f3");
 		expect(view.preview()).toContain("Develop.");
-		expect(view.buttons()).toEqual(["Back", "Edit card"]);
+		expect(view.buttons()).toEqual(["Hide", "Toggle hide", "Edit card"]);
 		view.close();
 	})
 })

@@ -33,9 +33,6 @@ create table "user" (
 	"rolloverHour" smallint default 4 not null check ("rolloverHour" between 0 and 23),
 	-- the recall FSRS schedules for (lib/retention.js)
 	"desiredRetention" double precision default 0.95 not null check ("desiredRetention" between 0.7 and 0.99),
-	-- whose games "Import from a game" lists; asked for once, on that page
-	"chesscomUsername" text,
-	"lichessUsername" text,
 	"twoFactorEnabled" boolean default false not null
 );
 

@@ -397,7 +397,9 @@
 </div>
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 {#if previewCard}
-	<FlashcardBrowse card={{ id: "preview", card_type: cardType, front: previewCard.front, back: article ? [] : previewCard.back }} />
+	<div class="preview-holder">
+		<FlashcardBrowse card={{ id: "preview", card_type: cardType, front: previewCard.front, back: article ? [] : previewCard.back }} />
+	</div>
 {/if}
 <div
 	class="container card-surface"
@@ -582,6 +584,13 @@
 	}
 	.container.previewing {
 		display: none;
+	}
+	/* the preview stands where the editors stood, under the type row */
+	.preview-holder {
+		display: contents;
+	}
+	.preview-holder :global(.flashcard) {
+		margin-top: 6px;
 	}
 	.preview-btn {
 		margin-left: auto;

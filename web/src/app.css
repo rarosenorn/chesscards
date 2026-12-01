@@ -46,8 +46,8 @@
 	   board reach the card's whole 846px of content, the rim its only air
 	   at the sides. On most windows the height stops it first. */
 	--board-solo-scale: 2.05;
-	/* The air above and below a study card, and the Cards tab's preview: the
-	   card fills the rest of the window's height. */
+	/* The air above and below a study card and the two previews (Cards, Add
+	   cards): the card fills the rest of the window's height. */
 	--card-air: 16px;
 	/* What a lone board does NOT get: everything stacked above and below it.
 	   A board is square, so subtracting this from the viewport gives the width
@@ -70,7 +70,7 @@
 	   board is worth more than that room.
 
 	   It holds no air of its own: what a card keeps above and under itself
-	   is --card-air, the same in every mode. */
+	   is --card-air (doubled in zen with the browser fullscreen). */
 	--card-furniture: calc(var(--card-stack) + var(--card-answer));
 	/* The part of the furniture the answer brings: the divider (12px either
 	   side of its line) and a line of text. */

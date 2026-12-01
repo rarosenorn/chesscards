@@ -9,6 +9,8 @@
 	// small (phone) only deck and card table stacked, selected card in popover
 
 	import { getContext, untrack, tick } from "svelte"
+	import EyeIcon from "$lib/icons/Eye.svelte"
+	import EyeOffIcon from "$lib/icons/EyeOff.svelte"
 	import { availableAt, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 	import { flip } from "svelte/animate"
 	import { SvelteSet } from "svelte/reactivity"
@@ -1093,7 +1095,8 @@
 							aria-pressed={draft.hideBack}
 							onclick={() => draft.hideBack = !draft.hideBack}
 						>
-							Toggle hide
+							{#if draft.hideBack}<EyeOffIcon />{:else}<EyeIcon />{/if}
+							<span>Toggle hide</span>
 						</button>
 						{#if !selectedBought}
 							<button class="std-btn" onclick={startEditing}>Edit card</button>
@@ -1426,11 +1429,12 @@
 		display: flex;
 		gap: 8px;
 	}
-	/* on, it is pressed in the board editor's Open here way */
-	.back-toggle[aria-pressed="true"] {
-		background-color: var(--accent);
-		border-color: var(--accent);
-		color: white;
+	/* the eye shows which way it is set */
+	.back-toggle {
+		display: flex;
+		gap: 5px;
+		align-items: center;
+		justify-content: center;
 	}
 	.selected-card-container :global(.flashcard) {
 		margin-top: 16px;

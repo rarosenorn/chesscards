@@ -1226,18 +1226,19 @@
 	/* The card fills the window's free height in every mode — under the bars,
 	   or the whole window in zen and fullscreen — with --card-air above and
 	   below it (app.css). A lone board takes what that height leaves after
-	   the card's furniture, answer included, up to the card's own width, so
-	   the question opens at the size the answer keeps: the room the answer
-	   will take waits above the grade row. More than the furniture holds
-	   grows the card and the page scrolls. Border-box, so the height counted
-	   is the whole card, rims included, as the furniture counts them. Layout
-	   inside the card comes from app.css ("card board layout"), shared with
-	   browse. */
+	   the card's furniture, answer included, up to the card's own width; the
+	   room the answer will take waits above the grade row. The air under the
+	   card is left out of the board's budget, for a bigger board: a question
+	   fits the window, and a revealed card reaches its bottom edge, the air
+	   under it a little scroll away. More than the furniture holds grows the
+	   card further. Border-box, so the height counted is the whole card,
+	   rims included, as the furniture counts them. Layout inside the card
+	   comes from app.css ("card board layout"), shared with browse. */
 	.flashcard {
 		align-items: center;
 		box-sizing: border-box;
 		margin-top: var(--card-air);
-		--board-height-budget: calc(var(--study-chrome, 110px) + 2 * var(--card-air) + var(--card-furniture));
+		--board-height-budget: calc(var(--study-chrome, 110px) + var(--card-air) + var(--card-furniture));
 		min-height: calc(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air));
 		/* the top is the card's rim, wider than the divider's 18px between
 		   the sides; the row below closes the card at the 10px it has always

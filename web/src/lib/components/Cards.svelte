@@ -1458,7 +1458,7 @@
 		margin-top: var(--card-air);
 		margin-bottom: 0;
 		--board-height-budget: calc(
-			var(--top-bar-height, 72px) + 2 * var(--card-air) + 8px + var(--browse-toolbar)
+			var(--study-chrome, 110px) + 2 * var(--card-air) + 8px + var(--browse-toolbar)
 				+ var(--card-furniture) - var(--grade-row) + 14px
 		);
 	}

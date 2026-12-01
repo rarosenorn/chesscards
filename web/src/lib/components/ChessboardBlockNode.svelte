@@ -410,7 +410,7 @@
 
 <style>
 	/* The card's exact board sizes (app.css "card board layout"): paired
-	   boards are the card's 423px cells --board-col-gap apart, to the pixel; a
+	   boards are the card's 413px cells --board-col-gap apart, to the pixel; a
 	   lone board a little under the card's solo size (see .boards-solo
 	   below), which the window's height sets. The grid is capped at exactly two cells plus the gap and
 	   centered, so the sizes hold on any canvas; open editors span that
@@ -419,8 +419,8 @@
 	   block crosses between one board and two. */
 	/* Full width, like the text: both edges shared. The card's exact board
 	   sizes come from the CANVAS, not from caps here — the editor pages size
-	   their content to 866px (two 423 card cells + the 20px --board-col-gap
-	   between them), so fluid halves ARE 423, as on the card. */
+	   their content to 846px (two 413 card cells + the 20px --board-col-gap
+	   between them), so fluid halves ARE 413, as on the card. */
 	.board-grid-block {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

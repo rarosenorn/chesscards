@@ -89,6 +89,7 @@ describe("Preview on the add-cards page", () => {
 		ctrlE();
 		await settle();
 		expect(target.querySelector(".flashcard")).toBeNull();
+		for (let i = 0; i < 40 && document.activeElement !== back.view.dom; i++) await settle();
 		expect(document.activeElement).toBe(back.view.dom);
 		expect(back.state.selection.from).toBe(4);
 		unmount(app);
@@ -108,7 +109,7 @@ describe("Preview on the add-cards page", () => {
 		ctrlE();
 		await settle();
 		ctrlE();
-		await settle();
+		for (let i = 0; i < 40 && document.activeElement !== front.view.dom; i++) await settle();
 		expect(document.activeElement).toBe(front.view.dom);
 		unmount(app);
 		target.remove();

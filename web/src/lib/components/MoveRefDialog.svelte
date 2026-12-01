@@ -1,8 +1,8 @@
 <script>
 	import { onMount, onDestroy } from "svelte"
 	import { replayMoves, moveLabel } from "$lib/board-utils.js"
-	import { parseAside, cleanMoveToken, annotationsOf } from "$lib/tiptap-move-ref.js"
-	import { lineText } from "$lib/move-lines.js"
+	import { parseAside, annotationsOf } from "$lib/tiptap-move-ref.js"
+	import { lineText, movesText } from "$lib/move-lines.js"
 	import { moveRecording, stopRecording } from "$lib/move-recording.svelte.js"
 
 	// Writes a line of moves into the card's text, {4...Nd5 5.Nxd5}, as it is
@@ -50,17 +50,13 @@
 		moveRecording.blocked = !!parsed.error;
 	});
 	// A move played after the first `ply` of them: added at the end, or, on
-	// a board stepped back into them, put in place of the rest. The field
-	// keeps its own writing (move numbers, a "!?") up to there.
+	// a board stepped back into them, put in place of the rest. The field then
+	// reads as the line will be written in the text (4.c3 Nf6 5.d4), the
+	// annotations of the moves kept with them; typed, it takes moves as they
+	// come (c3 Nf6 d4).
 	const recordMove = (san, ply) => {
-		const tokens = text.trim().split(/\s+/).filter(Boolean);
-		let cut = tokens.length;
-		if (ply < parsed.moves.length) {
-			let seen = 0;
-			cut = tokens.findIndex(token => cleanMoveToken(token) && seen++ === ply);
-			if (cut < 0) cut = tokens.length;
-		}
-		text = [...tokens.slice(0, cut), san].join(" ");
+		const kept = Math.min(ply, parsed.moves.length);
+		text = movesText({ fen: replay.fens[fromPly], moves: [...parsed.moves.slice(0, kept), san], glyphs: glyphs.slice(0, kept) });
 		input?.focus();
 	}
 	// a click on another of the card's boards makes it the one

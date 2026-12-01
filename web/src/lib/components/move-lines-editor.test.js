@@ -241,7 +241,7 @@ describe("the Insert moves panel", () => {
 		view.caretAt(front, "Also {3...Nf6 4.Ng5}".length);
 		await settle();
 		const panel = await view.openPanel();
-		expect(panel.field.value).toBe("Nf6 Ng5");
+		expect(panel.field.value).toBe("3...Nf6 4.Ng5");
 		expect(panel.note()).toBe("3…Nf6 4.Ng5");
 		panel.field.value = "Nf6 d3";
 		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
@@ -259,7 +259,7 @@ describe("the Insert moves panel", () => {
 		view.caretAt(front, "Also {3...Nf6".length);
 		await settle();
 		const panel = await view.openPanel();
-		expect(panel.field.value).toBe("Nf6? Ng5!");
+		expect(panel.field.value).toBe("3...Nf6? 4.Ng5!");
 		panel.field.value = "Nf6? Ng5! d5!?";
 		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
 		await settle();

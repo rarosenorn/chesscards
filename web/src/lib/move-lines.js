@@ -116,20 +116,24 @@ const playLine = (body, boards, fallback) => {
 	return { board: board.number, from, moves, glyphs, labels, error: null };
 }
 
-// The text of a line, as it is typed: {4...Nd5 5.Nxd5}, and {2 4...Nd5}
-// when it is for another board than the text's default one. `fen` is the
-// position its moves start from; `glyphs` each move's annotation, if any.
-export const lineText = ({ board, fen, moves, fallback, glyphs = [] }) => {
+// A line's moves as they are written inside its braces: 4...Nd5 5.Nxd5.
+// `fen` is the position they start from; `glyphs` each move's annotation, if
+// any.
+export const movesText = ({ fen, moves, glyphs = [] }) => {
 	const chess = looseChess(fen);
-	const words = moves.map((san, i) => {
+	return moves.map((san, i) => {
 		const color = chess.turn();
 		const number = chess.moveNumber();
 		const move = chess.move(san);
 		const written = move.san + (glyphs[i] ?? "");
 		return color === "w" ? `${number}.${written}` : i === 0 ? `${number}...${written}` : written;
-	});
-	return `{${board !== fallback ? `${board} ` : ""}${words.join(" ")}}`;
+	}).join(" ");
 }
+
+// The text of a line, as it is typed: {4...Nd5 5.Nxd5}, and {2 4...Nd5}
+// when it is for another board than the text's default one.
+export const lineText = ({ board, fen, moves, fallback, glyphs = [] }) =>
+	`{${board !== fallback ? `${board} ` : ""}${movesText({ fen, moves, glyphs })}}`;
 
 // what the inside of a line reads as text, without its board's number: what
 // a line that does not play shows, and what lists of cards show of one

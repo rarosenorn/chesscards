@@ -47,9 +47,9 @@ const linesIn = (doc, card) => {
 }
 
 // The line the caret is in or right beside: what the Insert moves panel opens
-// on to rewrite — { board, from, moves, range, source }, its moves with their
-// annotations ("Qh4? g3"). A line that does not
-// play opens with its board and its moves as written, from the line's end.
+// on to rewrite — { board, from, moves, range, source }, `moves` its inside
+// as written, without the board's number ("3...Qh4? 4.g3"). A line that does
+// not play opens with the board it names or its default, from the line's end.
 export const lineAt = (state, card) => {
 	if (!card) return null;
 	const { from, to } = state.selection;
@@ -57,7 +57,7 @@ export const lineAt = (state, card) => {
 	if (!found) return null;
 	const range = { from: found.open, to: found.close + 1 };
 	const source = state.doc.textBetween(range.from, range.to);
-	if (!found.line.error) return { board: found.line.board, from: found.line.from, moves: found.line.moves.map((san, i) => san + found.line.glyphs[i]).join(" "), range, source };
+	if (!found.line.error) return { board: found.line.board, from: found.line.from, moves: lineBodyText(found.body), range, source };
 	const named = /^\s*(\d+)\s+(?=\d)/.exec(found.body);
 	return { board: named ? Number(named[1]) : defaultBoardAt(state.doc, found.open, card), from: null, moves: lineBodyText(found.body), range, source };
 }

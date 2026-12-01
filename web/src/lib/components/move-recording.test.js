@@ -98,7 +98,7 @@ describe("recording moves on the board", () => {
 		expect(view.field.value).toBe("2.Nf3 Nc6");
 		expect(view.pieceOn(0, "c6")).toBe(true);
 		await view.play(0, "f1", "b5");
-		expect(view.field.value).toBe("2.Nf3 Nc6 Bb5");
+		expect(view.field.value).toBe("2.Nf3 Nc6 3.Bb5");
 		view.close();
 	})
 
@@ -122,7 +122,7 @@ describe("recording moves on the board", () => {
 		back.click();
 		await settle();
 		await view.play(0, "f1", "c4");
-		expect(view.field.value).toBe("2.Nf3 Nc6 Bc4");
+		expect(view.field.value).toBe("2.Nf3 Nc6 3.Bc4");
 		view.close();
 	})
 
@@ -132,7 +132,7 @@ describe("recording moves on the board", () => {
 		view.cells()[0].querySelector('.board rect.promotion-dialog-button[data-piece="wn"]')
 			.dispatchEvent(new MouseEvent("pointerdown", { button: 0, bubbles: true }));
 		await settle();
-		expect(view.field.value).toBe("b8=N");
+		expect(view.field.value).toBe("1.b8=N");
 		view.close();
 	})
 
@@ -154,7 +154,7 @@ describe("recording moves on the board", () => {
 		expect(view.pieceOn(0, "f3")).toBe(false);
 		await view.type("");
 		await view.play(1, "g1", "f3");
-		expect(view.field.value).toBe("Nf3");
+		expect(view.field.value).toBe("1.Nf3");
 		view.close();
 	})
 
@@ -182,7 +182,7 @@ describe("recording moves on the board", () => {
 	it("castles with the king put on its rook, on a board set up with rights it cannot have", async () => {
 		const view = await open([boardOf([], "r3k3/8/8/8/8/8/8/4K2R w KQq - 0 1")]);
 		await view.play(0, "e1", "h1");
-		expect(view.field.value).toBe("O-O");
+		expect(view.field.value).toBe("1.O-O");
 		view.close();
 	})
 })

@@ -5,6 +5,7 @@ import MoveRefDialog from "./MoveRefDialog.svelte"
 import { parseAside, moveRefContent } from "$lib/tiptap-move-ref.js"
 import { replayMoves } from "$lib/board-utils.js"
 import { reactiveCard, reactiveProps } from "./move-ref-click.svelte.js"
+import { moveRecording } from "$lib/move-recording.svelte.js"
 
 // A move written in a card's text plays it on the board it names — the whole
 // path, from the click on the rendered token to the pieces on the board.
@@ -350,6 +351,25 @@ describe("writing one", () => {
 		await type(target, "c5 Nf3");
 		target.querySelector(".insert-btn").click();
 		expect(read()).toBe("{1...c5 2.Nf3}");
+		unmount(app);
+	});
+
+	it("shows moves played on the board as the line will be written, and still takes typed ones as they come", async () => {
+		const { target, app, read } = openDialog();
+		const field = target.querySelector("input");
+		await type(target, "Nc6?");
+		moveRecording.onMove("Bb5", 1);
+		await tick();
+		expect(field.value).toBe("2...Nc6? 3.Bb5");
+		moveRecording.onMove("a6", 2);
+		await tick();
+		expect(field.value).toBe("2...Nc6? 3.Bb5 a6");
+		moveRecording.onMove("Bc4", 1);
+		await tick();
+		expect(field.value).toBe("2...Nc6? 3.Bc4");
+		await type(target, "2...Nc6? 3.Bc4 Bc5 c3");
+		target.querySelector(".insert-btn").click();
+		expect(read()).toBe("{2...Nc6? 3.Bc4 Bc5 4.c3}");
 		unmount(app);
 	});
 

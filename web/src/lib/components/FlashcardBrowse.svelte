@@ -35,8 +35,9 @@
 		if (ref) asides[ref.board] = { ...ref, nonce: ++clicks };
 	}
 
-	// where the arrows land: the card's first board that has moves to step
-	let focusBoardNumber = $derived(firstSteppableBoard(card.front, card.back));
+	// where the arrows land: the card's first board with moves to step, its
+	// own or a line in the text shown
+	let focusBoardNumber = $derived(firstSteppableBoard(card.front, card.back, !hidden));
 	let frontBoardCount = $derived(countBoards(card.front));
 	// board numbers are only shown when the card has several boards to reference
 	let showBoardNumbers = $derived(frontBoardCount + countBoards(card.back) > 1);

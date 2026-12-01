@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { resolveLine, lineText, withMoveLines, defaultBoard, plainLines, numberedBoards, firstSteppableBoard, frontLabel } from "./move-lines.js"
 import { replayMoves } from "./board-utils.js"
+import { ttGenerateHTML } from "./tiptap-utility.js"
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const ITALIAN = ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5"];
@@ -99,6 +100,12 @@ describe("a card's text with lines", () => {
 		expect(doc.content[0].content).toEqual([{ type: "text", text: "Not " }, { type: "text", text: "{2 3...Qh9 " }, { type: "text", text: "4.g3}", marks: [{ type: "bold" }] }, { type: "text", text: " here" }]);
 	});
 
+	it("plays two lines written touching, with no empty text between them", () => {
+		const doc = withMoveLines(para([{ type: "text", text: "See {4.c3}{4.d3} or" }]), { boards, fallback: 1 });
+		expect(doc.content[0].content.map(n => n.text)).toEqual(["See ", "4.c3", "4.d3", " or"]);
+		expect(() => ttGenerateHTML(doc)).not.toThrow();
+	});
+
 	it("is not a line across a line break: the text stays as written, break and braces", () => {
 		const doc = withMoveLines(para([{ type: "text", text: "{3...Nf6" }, { type: "hardBreak" }, { type: "text", text: "4.Ng5}" }]), { boards, fallback: 1 });
 		expect(doc.content[0].content).toEqual([{ type: "text", text: "{3...Nf6" }, { type: "hardBreak" }, { type: "text", text: "4.Ng5}" }]);
@@ -146,6 +153,16 @@ describe("firstSteppableBoard", () => {
 
 	it("counts a legacy FEN-string board as one with no moves", () => {
 		expect(firstSteppableBoard([{ type: "chessboards", content: [START, { fen: START, moves: ["e4"] }] }], [])).toBe(1);
+	});
+
+	it("reads a line for a legacy FEN-string board against that FEN", () => {
+		expect(firstSteppableBoard([{ type: "chessboards", content: [START] }, words("{1.e4}")], [])).toBe(0);
+		expect(frontLabel([{ type: "chessboards", content: [START] }, words("Try {1.e4}")], [])).toBe("Try 1.e4");
+	});
+
+	it("leaves the back's lines out while the back is hidden", () => {
+		expect(firstSteppableBoard([boards([], ["e4"])], [words("{1 1.d4}")], false)).toBe(1);
+		expect(firstSteppableBoard([boards([], ["e4"])], [words("{1 1.d4}")])).toBe(0);
 	});
 
 	it("reads the back's text against the boards ahead of it", () => {

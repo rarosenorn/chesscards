@@ -37,7 +37,8 @@
 
 	// The card as study shows it, in place of the editors until Edit: its
 	// lines of moves blue and playing, which the editor keeps as their text
-	// Back to the editors, the caret is where it was.
+	// Back to the editors, the caret is where it was — in the front for an
+	// article, whose back is hidden.
 	let previewCard = $state(null);
 	const togglePreview = async () => {
 		if (!previewCard) {
@@ -49,7 +50,7 @@
 		}
 		previewCard = null;
 		await tick();
-		(menu.editor ?? frontEditor.getEditor())?.commands.focus();
+		((article ? null : menu.editor) ?? frontEditor.getEditor())?.commands.focus();
 	}
 
 	// Anki-style mode: applies to every card added until changed

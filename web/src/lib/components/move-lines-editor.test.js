@@ -75,7 +75,7 @@ const open = async (front, back = [text("Back")]) => {
 	const lastText = editor => lastBlock(editor).node.textContent;
 	const side = i => target.querySelectorAll(".ProseMirror")[i];
 	const openPanel = async () => {
-		target.querySelector('[title="Insert moves from a board"]').click();
+		target.querySelector('[title="Insert alternative moves"]').click();
 		await settle();
 		return {
 			board: [...target.querySelectorAll(".move-dialog label")].find(l => l.textContent.trim().startsWith("Board"))?.querySelector("select"),
@@ -264,6 +264,23 @@ describe("the Insert moves panel", () => {
 		await panel.insert();
 		expect(view.lastText(front)).toBe("Also {3...Nf6 4.Ng5} {4.c3} then");
 		view.close();
+	})
+
+	it("puts a space between the new line and a line the caret touches", async () => {
+		for (const [at, expected] of [["Also {3...Nf6 4.Ng5}".length, "Also {3...Nf6 4.Ng5} {4.c3} then"], ["Also ".length, "Also {4.c3} {3...Nf6 4.Ng5} then"]]) {
+			const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+			const front = view.editors[0];
+			view.type(front, "{3...Nf6 4.Ng5} then");
+			front.commands.focus();
+			view.caretAt(front, at);
+			await settle();
+			const panel = await view.openPanel();
+			moveRecording.onMove("c3", { from: 6, ply: 0 });
+			await settle();
+			await panel.insert();
+			expect(view.lastText(front)).toBe(expected);
+			view.close();
+		}
 	})
 
 	it("writes against the board as it is now, edited while the panel is open", async () => {

@@ -48,14 +48,17 @@ const linesIn = (doc, card) => {
 
 // Puts a line the Insert moves panel made in at the caret — after the line
 // the caret is in, if it is in one, so that one line never lands inside
-// another. `card` is boardsFor()'s { boards, offset } for the editor's side.
+// another, and a space between it and a line it would touch. `card` is
+// boardsFor()'s { boards, offset } for the editor's side.
 export const insertLine = (editor, card, text) => {
 	if (!editor) return;
-	const { from } = editor.state.selection;
-	const inside = card && linesIn(editor.state.doc, card).find(l => l.open < from && from <= l.close);
-	const chain = editor.chain().focus();
-	if (inside) chain.insertContentAt(inside.close + 1, { type: "text", text: ` ${text}` }).run();
-	else chain.insertContent({ type: "text", text }).run();
+	const { doc, selection } = editor.state;
+	const inside = card && linesIn(doc, card).find(l => l.open < selection.from && selection.from <= l.close);
+	const range = inside ? { from: inside.close + 1, to: inside.close + 1 } : { from: selection.from, to: selection.to };
+	const before = doc.textBetween(Math.max(range.from - 1, 0), range.from, undefined, "￼");
+	const after = doc.textBetween(range.to, Math.min(range.to + 1, doc.content.size), undefined, "￼");
+	const spaced = `${before === "}" ? " " : ""}${text}${after === "{" ? " " : ""}`;
+	editor.chain().focus().insertContentAt(range, { type: "text", text: spaced }).run();
 }
 
 // whether a line's mistake, at `offset` in its inside, is the move being

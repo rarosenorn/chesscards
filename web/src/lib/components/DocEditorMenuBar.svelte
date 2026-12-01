@@ -79,7 +79,7 @@ the editor when a menu button is pressed, click still fires -->
 		     card with no board has nothing to wire them to -->
 		<button
 			class="moves-btn"
-			title="Insert moves from a board"
+			title="Insert alternative moves"
 			disabled={movesDisabled}
 			onclick={onInsertMoves}
 		>e4</button>

@@ -178,22 +178,27 @@ export const withoutMoveMarks = doc => {
 
 // --- cards: lines into clickable moves --------------------------------------
 
-// The card's boards numbered as the card numbers them, front then back.
+// The card's boards numbered as the card numbers them, front then back; a
+// board stored as its FEN alone (the oldest cards) is that position, no moves.
 export const numberedBoards = (...sides) => sides
 	.flatMap(side => (side ?? []).flatMap(block => block.type === "chessboards" ? block.content : []))
-	.map((board, i) => ({ number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
+	.map((board, i) => typeof board === "string"
+		? { number: i + 1, fen: board, moves: [] }
+		: { number: i + 1, fen: board.fen, moves: board.moves ?? [] });
 
 // The card-wide index (from 0) of the first board the arrow keys have
 // something to step through on — moves of its own, or a line the card's text
 // writes for it — or null when none has. Front then back, as the card
-// numbers its boards.
-export const firstSteppableBoard = (front, back) => {
+// numbers its boards; the back's text counts once `backShown`, its lines
+// are not on the page before.
+export const firstSteppableBoard = (front, back, backShown = true) => {
 	const boards = numberedBoards(front, back);
 	const steppable = new Set(boards.filter(b => b.moves.length > 0).map(b => b.number));
 	let before = 0;
-	for (const block of [...(front ?? []), ...(back ?? [])]) {
+	const blocks = [...(front ?? []).map(block => ({ block })), ...(back ?? []).map(block => ({ block, onBack: true }))];
+	for (const { block, onBack } of blocks) {
 		if (block.type === "chessboards") before += block.content.length;
-		if (block.type !== "text") continue;
+		if (block.type !== "text" || (onBack && !backShown)) continue;
 		const fallback = defaultBoard(before, boards.length);
 		for (const text of inlineTexts(block.content)) {
 			for (const match of text.matchAll(LINE)) {
@@ -244,6 +249,7 @@ const renderInline = (content, ctx) => {
 	if (!full.includes("{")) return content;
 	const out = [];
 	const take = (from, to) => {
+		if (from >= to) return;
 		for (const { node, start, end } of spans) {
 			if (end <= from || start >= to) continue;
 			if (node.type !== "text") {

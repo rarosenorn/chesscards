@@ -462,9 +462,10 @@
 	let preview = $derived(isTactic ? null : schedulerFor(currentCard).repeat(currentCard, new Date(previewAt)));
 
 	let frontBoardCount = $derived(currentCard ? countBoards(currentCard.front) : 0);
-	// where the arrows land: the card's first board that has moves to step
+	// where the arrows land: the card's first board with moves to step, its
+	// own or a line in the text shown
 	let focusBoardNumber = $derived(
-		currentCard ? firstSteppableBoard(currentCard.front, currentCard.back) : null
+		currentCard ? firstSteppableBoard(currentCard.front, currentCard.back, isCardTurned) : null
 	);
 	// how many boards the whole card holds, front and back
 	let cardBoardCount = $derived(

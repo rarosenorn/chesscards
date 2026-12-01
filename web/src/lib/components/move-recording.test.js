@@ -40,7 +40,7 @@ const open = async (boards, { editFirst = false } = {}) => {
 		target.querySelector(".edit-btn").click();
 		await settle();
 	}
-	target.querySelector('[title="Insert moves from a board"]').click();
+	target.querySelector('[title="Insert alternative moves"]').click();
 	await settle();
 	// the caret stands after the boards, so the panel opens on the last of
 	// them; these walk through board 1

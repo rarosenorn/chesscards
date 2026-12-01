@@ -94,4 +94,23 @@ describe("Preview on the add-cards page", () => {
 		unmount(app);
 		target.remove();
 	});
+	it("puts the caret back in the front when the type is Article, the back hidden", async () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
+		await settle();
+		const [front, back] = [...target.querySelectorAll(".editor-wrap .text-area > .ProseMirror")].map(dom => dom.editor);
+		back.commands.focus();
+		await settle();
+		[...target.querySelectorAll("button")].find(el => el.textContent.trim().startsWith("Article")).click();
+		await settle();
+		const ctrlE = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "e", ctrlKey: true, bubbles: true, cancelable: true }));
+		ctrlE();
+		await settle();
+		ctrlE();
+		await settle();
+		expect(document.activeElement).toBe(front.view.dom);
+		unmount(app);
+		target.remove();
+	});
 });

@@ -1223,116 +1223,22 @@
 		line-height: 1.4;
 		color: rgba(0, 0, 0, 0.6);
 	}
-	/* The floor is the whole card, answer included (--card-furniture, in
-	   app.css), less the air the page keeps under it (--card-under): a
-	   question stands down to the window's bottom instead of leaving the
-	   answer's room empty below itself. Zen keeps the old floor, the
-	   question alone, since its lift places the card by that. Layout inside
-	   the card comes from app.css ("card board layout"), shared with browse. */
-	/* zen: with the bars gone the card would sit against the window's edge, so
-	   it takes twice its usual air above. The mode keeps it through a peek —
-	   the bars sliding in is movement enough without the card shifting too */
-	/* The one thing that differs by mode is how much air the card takes above
-	   it; the chrome above that comes from the layout. Both feed the board's
-	   height budget below, so the three modes can't drift apart. */
-	/* zen centres the card (app.css), and the card's own margin is what makes
-	   the top gap larger than the bottom one — so this is the bias itself,
-	   not the air: a little high of centre, in every window. */
-	.flashcard.zen {
-		/* no margin of its own: a window the card nearly fills should centre it
-		   evenly, and the bias below is the only thing that moves it down */
-		--card-margin: 0px;
-		--card-lead: 0px;
-		--card-under: var(--card-answer);
-		--page-bottom: 0px;
-		/* The air the card may never eat into: it is taken out of the board's
-		   height budget, so a short window shrinks the board rather than
-		   pushing the card against the screen. Wider than the page's own 30px
-		   — with no bars around it, the card is the only thing the window has
-		   to frame — and wider again in fullscreen below, where the window's
-		   own edges are gone too. */
-		--zen-air-top: 40px;
-		--zen-air-bottom: 35px;
-		--zen-frame: calc(var(--zen-air-top) + var(--zen-air-bottom));
-		/* Where the card hangs: a little over half the room left over by the
-		   whole card, answer included — the air reads better above the card
-		   than below it. Measured against the question instead, the lift
-		   counted the answer's room as spare and spent nearly half of it
-		   above the card, pushing the top gap down the window and the answer
-		   against its bottom edge. The card still hangs from a fixed top, so
-		   an answer longer than the room held for it grows downwards rather
-		   than lifting the board. */
-		--zen-room: calc(100dvh - var(--solo-board-size) - var(--card-furniture));
-		/* On a window the board's height governs, the room left over IS the
-		   frame, so the max() hands the top its share as asked. The ratio
-		   only takes over on a window tall enough that the board stops at its
-		   width instead: the leftover is larger than the frame there, and the
-		   card centres in it, a little high. */
-		/* The floor takes a share of the answer's room with it. Measured from
-		   the question alone the card hung right at the top air, with the
-		   answer's whole reserve below it — the question read high even though
-		   the revealed card would sit true. Carrying part of that reserve
-		   upwards brings the question towards the middle while leaving the
-		   card most of its room to grow down into. */
-		--zen-lift: max(
-			calc(var(--zen-air-top) + var(--card-answer) * 0.4),
-			calc(var(--zen-room) * 0.53)
-		);
-		/* A card with no board stands at the board's height all the same: one
-		   card's top edge is every card's top edge, so the lift is computed
-		   from the one budget, board or no board. A text card is a taller
-		   sheet than its text needs, and that is the price of the deck not
-		   moving under the reader between cards. */
-		/* The bias is a luxury: on a window that the card nearly fills, an
-		   uneven split is just a lopsided card, so it stays at zero until
-		   there is room to spare and then takes a fifth of it, up to 20px.
-		   It rides on top of --card-margin rather than in it, so the board's
-		   height budget (which reads --card-margin) sees a constant. */
-		--zen-bias: clamp(0px, (var(--zen-room) - 160px) * 0.2, 20px);
-	}
-	/* fullscreen: no window chrome either, so the card can afford more air
-	   still. The board gives the difference back, as it does for the rest of
-	   the frame. */
-	/* The top takes more of that than the bottom: on a whole screen the card
-	   reads too high sitting where a windowed one sits, so it hangs lower
-	   here. The board pays for the extra, as it pays for the rest of the
-	   frame, so what is under the card does not change. */
-	@media all and (display-mode: fullscreen) {
-		.flashcard.zen {
-			--zen-air-top: 80px;
-			--zen-air-bottom: 55px;
-		}
-	}
+	/* The card fills the window's free height in every mode — under the bars,
+	   or the whole window in zen and fullscreen — with --card-air above and
+	   below it (app.css). A lone board takes what that height leaves after
+	   the card's furniture, answer included, up to the card's own width, so
+	   the question opens at the size the answer keeps: the room the answer
+	   will take waits above the grade row. More than the furniture holds
+	   grows the card and the page scrolls. Border-box, so the height counted
+	   is the whole card, rims included, as the furniture counts them. Layout
+	   inside the card comes from app.css ("card board layout"), shared with
+	   browse. */
 	.flashcard {
 		align-items: center;
-		--card-margin: 15px;
-		/* The air under a revealed card — the furniture holds none of its own,
-		   so this is the whole of it. Thinner than the 30px zen keeps at each
-		   end of its frame: the page's own edge is below it either way, and
-		   the room reads better spent on the card than under it. */
-		--page-bottom: 0px;
-		/* The gap under the deck's menu. It rides on top of the margin rather
-		   than in it, so it lowers the card without taking the room out of the
-		   board's budget below — what it spends is the slack the card already
-		   leaves under itself. Zen has no menu above it, and no slack to
-		   spare, so it drops this. */
-		--card-lead: 6px;
-		margin-top: calc(
-			var(--card-margin) + var(--card-lead) + var(--zen-bias, 0px) + var(--zen-lift, 0px)
-		);
-		--board-height-budget: calc(
-			var(--study-chrome, 110px) + var(--card-margin) + var(--card-furniture)
-				+ var(--page-bottom, 24px) + var(--zen-frame, 0px)
-		);
-		/* The card stands at the height it was budgeted for: its board and the
-		   whole furniture, the answer's room included. A question therefore
-		   opens at the size it will keep, and the reveal fills room the card
-		   was already holding instead of growing into the page. */
-		--card-under: 30px;
-		min-height: calc(var(--solo-board-size) + var(--card-furniture) - var(--card-under));
-		/* No ceiling: a card with more in it than the budget holds grows
-		   downwards and the page scrolls, as the reveal does. The height
-		   above is a floor, so the cards that fit all stand alike. */
+		box-sizing: border-box;
+		margin-top: var(--card-air);
+		--board-height-budget: calc(var(--study-chrome, 110px) + 2 * var(--card-air) + var(--card-furniture));
+		min-height: calc(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air));
 		/* the top is the card's rim, wider than the divider's 18px between
 		   the sides; the row below closes the card at the 10px it has always
 		   kept from the bottom edge */

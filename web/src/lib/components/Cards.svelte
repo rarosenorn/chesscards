@@ -1081,6 +1081,8 @@
 					/>
 				</div>
 			{:else}
+				<!-- the card fills the pane's height down to its toolbar -->
+				<div class="preview-stack">
 				<FlashcardBrowse card={selectedCard} hidden={hidingBack} onReveal={() => shown = true} />
 				<div class="card-toolbar">
 					<!-- Show and Hide as study has them, in the one place -->
@@ -1102,6 +1104,7 @@
 							<button class="std-btn" onclick={startEditing}>Edit card</button>
 						{/if}
 					</div>
+				</div>
 				</div>
 			{/if}
 		{/if}
@@ -1417,8 +1420,11 @@
 	.card-toolbar {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
+		align-items: end;
+		width: 100%;
 		max-width: var(--flashcard-width);
-		margin: 8px auto 40px auto;
+		height: var(--browse-toolbar);
+		margin: 8px auto var(--card-air) auto;
 	}
 	.show-btn {
 		grid-column: 2;
@@ -1436,9 +1442,25 @@
 		align-items: center;
 		justify-content: center;
 	}
-	.selected-card-container :global(.flashcard) {
-		margin-top: 16px;
+	/* As study has it: the card fills the pane's height, --card-air above it
+	   and under its toolbar, and a lone board takes what that leaves after
+	   the card's furniture (study's, less the grade row, its rims 6px deeper)
+	   up to the card's width. The card grows into the pane to its toolbar
+	   whatever the board left, so only the board's size rests on the sum. */
+	.preview-stack {
+		--browse-toolbar: 38px;
+		min-height: 100%;
+		display: flex;
+		flex-direction: column;
+	}
+	.preview-stack > :global(.flashcard) {
+		flex-grow: 1;
+		margin-top: var(--card-air);
 		margin-bottom: 0;
+		--board-height-budget: calc(
+			var(--top-bar-height, 72px) + 2 * var(--card-air) + 8px + var(--browse-toolbar)
+				+ var(--card-furniture) - var(--grade-row) + 6px
+		);
 	}
 	/* same inner inset as the add-cards page, whose editor this hosts */
 	.card-edit {

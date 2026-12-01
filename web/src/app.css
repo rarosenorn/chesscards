@@ -42,12 +42,13 @@
 	   the pair it would sit in. */
 	--board-col-gap: 20px;
 	/* A card whose boards all stand alone has no column to line up with, so
-	   its boards take this much more than a grid cell — 1.8 puts a lone board
-	   at ~718px of the card's 818px of content, leaving the rim its air. The
-	   earlier 1.411
-	   only held the board at the 563px it rendered before the card narrowed;
-	   a solo board can afford the width nothing else is using. */
-	--board-solo-scale: 1.8;
+	   its boards take this much more than a grid cell — 2.05 lets a lone
+	   board reach the card's whole 818px of content, the rim its only air
+	   at the sides. On most windows the height stops it first. */
+	--board-solo-scale: 2.05;
+	/* The air above and below a study card, and the Cards tab's preview: the
+	   card fills the rest of the window's height. */
+	--card-air: 16px;
 	/* What a lone board does NOT get: everything stacked above and below it.
 	   A board is square, so subtracting this from the viewport gives the width
 	   the window's HEIGHT can afford — the cap keeps a position from needing a
@@ -67,9 +68,8 @@
 	   what is left after it, and the same board serves both states. A longer
 	   answer than two lines scrolls, and that is the rare card.
 
-	   It holds no air of its own: what a card keeps under itself is the
-	   page's own bottom padding, or in zen its frame, which is why the two
-	   modes leave the same gap under a revealed card. */
+	   It holds no air of its own: what a card keeps above and under itself
+	   is --card-air, the same in every mode. */
 	--card-furniture: calc(var(--card-stack) + var(--card-answer));
 	/* The part of the furniture the answer brings: the divider (18px either
 	   side of its line) and two lines of text. Named because zen has to
@@ -299,26 +299,23 @@ body.piece-grabbing * {
 /* .layout in front: this ties with the root layout's own scoped `main` rule
    on specificity otherwise, and loses on order */
 .layout main:has(.flashcard-btn-row) {
-	padding-bottom: var(--page-bottom, 24px);
+	padding-bottom: var(--card-air);
 }
-/* In zen the card is alone on the page, so it centres in it rather than
-   hanging from the top with the leftover room piling up underneath. Its own
-   top margin is still in the box, so centring leaves exactly that much more
-   space above than below — the card sits a little high of centre, which is
-   where the eye expects it. */
+/* In zen the card is alone on the page and fills it, from the same air at
+   the top as at the bottom. An answer longer than the room held for it
+   grows the card downwards rather than lifting the board. */
 .layout.zen main:has(.flashcard-btn-row) {
 	display: flex;
 	flex-direction: column;
-	/* NOT centred: a question stands at its own height and the answer grows it,
-	   so centring would lift the board on every reveal. The card hangs from a
-	   fixed top instead, at the offset centring would have given it once
-	   revealed (--zen-lift, computed for the whole card), and the answer grows
-	   downwards into the room below. */
 	justify-content: flex-start;
-	/* the card is pinned from the top, so this only shows once the answer has
-	   grown it past the window: the room it keeps under itself when the page
-	   has to scroll, rather than the card ending at the very edge */
-	padding-bottom: 30px;
+	padding-bottom: var(--card-air);
+}
+/* zen in a fullscreen browser: no window chrome framing the card either, so
+   it keeps twice the air, and the board gives up the difference */
+@media all and (display-mode: fullscreen) {
+	.layout.zen {
+		--card-air: 32px;
+	}
 }
 /* Study 1 is the window itself, down to its bottom edge: no room under it */
 .layout main:has(.study-full),
@@ -464,9 +461,11 @@ body.piece-grabbing * {
    the solo share of the card instead. */
 :is(.flashcard, .study-full) .card-side[data-board-align="center"] .single-board-block > .board-container {
 	/* the card's share, or what the window's height leaves — whichever is
-	   smaller. min-width above still holds the floor, so a very short window
+	   smaller, and never wider than a card a narrow window has squeezed.
+	   min-width above still holds the floor, so a very short window
 	   scrolls rather than crushing the board to nothing */
 	width: var(--solo-board-size);
+	max-width: 100%;
 }
 :is(.flashcard, .study-full) .board-grid-block {
 	display: grid;

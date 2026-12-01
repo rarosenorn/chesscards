@@ -45,8 +45,8 @@ const open = async (boards, { editFirst = false } = {}) => {
 	// the caret stands after the boards, so the panel opens on the last of
 	// them; these walk through board 1
 	const select = [...target.querySelectorAll(".move-dialog label")].find(label => label.textContent.trim().startsWith("Board"))?.querySelector("select");
-	if (select && select.value !== "1") {
-		select.value = "1";
+	if (select && select.selectedOptions[0].textContent !== "1") {
+		select.value = [...select.options].find(o => o.textContent === "1").value;
 		select.dispatchEvent(new Event("change", { bubbles: true }));
 		await settle();
 	}
@@ -152,7 +152,7 @@ describe("recording moves on the board", () => {
 		await view.play(0, "g1", "f3");
 		view.cells()[1].click();
 		await settle();
-		expect(view.target.querySelector(".move-dialog select").value).toBe("2");
+		expect(view.target.querySelector(".move-dialog select").selectedOptions[0].textContent).toBe("2");
 		expect(view.recording()).toEqual([false, true]);
 		expect(view.pieceOn(0, "f3")).toBe(false);
 		await view.play(1, "g1", "f3");

@@ -1,5 +1,5 @@
 <script>
-	import { onMount, onDestroy } from "svelte"
+	import { onMount, onDestroy, untrack } from "svelte"
 	import { replayMoves } from "$lib/board-utils.js"
 	import { lineText } from "$lib/move-lines.js"
 	import { moveRecording, stopRecording } from "$lib/move-recording.svelte.js"
@@ -10,56 +10,72 @@
 	// played: the board's line's end, or wherever on its own line the board
 	// was stepped back to. Insert writes it as the text has it,
 	// {4...Nd5 5.Nxd5}. A line already written is changed by editing its text.
-	// `boards` is the card's boards in reading order, [{ id, number, fen, moves }];
-	// `fallback` the board the text at the caret plays its lines on by default,
-	// which the panel opens on and which the line then need not name.
-	// onInsert is handed the line's text.
+	// `boards` is the card's boards in reading order, [{ id, number, fen, moves }],
+	// read afresh as the card is edited; `fallback` the board the text at the
+	// caret plays its lines on by default, which the panel opens on and which
+	// the line then need not name. onInsert is handed the line's text.
 	let { boards, fallback = null, onInsert, onClose } = $props();
 
+	const fallbackBoard = () => boards.find(b => b.number === fallback) ?? boards[0];
+	// the board the line is for, held by its id: one added or taken away
+	// before it renumbers it, an edit to it changes where the moves play from
 	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
-	let boardNumber = $state(boards.some(b => b.number === fallback) ? fallback : boards[0]?.number ?? 1);
-	let chosen = $derived(boards.find(b => b.number === boardNumber) ?? boards[0]);
+	let boardId = $state(fallbackBoard()?.id ?? null);
+	let chosen = $derived(boards.find(b => b.id === boardId) ?? null);
 	let replay = $derived(chosen ? replayMoves(chosen) : { fens: [], moveInfos: [] });
 	// the ply of the board's own line the moves leave it at, null for its end
 	// until a first move is played somewhere else; and the moves played
 	let from = $state(null);
 	let moves = $state([]);
 	let fromPly = $derived(Math.min(from ?? replay.moveInfos.length, replay.moveInfos.length));
-	let written = $derived(moves.length > 0 ? lineText({ board: boardNumber, fen: replay.fens[fromPly], moves, fallback }) : "");
+	// as many of them as still play there: the board's line may have been
+	// edited under them
+	let playing = $derived.by(() => {
+		const fen = replay.fens[fromPly];
+		if (!fen || moves.length === 0) return [];
+		const played = replayMoves({ fen, moves }).moveInfos.length;
+		return played === moves.length ? moves : moves.slice(0, played);
+	});
+	let written = $derived(chosen && playing.length > 0 ? lineText({ board: chosen.number, fen: replay.fens[fromPly], moves: playing, fallback }) : "");
 
 	let panel = $state();
 	onMount(() => panel?.focus());
 
 	// the board the moves are for records them: it stands where they have
-	// got to and hands back each move played on it
+	// got to and hands back each move played on it. Set only when they
+	// differ: the board goes back to the last of them each time they are set.
 	$effect(() => {
 		moveRecording.boardId = chosen?.id ?? null;
 		moveRecording.from = fromPly;
-		moveRecording.moves = [...moves];
+		const line = playing;
+		if (untrack(() => moveRecording.moves.join(" ")) !== line.join(" ")) moveRecording.moves = [...line];
+	});
+	// its board taken away, the line starts again on the text's board
+	$effect(() => {
+		if (!chosen && boards.length > 0) untrack(() => chooseBoard(fallbackBoard().id));
 	});
 	// A move played on the board, at `at`: { from, ply } — after the first
 	// `ply` moves of the line, put in place of the rest; or, played on the
 	// board's own line (ply 0 there), the first move of a line starting there.
 	const recordMove = (san, at) => {
-		const kept = at.from === fromPly ? moves.slice(0, at.ply) : [];
+		const kept = at.from === fromPly ? playing.slice(0, at.ply) : [];
 		from = at.from;
 		moves = [...kept, san];
 		panel?.focus();
 	}
 	const takeBack = () => {
-		moves = moves.slice(0, -1);
+		moves = playing.slice(0, -1);
 		panel?.focus();
 	}
 	// another board, chosen here or clicked, starts the line afresh on it
-	const chooseBoard = number => {
-		if (number === boardNumber) return;
-		boardNumber = number;
+	const chooseBoard = id => {
+		if (id === boardId) return;
+		boardId = id;
 		from = null;
 		moves = [];
 	}
 	const pickBoard = id => {
-		const picked = boards.find(b => b.id === id);
-		if (picked) chooseBoard(picked.number);
+		if (boards.some(b => b.id === id)) chooseBoard(id);
 		panel?.focus();
 	}
 	moveRecording.waiting = false;
@@ -90,9 +106,9 @@
 	{#if boards.length > 1}
 		<label>
 			Board
-			<select value={boardNumber} onchange={e => chooseBoard(Number(e.currentTarget.value))}>
+			<select value={boardId} onchange={e => chooseBoard(e.currentTarget.value)}>
 				{#each boards as board}
-					<option value={board.number}>{board.number}</option>
+					<option value={board.id}>{board.number}</option>
 				{/each}
 			</select>
 		</label>
@@ -101,7 +117,7 @@
 	     the panel does not jump -->
 	<p class="line" class:empty={!written}>
 		{#if moveRecording.waiting}
-			Board {boardNumber} is open in its editor: close it to play the moves on it
+			Board {chosen?.number} is open in its editor: close it to play the moves on it
 		{:else if written}
 			{written}
 		{:else}

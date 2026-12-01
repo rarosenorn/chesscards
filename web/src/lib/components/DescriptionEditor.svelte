@@ -51,6 +51,7 @@
 	const handleEditorRefresh = ed => queueMicrotask(() => {
 		if (menu.editor === ed) menu = { ...menu, editor: ed };
 		recount();
+		if (movesOpen) readMoves();
 	});
 
 	let movesOpen = $state(false);
@@ -59,10 +60,16 @@
 	const descriptionBoards = () => docBoardsBlocks(editor?.getJson())
 		.map((board, i) => ({ id: board.id, number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
 	const boardsFor = () => ({ boards: descriptionBoards(), offset: 0 });
-	const openMoves = () => {
+	// read on opening and again on every edit while open: the boards and the
+	// caret may change under the panel
+	const readMoves = () => {
 		movesBoards = descriptionBoards();
 		const ed = editor?.getEditor();
 		movesInitial = ed ? defaultBoardAt(ed.state.doc, ed.state.selection.from, boardsFor()) : null;
+		if (movesBoards.length === 0) movesOpen = false;
+	}
+	const openMoves = () => {
+		readMoves();
 		movesOpen = movesBoards.length > 0;
 	}
 	const insertMoves = text => {

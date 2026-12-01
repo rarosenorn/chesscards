@@ -51,9 +51,26 @@ const open = async (front, back = [text("Back")]) => {
 		const end = pos + node.nodeSize - 1;
 		editor.view.dispatch(editor.state.tr.insertText(words, end));
 	};
-	const caretAt = (editor, offset) => {
-		const { pos } = lastBlock(editor);
+	const textblocks = editor => {
+		const found = [];
+		editor.state.doc.forEach((node, pos) => { if (node.isTextblock) found.push(pos) });
+		return found;
+	};
+	// the caret `offset` into the last text block, or the `block`th one
+	const caretAt = (editor, offset, block = null) => {
+		const pos = block == null ? lastBlock(editor).pos : textblocks(editor)[block];
 		editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, pos + 1 + offset)));
+	};
+	// the `index`th board block's boards changed, or with none left, the block gone
+	const setBoards = (editor, index, change) => {
+		const blocks = [];
+		editor.state.doc.forEach((node, pos) => { if (node.type.name === "chessboardBlock") blocks.push({ node, pos }) });
+		const { node, pos } = blocks[index];
+		const boards = change(node.attrs.boards);
+		const tr = editor.state.tr;
+		editor.view.dispatch(boards.length > 0
+			? tr.setNodeMarkup(pos, undefined, { ...node.attrs, boards })
+			: tr.delete(pos, pos + node.nodeSize));
 	};
 	const lastText = editor => lastBlock(editor).node.textContent;
 	const side = i => target.querySelectorAll(".ProseMirror")[i];
@@ -66,7 +83,7 @@ const open = async (front, back = [text("Back")]) => {
 			insert: async () => { [...target.querySelectorAll(".move-dialog button")].find(b => b.textContent === "Insert").click(); await settle(); }
 		};
 	};
-	return { target, editors, type, caretAt, lastText, side, openPanel, close: () => { unmount(app); target.remove(); } };
+	return { target, editors, type, caretAt, setBoards, lastText, side, openPanel, close: () => { unmount(app); target.remove(); } };
 }
 
 describe("a line of moves in the editor", () => {
@@ -223,8 +240,8 @@ describe("the Insert moves panel", () => {
 		view.caretAt(front, 9);
 		await settle();
 		const panel = await view.openPanel();
-		expect(panel.board.value).toBe("2");
-		panel.board.value = "1";
+		expect(panel.board.selectedOptions[0].textContent).toBe("2");
+		panel.board.value = [...panel.board.options].find(o => o.textContent === "1").value;
 		panel.board.dispatchEvent(new Event("change", { bubbles: true }));
 		await settle();
 		moveRecording.onMove("c3", { from: 6, ply: 0 });
@@ -246,6 +263,70 @@ describe("the Insert moves panel", () => {
 		await settle();
 		await panel.insert();
 		expect(view.lastText(front)).toBe("Also {3...Nf6 4.Ng5} {4.c3} then");
+		view.close();
+	})
+
+	it("writes against the board as it is now, edited while the panel is open", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		front.commands.focus();
+		view.caretAt(front, 5);
+		await settle();
+		const panel = await view.openPanel();
+		view.setBoards(front, 0, boards => boards.map(b => ({ ...b, moves: [...ITALIAN, "c3"] })));
+		await settle();
+		moveRecording.onMove("Nf6", { from: 7, ply: 0 });
+		await settle();
+		expect(panel.line()).toBe("{4...Nf6}");
+		await panel.insert();
+		expect(view.lastText(front)).toBe("Also {4...Nf6}");
+		view.close();
+	})
+
+	it("names the board as the text where it lands needs, the caret moved while the panel is open", async () => {
+		const view = await open([
+			{ type: "chessboards", content: [boardOf(ITALIAN)] },
+			text("Italian."),
+			{ type: "chessboards", content: [boardOf(SICILIAN)] },
+			text("Sicilian ")
+		]);
+		const front = view.editors[0];
+		front.commands.focus();
+		view.caretAt(front, 8, 0);
+		await settle();
+		const panel = await view.openPanel();
+		expect(panel.board.selectedOptions[0].textContent).toBe("1");
+		moveRecording.onMove("c3", { from: 6, ply: 0 });
+		view.caretAt(front, 9);
+		await settle();
+		expect(panel.line()).toBe("{1 4.c3}");
+		await panel.insert();
+		expect(view.lastText(front)).toBe("Sicilian {1 4.c3}");
+		view.close();
+	})
+
+	it("starts again on another board when its board is taken away while it is open", async () => {
+		const view = await open([
+			{ type: "chessboards", content: [boardOf(ITALIAN)] },
+			text("Italian."),
+			{ type: "chessboards", content: [boardOf(SICILIAN)] },
+			text("Sicilian ")
+		]);
+		const front = view.editors[0];
+		front.commands.focus();
+		view.caretAt(front, 9);
+		await settle();
+		const panel = await view.openPanel();
+		moveRecording.onMove("Nc3", { from: 4, ply: 0 });
+		await settle();
+		expect(panel.line()).toBe("{3.Nc3}");
+		view.setBoards(front, 1, () => []);
+		await settle();
+		expect(panel.line()).toBe("Play the moves on the board, from where the line starts");
+		moveRecording.onMove("c3", { from: 6, ply: 0 });
+		await settle();
+		await panel.insert();
+		expect(view.lastText(front)).toBe("Sicilian {4.c3}");
 		view.close();
 	})
 })

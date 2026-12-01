@@ -226,6 +226,7 @@
 	const handleEditorRefresh = editor => queueMicrotask(() => {
 		if (menu.editor === editor) menu = { ...menu, editor };
 		recount();
+		if (movesOpen) readMoves();
 	});
 
 	// + Chessboard inserts at the virtual caret's gap when one is active,
@@ -248,11 +249,17 @@
 	// panel opens on
 	let movesInitial = $state(null);
 	let movesCard = null;
-	const openMoves = () => {
-		movesEditor = menu.editor ?? frontEditor?.getEditor();
+	// read on opening and again on every edit while open: the boards and the
+	// caret may change under the panel
+	const readMoves = () => {
 		movesBoards = cardBoards();
 		movesCard = movesEditor === backEditor?.getEditor() ? backBoardsFor() : frontBoardsFor();
 		movesInitial = movesEditor ? defaultBoardAt(movesEditor.state.doc, movesEditor.state.selection.from, movesCard) : null;
+		if (movesBoards.length === 0) movesOpen = false;
+	}
+	const openMoves = () => {
+		movesEditor = menu.editor ?? frontEditor?.getEditor();
+		readMoves();
 		movesOpen = movesBoards.length > 0;
 	}
 	const insertMoves = text => {

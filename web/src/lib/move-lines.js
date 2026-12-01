@@ -22,6 +22,8 @@ import { replayMoves, moveLabel, looseChess } from "./board-utils.js"
 
 export const LINE = /\{([^{}\n]*)\}/g;
 
+// the annotations a move may carry, straight after it
+export const ANNOTATIONS = ["!!", "??", "!?", "?!", "!", "?"];
 const GLYPH = /(!!|\?\?|!\?|\?!|!|\?)$/;
 // a move's number as it might be written, "4." "4..." "4…": read loosely to
 // find where the line starts, then held to the one spelling
@@ -36,9 +38,10 @@ const fail = (offset, message) => ({ error: { offset, message } });
 // card without boards.
 export const defaultBoard = (before, total) => total > 0 ? Math.min(Math.max(before, 1), total) : null;
 
-// A line's body checked and played: { board, from, moves, labels } — the
-// board's number, the ply of its own line the line leaves it at, the moves
-// as chess.js writes them, and each move as the card shows it with where it
+// A line's body checked and played: { board, from, moves, glyphs, labels } —
+// the board's number, the ply of its own line the line leaves it at, the
+// moves as chess.js writes them, each one's annotation ("" for none), and
+// each move as the card shows it with where it
 // was written ({ text, offset, length }) — or { error: { offset, message } },
 // the offset where it stops being a line. `boards` are the card's boards,
 // each with its `number`. Remembered: the editor asks on every keystroke.
@@ -86,6 +89,7 @@ const playLine = (body, boards, fallback) => {
 		return fail(0, `Board ${board.number} has a position no line can be played from`);
 	}
 	const moves = [];
+	const glyphs = [];
 	const labels = [];
 	for (const [i, word] of words.entries()) {
 		const color = chess.turn();
@@ -105,21 +109,23 @@ const playLine = (body, boards, fallback) => {
 		const written = (numbered ? `${moveNumber}${color === "w" ? "." : "..."}` : "") + move.san + glyph;
 		if (word.text !== written) return fail(word.offset, `Write it ${written}`);
 		moves.push(move.san);
+		glyphs.push(glyph);
 		labels.push({ text: moveLabel({ san: move.san, color, number: moveNumber }, i) + glyph, offset: word.offset, length: word.text.length });
 	}
-	return { board: board.number, from, moves, labels, error: null };
+	return { board: board.number, from, moves, glyphs, labels, error: null };
 }
 
 // The text of a line, as it is typed: {4...Nd5 5.Nxd5}, and {2 4...Nd5}
 // when it is for another board than the text's default one. `fen` is the
-// position its moves start from.
-export const lineText = ({ board, fen, moves, fallback }) => {
+// position its moves start from; `glyphs` each move's annotation, if any.
+export const lineText = ({ board, fen, moves, fallback, glyphs = [] }) => {
 	const chess = looseChess(fen);
 	const words = moves.map((san, i) => {
 		const color = chess.turn();
 		const number = chess.moveNumber();
 		const move = chess.move(san);
-		return color === "w" ? `${number}.${move.san}` : i === 0 ? `${number}...${move.san}` : move.san;
+		const written = move.san + (glyphs[i] ?? "");
+		return color === "w" ? `${number}.${written}` : i === 0 ? `${number}...${written}` : written;
 	});
 	return `{${board !== fallback ? `${board} ` : ""}${words.join(" ")}}`;
 }

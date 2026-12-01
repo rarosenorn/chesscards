@@ -81,6 +81,42 @@ describe("a line of moves in the editor", () => {
 		view.close();
 	})
 
+	it("waits, while the editor has focus, for the move being typed: the word at the caret, or one space just typed", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		const red = () => [...view.side(0).querySelectorAll(".line-code-invalid")].map(el => el.textContent);
+		const focus = on => front.view.dispatch(front.state.tr.setMeta(on ? "focus" : "blur", {}));
+		view.type(front, "{3...Nf6 4.N}");
+		focus(true);
+		view.caretAt(front, "Also {3...Nf6 4.N".length);
+		await settle();
+		expect(red()).toEqual([]);
+		view.caretAt(front, "Also {3...Nf6 4.N}".length);
+		await settle();
+		expect(red()).toEqual(["4.N"]);
+		view.caretAt(front, "Also {3...Nf6 4.N".length);
+		focus(false);
+		await settle();
+		expect(red()).toEqual(["4.N"]);
+		view.close();
+
+		const spaced = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const editor = spaced.editors[0];
+		const redIn = () => [...spaced.side(0).querySelectorAll(".line-code-invalid")].map(el => el.textContent);
+		spaced.type(editor, "{3...Nf6 } {3...Nh9 4.N} {3...Nf6  }");
+		editor.view.dispatch(editor.state.tr.setMeta("focus", {}));
+		spaced.caretAt(editor, "Also {3...Nf6 ".length);
+		await settle();
+		expect(redIn()).toEqual(["3...Nh9 4.N", "  "]);
+		spaced.caretAt(editor, "Also {3...Nf6 } {3...Nh9 4.N".length);
+		await settle();
+		expect(redIn()).toEqual([" ", "3...Nh9 4.N", "  "]);
+		spaced.caretAt(editor, "Also {3...Nf6 } {3...Nh9 4.N} {3...Nf6  ".length);
+		await settle();
+		expect(redIn()).toEqual([" ", "3...Nh9 4.N", "  "]);
+		spaced.close();
+	})
+
 	it("plays on the nearest board above, or the one it names", async () => {
 		const view = await open([
 			{ type: "chessboards", content: [boardOf(ITALIAN)] },
@@ -190,6 +226,24 @@ describe("the Insert moves panel", () => {
 		await settle();
 		await panel.insert();
 		expect(view.lastText(front)).toBe("Also {3...Nf6 4.d3} then");
+		view.close();
+	})
+
+	it("keeps a line's annotations through a rewrite, and writes those typed in the field", async () => {
+		const view = await open([{ type: "chessboards", content: [boardOf(ITALIAN)] }, text("Also ")]);
+		const front = view.editors[0];
+		view.type(front, "{3...Nf6? 4.Ng5!}");
+		front.commands.focus();
+		view.caretAt(front, "Also {3...Nf6".length);
+		await settle();
+		const panel = await view.openPanel();
+		expect(panel.field.value).toBe("Nf6? Ng5!");
+		panel.field.value = "Nf6? Ng5! d5!?";
+		panel.field.dispatchEvent(new Event("input", { bubbles: true }));
+		await settle();
+		expect(panel.note()).toBe("3…Nf6? 4.Ng5! d5!?");
+		await panel.insert();
+		expect(view.lastText(front)).toBe("Also {3...Nf6? 4.Ng5! d5!?}");
 		view.close();
 	})
 

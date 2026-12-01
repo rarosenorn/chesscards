@@ -65,6 +65,8 @@ describe("a line's text", () => {
 		const fen = replayMoves({ fen: START, moves: ITALIAN }).fens[5];
 		expect(lineText({ board: 1, fen, moves: ["Nf6", "Ng5", "d5"], fallback: 1 })).toBe("{3...Nf6 4.Ng5 d5}");
 		expect(lineText({ board: 1, fen, moves: ["Nf6"], fallback: 2 })).toBe("{1 3...Nf6}");
+		expect(lineText({ board: 1, fen, moves: ["Nf6", "Ng5"], fallback: 1, glyphs: ["?", "!"] })).toBe("{3...Nf6? 4.Ng5!}");
+		expect(resolveLine("3...Nf6? 4.Ng5", boards, 1).glyphs).toEqual(["?", ""]);
 	});
 });
 

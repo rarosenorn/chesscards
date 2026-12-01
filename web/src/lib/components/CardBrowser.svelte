@@ -3,6 +3,7 @@
 	// Same interaction as the my-flashcards browse page, without editing.
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
+	import { plainLines } from "$lib/move-lines.js"
 
 	let { cards } = $props();
 
@@ -14,7 +15,7 @@
 	const getCardText = card =>
 		[...card.front, ...(card.back ?? [])]
 			.filter(block => block.type === "text")
-			.map(block => ttGenerateText(block.content))
+			.map(block => plainLines(ttGenerateText(block.content)))
 			.join(" ")
 			.toLowerCase();
 
@@ -32,7 +33,7 @@
 	const getFrontIndicator = front => {
 		for (let i = 0; i < front.length; i++) {
 			if (front[i].type === "text") {
-				const ttGeneratedText = ttGenerateText(front[i].content);
+				const ttGeneratedText = plainLines(ttGenerateText(front[i].content));
 				if (ttGeneratedText.length > 0) return ttGeneratedText;
 			}
 		}

@@ -2,7 +2,7 @@
 	import { onMount, onDestroy } from "svelte"
 	import { replayMoves, moveLabel } from "$lib/board-utils.js"
 	import { parseAside, cleanMoveToken } from "$lib/tiptap-move-ref.js"
-	import { lineText } from "$lib/move-lines.js"
+	import { lineText, ANNOTATIONS } from "$lib/move-lines.js"
 	import { moveRecording, stopRecording } from "$lib/move-recording.svelte.js"
 
 	// Writes a line of moves into the card's text, {4...Nd5 5.Nxd5}, as it is
@@ -32,8 +32,14 @@
 	let text = $state(editing?.moves ?? "");
 	let parsed = $derived(parseAside(replay.fens[fromPly] ?? "", text));
 	let ready = $derived(parsed.moves.length > 0 && !parsed.error);
+	// each move's annotation as typed after it in the field ("Qh4?"), which
+	// the line keeps after it
+	let glyphs = $derived(text.trim().split(/\s+/).filter(token => cleanMoveToken(token)).map(token => {
+		const mark = /[!?]+$/.exec(token)?.[0] ?? "";
+		return ANNOTATIONS.includes(mark) ? mark : "";
+	}));
 	// the moves as they will read in the text, numbered from where they branch
-	let preview = $derived(parsed.infos.map(moveLabel).join(" "));
+	let preview = $derived(parsed.infos.map((info, i) => moveLabel(info, i) + (glyphs[i] ?? "")).join(" "));
 
 	let input = $state();
 	onMount(() => input?.focus());
@@ -73,7 +79,7 @@
 
 	const insert = () => {
 		if (!ready) return;
-		onInsert(lineText({ board: boardNumber, fen: replay.fens[fromPly], moves: parsed.moves, fallback }));
+		onInsert(lineText({ board: boardNumber, fen: replay.fens[fromPly], moves: parsed.moves, fallback, glyphs }));
 	}
 
 	const handleKeydown = e => {

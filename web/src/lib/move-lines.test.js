@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { resolveLine, lineText, withMoveLines, defaultBoard, plainLines, numberedBoards } from "./move-lines.js"
+import { resolveLine, lineText, withMoveLines, defaultBoard, plainLines, numberedBoards, firstSteppableBoard } from "./move-lines.js"
 import { replayMoves } from "./board-utils.js"
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -112,5 +112,32 @@ describe("a card's text with lines", () => {
 	it("numbers the card's boards front then back", () => {
 		const side = moves => [{ type: "chessboards", content: [{ fen: START, moves }] }];
 		expect(numberedBoards(side(ITALIAN), side(SICILIAN)).map(b => b.number)).toEqual([1, 2]);
+	});
+});
+
+describe("firstSteppableBoard", () => {
+	const boards = (...moves) => ({ type: "chessboards", content: moves.map(m => ({ fen: START, moves: m })) });
+	const words = t => ({ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: t }] }] } });
+
+	it("takes a board with no moves of its own that the text writes a line for", () => {
+		expect(firstSteppableBoard([boards([]), words("{1.e4 d6}")], [])).toBe(0);
+	});
+
+	it("takes the board a line names, and a board with moves, whichever comes first", () => {
+		expect(firstSteppableBoard([boards([], [], []), words("{2 1.d4}")], [boards(["e4"])])).toBe(1);
+		expect(firstSteppableBoard([boards([], ["e4"], []), words("{1.d4}")], [])).toBe(1);
+	});
+
+	it("does not count a line that does not play, and is null with nothing to step", () => {
+		expect(firstSteppableBoard([boards([]), words("{1.e5}")], [])).toBe(null);
+		expect(firstSteppableBoard([words("no board {1.e4}")], [])).toBe(null);
+	});
+
+	it("counts a legacy FEN-string board as one with no moves", () => {
+		expect(firstSteppableBoard([{ type: "chessboards", content: [START, { fen: START, moves: ["e4"] }] }], [])).toBe(1);
+	});
+
+	it("reads the back's text against the boards ahead of it", () => {
+		expect(firstSteppableBoard([boards([])], [boards([]), words("{1.e4}")])).toBe(1);
 	});
 });

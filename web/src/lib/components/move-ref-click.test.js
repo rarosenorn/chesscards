@@ -285,6 +285,16 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
+	it("takes Shift+→ with nothing focused on a board with no moves of its own, its line written in braces", async () => {
+		const { target, app } = mountCard(cardWith([{ type: "text", text: "Try {1.e4 d6}" }], []));
+		await tick();
+		document.activeElement?.blur();
+		window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true }));
+		await settle();
+		expect(pieces(target)).toBe(pieces_of(replayMoves({ fen: START, moves: ["e4"] }).fens.at(-1)));
+		unmount(app);
+	});
+
 	it("steps back to the position its first move is played in, and no further", async () => {
 		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
 		const parsed = parseAside(branchFen, "Nc6 Bb5");

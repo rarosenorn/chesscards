@@ -2,11 +2,11 @@
 	import { alignByWrap } from "$lib/text-block-wrap.js"
 	import { boardAlignment } from "$lib/side-alignment.js"
 	import { ttGenerateHTML } from "../tiptap-utility.js"
-	import { countBoards, boardsBefore, firstBoardWithMoves, sideHasContent, countPuzzles } from "../card-utils.js"
+	import { countBoards, boardsBefore, sideHasContent, countPuzzles } from "../card-utils.js"
 	import Chessboard from "./Chessboard.svelte"
 	import ArticleView from "./ArticleView.svelte"
 	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
-	import { withMoveLines, numberedBoards, defaultBoard } from "$lib/move-lines.js"
+	import { withMoveLines, numberedBoards, defaultBoard, firstSteppableBoard } from "$lib/move-lines.js"
 
 	// hidden: the card shown as study shows it before the reveal — the front
 	// alone, its boards' back layers hidden and its puzzles to play; playing
@@ -36,7 +36,7 @@
 	}
 
 	// where the arrows land: the card's first board that has moves to step
-	let focusBoardNumber = $derived(firstBoardWithMoves(card.front, card.back));
+	let focusBoardNumber = $derived(firstSteppableBoard(card.front, card.back));
 	let frontBoardCount = $derived(countBoards(card.front));
 	// board numbers are only shown when the card has several boards to reference
 	let showBoardNumbers = $derived(frontBoardCount + countBoards(card.back) > 1);

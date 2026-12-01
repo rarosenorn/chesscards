@@ -6,7 +6,7 @@
 	import { fsrs, Rating, StrategyMode, GenSeedStrategyWithCardId } from "ts-fsrs"
 	import { boardAlignment } from "$lib/side-alignment.js"
 	import { ttGenerateHTML } from "$lib/tiptap-utility.js"
-	import { countBoards, boardsBefore, firstBoardWithMoves, sideHasContent, countPuzzles } from "$lib/card-utils.js"
+	import { countBoards, boardsBefore, sideHasContent, countPuzzles } from "$lib/card-utils.js"
 	import { DEFAULT_TACTIC_LADDER, isSeen, readingOrder, byReadingOrder, cardsUnder, unlockedDeckIds, firstLockedDeck, newCardRanks, deckProgress, deckTrail } from "$lib/deck-tree.js"
 	import { isDueAt, isDueSoonAt, availableAt, dayStart, dayEnd, DAY_MS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 	import { DEFAULT_RETENTION } from "$lib/retention.js"
@@ -14,7 +14,7 @@
 	import ArticleView from "$lib/components/ArticleView.svelte"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
-	import { withMoveLines, numberedBoards, defaultBoard } from "$lib/move-lines.js"
+	import { withMoveLines, numberedBoards, defaultBoard, firstSteppableBoard } from "$lib/move-lines.js"
 	import PartyPopper from "$lib/icons/PartyPopper.svelte"
 	import { confirmModal, modalState, settleModal } from "$lib/modals.svelte.js"
 	import { PRACTICE_AGAIN_MS, startCram, answerCounts, backAt, takeNext, settle, forget, cardsLeft, resumeCram } from "$lib/cram.js"
@@ -464,7 +464,7 @@
 	let frontBoardCount = $derived(currentCard ? countBoards(currentCard.front) : 0);
 	// where the arrows land: the card's first board that has moves to step
 	let focusBoardNumber = $derived(
-		currentCard ? firstBoardWithMoves(currentCard.front, currentCard.back) : null
+		currentCard ? firstSteppableBoard(currentCard.front, currentCard.back) : null
 	);
 	// how many boards the whole card holds, front and back
 	let cardBoardCount = $derived(

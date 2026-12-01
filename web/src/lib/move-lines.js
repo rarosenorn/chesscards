@@ -163,6 +163,40 @@ export const numberedBoards = (...sides) => sides
 	.flatMap(side => (side ?? []).flatMap(block => block.type === "chessboards" ? block.content : []))
 	.map((board, i) => ({ number: i + 1, fen: board.fen, moves: board.moves ?? [] }));
 
+// The card-wide index (from 0) of the first board the arrow keys have
+// something to step through on — moves of its own, or a line the card's text
+// writes for it — or null when none has. Front then back, as the card
+// numbers its boards.
+export const firstSteppableBoard = (front, back) => {
+	const boards = numberedBoards(front, back);
+	const steppable = new Set(boards.filter(b => b.moves.length > 0).map(b => b.number));
+	let before = 0;
+	for (const block of [...(front ?? []), ...(back ?? [])]) {
+		if (block.type === "chessboards") before += block.content.length;
+		if (block.type !== "text") continue;
+		const fallback = defaultBoard(before, boards.length);
+		for (const text of inlineTexts(block.content)) {
+			for (const match of text.matchAll(LINE)) {
+				const line = resolveLine(match[1], boards, fallback);
+				if (!line.error) steppable.add(line.board);
+			}
+		}
+	}
+	return steppable.size > 0 ? Math.min(...steppable) - 1 : null;
+}
+
+// the text of each run of inline content in a document, an inline atom as ￼
+const inlineTexts = doc => {
+	const texts = [];
+	const walk = node => {
+		if (!Array.isArray(node?.content)) return;
+		if (node.content.some(child => child.type === "text")) texts.push(node.content.map(child => child.type === "text" ? child.text : "￼").join(""));
+		else node.content.forEach(walk);
+	}
+	walk(doc);
+	return texts;
+}
+
 // A text block's document with its lines made into the moves the card shows:
 // each move its own span, marked as a move (tiptap-move-ref.js) so study and
 // browse play it on a click. A line that does not play is left as its text,

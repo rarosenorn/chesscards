@@ -86,7 +86,7 @@ describe("the arrow beside the deck's name", () => {
 	})
 
 	it("leads from a page off a tab to that tab of the deck chosen", async () => {
-		const view = await open("add-cards/from-game");
+		const view = await open("add-cards/more");
 		expect(view.options().Own).toBe("/my-flashcards/own/add-cards");
 		view.close();
 	})

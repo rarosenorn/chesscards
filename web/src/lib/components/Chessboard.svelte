@@ -1278,7 +1278,7 @@
 	     still renders while one is being followed, for its step buttons. -->
 	{#if lineMoves.length > 0 || following}
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -- pointer-only boundary placing; the editor's own controls set it by keyboard -->
-		<div class="move-line" class:unplaced={folds && !placed} class:off-line={asidePly != null} bind:this={moveLineEl} use:lineHandle>
+		<div class="move-line" class:unplaced={folds && !placed} bind:this={moveLineEl} use:lineHandle>
 			<button
 				class="step-btn"
 				aria-label="Previous move"
@@ -1679,13 +1679,6 @@
 	.move-btn.current {
 		background-color: var(--accent);
 		color: white;
-	}
-	/* off the board's own line, on an alt line the text wrote: the board's
-	   moves fade, so the arrows read as walking the alt line. A click on one
-	   still takes the board back to its line. */
-	.move-line.off-line .move-pair,
-	.move-line.off-line .move-pair .move-btn {
-		color: rgba(0, 0, 0, 0.35);
 	}
 	/* where the board opens, for the author writing it: the same bar the
 	   board's own editor marks that move with */

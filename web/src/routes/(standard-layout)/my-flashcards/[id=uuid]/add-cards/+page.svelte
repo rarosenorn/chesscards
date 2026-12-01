@@ -392,8 +392,11 @@
 		</label>
 	</div>
 	{/if}
-	<!-- its label says what it does next, so it is no pressed toggle too -->
-	<button type="button" class="std-btn preview-btn" onclick={togglePreview}>{previewCard ? "Edit" : "Preview"}</button>
+	<!-- one switch, two places: the board editor's Front|Back look -->
+	<div class="mode-segments" role="radiogroup" aria-label="Edit or preview">
+		<button type="button" role="radio" aria-checked={!previewCard} class:selected={!previewCard} onclick={() => { if (previewCard) togglePreview() }}>Edit</button>
+		<button type="button" role="radio" aria-checked={!!previewCard} class:selected={!!previewCard} onclick={() => { if (!previewCard) togglePreview() }}>Preview</button>
+	</div>
 </div>
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 {#if previewCard}
@@ -592,11 +595,36 @@
 	.preview-holder :global(.flashcard) {
 		margin-top: 6px;
 	}
-	.preview-btn {
+	.mode-segments {
 		margin-left: auto;
-		padding: 4px 10px;
-		border-radius: 4px;
+		display: flex;
+		gap: 2px;
+		background-color: #e6e6e6;
+		border-radius: 999px;
+		padding: 2px;
+	}
+	.mode-segments button {
+		width: 66px;
+		padding: 3px 0;
+		border: none;
+		border-radius: 999px;
+		background-color: transparent;
+		color: rgba(0, 0, 0, 0.55);
 		font-size: inherit;
+		cursor: pointer;
+	}
+	.mode-segments button:hover:not(.selected) {
+		color: black;
+		background-color: rgba(0, 0, 0, 0.05);
+	}
+	.mode-segments button:active:not(.selected) {
+		transform: translateY(1px);
+	}
+	.mode-segments button.selected {
+		background-color: white;
+		box-shadow: rgba(0, 0, 0, 0.18) 0 1px 2px;
+		color: black;
+		cursor: default;
 	}
 	/* the deck the cards file into, trailing the type it pairs with */
 	.subdeck-picker {

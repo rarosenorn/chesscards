@@ -73,8 +73,8 @@ describe("a mistake's card", () => {
 		const problems = []
 		const card = cardBuilder(msg => problems.push(msg)).buildCard(spec, "card")
 		expect(problems).toEqual([])
-		const marks = JSON.stringify(card.back).match(/"moveRef"/g)
-		expect(marks.length).toBe(3)
+		// the better move goes in as a line of moves the card plays
+		expect(JSON.stringify(card.back)).toContain("{4.Nxd4 exd4 5.c3}")
 	})
 })
 

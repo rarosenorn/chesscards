@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { articleHeadings } from "./articles.js"
-import { ttGenerateHTML } from "./tiptap-utility.js"
+import { ttGenerateHTML, ttGenerateText } from "./tiptap-utility.js"
+import { withMoveLines, numberedBoards, defaultBoard } from "./move-lines.js"
 import { cardBuilder } from "./card-spec.js"
 
 const text = (...nodes) => ({ type: "text", content: { type: "doc", content: nodes } });
@@ -64,10 +65,15 @@ describe("an article written in a deck spec", () => {
 		const boards = { boards: [{ fen: start, moves: ["e4"] }] };
 		const { blocks, problems } = build(["Before [1.d4].", boards, "x", { boards: [{ fen: start, moves: ["c4"] }] }, "After [1.Nf3], and [1.g3](1)."]);
 		expect(problems).toEqual([]);
-		const named = block => ttGenerateHTML(block.content).match(/data-move-ref="(\d)"/g);
-		// none above: the first below
-		expect(named(blocks[0])).toEqual(['data-move-ref="1"']);
-		expect(named(blocks[4])).toEqual(['data-move-ref="2"', 'data-move-ref="1"']);
+		// written as lines, naming a board only when it is not the default one
+		expect(ttGenerateText(blocks[0].content)).toBe("Before {1.d4}.");
+		expect(ttGenerateText(blocks[4].content)).toBe("After {1.Nf3}, and {1 1.g3}.");
+		// and played on: none above is the first below
+		const pageBoards = numberedBoards(blocks);
+		const named = (block, before) => ttGenerateHTML(withMoveLines(block.content, { boards: pageBoards, fallback: defaultBoard(before, pageBoards.length) }))
+			.match(/data-move-ref="(\d)"/g);
+		expect(named(blocks[0], 0)).toEqual(['data-move-ref="1"']);
+		expect(named(blocks[4], 2)).toEqual(['data-move-ref="2"', 'data-move-ref="1"']);
 	})
 
 	it("says what is wrong with one that is not that", () => {

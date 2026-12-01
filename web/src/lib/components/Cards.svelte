@@ -19,6 +19,7 @@
 	import CardBlockEdit from "$lib/components/CardBlockEdit.svelte"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
+	import { plainLines } from "$lib/move-lines.js"
 	import { canonicalSideJson } from "$lib/card-utils.js"
 	import { deckOutline } from "$lib/deck-tree.js"
 	import { confirmModal } from "$lib/modals.svelte.js"
@@ -115,7 +116,7 @@
 	const getCardText = card =>
 		[...card.front, ...(card.back ?? [])]
 			.filter(block => block.type === "text")
-			.map(block => ttGenerateText(block.content))
+			.map(block => plainLines(ttGenerateText(block.content)))
 			.join(" ")
 			.toLowerCase();
 
@@ -693,7 +694,8 @@
 	const getFrontIndicator = front => {
 		for (let i = 0; i < front.length; i++) {
 			if (front[i].type === "text") {
-				const ttGeneratedText = ttGenerateText(front[i].content);
+				// lines of moves read as their moves, braces and board numbers gone
+				const ttGeneratedText = plainLines(ttGenerateText(front[i].content));
 				if (ttGeneratedText.length > 0) return ttGeneratedText;
 			}
 		}

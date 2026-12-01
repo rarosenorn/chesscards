@@ -1,0 +1,84 @@
+import { describe, it, expect } from "vitest"
+import { resolveLine, lineText, withMoveLines, defaultBoard, plainLines, numberedBoards } from "./move-lines.js"
+import { replayMoves } from "./board-utils.js"
+
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const ITALIAN = ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5"];
+const SICILIAN = ["e4", "c5", "Nf3", "d6"];
+const boards = [{ number: 1, fen: START, moves: ITALIAN }, { number: 2, fen: START, moves: SICILIAN }];
+
+describe("a line's text", () => {
+	it("plays from the position its first move's number names, on the default board", () => {
+		const line = resolveLine("3...Nf6 4.Ng5", boards, 1);
+		expect(line).toMatchObject({ board: 1, from: 5, moves: ["Nf6", "Ng5"], error: null });
+		expect(line.labels.map(l => l.text)).toEqual(["3…Nf6", "4.Ng5"]);
+	});
+
+	it("names another board with a number in front", () => {
+		expect(resolveLine("2 3.d4", boards, 1)).toMatchObject({ board: 2, from: 4, moves: ["d4"] });
+	});
+
+	it("is written exactly: numbers where they belong and nowhere else", () => {
+		expect(resolveLine("3...Nf6 Ng5", boards, 1).error.offset).toBe(8);
+		expect(resolveLine("3...Nf6 4.Ng5 4...d5", boards, 1).error.message).toBe("d5 takes no number here");
+		expect(resolveLine("Nf6 4.Ng5", boards, 1).error.message).toBe("The first move needs its number");
+		expect(resolveLine("4...Nf6", boards, 1).error.message).toBe("Board 1's line has no move 4...");
+		expect(resolveLine("3...Nf6 4.Qh9", boards, 1).error).toMatchObject({ offset: 8, message: "Qh9 cannot be played here" });
+		expect(resolveLine("3...Nf6", boards, 3).error.message).toBe("The card has no board");
+		expect(resolveLine("5 3...Nf6", boards, 1).error.message).toBe("The card has no board 5");
+	});
+
+	it("takes annotations, a number apart from its move, the … and castling with zeros", () => {
+		const bishop = [{ number: 1, fen: START, moves: ["e4", "e5", "Nf3", "Nc6", "Bc4"] }];
+		expect(resolveLine("3...Qh4? 4.Nxe5!!", bishop, 1).labels.map(l => l.text)).toEqual(["3…Qh4?", "4.Nxe5!!"]);
+		expect(resolveLine("4. Ng5 d5", boards, 1)).toMatchObject({ moves: ["Ng5", "d5"], error: null });
+		expect(resolveLine("3… Nf6", boards, 1)).toMatchObject({ moves: ["Nf6"], error: null });
+		expect(resolveLine("4.0-0", boards, 1)).toMatchObject({ moves: ["O-O"], error: null });
+	});
+
+	it("is written back as it is typed, with the board's number only when it is not the default", () => {
+		const fen = replayMoves({ fen: START, moves: ITALIAN }).fens[5];
+		expect(lineText({ board: 1, fen, moves: ["Nf6", "Ng5", "d5"], fallback: 1 })).toBe("{3...Nf6 4.Ng5 d5}");
+		expect(lineText({ board: 1, fen, moves: ["Nf6"], fallback: 2 })).toBe("{1 3...Nf6}");
+	});
+});
+
+describe("the default board", () => {
+	it("is the nearest above in reading order, or the first below", () => {
+		expect(defaultBoard(0, 2)).toBe(1);
+		expect(defaultBoard(1, 2)).toBe(1);
+		expect(defaultBoard(2, 2)).toBe(2);
+		expect(defaultBoard(0, 0)).toBe(null);
+	});
+});
+
+describe("a card's text with lines", () => {
+	const para = content => ({ type: "doc", content: [{ type: "paragraph", content }] });
+	it("shows each move of a line as a move the board plays, the braces gone", () => {
+		const doc = withMoveLines(para([{ type: "text", text: "Also {3...Nf6 4.Ng5}!" }]), { boards, fallback: 1 });
+		const nodes = doc.content[0].content;
+		expect(nodes.map(n => n.text)).toEqual(["Also ", "3…Nf6", " ", "4.Ng5", "!"]);
+		expect(nodes[1].marks[0]).toEqual({ type: "moveRef", attrs: { board: 1, from: 5, moves: "Nf6 Ng5", at: 1 } });
+		expect(nodes[3].marks[0].attrs.at).toBe(2);
+	});
+
+	it("keeps a bolded line's bold, across the nodes it was written in", () => {
+		const doc = withMoveLines(para([{ type: "text", text: "{3...Nf6 " }, { type: "text", text: "4.Ng5}", marks: [{ type: "bold" }] }]), { boards, fallback: 1 });
+		expect(doc.content[0].content.map(n => n.text)).toEqual(["3…Nf6", " ", "4.Ng5"]);
+	});
+
+	it("leaves a line that does not play as its text, without braces or board number", () => {
+		const doc = withMoveLines(para([{ type: "text", text: "Not {2 3...Qh9} here" }]), { boards, fallback: 1 });
+		expect(doc.content[0].content.map(n => n.text).join("")).toBe("Not 3...Qh9 here");
+		expect(doc.content[0].content.some(n => n.marks)).toBe(false);
+	});
+
+	it("reads without braces in a list of cards", () => {
+		expect(plainLines("Play {2 3.d4 cxd4} now")).toBe("Play 3.d4 cxd4 now");
+	});
+
+	it("numbers the card's boards front then back", () => {
+		const side = moves => [{ type: "chessboards", content: [{ fen: START, moves }] }];
+		expect(numberedBoards(side(ITALIAN), side(SICILIAN)).map(b => b.number)).toEqual([1, 2]);
+	});
+});

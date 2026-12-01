@@ -1,22 +1,23 @@
 <script>
 	import { onMount, onDestroy } from "svelte"
 	import { replayMoves, moveLabel } from "$lib/board-utils.js"
-	import { parseAside, moveRefContent, cleanMoveToken } from "$lib/tiptap-move-ref.js"
+	import { parseAside, cleanMoveToken } from "$lib/tiptap-move-ref.js"
+	import { lineText } from "$lib/move-lines.js"
 	import { moveRecording, stopRecording } from "$lib/move-recording.svelte.js"
 
-	// Writes moves into the card's text that are wired to one of its boards
-	// (tiptap-move-ref.js). A move already on a board's line and an aside that
-	// leaves it are the same thing here: pick the board, pick the position the
-	// moves follow from, type them or play them on that board, which records
-	// while the panel is open (move-recording.svelte.js).
+	// Writes a line of moves into the card's text, {4...Nd5 5.Nxd5}, as it is
+	// typed (move-lines.js): pick the board, pick the position the moves
+	// follow from, type them or play them on that board, which records while
+	// the panel is open (move-recording.svelte.js).
 	// `boards` is the card's boards in reading order, [{ id, number, fen, moves }];
-	// `initialBoard` the one the panel opens on, the nearest above the caret;
+	// `fallback` the board the text at the caret plays its lines on by default,
+	// which the panel opens on and which the line then need not name;
 	// `editing` the line written at the caret, { board, from, moves }, which
-	// the panel opens on to rewrite.
-	let { boards, initialBoard = null, editing = null, onInsert, onClose } = $props();
+	// the panel opens on to rewrite. onInsert is handed the line's text.
+	let { boards, fallback = null, editing = null, onInsert, onClose } = $props();
 
 	// svelte-ignore state_referenced_locally -- the panel is built fresh each time it opens
-	let boardNumber = $state(boards.some(b => b.number === (editing?.board ?? initialBoard)) ? editing?.board ?? initialBoard : boards[0]?.number ?? 1);
+	let boardNumber = $state(boards.some(b => b.number === (editing?.board ?? fallback)) ? editing?.board ?? fallback : boards[0]?.number ?? 1);
 	let chosen = $derived(boards.find(b => b.number === boardNumber) ?? boards[0]);
 	let replay = $derived(chosen ? replayMoves(chosen) : { fens: [], moveInfos: [] });
 	// null follows the end of the line — where the board itself leaves off,
@@ -72,13 +73,7 @@
 
 	const insert = () => {
 		if (!ready) return;
-		onInsert(moveRefContent({
-			board: boardNumber,
-			from: fromPly,
-			moves: parsed.moves,
-			infos: parsed.infos,
-			line: replay.moveInfos.map(info => info.san)
-		}));
+		onInsert(lineText({ board: boardNumber, fen: replay.fens[fromPly], moves: parsed.moves, fallback }));
 	}
 
 	const handleKeydown = e => {

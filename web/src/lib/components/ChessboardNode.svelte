@@ -249,7 +249,6 @@
 			{board}
 			recording={recordingHere ? moveRecording : null}
 			aside={editorAsides.request?.id === board.id ? editorAsides.request : null}
-			onPosition={at => editorAsides.at[board.id] = at}
 			minWidth={boardMinWidth}
 			flushBottom
 			inEditor

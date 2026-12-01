@@ -14,6 +14,7 @@
 	import ArticleView from "$lib/components/ArticleView.svelte"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { parseMoveRef, markMoveRefs, moveRefLines, sideBoards } from "$lib/tiptap-move-ref.js"
+	import { withMoveLines, numberedBoards, defaultBoard } from "$lib/move-lines.js"
 	import PartyPopper from "$lib/icons/PartyPopper.svelte"
 	import { confirmModal, modalState, settleModal } from "$lib/modals.svelte.js"
 	import { PRACTICE_AGAIN_MS, startCram, answerCounts, backAt, takeNext, settle, forget, cardsLeft, resumeCram } from "$lib/cram.js"
@@ -487,6 +488,8 @@
 	// showing is marked in the text that named it — an aside is nowhere else
 	let boardAt = $state({});
 	let cardElement = $state();
+	// the card's boards as its lines name them
+	let lineBoards = $derived(currentCard ? numberedBoards(currentCard.front, currentCard.back) : []);
 	$effect(() => { void currentCard; void isCardTurned; markMoveRefs(cardElement, boardAt, currentCard && sideBoards(currentCard.front, currentCard.back)) });
 
 	// Study 1 puts the back beside the boards while the room either side of
@@ -797,10 +800,12 @@
 </script>
 <svelte:window onkeydown={handleKeyDown} onmousemove={handleMouseMove} />
 
-{#snippet textBlock(block)}
+<!-- `before`: how many of the card's boards come ahead of the text, which
+     decides the board its lines play on by default (move-lines.js) -->
+{#snippet textBlock(block, before)}
 	<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -- the moves inside are pointer targets; the board's own move line is the keyboard's way through a line -->
 	<div class="text-block" onclick={handleTextClick} {@attach alignByWrap}>
-		{@html ttGenerateHTML(block.content)}
+		{@html ttGenerateHTML(withMoveLines(block.content, { boards: lineBoards, fallback: defaultBoard(before, lineBoards.length) }))}
 	</div>
 {/snippet}
 
@@ -829,7 +834,7 @@
 >
 	{#each side as block, blockIndex}
 		{#if block.type === "text"}
-			{@render textBlock(block)}
+			{@render textBlock(block, boardNumberOffset + boardsBefore(side, blockIndex))}
 		{:else if block.type === "chessboards"}
 			<div
 				class={{
@@ -1046,8 +1051,8 @@
 		bind:this={cardElement}
 	>
 		<div class="full-question card-side">
-			{#each currentCard.front as block}
-				{#if block.type === "text"}{@render textBlock(block)}{/if}
+			{#each currentCard.front as block, blockIndex}
+				{#if block.type === "text"}{@render textBlock(block, boardsBefore(currentCard.front, blockIndex))}{/if}
 			{/each}
 		</div>
 		<div class="full-stage" bind:clientWidth={fullStageWidth}>

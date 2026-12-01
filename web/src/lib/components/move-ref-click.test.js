@@ -169,6 +169,28 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
+	it("plays a line written in braces: its moves shown blue, the braces gone", async () => {
+		const content = [{ type: "text", text: "Black can try {2...Nc6 3.Bb5 a6}." }];
+		const { target, app } = mountCard(cardWith(content, ["e4", "e5", "Nf3"]));
+		await tick();
+		const tokens = [...target.querySelectorAll("[data-move-ref]")];
+		expect(tokens.map(el => el.textContent)).toEqual(["2…Nc6", "3.Bb5", "a6"]);
+		expect(target.querySelector(".text-block").textContent).toBe("Black can try 2…Nc6 3.Bb5 a6.");
+		tokens[1].click();
+		await tick();
+		expect(pieces(target)).toBe(pieces_of(replayMoves({ fen: START, moves: ["e4", "e5", "Nf3", "Nc6", "Bb5"] }).fens.at(-1)));
+		unmount(app);
+	});
+
+	it("shows a line that does not play as its text, plain", async () => {
+		const content = [{ type: "text", text: "Not {2...Nc6 3.Bb9} here" }];
+		const { target, app } = mountCard(cardWith(content, ["e4", "e5", "Nf3"]));
+		await tick();
+		expect(target.querySelector("[data-move-ref]")).toBeNull();
+		expect(target.querySelector(".text-block").textContent).toBe("Not 2...Nc6 3.Bb9 here");
+		unmount(app);
+	});
+
 	it("hands the board the keyboard, so the arrows walk back out of it", async () => {
 		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
 		const parsed = parseAside(branchFen, "Nc6 Bb5");
@@ -274,6 +296,7 @@ describe("writing one", () => {
 			target,
 			props: {
 				boards: [{ number: 1, fen: START, moves: ["e4", "e5", "Nf3"] }],
+				fallback: 1,
 				onInsert: content => inserted = content,
 				onClose: () => {}
 			}
@@ -291,8 +314,7 @@ describe("writing one", () => {
 		const { target, app, read } = openDialog();
 		await type(target, "Nc6 Bb5");
 		target.querySelector(".insert-btn").click();
-		expect(read().map(node => node.text)).toEqual(["2…Nc6", " ", "3.Bb5"]);
-		expect(read()[0].marks[0].attrs).toEqual({ board: 1, from: 3, moves: "Nc6 Bb5", at: 1 });
+		expect(read()).toBe("{2...Nc6 3.Bb5}");
 		unmount(app);
 	});
 
@@ -305,8 +327,7 @@ describe("writing one", () => {
 		await tick();
 		await type(target, "c5 Nf3");
 		target.querySelector(".insert-btn").click();
-		expect(read().map(node => node.text)).toEqual(["1…c5", " ", "2.Nf3"]);
-		expect(read()[2].marks[0].attrs.from).toBe(1);
+		expect(read()).toBe("{1...c5 2.Nf3}");
 		unmount(app);
 	});
 

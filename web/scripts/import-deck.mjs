@@ -92,29 +92,30 @@
 //
 // Moves in the text
 // -----------------
-// Square brackets make the moves inside them clickable: clicking one plays it
-// on the card's board, which is what the card is about (tiptap-move-ref.js).
-// Only moves the board does NOT already play become clickable — the ones it
-// does are named by the move line under it, so they are written as prose and
-// a run that starts on the line and leaves it is split where it leaves.
+// Square brackets make the moves inside them clickable: they go into the card
+// as a line of moves in braces, {3.d4 exd4}, which the card shows as moves
+// that play on its board when clicked (src/lib/move-lines.js). A line stands
+// alone: every move it plays is written, numbered from where it leaves the
+// board's line, and it is the card's default board unless it names one.
 //
 //   "[3.d4] attacks the e-pawn"      the moves leave the board's line at the
 //                                    position the FIRST move's number names —
 //                                    "3." white's third, "3..." black's — or
 //                                    at the end of the line if it has none
-//   "as after [2...Nc6]"             a move that replaces one of the line's own
-//   "[8.Bxf7+ Kd7 9.Qe6#]"           moves already on the line: plain prose,
-//                                    the board's own move line plays them
 //   "[4...Nf6 5.Nxc6]"               write a line from its own first move, not
 //                                    from the line's move before it: a line
 //                                    opens on its first move, tinted on the
 //                                    board
 //   "[6.Bf4](2)"                     board 2, on a card with more than one
 //                                    (boards are numbered front then back, as
-//                                    the card numbers them)
-//   "[4.d4 | 4...exd4 5.Nxd4]"       moves before the bar are played but not
-//                                    written out — for prose that talks about
-//                                    a position the answer's own move reaches
+//                                    the card numbers them); without one,
+//                                    board 1, written with its number in the
+//                                    card when that is not the text's default
+//                                    (the nearest board above, or the first
+//                                    below)
+//   "[4.d4 | 4...exd4 5.Nxd4]"       the moves before the bar are written too,
+//                                    as the line's start: a line plays only
+//                                    what it shows
 //
 // A move that does not play from where it is hung fails validation, so the
 // prose and the boards cannot drift apart unnoticed.

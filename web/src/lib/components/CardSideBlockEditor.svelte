@@ -16,8 +16,7 @@
 	import { blockDnd } from "$lib/block-dnd-state.svelte.js"
 	import { BlockNode, BlockNavigation, BoardPaste, insertChessboardBlock, insertBoardAtCaret, appendBlockWithBoards, configureBlockUiCleanup } from "$lib/tiptap-chessboard-block/index.js"
 	import { MoveRef } from "$lib/tiptap-move-ref.js"
-	import { MoveRefTyping } from "$lib/tiptap-move-ref-typing.js"
-	import { MoveRefEditing, moveRefAtKey } from "$lib/tiptap-move-ref-editing.js"
+	import { MoveLines } from "$lib/tiptap-move-lines.js"
 	import { editorAsides } from "$lib/editor-asides.svelte.js"
 	import { Heading } from "$lib/tiptap-heading.js"
 
@@ -29,7 +28,7 @@
 	let element = $state()
 	let editor = $state(null)
 	// boardsFor(): the card's boards and how many stand before this side, for
-	// a line typed in brackets to find its board (tiptap-move-ref-typing.js)
+	// the lines of moves in its text to find theirs (tiptap-move-lines.js)
 	let { boardUi, isBack = false, initialDoc = null, duplicate = false, headings = false, boardsFor = null, onDocChanged = null, onEditorFocus = null, onEditorBlur = null, onEditorTransaction = null } = $props();
 
 	export const getJson = () => editor?.getJSON();
@@ -137,9 +136,9 @@
 				Document, Paragraph, customHardBreak, Text, Bold, Italic,
 				customOrderedList, customBulletList, ListItem, UndoRedo,
 				Dropcursor, BlockNavigation, Gapcursor, chessboardShortcut,
+				// moves written as marks before lines were text: kept readable
 				MoveRef,
-				MoveRefTyping.configure({ boardsFor: () => boardsFor?.() }),
-				MoveRefEditing.configure({ boardsFor: () => boardsFor?.(), onMoveClick: playMove }),
+				MoveLines.configure({ boardsFor: () => boardsFor?.(), onMoveClick: playMove }),
 				// an article's headings: the card editors load them on the front
 				// of every card, so its type can turn to Article mid-edit
 				...(headings ? [Heading] : []),
@@ -187,32 +186,20 @@
 		editorAsides.request = null;
 	})
 
-	// A move clicked in the text plays its line to it on the board it names,
-	// and the move each board stands on is marked in the text, as on the card.
+	// A move Ctrl+clicked in a line plays the line to it on the board it names.
 	let clicks = 0;
 	// this side, among the card's: an edit to the other side's boards has this
-	// side's lines checked again (the moves' marks are drawn from both)
+	// side's lines checked again (a line can name a board on either side)
 	const sideId = Symbol("side");
 	$effect(() => {
 		const edited = editorAsides.edited;
 		if (!editor || !edited || edited.side === sideId) return;
-		editor.view.dispatch(editor.state.tr.setMeta("moveRefRecheck", true));
+		editor.view.dispatch(editor.state.tr.setMeta("moveLinesRecheck", true));
 	});
 	const playMove = ref => {
 		const board = boardsFor?.()?.boards.find(b => b.number === ref.board);
 		if (board) editorAsides.request = { ...ref, id: board.id, nonce: ++clicks };
 	}
-	$effect(() => {
-		const at = Object.entries(editorAsides.at);
-		if (!editor) return;
-		const boards = boardsFor?.()?.boards ?? [];
-		const byNumber = {};
-		for (const [id, stands] of at) {
-			const board = boards.find(b => b.id === id);
-			if (board) byNumber[board.number] = stands;
-		}
-		editor.view.dispatch(editor.state.tr.setMeta(moveRefAtKey, byNumber));
-	});
 </script>
 
 <div class="tiptap" class:duplicate>
@@ -291,40 +278,22 @@
 		line-height: var(--card-text-leading);
 	}
 
-	/* a move wired to a board wears the same quiet grey it wears on the card
-	   (app.css), so what will be clickable is visible as it is written */
-	.tiptap :global(.move-ref) {
-		--pill: transparent;
-		color: var(--accent);
-		font-weight: bold;
+	/* a line of moves, {4...Nd5 5.Nxd5}, is text here: code type on a grey
+	   ground, so what will be a line on the card stands out as it is written
+	   (tiptap-move-lines.js) */
+	.tiptap :global(.line-code) {
+		font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+		font-size: 0.92em;
+		background-color: rgba(0, 0, 0, 0.06);
 		border-radius: 3px;
 		padding: 1px 0;
-		box-shadow: -3px 0 var(--pill), 3px 0 var(--pill);
-		white-space: nowrap;
-		background-color: var(--pill);
-		cursor: pointer;
+		box-shadow: -2px 0 rgba(0, 0, 0, 0.06), 2px 0 rgba(0, 0, 0, 0.06);
 	}
-	.tiptap :global(.move-ref:hover) {
-		--pill: color-mix(in srgb, var(--accent) 12%, transparent);
-	}
-	/* the move a board stands on, as the card marks it */
-	.tiptap :global(.move-ref:has(.move-ref-current)) {
-		--pill: color-mix(in srgb, var(--accent) 26%, transparent);
-	}
-	/* a line that does not play: one typed that plays on no board, or one
-	   whose board's line changed under it — underlined as a misspelling is */
-	.tiptap :global(:is(.move-line-invalid, .move-ref-broken)) {
+	/* from where a line stops being one: underlined as a misspelling is */
+	.tiptap :global(.line-code-invalid) {
 		text-decoration: underline wavy #c0392b;
 		text-decoration-skip-ink: none;
 		text-underline-offset: 3px;
-	}
-	/* a broken line is no line to play: it reads as the text around it, the
-	   underline its only mark (the decoration sits inside the move's span) */
-	.tiptap :global(.move-ref:has(.move-ref-broken)) {
-		--pill: transparent;
-		color: inherit;
-		font-weight: inherit;
-		cursor: inherit;
 	}
 
 	/* the landing pad: nothing at all until a board drag opens it, and never

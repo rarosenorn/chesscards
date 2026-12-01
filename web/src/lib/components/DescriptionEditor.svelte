@@ -3,8 +3,7 @@
 	import CardSideBlockEditor from "$lib/components/CardSideBlockEditor.svelte"
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
-	import { boardAbove } from "$lib/tiptap-move-ref-typing.js"
-	import { lineAt, lineStillAt } from "$lib/tiptap-move-ref-editing.js"
+	import { defaultBoardAt, lineAt, lineStillAt } from "$lib/tiptap-move-lines.js"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { sideToDoc, docToSideBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage } from "$lib/card-utils.js"
 
@@ -63,16 +62,17 @@
 	const openMoves = () => {
 		movesBoards = descriptionBoards();
 		const ed = editor?.getEditor();
-		movesInitial = ed ? boardAbove(ed.state.doc, ed.state.selection.from) : null;
-		movesEditing = ed ? lineAt(ed.state) : null;
+		movesInitial = ed ? defaultBoardAt(ed.state.doc, ed.state.selection.from, boardsFor()) : null;
+		movesEditing = ed ? lineAt(ed.state, boardsFor()) : null;
 		movesOpen = movesBoards.length > 0;
 	}
 	// a line at the caret is rewritten in place
 	let movesEditing = $state(null);
-	const insertMoves = content => {
+	const insertMoves = text => {
 		movesOpen = false;
 		const ed = editor?.getEditor();
 		const chain = ed?.chain().focus();
+		const content = { type: "text", text };
 		if (movesEditing && lineStillAt(ed.state, movesEditing)) chain.insertContentAt(movesEditing.range, content).run();
 		else chain?.insertContent(content).run();
 	}
@@ -106,7 +106,7 @@
 		{#if movesOpen}
 			<MoveRefDialog
 				boards={movesBoards}
-				initialBoard={movesInitial}
+				fallback={movesInitial}
 				editing={movesEditing}
 				onInsert={insertMoves}
 				onClose={() => movesOpen = false}

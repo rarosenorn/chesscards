@@ -6,6 +6,7 @@
 	import Chessboard from "./Chessboard.svelte"
 	import ArticleView from "./ArticleView.svelte"
 	import { parseMoveRef, markMoveRefs, moveRefLines, sideBoards } from "$lib/tiptap-move-ref.js"
+	import { withMoveLines, numberedBoards, defaultBoard } from "$lib/move-lines.js"
 
 	// hidden: the card shown as study shows it before the reveal — the front
 	// alone, its boards' back layers hidden and its puzzles to play; playing
@@ -24,6 +25,8 @@
 	// showing is marked in the text that named it — an aside is nowhere else
 	let boardAt = $state({});
 	let cardElement = $state();
+	// the card's boards as its lines name them
+	let lineBoards = $derived(numberedBoards(card.front, card.back));
 	$effect(() => { void card; markMoveRefs(cardElement, boardAt, sideBoards(card.front, card.back)) });
 	const handleTextClick = e => {
 		const token = e.target.closest?.("[data-move-ref]");
@@ -56,7 +59,7 @@
 		{#if block.type === "text"}
 			<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -- the moves inside are pointer targets; the board's own move line is the keyboard's way through a line -->
 			<div class="text-block" onclick={handleTextClick} {@attach alignByWrap}>
-				{@html ttGenerateHTML(block.content)}
+				{@html ttGenerateHTML(withMoveLines(block.content, { boards: lineBoards, fallback: defaultBoard(boardNumberOffset + boardsBefore(side, blockIndex), lineBoards.length) }))}
 			</div>
 		{:else if block.type === "chessboards"}
 			<div

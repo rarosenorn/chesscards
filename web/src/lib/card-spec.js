@@ -2,7 +2,8 @@ import { Chess } from "chess.js"
 import { isValidFen } from "./isValidFen.js"
 import { possibleCastling } from "./castling.js"
 import { replayMoves, looseChess } from "./board-utils.js"
-import { parseAside, moveRefContent } from "./tiptap-move-ref.js"
+import { parseAside } from "./tiptap-move-ref.js"
+import { lineText, defaultBoard } from "./move-lines.js"
 
 // A card written as a spec — text with [moves], boards as FEN + SAN — built
 // into the blocks the app stores. The spec format is documented at the top of
@@ -34,7 +35,10 @@ export const cardBuilder = bad => {
 	}
 
 	// [moves] and [moves](board): moves the reader can click, wired to the board
-	// they are about
+	// they are about. They are written into the card as a line of moves in
+	// braces (move-lines.js): every move the line plays, from where it leaves
+	// the board's line — [lead | moves] included, whose lead used to play
+	// unseen — and the board's number when it is not the text's default one.
 	const MOVE_REF = /\[([^\][]+)\](?:\((\d+)\))?/g
 
 	// Where a written aside leaves the board's line: the number its first move
@@ -79,14 +83,7 @@ export const cardBuilder = bad => {
 			bad(`${label}: [${raw}] — no moves in the brackets`)
 			return [text(raw)]
 		}
-		return moveRefContent({
-			board: board.number,
-			from,
-			moves: parsed.moves,
-			infos: parsed.infos,
-			line: line.moveInfos.map(info => info.san),
-			hidden: lead ? parseAside(line.fens[from], lead).moves.length : 0
-		})
+		return [text(lineText({ board: board.number, fen: line.fens[from], moves: parsed.moves, fallback: ctx.fallback }))]
 	}
 
 	const inline = (str, ctx) => {
@@ -213,10 +210,12 @@ export const cardBuilder = bad => {
 
 	const sideSpec = spec => spec == null ? null : typeof spec === "string" ? { text: spec } : spec
 
-	const buildSide = (spec, label, boards, cardBoards) => {
+	const buildSide = (spec, label, boards, cardBoards, before) => {
 		if (spec == null) return null
 		const blocks = []
-		if (spec.text?.trim()) blocks.push({ type: "text", content: textDoc(spec.text, { label, boards: cardBoards }) })
+		// the side's text stands above its boards: its lines go by default to
+		// the nearest board above in the card, or the first below
+		if (spec.text?.trim()) blocks.push({ type: "text", content: textDoc(spec.text, { label, boards: cardBoards, fallback: defaultBoard(before, cardBoards.length) }) })
 		if (boards.length > 0) blocks.push({ type: "chessboards", content: boards })
 		if (blocks.length === 0) bad(`${label}: empty — needs text or at least one board`)
 		return blocks
@@ -234,8 +233,8 @@ export const cardBuilder = bad => {
 		const backBoards = build(back, `${label} back`)
 		const cardBoards = [...frontBoards, ...backBoards].map((board, i) => ({ ...board, number: i + 1 }))
 		return {
-			front: buildSide(front, `${label} front`, frontBoards, cardBoards),
-			back: buildSide(back, `${label} back`, backBoards, cardBoards)
+			front: buildSide(front, `${label} front`, frontBoards, cardBoards, 0),
+			back: buildSide(back, `${label} back`, backBoards, cardBoards, frontBoards.length)
 		}
 	}
 
@@ -265,7 +264,8 @@ export const cardBuilder = bad => {
 			const above = built.slice(0, index).filter(Array.isArray).flat().at(-1)
 			const nearest = above ?? built.slice(index + 1).filter(Array.isArray).flat()[0]
 			const boards = nearest ? [nearest, ...pageBoards.filter(board => board !== nearest)] : []
-			blocks.push({ type: "text", content: textDoc(part, { label, boards, headings: true }) })
+			const before = built.slice(0, index).filter(Array.isArray).flat().length
+			blocks.push({ type: "text", content: textDoc(part, { label, boards, headings: true, fallback: defaultBoard(before, pageBoards.length) }) })
 		}
 		if (blocks.length === 0) bad(`${label}: empty — needs text or at least one board`)
 		return blocks

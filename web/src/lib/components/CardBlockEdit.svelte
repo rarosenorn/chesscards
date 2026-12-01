@@ -3,8 +3,7 @@
 	import CardSideBlockEditor from "$lib/components/CardSideBlockEditor.svelte"
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
-	import { boardAbove } from "$lib/tiptap-move-ref-typing.js"
-	import { lineAt, lineStillAt } from "$lib/tiptap-move-ref-editing.js"
+	import { defaultBoardAt, lineAt, lineStillAt } from "$lib/tiptap-move-lines.js"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { createTabTrap } from "$lib/tab-trap.js"
 	import { sideToDoc, docSideJsonBlocks, docHasContentBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage } from "$lib/card-utils.js"
@@ -89,22 +88,24 @@
 	const frontCount = () => docBoardsBlocks(frontEditor?.getJson()).length;
 	const frontBoardsFor = () => ({ boards: cardBoards(), offset: 0 });
 	const backBoardsFor = () => ({ boards: cardBoards(), offset: frontCount() });
-	// the panel opens on the board nearest above the caret
+	// the board the text at the caret plays its lines on by default, which the
+	// panel opens on
 	let movesInitial = $state(null);
 	const openMoves = () => {
 		movesEditor = menu.editor ?? frontEditor?.getEditor();
 		movesBoards = cardBoards();
-		const offset = movesEditor && movesEditor === backEditor?.getEditor() ? frontCount() : 0;
-		movesInitial = movesEditor ? boardAbove(movesEditor.state.doc, movesEditor.state.selection.from, offset) : null;
-		movesEditing = movesEditor ? lineAt(movesEditor.state) : null;
+		const card = movesEditor === backEditor?.getEditor() ? backBoardsFor() : frontBoardsFor();
+		movesInitial = movesEditor ? defaultBoardAt(movesEditor.state.doc, movesEditor.state.selection.from, card) : null;
+		movesEditing = movesEditor ? lineAt(movesEditor.state, card) : null;
 		movesOpen = movesBoards.length > 0;
 	}
 	// a line at the caret is rewritten in place; otherwise the moves go in
 	// at the caret
 	let movesEditing = $state(null);
-	const insertMoves = content => {
+	const insertMoves = text => {
 		movesOpen = false;
 		const chain = movesEditor?.chain().focus();
+		const content = { type: "text", text };
 		// the text may have changed while the panel was open: a line no longer
 		// where it was is not rewritten, the moves go in at the caret
 		if (movesEditing && lineStillAt(movesEditor.state, movesEditing)) chain.insertContentAt(movesEditing.range, content).run();
@@ -208,7 +209,7 @@
 	{#if movesOpen}
 		<MoveRefDialog
 			boards={movesBoards}
-			initialBoard={movesInitial}
+			fallback={movesInitial}
 			editing={movesEditing}
 			onInsert={insertMoves}
 			onClose={() => movesOpen = false}

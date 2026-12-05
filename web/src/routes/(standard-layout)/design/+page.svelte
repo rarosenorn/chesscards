@@ -225,6 +225,12 @@
 		back: []
 	};
 
+	// The padding tab: the same sample card with wider rims. The card keeps its
+	// 920px, so each extra pixel of rim comes out of the boards; the text
+	// column is 80ch or the room between the rims, whichever is narrower.
+	const RIMS = [37, 52, 64, 80, 96];
+	const boardCell = rim => Math.round((920 - 2 * rim - 20) / 2);
+
 	let activeAccent = $state(null);
 	let activeFont = $state(null);
 	let whiteBanner = $state(false);
@@ -291,6 +297,7 @@
 		<button class:current={tab === "color"} onclick={() => tab = "color"}>Accent color</button>
 		<button class:current={tab === "font"} onclick={() => tab = "font"}>Menu font</button>
 		<button class:current={tab === "card"} onclick={() => tab = "card"}>Card text</button>
+		<button class:current={tab === "padding"} onclick={() => tab = "padding"}>Card padding</button>
 	</div>
 
 	{#if tab === "color"}
@@ -361,6 +368,21 @@
 		{/each}
 		<button class="std-btn reset-btn" onclick={resetFont}>Reset font to app default</button>
 	</section>
+	{:else if tab === "padding"}
+	<section>
+		<p class="lever-intro">
+			The same card with wider side padding. The card stays 920px wide,
+			so the padding comes out of the boards; the text narrows once the
+			padding reaches its 80ch column. Nothing here changes the app.
+		</p>
+		{#each RIMS as rim (rim)}
+			<h4>{rim}px a side{rim === 37 ? " (now)" : ""}</h4>
+			<p class="lever-note">boards {boardCell(rim)}px, room between the rims {920 - 2 * rim}px</p>
+			<div class="variant card-rim" style="--card-rim: {rim}px">
+				<FlashcardBrowse card={sampleCard} />
+			</div>
+		{/each}
+	</section>
 	{:else}
 	<section>
 		<p class="lever-intro">
@@ -430,6 +452,15 @@
 		   justified 54-character line opening rivers */
 		text-align: justify;
 		hyphens: auto;
+	}
+	/* the rim the padding tab tries, and the lone-board size app.css derives
+	   from the 37px one */
+	.variant.card-rim :global(.flashcard) {
+		padding-inline: var(--card-rim);
+		--solo-board-size: min(
+			((var(--flashcard-width) - 2 * var(--card-rim)) / 2 - var(--board-col-gap) / 2) * var(--board-solo-scale),
+			100dvh - var(--board-height-budget)
+		);
 	}
 	.design-container {
 		display: flex;

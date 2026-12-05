@@ -206,11 +206,6 @@
 	}
 
 
-	// The padding tab: the same sample card with wider rims. The card grows by
-	// the extra rim, so the boards and the text keep their 846px.
-	const RIMS = [37, 52, 64, 80, 96];
-	const cardWidth = rim => 846 + 2 * rim;
-
 	let activeAccent = $state(null);
 	let activeFont = $state(null);
 	let whiteBanner = $state(false);
@@ -277,7 +272,6 @@
 		<button class:current={tab === "color"} onclick={() => tab = "color"}>Accent color</button>
 		<button class:current={tab === "font"} onclick={() => tab = "font"}>Menu font</button>
 		<button class:current={tab === "card"} onclick={() => tab = "card"}>Card text</button>
-		<button class:current={tab === "padding"} onclick={() => tab = "padding"}>Card padding</button>
 	</div>
 
 	{#if tab === "color"}
@@ -348,21 +342,6 @@
 		{/each}
 		<button class="std-btn reset-btn" onclick={resetFont}>Reset font to app default</button>
 	</section>
-	{:else if tab === "padding"}
-	<section>
-		<p class="lever-intro">
-			The same card with wider side padding. The card grows by the extra
-			padding, so the boards and the text keep their size. Nothing here
-			changes the app.
-		</p>
-		{#each RIMS as rim (rim)}
-			<h4>{rim}px a side{rim === 37 ? " (now)" : ""}</h4>
-			<p class="lever-note">card {cardWidth(rim)}px wide</p>
-			<div class="variant card-rim" style="--card-rim: {rim}px; --flashcard-width: {cardWidth(rim)}px">
-				<FlashcardBrowse card={sampleCard} />
-			</div>
-		{/each}
-	</section>
 	{:else}
 	<section>
 		<p class="lever-intro">
@@ -432,20 +411,6 @@
 		   justified 54-character line opening rivers */
 		text-align: justify;
 		hyphens: auto;
-	}
-	/* the rim the padding tab tries, and the lone-board size app.css derives
-	   from the 37px one */
-	.variant.card-rim :global(.flashcard) {
-		padding-inline: var(--card-rim);
-		--solo-board-size: min(
-			((var(--flashcard-width) - 2 * var(--card-rim)) / 2 - var(--board-col-gap) / 2) * var(--board-solo-scale),
-			100dvh - var(--board-height-budget)
-		);
-	}
-	/* the page's 1000px frame leaves 900 inside, too narrow for the cards
-	   tried here: they would shrink and misreport their size */
-	:global(.page-container:has(.design-container)) {
-		max-width: 1200px;
 	}
 	.design-container {
 		display: flex;

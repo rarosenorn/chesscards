@@ -461,6 +461,11 @@
 			100dvh - var(--board-height-budget)
 		);
 	}
+	/* the page's 1000px frame leaves 900 inside, too narrow for the cards
+	   tried here: they would shrink and misreport their size */
+	:global(.page-container:has(.design-container)) {
+		max-width: 1200px;
+	}
 	.design-container {
 		display: flex;
 		flex-direction: column;

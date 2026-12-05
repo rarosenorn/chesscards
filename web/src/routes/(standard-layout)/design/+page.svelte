@@ -225,11 +225,10 @@
 		back: []
 	};
 
-	// The padding tab: the same sample card with wider rims. The card keeps its
-	// 920px, so each extra pixel of rim comes out of the boards; the text
-	// column is 80ch or the room between the rims, whichever is narrower.
+	// The padding tab: the same sample card with wider rims. The card grows by
+	// the extra rim, so the boards and the text keep their 846px.
 	const RIMS = [37, 52, 64, 80, 96];
-	const boardCell = rim => Math.round((920 - 2 * rim - 20) / 2);
+	const cardWidth = rim => 846 + 2 * rim;
 
 	let activeAccent = $state(null);
 	let activeFont = $state(null);
@@ -371,14 +370,14 @@
 	{:else if tab === "padding"}
 	<section>
 		<p class="lever-intro">
-			The same card with wider side padding. The card stays 920px wide,
-			so the padding comes out of the boards; the text narrows once the
-			padding reaches its 80ch column. Nothing here changes the app.
+			The same card with wider side padding. The card grows by the extra
+			padding, so the boards and the text keep their size. Nothing here
+			changes the app.
 		</p>
 		{#each RIMS as rim (rim)}
 			<h4>{rim}px a side{rim === 37 ? " (now)" : ""}</h4>
-			<p class="lever-note">boards {boardCell(rim)}px, room between the rims {920 - 2 * rim}px</p>
-			<div class="variant card-rim" style="--card-rim: {rim}px">
+			<p class="lever-note">card {cardWidth(rim)}px wide</p>
+			<div class="variant card-rim" style="--card-rim: {rim}px; --flashcard-width: {cardWidth(rim)}px">
 				<FlashcardBrowse card={sampleCard} />
 			</div>
 		{/each}

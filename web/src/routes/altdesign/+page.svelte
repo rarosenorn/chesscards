@@ -4,6 +4,8 @@
 	// switches drafts standing in for study's deck tab bar.
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
 	import { sampleCard, loneBoardCard } from "$lib/design-sample-card.js"
+	import { onMount } from "svelte"
+	import { zen, zenHidden, resetZen, setZen, peekAt } from "$lib/zen-state.svelte.js"
 
 	const RIMS = [37, 52, 64, 80, 96];
 	const cards = [
@@ -12,10 +14,25 @@
 	];
 	let rim = $state(37);
 	let shown = $state(cards[0]);
+
+	// zen as study has it: z toggles, Escape leaves, the top edge peeks, and
+	// the switch bar steps aside with the top bar as the deck bar does
+	onMount(() => {
+		resetZen(null);
+		zen.studying = true;
+		return () => { zen.studying = false; zen.peeking = false };
+	});
+	const handleKeyDown = e => {
+		if (e.ctrlKey || e.metaKey || e.altKey) return;
+		if (e.key === "z") { e.preventDefault(); setZen(!zen.on); }
+		else if (e.key === "Escape" && zen.on) { e.preventDefault(); setZen(false); }
+	}
 </script>
 
+<svelte:window onkeydown={handleKeyDown} onmousemove={e => peekAt(e.clientY)} />
+
 <div class="alt-page" style="--card-rim: {rim}px; --flashcard-width: {846 + 2 * rim}px">
-	<div class="switch-bar">
+	<div class="switch-bar" class:zen-hidden={zenHidden()}>
 		{#each RIMS as r (r)}
 			<button class:current={rim === r} onclick={() => rim = r}>{r}px{r === 37 ? " (now)" : ""}</button>
 		{/each}
@@ -46,6 +63,9 @@
 		background-color: white;
 		border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 		font-size: 0.85rem;
+	}
+	.switch-bar.zen-hidden {
+		display: none;
 	}
 	.switch-bar button {
 		padding: 3px 10px;

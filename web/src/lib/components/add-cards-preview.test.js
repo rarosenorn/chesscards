@@ -56,12 +56,27 @@ describe("Preview on the add-cards page", () => {
 		expect([...card.querySelectorAll("[data-move-ref]")].map(el => el.textContent)).toEqual(["3.Bc4", "Bc5"]);
 		expect(card.textContent).toContain("Or 3.Bc4 Bc5 and {3.Bc4 Bc5 ?}");
 		expect(card.textContent).toContain("The back");
-		// closed by study's row, as a new card has it, answering nothing
-		const row = card.querySelector(".card-actions");
-		expect(row.inert).toBe(true);
-		expect([...row.querySelectorAll(".eval-btn")].map(el => el.textContent.replace(/\s+/g, " ").trim())).toEqual(["1m Again", "6m Hard", "10m Good", "8d Easy"]);
-		expect([...row.querySelectorAll(".side-actions button")].map(el => el.textContent)).toEqual(["Hide", "Edit"]);
-		expect(row.querySelector(".deck-counts").textContent.replace(/\u200a/g, "")).toBe("1+0+0");
+		// closed by study's row, as a new card has it: the grades and Edit for
+		// show, Hide and Show working, with study's h and Space
+		const row = () => target.querySelector(".flashcard .card-actions");
+		const rowButton = label => [...row().querySelectorAll("button")].find(el => el.textContent.trim() === label);
+		expect([...row().querySelectorAll(".eval-btn")].map(el => el.textContent.replace(/\s+/g, " ").trim())).toEqual(["1m Again", "6m Hard", "10m Good", "8d Easy"]);
+		expect([...row().querySelectorAll(".eval-btn button")].every(el => el.inert)).toBe(true);
+		expect([...row().querySelectorAll(".side-actions button")].map(el => [el.textContent, el.inert])).toEqual([["Hide", false], ["Edit", true]]);
+		expect(row().querySelector(".deck-counts").textContent.replace(/\u200a/g, "")).toBe("1+0+0");
+		rowButton("Hide").click();
+		await settle();
+		expect(target.querySelector(".flashcard").textContent).not.toContain("The back");
+		expect([...row().querySelectorAll("button")].map(el => [el.textContent.trim(), el.inert])).toEqual([["Show", false]]);
+		rowButton("Show").click();
+		await settle();
+		expect(target.querySelector(".flashcard").textContent).toContain("The back");
+		window.dispatchEvent(new KeyboardEvent("keydown", { key: "h", bubbles: true }));
+		await settle();
+		expect(target.querySelector(".flashcard").textContent).not.toContain("The back");
+		window.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+		await settle();
+		expect(target.querySelector(".flashcard").textContent).toContain("The back");
 
 		button("Edit").click();
 		await settle();

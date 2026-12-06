@@ -2,7 +2,8 @@
 	// The row that closes a study card: the deck's counts in the corner, the
 	// buttons centred, and Hide / Edit under them once the card is turned.
 	// Study passes its own; Add cards' preview passes a stand-in, `mock`, so
-	// its card is the study card to the pixel and nothing in the row answers.
+	// its card is the study card to the pixel: there a button with no onclick
+	// is for show and answers nothing.
 	// `buttons`: [{ label, due, title, onclick }], `due` null for a button
 	// with no wait to show. `side`: [{ label, title, onclick }].
 	// `counts`: { new, learn, review }, `current` the queue the card came from;
@@ -10,7 +11,7 @@
 	let { buttons, side = [], counts = null, current = null, cram = null, ladder = null, mock = false } = $props();
 </script>
 
-<div class="card-actions" inert={mock}>
+<div class="card-actions">
 	<!-- Anki's counts, in Anki's colours: what is still waiting in this
 	     deck, kept out of the centred button row's way -->
 	<!-- Written without whitespace between the spans: a newline here is a
@@ -45,14 +46,14 @@
 				{:else}
 					<p>{button.due}</p>
 				{/if}
-				<button class="std-btn" onclick={button.onclick} title={button.title}>{button.label}</button>
+				<button class="std-btn" onclick={button.onclick} title={button.title} inert={mock && !button.onclick}>{button.label}</button>
 			</div>
 		{/each}
 	</div>
 	{#if side.length > 0}
 		<div class="side-actions">
 			{#each side as button (button.label)}
-				<button class="std-btn" onclick={button.onclick} title={button.title}>{button.label}</button>
+				<button class="std-btn" onclick={button.onclick} title={button.title} inert={mock && !button.onclick}>{button.label}</button>
 			{/each}
 		</div>
 	{/if}

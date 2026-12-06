@@ -41,7 +41,11 @@
 	// Back to the editors, the caret is where it was — in the front for an
 	// article, whose back is hidden.
 	let previewCard = $state(null);
+	// Hide in the preview turns it back to the question, as in study, and
+	// Show (or playing its puzzles) turns it again; each preview opens turned
+	let previewHidden = $state(false);
 	const togglePreview = async () => {
+		previewHidden = false;
 		if (!previewCard) {
 			previewCard = {
 				front: docToSideBlocks(frontEditor.getJson()),
@@ -322,6 +326,19 @@
 			else toggleFrozen(focused === 1 ? "back" : "front");
 			return;
 		}
+		// study's h and Space, on the preview's Hide and Show
+		const typing = e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable;
+		if (previewCard && !article && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+			if (!previewHidden && (e.key === "h" || e.key === "H")) {
+				previewHidden = true;
+				return;
+			}
+			if (previewHidden && e.key === " ") {
+				e.preventDefault();
+				previewHidden = false;
+				return;
+			}
+		}
 		if (e.ctrlKey || e.metaKey) {
 			if (e.key === "Enter") {
 				e.preventDefault();
@@ -403,18 +420,25 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 {#if previewCard}
 	<div class="preview-holder">
-		<FlashcardBrowse card={{ id: "preview", card_type: cardType, front: previewCard.front, back: article ? [] : previewCard.back }}>
+		<FlashcardBrowse
+			card={{ id: "preview", card_type: cardType, front: previewCard.front, back: article ? [] : previewCard.back }}
+			hidden={previewHidden}
+			onReveal={() => previewHidden = false}
+		>
 			{#snippet footer()}
-				<!-- what study closes the turned card with, as a new card has it -->
+				<!-- what study closes the card with, as a new card has it: Show
+				     and Hide work, the rest is for show -->
 				<CardActions
 					mock
-					buttons={[
-						{ label: "Again", due: "1m", title: "Shortcut key: 1" },
-						{ label: "Hard", due: "6m", title: "Shortcut key: 2" },
-						{ label: "Good", due: "10m", title: "Shortcut key: Space or 3" },
-						{ label: "Easy", due: "8d", title: "Shortcut key: 4" }
-					]}
-					side={[{ label: "Hide", title: "Shortcut key: h" }, { label: "Edit", title: "Shortcut key: e" }]}
+					buttons={previewHidden
+						? [{ label: "Show", due: null, title: "Shortcut key: Space", onclick: () => previewHidden = false }]
+						: [
+							{ label: "Again", due: "1m", title: "Shortcut key: 1" },
+							{ label: "Hard", due: "6m", title: "Shortcut key: 2" },
+							{ label: "Good", due: "10m", title: "Shortcut key: Space or 3" },
+							{ label: "Easy", due: "8d", title: "Shortcut key: 4" }
+						]}
+					side={previewHidden ? [] : [{ label: "Hide", title: "Shortcut key: h", onclick: () => previewHidden = true }, { label: "Edit", title: "Shortcut key: e" }]}
 					counts={{ new: 1, learn: 0, review: 0 }}
 					current="new"
 				/>

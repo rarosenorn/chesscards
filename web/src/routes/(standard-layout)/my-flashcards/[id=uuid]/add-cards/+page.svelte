@@ -18,6 +18,7 @@
 	import DocEditorMenuBar from "$lib/components/DocEditorMenuBar.svelte"
 	import MoveRefDialog from "$lib/components/MoveRefDialog.svelte"
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
+	import CardActions from "$lib/components/CardActions.svelte"
 	import { defaultBoardAt, insertLine } from "$lib/tiptap-move-lines.js"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
@@ -402,7 +403,23 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 {#if previewCard}
 	<div class="preview-holder">
-		<FlashcardBrowse card={{ id: "preview", card_type: cardType, front: previewCard.front, back: article ? [] : previewCard.back }} />
+		<FlashcardBrowse card={{ id: "preview", card_type: cardType, front: previewCard.front, back: article ? [] : previewCard.back }}>
+			{#snippet footer()}
+				<!-- what study closes the turned card with, as a new card has it -->
+				<CardActions
+					mock
+					buttons={[
+						{ label: "Again", due: "1m", title: "Shortcut key: 1" },
+						{ label: "Hard", due: "6m", title: "Shortcut key: 2" },
+						{ label: "Good", due: "10m", title: "Shortcut key: Space or 3" },
+						{ label: "Easy", due: "8d", title: "Shortcut key: 4" }
+					]}
+					side={[{ label: "Hide", title: "Shortcut key: h" }, { label: "Edit", title: "Shortcut key: e" }]}
+					counts={{ new: 1, learn: 0, review: 0 }}
+					current="new"
+				/>
+			{/snippet}
+		</FlashcardBrowse>
 	</div>
 {/if}
 <div
@@ -591,9 +608,9 @@
 		display: none;
 	}
 	/* The preview stands where the editors stood, under the type row, and is
-	   the card as study shows it on this screen: its board and its height
-	   the study card's (Study.svelte), so it runs past the window's bottom
-	   by what the type row takes and the page scrolls. */
+	   the card as study shows it on this screen: its board, its height and
+	   its closing row the study card's (Study.svelte), so it runs past the
+	   window's bottom by what the type row takes and the page scrolls. */
 	.preview-holder {
 		display: contents;
 	}
@@ -601,6 +618,7 @@
 		margin-top: 6px;
 		margin-bottom: 0;
 		box-sizing: border-box;
+		padding-bottom: 10px;
 		--board-height-budget: calc(var(--study-chrome, 110px) + var(--card-air) + var(--card-furniture));
 		min-height: calc(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air));
 	}

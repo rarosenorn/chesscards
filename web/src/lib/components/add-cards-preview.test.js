@@ -56,6 +56,12 @@ describe("Preview on the add-cards page", () => {
 		expect([...card.querySelectorAll("[data-move-ref]")].map(el => el.textContent)).toEqual(["3.Bc4", "Bc5"]);
 		expect(card.textContent).toContain("Or 3.Bc4 Bc5 and {3.Bc4 Bc5 ?}");
 		expect(card.textContent).toContain("The back");
+		// closed by study's row, as a new card has it, answering nothing
+		const row = card.querySelector(".card-actions");
+		expect(row.inert).toBe(true);
+		expect([...row.querySelectorAll(".eval-btn")].map(el => el.textContent.replace(/\s+/g, " ").trim())).toEqual(["1m Again", "6m Hard", "10m Good", "8d Easy"]);
+		expect([...row.querySelectorAll(".side-actions button")].map(el => el.textContent)).toEqual(["Hide", "Edit"]);
+		expect(row.querySelector(".deck-counts").textContent.replace(/\u200a/g, "")).toBe("1+0+0");
 
 		button("Edit").click();
 		await settle();

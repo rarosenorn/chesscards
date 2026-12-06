@@ -11,7 +11,9 @@
 	// hidden: the card shown as study shows it before the reveal — the front
 	// alone, its boards' back layers hidden and its puzzles to play; playing
 	// the last of them calls onReveal, as it turns the card in study
-	let { card, hidden = false, onReveal = null } = $props();
+	// footer: what closes the card under its sides (Add cards' preview puts
+	// study's buttons there)
+	let { card, hidden = false, onReveal = null, footer = null } = $props();
 
 	// A move written in the card's text drives the board it names (see
 	// tiptap-move-ref.js): the click is handed to that board by number, and
@@ -116,6 +118,7 @@
 		{/if}
 		{@render side(card.back, frontBoardCount, false, true)}
 	{/if}
+	{@render footer?.()}
 </div>
 {/if}
 

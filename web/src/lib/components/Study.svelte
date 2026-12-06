@@ -13,6 +13,7 @@
 	import Chessboard from "$lib/components/Chessboard.svelte"
 	import ArticleView from "$lib/components/ArticleView.svelte"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
+	import CardActions from "$lib/components/CardActions.svelte"
 	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
 	import { withMoveLines, numberedBoards, defaultBoard, firstSteppableBoard } from "$lib/move-lines.js"
 	import PartyPopper from "$lib/icons/PartyPopper.svelte"
@@ -576,6 +577,27 @@
 		await updateCardStudyStateAndAddLog({ card, log });
 	}
 
+	// the buttons the card closes on: Show before the reveal; after it the
+	// grades, or what a played tactic, a practice cram or a tactic takes
+	let actionButtons = $derived(
+		!isCardTurned ? [{ label: "Show", due: null, title: "Shortcut key: Space", onclick: showAnswer }]
+		: played ? [{ label: "Next", due: playedLabel, title: "Shortcut key: Space", onclick: gradePlayed }]
+		: cram && !cramCounts ? [
+			{ label: "Again", due: "1m", title: "Shortcut key: 1", onclick: () => cramPractice(false) },
+			{ label: "Ok", due: null, title: "Shortcut key: Space or 2", onclick: () => cramPractice(true) }
+		]
+		: isTactic ? [
+			{ label: "Incorrect", due: "1d", title: "Shortcut key: 1", onclick: () => evaluateTactic(false) },
+			{ label: "Correct", due: tacticCorrectLabel, title: "Shortcut key: Space or 2", onclick: () => evaluateTactic(true) }
+		]
+		: [
+			{ label: "Again", due: getTimeUntilDuePreviewText(Rating.Again), title: "Shortcut key: 1", onclick: () => evaluateCard(Rating.Again) },
+			{ label: "Hard", due: getTimeUntilDuePreviewText(Rating.Hard), title: "Shortcut key: 2", onclick: () => evaluateCard(Rating.Hard) },
+			{ label: "Good", due: getTimeUntilDuePreviewText(Rating.Good), title: "Shortcut key: Space or 3", onclick: () => evaluateCard(Rating.Good) },
+			{ label: "Easy", due: getTimeUntilDuePreviewText(Rating.Easy), title: "Shortcut key: 4", onclick: () => evaluateCard(Rating.Easy) }
+		]
+	);
+
 	// `from` is the clock the interval is measured against. The grade previews
 	// pass previewAt — the instant they were computed from — so "1m" under
 	// Again stays 1m however long the answer sits on screen; measuring them
@@ -857,142 +879,17 @@
 {/snippet}
 
 {#snippet actions()}
-	<div class="card-actions">
-	<!-- Anki's counts, in Anki's colours: what is still waiting in this
-	     deck, kept out of the centred button row's way -->
-	<!-- Written without whitespace between the spans: a newline here is a
-	     space in the rendered line, and the gap is the plus's own margin.
-	     The hair spaces inside each count are what widen its underline —
-	     chrome draws the rule across the text, so padding cannot. -->
-	{#if isTactic}
-		<!-- the puzzle's ladder, in the corner the counts leave free: a step
-		     for each wait, filled as far as the card has climbed -->
-		<span class="ladder" role="img" aria-label="Climbed {tacticRung} of {ladder.length} steps">
-			{#each ladder as _, step}
-				<span class="step" class:climbed={step < tacticRung} style:height="{5 + step * 3}px"></span>
-			{/each}
-		</span>
-	{/if}
-	{#if cram}
-		<!-- the card on screen as "card y of x": one more than the cards
-		     done with, so the first is 1 and the last is x -->
-		<p class="deck-counts cram">Cram session: <span class="review">{cram.total - cardsLeft(cram) + 1}</span>/{cram.total}</p>
-	{:else}
-	<p class="deck-counts"><span class="count new" class:current={currentQueue === "new"}><span class="hair">{"\u200a"}</span>{counts.new}<span class="hair">{"\u200a"}</span></span><span class="plus">+</span><span class="count learn" class:current={currentQueue === "learn"}><span class="hair">{"\u200a"}</span>{counts.learn}<span class="hair">{"\u200a"}</span></span><span class="plus">+</span><span class="count review" class:current={currentQueue === "review"}><span class="hair">{"\u200a"}</span>{counts.review}<span class="hair">{"\u200a"}</span></span></p>
-	{/if}
-	<div class="flashcard-btn-row">
-		{#if !isCardTurned}
-			<!-- carried in the same shape as a grade button, label and all,
-			     so the row is the height it will be after the reveal: the
-			     card must not resize under the pointer when the answer
-			     comes in. The label is a spacer, hence aria-hidden. -->
-			<div class="eval-btn">
-				<p aria-hidden="true">&nbsp;</p>
-				<button
-					class="std-btn"
-					onclick={showAnswer}
-					title="Shortcut key: Space"
-				>
-					Show
-				</button>
-			</div>
-		{:else}
-				{#snippet evalBtn(text, rating, title)}
-					<div class="eval-btn">
-						<p>{getTimeUntilDuePreviewText(rating)}</p>
-						<button
-							onclick={() => evaluateCard(rating)}
-							class="std-btn"
-							title={"Shortcut key: " + title}
-						>
-							{text}
-						</button>
-					</div>
-				{/snippet}
-				{#if played}
-					<div class="eval-btn">
-						<p>{playedLabel}</p>
-						<button
-							onclick={gradePlayed}
-							class="std-btn"
-							title="Shortcut key: Space"
-						>
-							Next
-						</button>
-					</div>
-				{:else if cram && !cramCounts}
-					<!-- practice: the card is not scheduled from it, so there is only right
-					     and not yet -->
-					<div class="eval-btn">
-						<p>1m</p>
-						<button
-							onclick={() => cramPractice(false)}
-							class="std-btn"
-							title="Shortcut key: 1"
-						>
-							Again
-						</button>
-					</div>
-					<div class="eval-btn">
-						<p aria-hidden="true">&nbsp;</p>
-						<button
-							onclick={() => cramPractice(true)}
-							class="std-btn"
-							title="Shortcut key: Space or 2"
-						>
-							Ok
-						</button>
-					</div>
-				{:else if isTactic}
-					<div class="eval-btn">
-						<p>1d</p>
-						<button
-							onclick={() => evaluateTactic(false)}
-							class="std-btn"
-							title="Shortcut key: 1"
-						>
-							Incorrect
-						</button>
-					</div>
-					<div class="eval-btn">
-						<p>{tacticCorrectLabel}</p>
-						<button
-							onclick={() => evaluateTactic(true)}
-							class="std-btn"
-							title="Shortcut key: Space or 2"
-						>
-							Correct
-						</button>
-					</div>
-				{:else}
-					{@render evalBtn("Again", Rating.Again, "1")}
-					{@render evalBtn("Hard", Rating.Hard, "2")}
-					{@render evalBtn("Good", Rating.Good, "Space or 3")}
-					{@render evalBtn("Easy", Rating.Easy, "4")}
-				{/if}
-		{/if}
-	</div>
-	{#if isCardTurned}
-		<div class="side-actions">
-			<button
-				class="std-btn"
-				onclick={() => isCardTurned = false}
-				title="Shortcut key: h"
-			>
-				Hide
-			</button>
-			{#if !readonly}
-				<button
-					class="std-btn"
-					onclick={startEditing}
-					title="Shortcut key: e"
-				>
-					Edit
-				</button>
-			{/if}
-		</div>
-	{/if}
-	</div>
+	<CardActions
+		buttons={actionButtons}
+		side={isCardTurned ? [
+			{ label: "Hide", title: "Shortcut key: h", onclick: () => isCardTurned = false },
+			...(readonly ? [] : [{ label: "Edit", title: "Shortcut key: e", onclick: startEditing }])
+		] : []}
+		counts={cram ? null : counts}
+		current={currentQueue}
+		cram={cram ? { at: cram.total - cardsLeft(cram) + 1, total: cram.total } : null}
+		ladder={isTactic ? { rung: tacticRung, steps: ladder.length } : null}
+	/>
 {/snippet}
 
 {#snippet pageBtns()}
@@ -1196,92 +1093,6 @@
 		   kept from the bottom edge */
 		padding: 24px 37px 10px 37px;
 	}
-	/* The controls close the card, one centred row on one 20px rhythm. The
-	   auto margin drops the row to the card's floor — on a card shorter than
-	   the minimum height the slack belongs above the buttons, not below them
-	   — and the padding holds their distance from the content once the card
-	   is full. Bottom-aligned, since the due-time labels sit above the
-	   rating buttons. */
-	/* the counts hang in the row's bottom-right corner without displacing the
-	   buttons, which stay centred on the card */
-	.deck-counts {
-		position: absolute;
-		right: 0;
-		/* the button's own padding and border, so the numbers sit on the same
-		   line as the words in the row rather than on the row's box edge */
-		bottom: 5px;
-		/* not a flex row: a flex item is blockified, and an underline only
-		   runs under an INLINE box's padding — which is what widens the rule
-		   under the current count past its digit */
-		white-space: nowrap;
-		font-size: 0.9rem;
-		font-weight: 500;
-	}
-	/* anki's deck browser colours: blue for new, rust for what is being
-	   learned, green for the reviews coming round. A zero keeps its colour
-	   here — the three are read as one running total, and a grey gap in the
-	   middle of it breaks the line up */
-	.deck-counts .new {
-		color: #00a;
-	}
-	.deck-counts .learn {
-		color: #c35617;
-	}
-	.deck-counts .review {
-		color: #070;
-	}
-	/* the hair space that widens the underline, shrunk a touch further: the
-	   space scales with its own font size, so this is the fine adjustment */
-	.deck-counts .hair {
-		font-size: 0.4em;
-	}
-	.deck-counts .plus {
-		color: black;
-		font-weight: 400;
-		margin-inline: 1px;
-	}
-	/* which of the three the card on screen came from — underlined in its own
-	   colour, as anki marks the queue it is drawing from */
-	.deck-counts .current {
-		text-decoration: underline;
-		text-underline-offset: 1px;
-	}
-	/* the counts' mirror in the bottom-left corner, standing on the line the
-	   button words stand on */
-	.ladder {
-		position: absolute;
-		left: 0;
-		bottom: 9px;
-		display: flex;
-		align-items: flex-end;
-		gap: 2px;
-	}
-	.ladder .step {
-		width: 7px;
-		border-radius: 1px;
-		background-color: rgba(0, 0, 0, 0.14);
-	}
-	/* the green of the reviews coming round: a climbed step is one earned */
-	.ladder .climbed {
-		background-color: #070;
-	}
-	.card-actions {
-		position: relative;
-		align-self: stretch;
-		margin-top: auto;
-		padding-top: 14px;
-		display: flex;
-		justify-content: center;
-		align-items: flex-end;
-		gap: 20px;
-	}
-	.side-actions {
-		display: flex;
-		gap: 20px;
-	}
-	.side-actions .std-btn {
-		padding: 4px 8px;
-	}
 	/* the in-place card editor: same surface as the card it replaces, the
 	   add-cards page's inner inset */
 	/* sits on the grey above the card, the card's own width, as on the
@@ -1300,19 +1111,6 @@
 		width: 100%;
 		max-width: var(--flashcard-width);
 		margin: 6px auto 0 auto;
-	}
-	.flashcard-btn-row {
-		display: flex;
-		flex-direction: row;
-		justify-content: center;
-		align-items: flex-end;
-		gap: 20px;
-	}
-	.flashcard-btn-row p {
-		text-align: center;
-		margin-bottom: 3px;
-		font-size: 0.9rem;
-		font-weight: 350;
 	}
 	.std-btn {
 		padding: 4px 8px;
@@ -1344,11 +1142,6 @@
 	}
 	.next-review {
 		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.6);
-	}
-	/* a cram session's own count, where the deck's three stand: plain, since
-	   it is one number and not three queues */
-	.deck-counts.cram {
 		color: rgba(0, 0, 0, 0.6);
 	}
 	.again-btn {

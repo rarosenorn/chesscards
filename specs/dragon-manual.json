@@ -5,6 +5,103 @@
       "name": "Quickstart",
       "cards": [
         {
+          "id": "dr-ov-bb3",
+          "front": {
+            "text": "Play the 6.Be3 9.Bc4 (Yugoslav Attack) 10.Bb3 line from White's first move.",
+            "boards": [
+              {
+                "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                "moves": [
+                  "e4",
+                  "c5",
+                  "Nf3",
+                  "d6",
+                  "d4",
+                  "cxd4",
+                  "Nxd4",
+                  "Nf6",
+                  "Nc3",
+                  "g6",
+                  "Be3",
+                  "Bg7",
+                  "f3",
+                  "Nc6",
+                  "Qd2",
+                  "O-O",
+                  "Bc4",
+                  "Bd7",
+                  "Bb3",
+                  "Nxd4",
+                  "Bxd4",
+                  "b5",
+                  "h4",
+                  "a5",
+                  "h5",
+                  "a4",
+                  "Bd5",
+                  "b4",
+                  "Bxf6",
+                  "exf6",
+                  "Ne2",
+                  "Rc8",
+                  "O-O-O",
+                  "f5",
+                  "hxg6",
+                  "hxg6",
+                  "Nd4",
+                  "Rc5",
+                  "Kb1",
+                  "Qc7",
+                  "Qg5",
+                  "Rxd5",
+                  "exd5",
+                  "b3",
+                  "cxb3",
+                  "axb3",
+                  "Nxb3",
+                  "f4",
+                  "Nd4",
+                  "Rb8",
+                  "Rd2",
+                  "Bxd4",
+                  "Rxd4",
+                  "Bf5+",
+                  "Re4",
+                  "Bxe4+",
+                  "fxe4",
+                  "Rxb2+",
+                  "Kxb2",
+                  "Qb6+"
+                ],
+                "orientation": "b",
+                "openAt": 1,
+                "solutionFrom": 1,
+                "puzzle": true,
+                "arrows": {
+                  "11": [
+                    [
+                      "warning",
+                      "f1",
+                      "e2"
+                    ],
+                    [
+                      "warning",
+                      "g2",
+                      "g3"
+                    ],
+                    [
+                      "warning",
+                      "f2",
+                      "f4"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.Be3 White places the bishop on its ideal square, perfectly supporting the knight on d4 and tightening control over the center.\n- 6...Bg7 The Dragon bishop has finally arrived to secure its throne along the g7-a1 diagonal.\n- 7.f3 It strengthens the center, keeps ...Ng4 at bay, and supports the typical kingside expansion.\n- 7...Nc6 We would like to develop the pieces first.\n- 8.Qd2 claude: White prepares long castling and Bh6.\n- 8...O-O claude: Our king goes to safety.\n- 9.Bc4 The Yugoslav Attack: it prevents Black's freeing ...d5 break and exerts constant pressure along the a2-f7 diagonal.\n- 9...Bd7 Black intends to swing the a8-rook to c8, immediately questioning the bishop on c4.\n- 10.Bb3 White secures the bishop from ideas involving ...Ne5 and ...Rc8.\n- 10...Nxd4 Black makes use of the fact that the bishop has already moved to b3.\n- 11.Bxd4 claude: White recaptures with the bishop.\n- 11...b5! This operation is only possible because the white bishop is on b3.\n- 12.h4 The race begins!\n- 12...a5 claude: The a-pawn joins in, aiming for ...a4 to hit the b3-bishop.\n- 13.h5 The ambitious approach.\n- 13...a4 claude: The pawn hits the b3-bishop.\n- 14.Bd5 claude: The bishop hits the a8-rook.\n- 14...b4 Rather than wasting time defending the rook on a8, Black camouflages their true intentions with a clever pawn push.\n- 15.Bxf6 claude: White takes the knight first.\n- 15...exf6 Necessary, as ...Bxf6 allows hxg6 and Qh6.\n- 16.Ne2 claude: The knight escapes the b4-pawn's attack.\n- 16...Rc8 claude: The rook takes the half-open c-file.\n- 17.O-O-O claude: White castles long.\n- 17...f5 This move opens up the Dragon bishop.\n- 18.hxg6 claude: White opens the h-file.\n- 18...hxg6 Although the h-file is open, the bishop on g7 secures the black king.\n- 19.Nd4 claude: The knight returns to d4, eyeing f5.\n- 19...Rc5! This move keeps an eye on the d5-bishop and does not allow White to capture on f5 with exf5.\n- 20.Kb1 claude: The king steps off the c-file.\n- 20...Qc7 claude: The queen lines up behind the rook on the c-file.\n- 21.Qg5 claude: The queen swings to the kingside and hits f5.\n- 21...Rxd5!! The moment has come to eliminate the powerful bishop.\n- 22.exd5 claude: White recaptures and is an exchange up.\n- 22...b3! claude: The pawn breaks open the white king's cover.\n- 23.cxb3 claude: White takes the pawn.\n- 23...axb3 claude: We recapture, and the pawn hits a2.\n- 24.Nxb3 claude: White takes the pawn.\n- 24...f4 Followed by the idea of ...Bf5.\n- 25.Nd4 This move prevents ...Bf5.\n- 25...Rb8 All the black pieces are actively engaged in creating serious threats against the white king.\n- 26.Rd2 claude: The rook guards b2 along the second rank.\n- 26...Bxd4 claude: We take the knight that stopped ...Bf5.\n- 27.Rxd4 claude: White recaptures.\n- 27...Bf5+ claude: The bishop arrives with check.\n- 28.Re4 claude: White blocks with the rook.\n- 28...Bxe4+ claude: We take the rook with check.\n- 29.fxe4 claude: White recaptures.\n- 29...Rxb2+ claude: We sacrifice the rook to reach the white king.\n- 30.Kxb2 claude: White takes the rook.\n- 30...Qb6+ = With a repetition.\n\n# Alt lines\n\n1. 6.Be2 (Classical Variation): [6.Be2 Bg7 7.Be3 Nc6 8.Qd2 Ng4 9.Bxg4 Bxg4 10.f3 Be6 11.O-O-O Qa5 12.Kb1 Rc8 13.a3 Ne5]\n2. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]\n3. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
+        },
+        {
           "id": "dr-ov-be2-1",
           "front": {
             "text": "Play the 6.Be2 (Classical Variation) line from White's first move.",
@@ -47,6 +144,11 @@
                   "11": [
                     [
                       "warning",
+                      "c1",
+                      "e3"
+                    ],
+                    [
+                      "warning",
                       "g2",
                       "g3"
                     ],
@@ -60,7 +162,7 @@
               }
             ]
           },
-          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.Be2 White chooses the Classical Setup: less committal than the Yugoslav Attack, developing naturally without an immediate pawn storm.\n- 6...Bg7 claude: Our bishop goes to the long diagonal.\n- 7.Be3 White retains the flexibility of playing Qd2 and opting for long castling.\n- 7...Nc6 We prefer to develop the knight immediately rather than delaying it by a move.\n- 8.Qd2 White's obvious intention is to castle long.\n- 8...Ng4! Black exploits the drawback of White's pawn not being on f3.\n- 9.Bxg4 claude: White takes the knight.\n- 9...Bxg4 Black obtains the bishop pair.\n- 10.f3 The move you are most likely to encounter the vast majority of the time.\n- 10...Be6 The bishop becomes far more active on e6 than on d7.\n- 11.O-O-O claude: White castles long.\n- 11...Qa5! The advantage of delaying castling: Black counters immediately with ...Qa5, ...Rc8, and similar ideas.\n- 12.Kb1 claude: White tucks the king away.\n- 12...Rc8 The open c-file is a key attacking resource for the rooks in the Sicilian.\n- 13.a3 claude: White covers the b4-square.\n- 13...Ne5 ⩱ Black is on top: with White lacking the light-squared bishop, the knight is ready to jump in.\n\n# Alt lines\n\n1. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]\n2. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.Be2 White chooses the Classical Setup: less committal than the Yugoslav Attack, developing naturally without an immediate pawn storm.\n- 6...Bg7 claude: Our bishop goes to the long diagonal.\n- 7.Be3 White retains the flexibility of playing Qd2 and opting for long castling.\n- 7...Nc6 We prefer to develop the knight immediately rather than delaying it by a move.\n- 8.Qd2 White's obvious intention is to castle long.\n- 8...Ng4! Black exploits the drawback of White's pawn not being on f3.\n- 9.Bxg4 claude: White takes the knight.\n- 9...Bxg4 Black obtains the bishop pair.\n- 10.f3 The move you are most likely to encounter the vast majority of the time.\n- 10...Be6 The bishop becomes far more active on e6 than on d7.\n- 11.O-O-O claude: White castles long.\n- 11...Qa5! The advantage of delaying castling: Black counters immediately with ...Qa5, ...Rc8, and similar ideas.\n- 12.Kb1 claude: White tucks the king away.\n- 12...Rc8 The open c-file is a key attacking resource for the rooks in the Sicilian.\n- 13.a3 claude: White covers the b4-square.\n- 13...Ne5 ⩱ Black is on top: with White lacking the light-squared bishop, the knight is ready to jump in.\n\n# Alt lines\n\n1. 6.Be3 9.Bc4 (Yugoslav Attack) 10.Bb3: [6.Be3 Bg7 7.f3 Nc6 8.Qd2 O-O 9.Bc4 Bd7 10.Bb3 Nxd4 11.Bxd4 b5 12.h4 a5 13.h5 a4 14.Bd5 b4 15.Bxf6 exf6 16.Ne2 Rc8 17.O-O-O f5 18.hxg6 hxg6 19.Nd4 Rc5 20.Kb1 Qc7 21.Qg5 Rxd5 22.exd5 b3 23.cxb3 axb3 24.Nxb3 f4 25.Nd4 Rb8 26.Rd2 Bxd4 27.Rxd4 Bf5+ 28.Re4 Bxe4+ 29.fxe4 Rxb2+ 30.Kxb2 Qb6+]\n2. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]\n3. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
         },
         {
           "id": "dr-ov-g3",
@@ -115,6 +217,11 @@
                   "11": [
                     [
                       "warning",
+                      "c1",
+                      "e3"
+                    ],
+                    [
+                      "warning",
                       "f1",
                       "e2"
                     ],
@@ -128,7 +235,7 @@
               }
             ]
           },
-          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.g3 By fianchettoing the bishop with g3 and Bg2, White ensures maximum king safety and strengthens control over the light squares.\n- 6...Bg7 The bishop arrives on its throne.\n- 7.Bg2 Similarly, White's bishop also settles on g2, but it is hemmed in by its own pawns, while our Dragon bishop breathes fire across the long diagonal.\n- 7...O-O claude: Our king goes to safety.\n- 8.h3 So that White can place their bishop on e3 without worrying about ...Ng4 jumps.\n- 8...Nc6 White must either retreat their d4-knight or support it with Be3.\n- 9.Be3 claude: White supports the d4-knight.\n- 9...Bd7 claude: The bishop gets ready to join the queen on the c8-h3 diagonal.\n- 10.O-O claude: White castles.\n- 10...Qc8! A mysterious queen sortie, threatening ...Bxh3 while planning ...Nxd4 and ...Qc4.\n- 11.Kh2 White supports the pawn on h3.\n- 11...Nxd4 claude: The plan from ...Qc8: trade on d4, then ...Qc4.\n- 12.Bxd4 claude: White recaptures with the bishop.\n- 12...Qc4 We are now threatening ...Ng4+.\n- 13.Bxf6 claude: White removes the knight before ...Ng4+.\n- 13...Bxf6 claude: We recapture with the bishop.\n- 14.Nd5 claude: The knight jumps to d5 and hits the f6-bishop.\n- 14...Bc6 The knight on d5 has to be eliminated.\n- 15.Nxf6+ claude: White takes the bishop with check.\n- 15...exf6 claude: The only recapture.\n- 16.Qxd6 claude: White wins the d6-pawn.\n- 16...Bxe4 claude: We take a pawn back, as our queen also covers e4.\n- 17.b3 claude: White hits our queen.\n- 17...Qxc2 claude: The queen grabs the c2-pawn.\n- 18.Rac1 claude: The rook attacks our queen.\n- 18...Qd3 = The game now fizzles out.\n\n# Alt lines\n\n1. 6.Be2 (Classical Variation): [6.Be2 Bg7 7.Be3 Nc6 8.Qd2 Ng4 9.Bxg4 Bxg4 10.f3 Be6 11.O-O-O Qa5 12.Kb1 Rc8 13.a3 Ne5]\n2. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.g3 By fianchettoing the bishop with g3 and Bg2, White ensures maximum king safety and strengthens control over the light squares.\n- 6...Bg7 The bishop arrives on its throne.\n- 7.Bg2 Similarly, White's bishop also settles on g2, but it is hemmed in by its own pawns, while our Dragon bishop breathes fire across the long diagonal.\n- 7...O-O claude: Our king goes to safety.\n- 8.h3 So that White can place their bishop on e3 without worrying about ...Ng4 jumps.\n- 8...Nc6 White must either retreat their d4-knight or support it with Be3.\n- 9.Be3 claude: White supports the d4-knight.\n- 9...Bd7 claude: The bishop gets ready to join the queen on the c8-h3 diagonal.\n- 10.O-O claude: White castles.\n- 10...Qc8! A mysterious queen sortie, threatening ...Bxh3 while planning ...Nxd4 and ...Qc4.\n- 11.Kh2 White supports the pawn on h3.\n- 11...Nxd4 claude: The plan from ...Qc8: trade on d4, then ...Qc4.\n- 12.Bxd4 claude: White recaptures with the bishop.\n- 12...Qc4 We are now threatening ...Ng4+.\n- 13.Bxf6 claude: White removes the knight before ...Ng4+.\n- 13...Bxf6 claude: We recapture with the bishop.\n- 14.Nd5 claude: The knight jumps to d5 and hits the f6-bishop.\n- 14...Bc6 The knight on d5 has to be eliminated.\n- 15.Nxf6+ claude: White takes the bishop with check.\n- 15...exf6 claude: The only recapture.\n- 16.Qxd6 claude: White wins the d6-pawn.\n- 16...Bxe4 claude: We take a pawn back, as our queen also covers e4.\n- 17.b3 claude: White hits our queen.\n- 17...Qxc2 claude: The queen grabs the c2-pawn.\n- 18.Rac1 claude: The rook attacks our queen.\n- 18...Qd3 = The game now fizzles out.\n\n# Alt lines\n\n1. 6.Be3 9.Bc4 (Yugoslav Attack) 10.Bb3: [6.Be3 Bg7 7.f3 Nc6 8.Qd2 O-O 9.Bc4 Bd7 10.Bb3 Nxd4 11.Bxd4 b5 12.h4 a5 13.h5 a4 14.Bd5 b4 15.Bxf6 exf6 16.Ne2 Rc8 17.O-O-O f5 18.hxg6 hxg6 19.Nd4 Rc5 20.Kb1 Qc7 21.Qg5 Rxd5 22.exd5 b3 23.cxb3 axb3 24.Nxb3 f4 25.Nd4 Rb8 26.Rd2 Bxd4 27.Rxd4 Bf5+ 28.Re4 Bxe4+ 29.fxe4 Rxb2+ 30.Kxb2 Qb6+]\n2. 6.Be2 (Classical Variation): [6.Be2 Bg7 7.Be3 Nc6 8.Qd2 Ng4 9.Bxg4 Bxg4 10.f3 Be6 11.O-O-O Qa5 12.Kb1 Rc8 13.a3 Ne5]\n3. 6.f4 (Levenfish Attack): [6.f4 Nc6 7.Nxc6 bxc6 8.e5 Nd7 9.exd6 exd6 10.Be3 Be7 11.Qd2 d5 12.O-O-O O-O 13.f5 Ne5]"
         },
         {
           "id": "dr-ov-f4",
@@ -173,6 +280,11 @@
                   "11": [
                     [
                       "warning",
+                      "c1",
+                      "e3"
+                    ],
+                    [
+                      "warning",
                       "f1",
                       "e2"
                     ],
@@ -186,13 +298,1490 @@
               }
             ]
           },
-          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.f4 Known as the Levenfish Attack. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive.\n- 6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n- 7.Nxc6 claude: White trades knights before pushing e5.\n- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question.\n- 8...Nd7 This whole operation has backfired a bit: it has only weakened the e-pawn, giving Black a clear target to play against.\n- 9.exd6 claude: The e5-pawn is attacked twice, so White trades it.\n- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but the b-file is already open.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces.\n\n# Alt lines\n\n1. 6.Be2 (Classical Variation): [6.Be2 Bg7 7.Be3 Nc6 8.Qd2 Ng4 9.Bxg4 Bxg4 10.f3 Be6 11.O-O-O Qa5 12.Kb1 Rc8 13.a3 Ne5]\n2. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]"
+          "back": "- 1...c5 claude: The Sicilian.\n- 2.Nf3 claude: White develops and prepares d2-d4.\n- 2...d6 claude: We cover e5 and prepare ...Nf6.\n- 3.d4 claude: White opens the center.\n- 3...cxd4 claude: We trade our c-pawn for White's d-pawn.\n- 4.Nxd4 claude: White recaptures with the knight.\n- 4...Nf6 claude: We attack the e4-pawn.\n- 5.Nc3 claude: White defends e4.\n- 5...g6 claude: The Dragon: our bishop goes to g7.\n- 6.f4 Known as the Levenfish Attack. White's approach is straightforward: push e5, chase away the knight, and launch a fierce kingside offensive.\n- 6...Nc6! It is crucial to keep an eye on the e5-square with this knight development.\n- 7.Nxc6 claude: White trades knights before pushing e5.\n- 7...bxc6 claude: We recapture toward the center, opening the b-file.\n- 8.e5 White tries to make use of the pawn push f4 to carry out the e5 thrust, but whether this is actually effective is a big question.\n- 8...Nd7 This whole operation has backfired a bit: it has only weakened the e-pawn, giving Black a clear target to play against.\n- 9.exd6 claude: The e5-pawn is attacked twice, so White trades it.\n- 9...exd6 claude: We recapture, opening the e-file.\n- 10.Be3 With the aim of Bd4.\n- 10...Be7! Black wants to castle immediately and bring the rook to e8 to exploit the vulnerable e-file.\n- 11.Qd2 White is preparing to castle long, but the b-file is already open.\n- 11...d5 The d6-pawn, once a target and a supposed weakness, has transformed into a powerful asset with just one push.\n- 12.O-O-O claude: White castles long anyway.\n- 12...O-O claude: We castle.\n- 13.f5 claude: White pushes on with the f-pawn.\n- 13...Ne5 ⩱ White's attack is empty, and we are simply taking over with our active pieces.\n\n# Alt lines\n\n1. 6.Be3 9.Bc4 (Yugoslav Attack) 10.Bb3: [6.Be3 Bg7 7.f3 Nc6 8.Qd2 O-O 9.Bc4 Bd7 10.Bb3 Nxd4 11.Bxd4 b5 12.h4 a5 13.h5 a4 14.Bd5 b4 15.Bxf6 exf6 16.Ne2 Rc8 17.O-O-O f5 18.hxg6 hxg6 19.Nd4 Rc5 20.Kb1 Qc7 21.Qg5 Rxd5 22.exd5 b3 23.cxb3 axb3 24.Nxb3 f4 25.Nd4 Rb8 26.Rd2 Bxd4 27.Rxd4 Bf5+ 28.Re4 Bxe4+ 29.fxe4 Rxb2+ 30.Kxb2 Qb6+]\n2. 6.Be2 (Classical Variation): [6.Be2 Bg7 7.Be3 Nc6 8.Qd2 Ng4 9.Bxg4 Bxg4 10.f3 Be6 11.O-O-O Qa5 12.Kb1 Rc8 13.a3 Ne5]\n3. 6.g3 (Fianchetto Variation): [6.g3 Bg7 7.Bg2 O-O 8.h3 Nc6 9.Be3 Bd7 10.O-O Qc8 11.Kh2 Nxd4 12.Bxd4 Qc4 13.Bxf6 Bxf6 14.Nd5 Bc6 15.Nxf6+ exf6 16.Qxd6 Bxe4 17.b3 Qxc2 18.Rac1 Qd3]"
         }
       ]
     },
     {
       "name": "Quickstarter Guide – Open Sicilians",
       "chapters": [
+        {
+          "name": "6.Be3 Yugoslav Attack 9.Bc4 10.Bb3",
+          "cards": [
+            {
+              "id": "dr-be3-aim",
+              "front": {
+                "text": "What does White aim for with 6.Be3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11
+                  }
+                ]
+              },
+              "back": "White places the bishop on its ideal square, perfectly supporting the knight on d4 and tightening control over the center."
+            },
+            {
+              "id": "dr-be3-plan",
+              "front": {
+                "text": "What is White's plan after 6.Be3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11
+                  }
+                ]
+              },
+              "back": "The plan is crystal clear: f3, Qd2, O-O-O, and then the familiar kingside pawn storm. Simple, logical, and dangerous if ignored."
+            },
+            {
+              "id": "dr-be3-line",
+              "front": {
+                "text": "What are the next 5 plies following 6.Be3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionFrom": 11,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 6...Bg7 The Dragon bishop has finally arrived to secure its throne along the g7-a1 diagonal.\n- 7.f3 It strengthens the center, keeps ...Ng4 at bay, and supports the typical kingside expansion.\n- 7...Nc6 We would like to develop the pieces first.\n- 8.Qd2 claude: White prepares long castling and Bh6.\n- 8...O-O claude: Our king goes to safety."
+            },
+            {
+              "id": "dr-be3-not-ng4",
+              "front": {
+                "text": "Why not 6...Ng4 after 6.Be3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 11,
+                    "solutionArrows": {
+                      "11": [
+                        [
+                          "success",
+                          "f8",
+                          "g7"
+                        ],
+                        [
+                          "danger",
+                          "f6",
+                          "g4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "It doesn't quite work after 7.Bb5+: that pesky check spoils everything. claude: [6...Ng4 7.Bb5+ Bd7 8.Qxg4] wins the knight."
+            },
+            {
+              "id": "dr-be3-qd2-bh6",
+              "front": {
+                "text": "What answers White's familiar Qd2 and Bh6 ideas after 6...Bg7 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7"
+                    ],
+                    "orientation": "b",
+                    "openAt": 12
+                  }
+                ]
+              },
+              "back": "We have got plenty of counterplay on the queenside to balance things out."
+            },
+            {
+              "id": "dr-be3-f3-plan",
+              "front": {
+                "text": "What is White's plan after 7.f3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13
+                  }
+                ]
+              },
+              "back": "Qd2, O-O-O, followed by Bh6 and h2-h4, launching a classic pawn storm on the kingside. Throw pawns, open lines, and go for the king!"
+            },
+            {
+              "id": "dr-be3-f3-our-plan",
+              "front": {
+                "text": "What is your plan after 7.f3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13,
+                    "solutionArrows": {
+                      "13": [
+                        [
+                          "success",
+                          "b8",
+                          "c6"
+                        ],
+                        [
+                          "success",
+                          "c8",
+                          "d7"
+                        ],
+                        [
+                          "success",
+                          "a8",
+                          "c8"
+                        ],
+                        [
+                          "success",
+                          "b7",
+                          "b5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "The real action unfolds on the queenside with ...Nc6, ...Bd7, ...Rc8, and ...b5, mirroring the same attacking spirit, just on the opposite wing."
+            },
+            {
+              "id": "dr-be3-not-d5",
+              "front": {
+                "text": "Why not 7...d5 after 7.f3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13,
+                    "solutionArrows": {
+                      "13": [
+                        [
+                          "success",
+                          "b8",
+                          "c6"
+                        ],
+                        [
+                          "danger",
+                          "d6",
+                          "d5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "Black would like to strike in the center, but it fails to [7...d5 8.e5]. claude: The push kicks the f6-knight."
+            },
+            {
+              "id": "dr-be3-o-o",
+              "front": {
+                "text": "Which other 7th move is also possible after 7.f3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 13,
+                    "solutionArrows": {
+                      "13": [
+                        [
+                          "success",
+                          "e8",
+                          "g8"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "We can start with [7...O-O] as well, but we would like to develop the pieces first."
+            },
+            {
+              "id": "dr-be3-bc4-purposes",
+              "front": {
+                "text": "What 2 purposes does 9.Bc4 (the Yugoslav Attack) serve?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17
+                  }
+                ]
+              },
+              "back": "- It prevents Black's freeing ...d5 break.\n- It exerts constant pressure along the a2-f7 diagonal."
+            },
+            {
+              "id": "dr-be3-bc4-plan",
+              "front": {
+                "text": "What is White's plan after 9.Bc4 (the Yugoslav Attack)?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17
+                  }
+                ]
+              },
+              "back": "White typically prepares long castling, followed by the classic h4-h5 & g4 pawn storm, aiming to attack the black king on the kingside."
+            },
+            {
+              "id": "dr-be3-bc4-test",
+              "front": {
+                "text": "How is 9.Bc4 (the Yugoslav Attack) regarded?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17
+                  }
+                ]
+              },
+              "back": "It is widely regarded as one of the ultimate tests of the Dragon Sicilian."
+            },
+            {
+              "id": "dr-be3-bc4-ideas",
+              "front": {
+                "text": "What counterplay ideas do you have after 9.Bc4 (the Yugoslav Attack)?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionArrows": {
+                      "17": [
+                        [
+                          "success",
+                          "c6",
+                          "e5"
+                        ],
+                        [
+                          "success",
+                          "c6",
+                          "a5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "The bishop on c4 comes under the watchful eye of the knight on c6, which can jump to e5 or a5. Sometimes Black even mobilizes ideas such as ...Rb8, ...b5, or ...Nxd4 followed by ...b5."
+            },
+            {
+              "id": "dr-be3-bd7",
+              "front": {
+                "text": "What is your move after 9.Bc4 (the Yugoslav Attack), and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionFrom": 17,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "17": [
+                        [
+                          "success",
+                          "c8",
+                          "d7"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "9...Bd7 Black's plan is simple and effective: Black intends to swing the a8-rook to c8, immediately questioning the bishop on c4."
+            },
+            {
+              "id": "dr-be3-not-nxd4",
+              "front": {
+                "text": "Why 9...Bd7 rather than 9...Nxd4 after 9.Bc4 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 17,
+                    "solutionArrows": {
+                      "17": [
+                        [
+                          "success",
+                          "c8",
+                          "d7"
+                        ],
+                        [
+                          "warning",
+                          "c6",
+                          "d4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "[9...Nxd4 10.Bxd4 Be6], suggested by Anish in his LTR Dragon course, is interesting, but it does not fully capture the true spirit of the Dragon. With 9...Bd7, Black goes for the main line, where Black's typical plans, counterplay, and dynamic tension are fully alive."
+            },
+            {
+              "id": "dr-bb3-purpose",
+              "front": {
+                "text": "What does White achieve with 10.Bb3 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19
+                  }
+                ]
+              },
+              "back": "White secures the bishop from ideas involving ...Ne5 and ...Rc8."
+            },
+            {
+              "id": "dr-bb3-line",
+              "front": {
+                "text": "What are the next 7 plies following 10.Bb3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionFrom": 19,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 10...Nxd4 Black chooses a different approach, making use of the fact that the bishop has already moved to b3.\n- 11.Bxd4 claude: White recaptures with the bishop.\n- 11...b5! This operation is only possible because the white bishop is on b3.\n- 12.h4 The race begins!\n- 12...a5 claude: The a-pawn joins in, aiming for ...a4 to hit the b3-bishop.\n- 13.h5 The ambitious approach.\n- 13...a4 claude: The pawn hits the b3-bishop."
+            },
+            {
+              "id": "dr-bb3-rc8",
+              "front": {
+                "text": "Which other 10th move is possible after 10.Bb3, and where does it lead?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 19,
+                    "solutionArrows": {
+                      "19": [
+                        [
+                          "warning",
+                          "a8",
+                          "c8"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "After [10...Rc8 11.O-O-O], the game transposes to a different tabiya. Our main recommendation there, however, is the Chinese Dragon setup with ...Rb8."
+            },
+            {
+              "id": "dr-bb3-a4-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 13...a4, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 26,
+                    "solutionArrows": {
+                      "26": [
+                        [
+                          "success",
+                          "b3",
+                          "d5"
+                        ],
+                        [
+                          "success",
+                          "d4",
+                          "f6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [14.Bd5] The main line: it ends with a repetition (=).\n- 14.Bxf6 [14.Bxf6 exf6 15.Bd5 b4] leads to the same position."
+            },
+            {
+              "id": "dr-bb3-b4",
+              "front": {
+                "text": "What is your move after 14.Bd5, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 27,
+                    "solutionFrom": 27,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "27": [
+                        [
+                          "success",
+                          "b5",
+                          "b4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "14...b4 Rather than wasting time defending the rook on a8, Black camouflages their true intentions with a clever pawn push on the queenside."
+            },
+            {
+              "id": "dr-bb3-b4-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 14...b4, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 28,
+                    "solutionArrows": {
+                      "28": [
+                        [
+                          "success",
+                          "d4",
+                          "f6"
+                        ],
+                        [
+                          "success",
+                          "c3",
+                          "e2"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [15.Bxf6] The main line: it ends with a repetition (=).\n- 15.Ne2 [15.Ne2 Rc8 16.Bxf6 exf6] transposes."
+            },
+            {
+              "id": "dr-bb3-bxf6",
+              "front": {
+                "text": "What are the next 7 plies following 15.Bxf6, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Bxf6",
+                      "exf6",
+                      "Ne2",
+                      "Rc8",
+                      "O-O-O",
+                      "f5",
+                      "hxg6",
+                      "hxg6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 29,
+                    "solutionFrom": 29,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 15...exf6 Necessary.\n- 16.Ne2 claude: The knight escapes the b4-pawn's attack.\n- 16...Rc8 claude: The rook takes the half-open c-file.\n- 17.O-O-O claude: White castles long.\n- 17...f5 This move opens up the Dragon bishop.\n- 18.hxg6 claude: White opens the h-file.\n- 18...hxg6 Although the h-file is open, the bishop on g7 secures the black king, so there is nothing to worry about."
+            },
+            {
+              "id": "dr-bb3-not-bxf6",
+              "front": {
+                "text": "Why not 15...Bxf6 after 15.Bxf6 ?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Bxf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 29,
+                    "solutionArrows": {
+                      "29": [
+                        [
+                          "success",
+                          "e7",
+                          "f6"
+                        ],
+                        [
+                          "danger",
+                          "g7",
+                          "f6"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "It allows [15...Bxf6 16.hxg6] and Qh6."
+            },
+            {
+              "id": "dr-bb3-hxg6-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 18...hxg6, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Bxf6",
+                      "exf6",
+                      "Ne2",
+                      "Rc8",
+                      "O-O-O",
+                      "f5",
+                      "hxg6",
+                      "hxg6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 36,
+                    "solutionArrows": {
+                      "36": [
+                        [
+                          "success",
+                          "e2",
+                          "d4"
+                        ],
+                        [
+                          "success",
+                          "d2",
+                          "b4"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [19.Nd4] The main line: it ends with a repetition (=).\n- 19.Qxb4 [19.Qxb4 Rc5] followed by ...Qc7 gives Black excellent play."
+            },
+            {
+              "id": "dr-bb3-nd4",
+              "front": {
+                "text": "What are the next 7 plies following 19.Nd4, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Bxf6",
+                      "exf6",
+                      "Ne2",
+                      "Rc8",
+                      "O-O-O",
+                      "f5",
+                      "hxg6",
+                      "hxg6",
+                      "Nd4",
+                      "Rc5",
+                      "Kb1",
+                      "Qc7",
+                      "Qg5",
+                      "Rxd5",
+                      "exd5",
+                      "b3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 37,
+                    "solutionFrom": 37,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 19...Rc5! This move keeps an eye on the d5-bishop and does not allow White to capture on f5 with exf5.\n- 20.Kb1 claude: The king steps off the c-file.\n- 20...Qc7 claude: The queen lines up behind the rook on the c-file.\n- 21.Qg5 claude: The queen swings to the kingside and hits f5.\n- 21...Rxd5!! The moment has come to eliminate the powerful bishop; Black has the necessary follow-up prepared.\n- 22.exd5 claude: White recaptures and is an exchange up.\n- 22...b3! claude: The pawn breaks open the white king's cover."
+            },
+            {
+              "id": "dr-bb3-b3-replies",
+              "front": {
+                "text": "What are White's 2 main moves after 22...b3!, and how do they turn out?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Bxf6",
+                      "exf6",
+                      "Ne2",
+                      "Rc8",
+                      "O-O-O",
+                      "f5",
+                      "hxg6",
+                      "hxg6",
+                      "Nd4",
+                      "Rc5",
+                      "Kb1",
+                      "Qc7",
+                      "Qg5",
+                      "Rxd5",
+                      "exd5",
+                      "b3"
+                    ],
+                    "orientation": "b",
+                    "openAt": 44,
+                    "solutionArrows": {
+                      "44": [
+                        [
+                          "success",
+                          "c2",
+                          "b3"
+                        ],
+                        [
+                          "success",
+                          "a2",
+                          "b3"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "- [23.cxb3] The main line: it ends with a repetition (=).\n- 23.axb3 [23.axb3 axb3 24.Nxb3 f4] is also met by 24...f4, followed by the idea of ...Bf5."
+            },
+            {
+              "id": "dr-bb3-cxb3",
+              "front": {
+                "text": "What are the next 15 plies following 23.cxb3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Bxf6",
+                      "exf6",
+                      "Ne2",
+                      "Rc8",
+                      "O-O-O",
+                      "f5",
+                      "hxg6",
+                      "hxg6",
+                      "Nd4",
+                      "Rc5",
+                      "Kb1",
+                      "Qc7",
+                      "Qg5",
+                      "Rxd5",
+                      "exd5",
+                      "b3",
+                      "cxb3",
+                      "axb3",
+                      "Nxb3",
+                      "f4",
+                      "Nd4",
+                      "Rb8",
+                      "Rd2",
+                      "Bxd4",
+                      "Rxd4",
+                      "Bf5+",
+                      "Re4",
+                      "Bxe4+",
+                      "fxe4",
+                      "Rxb2+",
+                      "Kxb2",
+                      "Qb6+"
+                    ],
+                    "orientation": "b",
+                    "openAt": 45,
+                    "solutionFrom": 45,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 23...axb3 claude: We recapture, and the pawn hits a2.\n- 24.Nxb3 claude: White takes the pawn.\n- 24...f4 Followed by the idea of ...Bf5.\n- 25.Nd4 This move prevents ...Bf5.\n- 25...Rb8 All the black pieces are actively engaged in creating serious threats against the white king.\n- 26.Rd2 claude: The rook guards b2 along the second rank.\n- 26...Bxd4 claude: We take the knight that stopped ...Bf5.\n- 27.Rxd4 claude: White recaptures.\n- 27...Bf5+ claude: The bishop arrives with check.\n- 28.Re4 claude: White blocks with the rook.\n- 28...Bxe4+ claude: We take the rook with check.\n- 29.fxe4 claude: White recaptures.\n- 29...Rxb2+ claude: We sacrifice the rook to reach the white king.\n- 30.Kxb2 claude: White takes the rook.\n- 30...Qb6+ = With a repetition."
+            },
+            {
+              "id": "dr-bb3-axb3",
+              "front": {
+                "text": "What are the next 3 plies following 23.axb3, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Bxf6",
+                      "exf6",
+                      "Ne2",
+                      "Rc8",
+                      "O-O-O",
+                      "f5",
+                      "hxg6",
+                      "hxg6",
+                      "Nd4",
+                      "Rc5",
+                      "Kb1",
+                      "Qc7",
+                      "Qg5",
+                      "Rxd5",
+                      "exd5",
+                      "b3",
+                      "axb3",
+                      "axb3",
+                      "Nxb3",
+                      "f4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 45,
+                    "solutionFrom": 45,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 23...axb3 claude: We recapture.\n- 24.Nxb3 claude: White takes the pawn.\n- 24...f4 Followed by the idea of ...Bf5."
+            },
+            {
+              "id": "dr-bb3-qxb4",
+              "front": {
+                "text": "What is your move after 19.Qxb4, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Bxf6",
+                      "exf6",
+                      "Ne2",
+                      "Rc8",
+                      "O-O-O",
+                      "f5",
+                      "hxg6",
+                      "hxg6",
+                      "Qxb4",
+                      "Rc5"
+                    ],
+                    "orientation": "b",
+                    "openAt": 37,
+                    "solutionFrom": 37,
+                    "puzzle": true,
+                    "solutionArrows": {
+                      "37": [
+                        [
+                          "success",
+                          "c8",
+                          "c5"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              "back": "19...Rc5 Followed by ...Qc7, giving Black excellent play."
+            },
+            {
+              "id": "dr-bb3-ne2",
+              "front": {
+                "text": "What are the next 3 plies following 15.Ne2, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bd5",
+                      "b4",
+                      "Ne2",
+                      "Rc8",
+                      "Bxf6",
+                      "exf6"
+                    ],
+                    "orientation": "b",
+                    "openAt": 29,
+                    "solutionFrom": 29,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 15...Rc8 claude: The rook takes the half-open c-file.\n- 16.Bxf6 claude: White takes the knight.\n- 16...exf6 This transposes to the main line."
+            },
+            {
+              "id": "dr-bb3-bxf6-14",
+              "front": {
+                "text": "What are the next 3 plies following 14.Bxf6, and why?",
+                "boards": [
+                  {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "moves": [
+                      "e4",
+                      "c5",
+                      "Nf3",
+                      "d6",
+                      "d4",
+                      "cxd4",
+                      "Nxd4",
+                      "Nf6",
+                      "Nc3",
+                      "g6",
+                      "Be3",
+                      "Bg7",
+                      "f3",
+                      "Nc6",
+                      "Qd2",
+                      "O-O",
+                      "Bc4",
+                      "Bd7",
+                      "Bb3",
+                      "Nxd4",
+                      "Bxd4",
+                      "b5",
+                      "h4",
+                      "a5",
+                      "h5",
+                      "a4",
+                      "Bxf6",
+                      "exf6",
+                      "Bd5",
+                      "b4"
+                    ],
+                    "orientation": "b",
+                    "openAt": 27,
+                    "solutionFrom": 27,
+                    "puzzle": true
+                  }
+                ]
+              },
+              "back": "- 14...exf6 claude: As in the main line, we take with the pawn.\n- 15.Bd5 claude: The bishop hits the a8-rook.\n- 15...b4 This leads to the same position as the main line."
+            }
+          ]
+        },
         {
           "name": "6.Be2 Classical Variation",
           "cards": [

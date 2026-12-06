@@ -93,6 +93,16 @@ describe("Preview on the add-cards page", () => {
 		unmount(app);
 		target.remove();
 	});
+	it("names the deck the cards go into when it has no decks inside", async () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
+		await settle();
+		expect(target.querySelector(".subdeck-picker select")).toBeNull();
+		expect(target.querySelector(".subdeck-picker").textContent.trim()).toBe("Deck The deck");
+		unmount(app);
+		target.remove();
+	});
 	it("leaves h and Space to the Deck picker while the preview is up", async () => {
 		const target = document.createElement("div");
 		document.body.append(target);

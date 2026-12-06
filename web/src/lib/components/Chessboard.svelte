@@ -122,7 +122,7 @@
 	let stepping = false;
 	// a different board (e.g. next flashcard) starts back at its own question,
 	// with nothing followed off it
-	const toQuestion = () => { currentIndex = openAt; following = null; asidePly = null; openedBefore = false; openedAfter = false; resetPuzzle(); };
+	const toQuestion = () => { currentIndex = openAt; following = null; asidePly = null; linePlies = new Map(); openedBefore = false; openedAfter = false; resetPuzzle(); };
 	$effect(() => { void board; toQuestion(); });
 	let displayIndex = $derived(Math.min(currentIndex, positions.length - 1));
 
@@ -136,7 +136,13 @@
 		following ? replayMoves({ fen: replay.fens[following.from], moves: following.moves }) : null
 	);
 	let asideMoves = $derived(asideReplay?.moveInfos ?? []);
-	const followAside = ({ from, moves, at }) => {
+	// where each of the text's lines was left, for this card
+	let linePlies = new Map();
+	const lineKey = ({ from, moves }) => `${from} ${moves.join(" ")}`;
+	$effect(() => {
+		if (following && asidePly != null && !recording) linePlies.set(lineKey(following), asidePly);
+	});
+	const followAside = ({ from, moves, at, resume = false }) => {
 		// a move the answer is still hiding stays hidden: the text may name it,
 		// the board does not show it before the reveal
 		if (from < 0 || from > visiblePlies) return;
@@ -159,7 +165,7 @@
 		const key = moves.join(" ");
 		const start = lines?.().find(l => l.from === from && l.moves.join(" ") === key)?.start ?? 1;
 		following = { from, moves, start };
-		asidePly = Math.min(Math.max(at, start), moves.length);
+		asidePly = Math.min(Math.max(at, resume ? start - 1 : start), moves.length);
 	}
 	// the click arrives as a prop, so only the click is a dependency: the
 	// request is answered once, not again when the board re-renders around it
@@ -1092,12 +1098,12 @@
 	}
 
 	// Shift+arrows walk the text's lines as one more line each: the next (or
-	// previous) one opens on its first move, played and tinted on the board
-	// as the move a board opens on is — and past either end the board is
-	// back on its own line, at the ply it stood on when it left. A board with
-	// no moves of its own has no line to be back on: they go round to the
-	// other end, and a lone line opens on its start again. Jumps, like a
-	// click on the text, so unsounded.
+	// previous) one opens where it was left, or on its first move the first
+	// time — and past either end the board is back on its own line, at the
+	// ply it stood on when it left. A board with no moves of its own has no
+	// line to be back on: they go round to the other end, and a lone line
+	// opens on its first move again. Jumps, like a click on the text, so
+	// unsounded.
 	let lineReturn = null;
 	const stepLine = dir => {
 		const all = (lines?.() ?? []).filter(({ from, moves }) =>
@@ -1111,7 +1117,8 @@
 		const target = current === -1 ? (dir > 0 ? 0 : all.length - 1) : current + dir;
 		if ((target < 0 || target >= all.length) && positions.length === 1) {
 			const round = all[(target + all.length) % all.length];
-			followAside({ ...round, at: round.start });
+			if (all.length === 1) followAside({ ...round, at: round.start });
+			else resumeLine(round);
 			return;
 		}
 		if (target < 0 || target >= all.length) {
@@ -1120,7 +1127,11 @@
 			currentIndex = lineReturn ?? displayIndex;
 			return;
 		}
-		followAside({ ...all[target], at: all[target].start });
+		resumeLine(all[target]);
+	}
+	const resumeLine = line => {
+		const left = linePlies.get(lineKey(line));
+		followAside(left == null ? { ...line, at: line.start } : { ...line, at: left, resume: true });
 	}
 
 	// only reached outside an editor (inEditor boards take no focus, so the

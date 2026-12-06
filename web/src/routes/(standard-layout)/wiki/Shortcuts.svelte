@@ -15,7 +15,7 @@
 		<tr><td><kbd>Z</kbd></td><td>Zen mode on and off (<kbd>Esc</kbd> also leaves it)</td></tr>
 		<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Step back and forward through a board's moves</td></tr>
 		<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Jump to the start or the end of the board's line</td></tr>
-		<tr><td><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></td><td>Previous or next line written in the card's text; past either end, back to the board's own line (on a board with no moves of its own, round to the other end)</td></tr>
+		<tr><td><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></td><td>Previous or next line written in the card's text, where you left it; past either end, back to the board's own line (on a board with no moves of its own, round to the other end)</td></tr>
 	</tbody>
 </table>
 

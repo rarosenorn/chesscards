@@ -295,6 +295,54 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
+	it("opens a line on Shift+arrows where it was left, its start included, and on its first move the first time", async () => {
+		const { target, app } = mountCard(cardWith([{ type: "text", text: "{2...Nc6 3.Bb5} or {2...d6 3.d4}" }], ["e4", "e5", "Nf3"]));
+		await tick();
+		const wrapper = target.querySelector(".board-wrapper");
+		const key = async (key, shiftKey = false) => {
+			wrapper.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true }));
+			await settle();
+		}
+		const after = moves => pieces_of(replayMoves({ fen: START, moves: ["e4", "e5", "Nf3", ...moves] }).fens.at(-1));
+
+		await key("ArrowRight", true);
+		expect(pieces(target)).toBe(after(["Nc6"]));
+		await key("ArrowRight");
+		await key("ArrowRight", true);
+		expect(pieces(target)).toBe(after(["d6"]));
+		await key("ArrowLeft", true);
+		expect(pieces(target)).toBe(after(["Nc6", "Bb5"]));
+
+		await key("ArrowUp");
+		expect(pieces(target)).toBe(after([]));
+		await key("ArrowRight", true);
+		await key("ArrowLeft", true);
+		expect(pieces(target)).toBe(after([]));
+
+		unmount(app);
+	});
+
+	it("goes round to where the other line was left on a board with no moves of its own", async () => {
+		const { target, app } = mountCard(cardWith([{ type: "text", text: "{1.e4 e5 2.Nf3} or {1.d4 d5}" }], []));
+		await tick();
+		const wrapper = target.querySelector(".board-wrapper");
+		const key = async (key, shiftKey = false) => {
+			wrapper.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true }));
+			await settle();
+		}
+		const after = moves => pieces_of(replayMoves({ fen: START, moves }).fens.at(-1));
+
+		await key("ArrowRight", true);
+		await key("ArrowDown");
+		expect(pieces(target)).toBe(after(["e4", "e5", "Nf3"]));
+		await key("ArrowRight", true);
+		expect(pieces(target)).toBe(after(["d4"]));
+		await key("ArrowRight", true);
+		expect(pieces(target)).toBe(after(["e4", "e5", "Nf3"]));
+
+		unmount(app);
+	});
+
 	it("steps back to the position its first move is played in, and no further", async () => {
 		const branchFen = replayMoves({ fen: START, moves: ["e4", "e5", "Nf3"] }).fens.at(-1);
 		const parsed = parseAside(branchFen, "Nc6 Bb5");

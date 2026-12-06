@@ -93,6 +93,26 @@ describe("Preview on the add-cards page", () => {
 		unmount(app);
 		target.remove();
 	});
+	it("leaves h and Space to the Deck picker while the preview is up", async () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const withSub = { ...deck, decks: [...deck.decks, { id: "sub", name: "Sub", position: 1, parent_id: "deck" }] };
+		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(withSub)]]) });
+		await settle();
+		const [front, back] = [...target.querySelectorAll(".editor-wrap .text-area > .ProseMirror")].map(dom => dom.editor);
+		front.commands.setContent(sideToDoc([{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "The front" }] }] } }]));
+		back.commands.setContent(sideToDoc([{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "The back" }] }] } }]));
+		await settle();
+		[...target.querySelectorAll("button")].find(el => el.textContent.trim() === "Preview").click();
+		await settle();
+		const select = target.querySelector(".subdeck-picker select");
+		select.focus();
+		select.dispatchEvent(new KeyboardEvent("keydown", { key: "h", bubbles: true }));
+		await settle();
+		expect(target.querySelector(".flashcard").textContent).toContain("The back");
+		unmount(app);
+		target.remove();
+	});
 	it("goes to the preview and back on Ctrl+E, the caret back where it was", async () => {
 		const target = document.createElement("div");
 		document.body.append(target);

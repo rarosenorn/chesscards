@@ -326,8 +326,9 @@
 			else toggleFrozen(focused === 1 ? "back" : "front");
 			return;
 		}
-		// study's h and Space, on the preview's Hide and Show
-		const typing = e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable;
+		// study's h and Space, on the preview's Hide and Show — not off the
+		// Deck picker, whose letters choose a deck and whose Space opens it
+		const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) || e.target.isContentEditable;
 		if (previewCard && !article && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
 			if (!previewHidden && (e.key === "h" || e.key === "H")) {
 				previewHidden = true;

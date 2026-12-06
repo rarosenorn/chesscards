@@ -1101,9 +1101,8 @@
 	// previous) one opens where it was left, or on its first move the first
 	// time — and past either end the board is back on its own line, at the
 	// ply it stood on when it left. A board with no moves of its own has no
-	// line to be back on: they go round to the other end, and a lone line
-	// opens on its first move again. Jumps, like a click on the text, so
-	// unsounded.
+	// line to be back on: they go round to the other end. Jumps, like a
+	// click on the text, so unsounded.
 	let lineReturn = null;
 	const stepLine = dir => {
 		const all = (lines?.() ?? []).filter(({ from, moves }) =>
@@ -1116,9 +1115,7 @@
 		if (current === -1) lineReturn = displayIndex;
 		const target = current === -1 ? (dir > 0 ? 0 : all.length - 1) : current + dir;
 		if ((target < 0 || target >= all.length) && positions.length === 1) {
-			const round = all[(target + all.length) % all.length];
-			if (all.length === 1) followAside({ ...round, at: round.start });
-			else resumeLine(round);
+			resumeLine(all[(target + all.length) % all.length]);
 			return;
 		}
 		if (target < 0 || target >= all.length) {

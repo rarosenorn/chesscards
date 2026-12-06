@@ -266,7 +266,7 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
-	it("goes round the text's lines on Shift+arrows on a board with no moves of its own: one line, back to its start", async () => {
+	it("stays where a lone line was left on Shift+arrows, on a board with no moves of its own", async () => {
 		const parsed = parseAside(START, "e4 d6 d4");
 		const content = moveRefContent({ board: 1, from: 0, moves: parsed.moves, infos: parsed.infos });
 		const { target, app } = mountCard(cardWith(content, []));
@@ -275,11 +275,11 @@ describe("a move written in a card's text", () => {
 		target.querySelectorAll("[data-move-ref]")[2].click();
 		await tick();
 		const wrapper = target.querySelector(".board-wrapper");
-		const afterE4 = pieces_of(replayMoves({ fen: START, moves: ["e4"] }).fens.at(-1));
+		const afterD4 = pieces_of(replayMoves({ fen: START, moves: ["e4", "d6", "d4"] }).fens.at(-1));
 		for (const key of ["ArrowRight", "ArrowLeft"]) {
 			wrapper.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey: true, bubbles: true }));
 			await settle();
-			expect(pieces(target)).toBe(afterE4);
+			expect(pieces(target)).toBe(afterD4);
 		}
 
 		unmount(app);

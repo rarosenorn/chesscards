@@ -577,7 +577,6 @@
 	.type-row {
 		width: 100%;
 		max-width: var(--flashcard-width);
-		/* held to it, for the preview's sum below */
 		height: 28px;
 		margin: 17px auto 0 auto;
 		display: flex;
@@ -592,10 +591,9 @@
 		display: none;
 	}
 	/* The preview stands where the editors stood, under the type row, and is
-	   the card as study shows it: its board the study card's size (the
-	   budget is study's, Study.svelte), the card down to the window's bottom
-	   but for --card-air. Under the bars, the type row and the 6px above
-	   the card; the row's height is set, so the sum holds. */
+	   the card as study shows it on this screen: its board and its height
+	   the study card's (Study.svelte), so it runs past the window's bottom
+	   by what the type row takes and the page scrolls. */
 	.preview-holder {
 		display: contents;
 	}
@@ -604,9 +602,7 @@
 		margin-bottom: 0;
 		box-sizing: border-box;
 		--board-height-budget: calc(var(--study-chrome, 110px) + var(--card-air) + var(--card-furniture));
-		min-height: calc(
-			100dvh - var(--study-chrome, 110px) - 17px - 28px - 6px - var(--card-air)
-		);
+		min-height: calc(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air));
 	}
 	:global(main:has(.preview-holder)) {
 		padding-bottom: var(--card-air);

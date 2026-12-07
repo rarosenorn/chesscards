@@ -48,7 +48,7 @@ export const setZen = value => {
 // one: they slide in at the very edge but only leave once the pointer is
 // clear of where they now sit, or a bar would vanish from under a cursor
 // on its way to a tab.
-const PEEK_IN = 40;
+const PEEK_IN = 20;
 const PEEK_OUT = 150;
 export const peekAt = y => {
 	if (!zenActive()) return;

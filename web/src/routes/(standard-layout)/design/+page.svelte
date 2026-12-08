@@ -148,7 +148,7 @@
 	// the long-measure problem can be read side by side rather than described.
 	// Each variant is only the vars it changes; anything it leaves out is
 	// app.css's own value, which is what the first one shows.
-	const CARD_DEFAULTS = { width: 950, size: 16.2, measure: 80 };
+	const CARD_DEFAULTS = { width: 920, size: 16.2, measure: 80 };
 
 	const cardVariants = [
 		{
@@ -200,7 +200,7 @@
 	// card's own width takes over
 	const variantChars = vars => {
 		const size = vars?.size ?? CARD_DEFAULTS.size;
-		let cardWidth = (vars?.width ?? CARD_DEFAULTS.width) - 104;
+		let cardWidth = (vars?.width ?? CARD_DEFAULTS.width) - 74;
 		if (vars?.columns) return Math.round((cardWidth - 20) / 2 / (size * 0.47));
 		return Math.round(Math.min(vars?.measure ?? CARD_DEFAULTS.measure, cardWidth / (size * 0.47)));
 	}

@@ -14,12 +14,12 @@
 	/* how wide a flashcard renders, wherever one is shown. It is a board
 	   size in disguise — a board is half the card — so anything that has to
 	   line up with a card's edge reads it from here rather than repeating
-	   the number (browse's toolbar does). 950 less the card's side padding
+	   the number (browse's toolbar does). 920 less the card's side padding
 	   leaves 846 of content: two 413 cells with the gap below between
 	   them. The rim and the gap are fixed, so trimming this number is a way
 	   of trimming the boards. */
-	--flashcard-width: 950px;
-	--card-side-padding: 52px;
+	--flashcard-width: 920px;
+	--card-side-padding: 37px;
 	/* Card prose: the page's own 16px. The card is wide for the boards' sake,
 	   so its measure runs long whatever the inset is — the leading below is
 	   what makes that line readable, by giving the eye's return sweep a
@@ -43,10 +43,12 @@
 	   the pair it would sit in. */
 	--board-col-gap: 20px;
 	/* A card whose boards all stand alone has no column to line up with, so
-	   its boards take this much more than a grid cell — 2.05 lets a lone
-	   board reach the card's whole 846px of content, the rim its only air
-	   at the sides. On most windows the height stops it first. */
+	   its boards take this much more than a grid cell — 2.05 would let a
+	   lone board reach the card's whole 846px of content, but it stops
+	   --solo-board-edge short of the card's edges. On most windows the
+	   height stops it first. */
 	--board-solo-scale: 2.05;
+	--solo-board-edge: 52px;
 	/* The air above and below a study card and the two previews (Cards, Add
 	   cards): the card fills the rest of the window's height. */
 	--card-air: 16px;
@@ -99,6 +101,7 @@
 	   card's tighter budget could never reach it from this distance. */
 	--solo-board-size: min(
 		((var(--flashcard-width) - 2 * var(--card-side-padding)) / 2 - var(--board-col-gap) / 2) * var(--board-solo-scale),
+		var(--flashcard-width) - 2 * var(--solo-board-edge),
 		100dvh - var(--board-height-budget)
 	);
 }
@@ -296,6 +299,7 @@ body.piece-grabbing * {
 	   sized from different budgets. */
 	--solo-board-size: min(
 		((var(--flashcard-width) - 2 * var(--card-side-padding)) / 2 - var(--board-col-gap) / 2) * var(--board-solo-scale),
+		var(--flashcard-width) - 2 * var(--solo-board-edge),
 		100dvh - var(--board-height-budget)
 	);
 }
@@ -465,7 +469,7 @@ body.piece-grabbing * {
 	   min-width above still holds the floor, so a very short window
 	   scrolls rather than crushing the board to nothing */
 	width: var(--solo-board-size);
-	max-width: 100%;
+	max-width: calc(100% - 2 * (var(--solo-board-edge) - var(--card-side-padding)));
 }
 .flashcard .board-grid-block {
 	display: grid;

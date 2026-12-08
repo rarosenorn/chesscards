@@ -12,7 +12,7 @@
 		{ name: "Two boards", card: sampleCard },
 		{ name: "One board", card: loneBoardCard }
 	];
-	let rim = $state(52);
+	let rim = $state(37);
 	let shown = $state(cards[0]);
 
 	// zen as study has it: z toggles, Escape leaves, the top edge peeks, and
@@ -34,7 +34,7 @@
 <div class="alt-page" style="--card-rim: {rim}px; --flashcard-width: {846 + 2 * rim}px">
 	<div class="switch-bar" class:zen-hidden={zenHidden()}>
 		{#each RIMS as r (r)}
-			<button class:current={rim === r} onclick={() => rim = r}>{r}px{r === 52 ? " (now)" : ""}</button>
+			<button class:current={rim === r} onclick={() => rim = r}>{r}px{r === 37 ? " (now)" : ""}</button>
 		{/each}
 		<span class="width">card {846 + 2 * rim}px</span>
 		<span class="spacer"></span>

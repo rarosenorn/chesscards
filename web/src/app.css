@@ -11,13 +11,6 @@
 	/* what text on an accent surface wears: white on the deep accents, near
 	   black should a light accent ever take over */
 	--accent-text: #ffffff;
-	/* how wide a flashcard renders, wherever one is shown. It is a board
-	   size in disguise — a board is half the card — so anything that has to
-	   line up with a card's edge reads it from here rather than repeating
-	   the number (browse's toolbar does). It grows with the room a study
-	   card's lone board has (below, on :root and .layout); at 920, less the
-	   card's side padding, it leaves 846 of content: two 413 cells with the
-	   gap below between them. */
 	--card-side-padding: 37px;
 	/* Card prose: the page's own 16px. The card is wide for the boards' sake,
 	   so its measure runs long whatever the inset is — the leading below is
@@ -102,6 +95,12 @@
    anything outside it. */
 :root,
 .layout {
+	/* how wide a flashcard renders, wherever one is shown. It is a board
+	   size in disguise — a board is half the card — so anything that has to
+	   line up with a card's edge reads it from here rather than repeating
+	   the number (browse's toolbar does). It grows with the room a study
+	   card's lone board has; at 920, less the card's side padding, it leaves
+	   846 of content: two 413 cells with the gap below between them. */
 	--flashcard-width: clamp(
 		920px,
 		100dvh - var(--study-chrome, 110px) - var(--card-air) - var(--card-furniture) + 2 * var(--solo-board-air),
@@ -352,7 +351,8 @@ body.piece-grabbing * {
 	   for their sake, and prose is held to a readable column while the boards
 	   break out wider than it. The min keeps the column from outrunning a
 	   card narrowed by a small viewport. The editors stay uncapped, so a line
-	   there breaks wider than it will on the card. */
+	   there breaks wider than it will on the card. On a card, as against a
+	   deck intro or an article, the column is the boards' (below). */
 	width: calc(100% - 6px);
 	max-width: min(var(--card-text-measure), 100%);
 	margin-inline: 3px;
@@ -362,12 +362,12 @@ body.piece-grabbing * {
 	font-size: var(--card-text-size);
 	line-height: var(--card-text-leading);
 }
-/* The column is always its full measure and centered, so everything in it
-   reads from one left edge — except a paragraph that fits on one line, which
-   centers on its own. Each paragraph shrink-wraps to its text and centers in
-   the column: one that wraps fills the column and reads left-aligned, one
-   that does not is centered, per paragraph and with no threshold. Lists
-   never center; they hold the column's edge. */
+/* The column is centered, so everything in it reads from one left edge —
+   except a paragraph that fits on one line, which centers on its own. Each
+   paragraph shrink-wraps to its text and centers in the column: one that
+   wraps fills the column and reads left-aligned, one that does not is
+   centered, per paragraph and with no threshold. Lists never center; they
+   hold the column's edge. */
 .flashcard .text-block > p {
 	width: fit-content;
 	margin-inline: auto;
@@ -403,9 +403,10 @@ body.piece-grabbing * {
 	align-items: flex-start;
 }
 /* Lists sit flush with the prose around them: the marker takes the column's
-   left edge and the text hangs in from it, rather than the browser's 40px
-   which pushed a whole list — and any paragraph tiptap nests inside a list
-   item — away from the paragraphs above it. */
+   left edge (on a card it hangs outside it, above) and the text hangs in
+   from it, rather than the browser's 40px which pushed a whole list — and
+   any paragraph tiptap nests inside a list item — away from the paragraphs
+   above it. */
 .flashcard .text-block :is(ul, ol) {
 	padding-inline-start: 1.2em;
 	margin: 0.6em 0;
@@ -500,6 +501,9 @@ body.piece-grabbing * {
 	   min-width above still holds the floor, so a very short window
 	   scrolls rather than crushing the board to nothing */
 	width: var(--solo-board-size);
+	max-width: 100%;
+}
+.flashcard:not(.description-view) .card-side[data-board-align="center"] .single-board-block > .board-container {
 	max-width: calc(100% - 2 * (var(--solo-board-edge) - var(--card-side-padding)));
 }
 .flashcard .board-grid-block {

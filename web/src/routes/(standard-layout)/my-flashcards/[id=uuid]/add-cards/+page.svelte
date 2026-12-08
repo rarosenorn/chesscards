@@ -610,8 +610,8 @@
 		margin-bottom: 80px;
 		/* the card's side padding less the editor's own border and text
 		   padding, so a board sits the same distance from this canvas's edge
-		   as from the card's, the content lands at the card's 846, and boards
-		   render at the card's sizes. */
+		   as from the card's, the content lands at the card's content width,
+		   and boards render at the card's sizes. */
 		padding: 12px var(--canvas-pad);
 		gap: 4px;
 		max-width: var(--flashcard-width);

@@ -261,9 +261,9 @@
 </div>
 
 <style>
-	/* the add-cards canvas: content lands at the card's 846, so boards
-	   render the card's exact sizes with text sharing both edges — and the
-	   editor is exactly as wide as the card it replaces */
+	/* the add-cards canvas: content lands at the card's content width, so
+	   boards render the card's exact sizes with text sharing both edges —
+	   and the editor is exactly as wide as the card it replaces */
 	.edit-card {
 		max-width: var(--flashcard-width);
 		padding: 12px calc(var(--card-side-padding) - 17px);

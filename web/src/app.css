@@ -14,12 +14,10 @@
 	/* how wide a flashcard renders, wherever one is shown. It is a board
 	   size in disguise — a board is half the card — so anything that has to
 	   line up with a card's edge reads it from here rather than repeating
-	   the number (browse's toolbar does). It grows with the window, from
-	   920 to 1200; at 920, less the card's side padding, it leaves 846 of
-	   content: two 413 cells with the gap below between them. The rim and
-	   the gap are fixed, so trimming this number is a way of trimming the
-	   boards. */
-	--flashcard-width: clamp(920px, 54vw, 1200px);
+	   the number (browse's toolbar does). It grows with the room a study
+	   card's lone board has (below, on :root and .layout); at 920, less the
+	   card's side padding, it leaves 846 of content: two 413 cells with the
+	   gap below between them. */
 	--card-side-padding: 37px;
 	/* Card prose: the page's own 16px. The card is wide for the boards' sake,
 	   so its measure runs long whatever the inset is — the leading below is
@@ -50,6 +48,7 @@
 	   height stops it first. */
 	--board-solo-scale: 2.05;
 	--solo-board-edge: 52px;
+	--solo-board-air: 100px;
 	/* The air above and below a study card and the two previews (Cards, Add
 	   cards): the card fills the rest of the window's height. */
 	--card-air: 16px;
@@ -95,6 +94,17 @@
 	   moves to name. */
 	--card-stack: 199px;
 	--grade-row: 48px;
+}
+/* Declared on .layout too, so they resolve against its --study-chrome and
+   --card-air, which zen and fullscreen change; :root is the fallback for
+   anything outside it. */
+:root,
+.layout {
+	--flashcard-width: clamp(
+		920px,
+		100dvh - var(--study-chrome, 110px) - var(--card-air) - var(--card-furniture) + 2 * var(--solo-board-air),
+		1200px
+	);
 	/* A lone board's size for everything that is not a study card: browse's
 	   preview and the editors, which show the board at the size the card will
 	   give it. The card recomposes this on .flashcard from its own budget —

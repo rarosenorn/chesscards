@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { mount, unmount, tick } from "svelte"
 import { createEmptyCard } from "ts-fsrs"
 import { reactiveProps } from "./move-ref-click.svelte.js"
+import { startCram, takeNext } from "$lib/cram.js"
 
 vi.mock("$app/state", () => ({ page: { url: new URL("http://localhost/my-flashcards/deck/study"), params: {} } }));
 vi.mock("$app/forms", () => ({ enhance: () => ({}) }));
@@ -83,5 +84,34 @@ describe("a learning card answered Again with nothing else due", () => {
 
 	it("comes straight back when the other is past learn-ahead", async () => {
 		expect(await session(deckOf([learning("a", -6e4), learning("b", 30 * 6e4)]), 2)).toEqual(["a", "a"]);
+	})
+
+	it("is queued afresh when a cram grades it", async () => {
+		const deck = reactiveProps(deckOf([learning("a", -6e4), learning("b", 5 * 6e4)]));
+		const studyState = reactiveProps({ turnedCardId: null, cram: null, played: null });
+		const target = document.createElement("div");
+		document.body.append(target);
+		const app = mount(Study, { target, context: new Map([["deck", deck], ["studyState", studyState]]) });
+		await tick();
+		const key = async key => { document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })); await tick(); };
+		const shown = () => target.querySelector(".flashcard.card-surface .text-block")?.textContent.trim().replace("Question ", "");
+		await key(" ");
+		await key("1");
+		expect(shown()).toBe("b");
+		const cram = { scopeKey: "deck", ...startCram([deck.cards[1], deck.cards[0]], { order: "in-order", counts: true }) };
+		takeNext(cram, Date.now());
+		studyState.cram = cram;
+		await tick();
+		expect(shown()).toBe("b");
+		await key(" ");
+		await key("3");
+		expect(shown()).toBe("a");
+		await key(" ");
+		await key("1");
+		studyState.cram = null;
+		await tick();
+		expect(shown()).toBe("b");
+		unmount(app);
+		target.remove();
 	})
 })

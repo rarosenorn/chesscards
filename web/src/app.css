@@ -377,6 +377,20 @@ body.piece-grabbing * {
 	width: auto;
 	margin-inline: 0;
 }
+.flashcard:not(.description-view) .text-block {
+	max-width: none;
+}
+.flashcard:not(.description-view) .card-side[data-board-align="center"] .text-block {
+	width: calc(
+		min(
+			max(var(--solo-board-size), 60ch),
+			100% - 2 * (var(--solo-board-edge) - var(--card-side-padding))
+		) - 6px
+	);
+}
+.flashcard:not(.description-view) .text-block > * {
+	max-width: var(--card-text-measure);
+}
 /* boards are decided by the card's data: a lone board sits centered only
    while every board block on the side is a lone board */
 .flashcard .card-side[data-board-align="left"] .single-board-block {

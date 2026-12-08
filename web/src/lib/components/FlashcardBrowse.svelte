@@ -134,6 +134,6 @@
 		min-height: calc(var(--solo-board-size) + var(--card-stack) - var(--grade-row));
 		/* the card's rim, wider than the divider's 12px between the
 		   sides — same relation as on the study card */
-		padding: 24px 37px;
+		padding: 24px var(--card-side-padding);
 	}
 </style>

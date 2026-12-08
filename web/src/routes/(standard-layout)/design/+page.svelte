@@ -148,7 +148,7 @@
 	// the long-measure problem can be read side by side rather than described.
 	// Each variant is only the vars it changes; anything it leaves out is
 	// app.css's own value, which is what the first one shows.
-	const CARD_DEFAULTS = { width: 920, size: 16.2, measure: 80 };
+	const CARD_DEFAULTS = { width: 950, size: 16.2, measure: 80 };
 
 	const cardVariants = [
 		{
@@ -187,7 +187,7 @@
 		}
 	];
 
-	// the arithmetic under each variant: the card less its 37px rims, less the
+	// the arithmetic under each variant: the card less its side padding, less the
 	// inset; characters from Inter's average advance of about 0.47em
 	const variantStyle = vars => [
 		vars?.width && `--flashcard-width: ${vars.width}px`,
@@ -200,7 +200,7 @@
 	// card's own width takes over
 	const variantChars = vars => {
 		const size = vars?.size ?? CARD_DEFAULTS.size;
-		let cardWidth = (vars?.width ?? CARD_DEFAULTS.width) - 74;
+		let cardWidth = (vars?.width ?? CARD_DEFAULTS.width) - 104;
 		if (vars?.columns) return Math.round((cardWidth - 20) / 2 / (size * 0.47));
 		return Math.round(Math.min(vars?.measure ?? CARD_DEFAULTS.measure, cardWidth / (size * 0.47)));
 	}

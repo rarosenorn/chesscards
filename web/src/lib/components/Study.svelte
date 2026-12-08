@@ -1091,7 +1091,7 @@
 		/* the top is the card's rim, wider than the divider's 12px between
 		   the sides; the row below closes the card at the 10px it has always
 		   kept from the bottom edge */
-		padding: 24px 37px 10px 37px;
+		padding: 24px var(--card-side-padding) 10px var(--card-side-padding);
 	}
 	/* the in-place card editor: same surface as the card it replaces, the
 	   add-cards page's inner inset */

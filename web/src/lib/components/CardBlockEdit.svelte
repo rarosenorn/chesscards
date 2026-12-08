@@ -261,11 +261,12 @@
 </div>
 
 <style>
-	/* the add-cards canvas: content lands at 896, so boards render the
-	   card's exact sizes (432 cells, 562 lone) with text sharing both
-	   edges — and the editor is exactly as wide as the card it replaces */
+	/* the add-cards canvas: content lands at the card's 846, so boards
+	   render the card's exact sizes with text sharing both edges — and the
+	   editor is exactly as wide as the card it replaces */
 	.edit-card {
-		padding: 12px 20px;
+		max-width: var(--flashcard-width);
+		padding: 12px calc(var(--card-side-padding) - 17px);
 	}
 	/* under the card, flush with its right edge, like add-cards' Add card
 	   and browse's Edit card */

@@ -605,14 +605,13 @@
 	.container {
 		/* one number for the canvas's inset, so the sticky bar below can
 		   bleed back out to the edge by exactly as much */
-		--canvas-pad: 20px;
+		--canvas-pad: calc(var(--card-side-padding) - 17px);
 		margin-top: 6px;
 		margin-bottom: 80px;
-		/* 20px to the editors: with the editor's own 2px border and 10px
-		   text padding that puts content 32px in — the card's rim exactly,
-		   so a board sits the same distance from this canvas's edge as from
-		   the card's. The card's width less that 64px of chrome lands the
-		   content at the card's 846, and boards render at the card's sizes. */
+		/* the card's side padding less the editor's own border and text
+		   padding, so a board sits the same distance from this canvas's edge
+		   as from the card's, the content lands at the card's 846, and boards
+		   render at the card's sizes. */
 		padding: 12px var(--canvas-pad);
 		gap: 4px;
 		max-width: var(--flashcard-width);

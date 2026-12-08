@@ -8,7 +8,7 @@
 	import { ttGenerateHTML } from "$lib/tiptap-utility.js"
 	import { countBoards, boardsBefore, sideHasContent, countPuzzles } from "$lib/card-utils.js"
 	import { DEFAULT_TACTIC_LADDER, isSeen, readingOrder, byReadingOrder, cardsUnder, unlockedDeckIds, firstLockedDeck, newCardRanks, deckProgress, deckTrail } from "$lib/deck-tree.js"
-	import { isDueAt, isDueSoonAt, availableAt, dayStart, dayEnd, DAY_MS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
+	import { isDueAt, isDueSoonAt, availableAt, dayStart, dayEnd, DAY_MS, DEFAULT_ROLLOVER_HOUR, LEARN_AHEAD_MS } from "$lib/rollover.js"
 	import { DEFAULT_RETENTION } from "$lib/retention.js"
 	import Chessboard from "$lib/components/Chessboard.svelte"
 	import ArticleView from "$lib/components/ArticleView.svelte"
@@ -212,10 +212,32 @@
 		};
 	});
 
-	const byDueTime = (min, card) => Date.parse(card.due) < Date.parse(min.due) ? card : min;
+	// Anki's requeue (rslib/src/scheduler/queue/learning.rs,
+	// requeue_learning_entry): a learning card answered with nothing else
+	// owed, that would come straight back, is queued a second behind the next
+	// learning card instead, if that one is within learn-ahead. Its own due
+	// date is untouched; only its place in this session's queue moves.
+	let requeued = $state({});
+	const queueDue = card => Math.max(Date.parse(card.due), requeued[card.id] ?? -Infinity);
+	const isQueuedDue = card => isDue(card) && queueDue(card) <= now;
+	const leftOver = card => reviewRanks != null && queueOf(card) === "learn"
+		&& Date.parse(card.last_review) < dayStart(now, rolloverHour());
+	const learnsToday = card => queueOf(card) === "learn" && !leftOver(card);
+	const requeue = card => {
+		delete requeued[card.id];
+		if (!learnsToday(card) || !isDueSoon(card)) return;
+		const others = studyCards.filter(other => other.id !== card.id);
+		if (others.some(other => isQueuedDue(other) && !learnsToday(other))) return;
+		const ahead = others.filter(other => learnsToday(other) && isDueSoon(other)).map(queueDue);
+		if (ahead.length === 0) return;
+		const next = Math.min(...ahead);
+		if (next >= Date.parse(card.due) && next + 1000 < now + LEARN_AHEAD_MS) requeued[card.id] = next + 1000;
+	}
+
+	const byDueTime = (min, card) => queueDue(card) < queueDue(min) ? card : min;
 
 	let queuedCard = $derived.by(() => {
-		const due = studyCards.filter(isDue);
+		const due = studyCards.filter(isQueuedDue);
 		const orderRank = card => orderRanks.get(card.id) ?? Infinity;
 		const unread = due.filter(card => card.card_type === "article");
 		if (unread.length) {
@@ -226,9 +248,7 @@
 		// they fell due — Anki fetches them the same way. This is what brings a
 		// card graded Again back into the session a minute later instead of
 		// leaving it to the end.
-		const leftOver = card => reviewRanks != null && queueOf(card) === "learn"
-			&& Date.parse(card.last_review) < dayStart(now, rolloverHour());
-		const learning = due.filter(card => queueOf(card) === "learn" && !leftOver(card));
+		const learning = due.filter(learnsToday);
 		if (learning.length) return learning.reduce(byDueTime);
 		const reviews = due.filter(card => isReviewState(card) || leftOver(card));
 		if (reviews.length) {
@@ -514,6 +534,7 @@
 		isCardTurned = false;
 		advanceQueueClock();
 		deck.cards[deck.cards.indexOf(card)] = cardAndLog.card;
+		if (!cram) requeue(cardAndLog.card);
 		if (cram) {
 			settle(cram, backAt(cardAndLog.card, rating === Rating.Again));
 			cramAdvance();

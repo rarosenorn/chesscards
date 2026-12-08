@@ -14,11 +14,12 @@
 	/* how wide a flashcard renders, wherever one is shown. It is a board
 	   size in disguise — a board is half the card — so anything that has to
 	   line up with a card's edge reads it from here rather than repeating
-	   the number (browse's toolbar does). 920 less the card's side padding
-	   leaves 846 of content: two 413 cells with the gap below between
-	   them. The rim and the gap are fixed, so trimming this number is a way
-	   of trimming the boards. */
-	--flashcard-width: 920px;
+	   the number (browse's toolbar does). It grows with the window, from
+	   920 to 1200; at 920, less the card's side padding, it leaves 846 of
+	   content: two 413 cells with the gap below between them. The rim and
+	   the gap are fixed, so trimming this number is a way of trimming the
+	   boards. */
+	--flashcard-width: clamp(920px, 54vw, 1200px);
 	--card-side-padding: 37px;
 	/* Card prose: the page's own 16px. The card is wide for the boards' sake,
 	   so its measure runs long whatever the inset is — the leading below is

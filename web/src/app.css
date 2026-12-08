@@ -103,7 +103,7 @@
 	--flashcard-width: clamp(
 		920px,
 		100dvh - var(--study-chrome, 110px) - var(--card-air) - var(--card-furniture) + 2 * var(--solo-board-air),
-		1200px
+		1100px
 	);
 	/* A lone board's size for everything that is not a study card: browse's
 	   preview and the editors, which show the board at the size the card will

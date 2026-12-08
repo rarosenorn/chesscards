@@ -49,7 +49,7 @@
 	   height stops it first. */
 	--board-solo-scale: 2.05;
 	--solo-board-edge: 52px;
-	--solo-board-min-air: 80px;
+	--solo-board-min-air: 90px;
 	--solo-board-air: 100px;
 	/* The air above and below a study card and the two previews (Cards, Add
 	   cards): the card fills the rest of the window's height. */

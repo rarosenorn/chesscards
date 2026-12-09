@@ -219,7 +219,7 @@
 	// date is untouched; only its place in this session's queue moves.
 	let requeued = $state({});
 	const queueDue = card => Math.max(Date.parse(card.due), requeued[card.id] ?? -Infinity);
-	const isQueuedDue = card => isDue(card) && queueDue(card) <= now;
+	const isQueuedDue = card => isDue(card) && (requeued[card.id] ?? -Infinity) <= now;
 	const leftOver = card => reviewRanks != null && queueOf(card) === "learn"
 		&& Date.parse(card.last_review) < dayStart(now, rolloverHour());
 	const learnsToday = card => queueOf(card) === "learn" && !leftOver(card);

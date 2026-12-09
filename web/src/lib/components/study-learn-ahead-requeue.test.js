@@ -3,6 +3,7 @@ import { mount, unmount, tick } from "svelte"
 import { createEmptyCard } from "ts-fsrs"
 import { reactiveProps } from "./move-ref-click.svelte.js"
 import { startCram, takeNext } from "$lib/cram.js"
+import { dayEnd } from "$lib/rollover.js"
 
 vi.mock("$app/state", () => ({ page: { url: new URL("http://localhost/my-flashcards/deck/study"), params: {} } }));
 vi.mock("$app/forms", () => ({ enhance: () => ({}) }));
@@ -84,6 +85,15 @@ describe("a learning card answered Again with nothing else due", () => {
 
 	it("comes straight back when the other is past learn-ahead", async () => {
 		expect(await session(deckOf([learning("a", -6e4), learning("b", 30 * 6e4)]), 2)).toEqual(["a", "a"]);
+	})
+
+	it("leaves a review due later today due now", async () => {
+		const review = {
+			...learning("r", 0), state: 2, reps: 5, scheduled_days: 10, learning_steps: 0,
+			last_review: new Date(Date.now() - 10 * 864e5),
+			due: new Date(Math.min(Date.now() + 6e4, dayEnd(Date.now()) - 1000))
+		};
+		expect(await session(deckOf([review]), 1)).toEqual(["r"]);
 	})
 
 	it("is queued afresh when a cram grades it", async () => {

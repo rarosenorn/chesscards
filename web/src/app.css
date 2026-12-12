@@ -352,7 +352,8 @@ body.piece-grabbing * {
 	   break out wider than it. The min keeps the column from outrunning a
 	   card narrowed by a small viewport. The editors stay uncapped, so a line
 	   there breaks wider than it will on the card. On a card, as against a
-	   deck intro or an article, the column is the boards' (below). */
+	   deck intro or an article, the column is the card's whole width up to
+	   the measure, and wider only to reach a lone board's edges (below). */
 	width: calc(100% - 6px);
 	max-width: min(var(--card-text-measure), 100%);
 	margin-inline: 3px;
@@ -385,8 +386,14 @@ body.piece-grabbing * {
 .flashcard:not(.description-view) .card-side[data-board-align="center"] .text-block {
 	width: calc(
 		min(
-			max(var(--solo-board-size), 60ch),
-			100% - 2 * (var(--solo-board-edge) - var(--card-side-padding))
+			100%,
+			max(
+				var(--card-text-measure),
+				min(
+					var(--solo-board-size),
+					100% - 2 * (var(--solo-board-edge) - var(--card-side-padding))
+				)
+			)
 		) - 6px
 	);
 }

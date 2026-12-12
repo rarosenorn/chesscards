@@ -482,6 +482,12 @@
 	{#if formAttemptedAndInvalid}
 		<p style="color: red; margin-left: 16px; margin-top: 4px; margin-bottom: 4px;">The card must have atleast 1 non-empty text field or 1 chessboard</p>
 	{/if}
+	{#if invalidFenNumbers.length > 0}
+		<p style="color: red; margin-left: 16px; margin-top: 4px; margin-bottom: 4px;">{invalidFenMessage(invalidFenNumbers)}</p>
+	{/if}
+	{#if emptyPuzzleNumbers.length > 0}
+		<p style="color: red; margin-left: 16px; margin-top: 4px; margin-bottom: 4px;">{puzzleWithoutBackMessage(emptyPuzzleNumbers)}</p>
+	{/if}
 	<div class="editor-wrap" class:article-wrap={article} class:show-board-numbers={frontBoards + (article ? 0 : backBoards) > 1} class:boards-solo={!frontPair} class:boards-left={frontPair} style="--board-offset: 0">
 	<CardSideBlockEditor
 		bind:this={frontEditor}
@@ -512,12 +518,6 @@
 		onEditorTransaction={handleEditorRefresh}
 	/>
 	</div>
-	{#if invalidFenNumbers.length > 0}
-		<p style="color: red; align-self: end; margin: 4px 16px 0 0;">{invalidFenMessage(invalidFenNumbers)}</p>
-	{/if}
-	{#if emptyPuzzleNumbers.length > 0}
-		<p style="color: red; align-self: end; margin: 4px 16px 0 0;">{puzzleWithoutBackMessage(emptyPuzzleNumbers)}</p>
-	{/if}
 	{#key toastNonce}
 		{#if toastNonce > 0}
 			<span class="added-toast" role="status">Card added</span>

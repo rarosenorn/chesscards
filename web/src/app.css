@@ -99,10 +99,10 @@
 	   size in disguise — a board is half the card — so anything that has to
 	   line up with a card's edge reads it from here rather than repeating
 	   the number (browse's toolbar does). It grows with the room a study
-	   card's lone board has; at 920, less the card's side padding, it leaves
-	   846 of content: two 413 cells with the gap below between them. */
+	   card's lone board has, and never narrower than a line of card text
+	   with the card's side padding around it. */
 	--flashcard-width: clamp(
-		920px,
+		var(--card-text-measure) + 2 * var(--card-side-padding),
 		100dvh - var(--study-chrome, 110px) - var(--card-air) - var(--card-furniture) + 2 * var(--solo-board-air),
 		1100px
 	);

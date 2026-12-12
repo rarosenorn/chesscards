@@ -12,13 +12,13 @@
 	   black should a light accent ever take over */
 	--accent-text: #ffffff;
 	--card-side-padding: 37px;
-	/* Card prose: larger than the page's own 16px. The card is wide for the boards' sake,
+	/* Card prose: the page's own 16px. The card is wide for the boards' sake,
 	   so its measure runs long whatever the inset is — the leading below is
 	   what makes that line readable, by giving the eye's return sweep a
 	   distinct target to land on. The add-cards editor reads the size too, so
 	   a paragraph looks the same where it is written as where it is
 	   answered. */
-	--card-text-size: 18px;
+	--card-text-size: 16.2px;
 	/* The measure card prose is held to, and its leading. The card is wide
 	   because two boards are, not because a line of text wants to be: so the
 	   text takes a column of its own and the boards break out wider than it,
@@ -26,8 +26,8 @@
 	   column tracks the face rather than drifting when the size changes.
 	   Both live here rather than in the rule below so /design's card tab can
 	   render other values. */
-	--card-text-measure: 75ch;
-	--card-text-leading: 1.6;
+	--card-text-measure: 83ch;
+	--card-text-leading: 1.5;
 	/* Between the two boards of a row. A little tighter than the card's own
 	   side padding, so a pair reads as one row rather than two boards that
 	   happen to share it. Shared with the add-cards editor, which mirrors
@@ -72,8 +72,8 @@
 	--card-furniture: calc(var(--card-stack) + var(--card-answer));
 	/* The part of the furniture the answer brings: the divider (12px either
 	   side of its line) and a line of text. */
-	--card-answer: 53.5px;
-	--board-height-budget: 393px;
+	--card-answer: 49px;
+	--board-height-budget: 384px;
 	/* The card's floor is composed on the card itself (see .flashcard below),
 	   not here: it has to read --board-height-budget, and a custom property
 	   declared at :root resolves its own var()s at :root — which is how the
@@ -87,7 +87,7 @@
 	   board, so without it the card would grow under the pointer the moment
 	   the answer came in. The cost is that much air under a board with no
 	   moves to name. */
-	--card-stack: 203.5px;
+	--card-stack: 199px;
 	--grade-row: 48px;
 }
 /* Declared on .layout too, so they resolve against its --study-chrome and

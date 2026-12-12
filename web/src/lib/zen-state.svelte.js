@@ -3,9 +3,9 @@
 // layout). They sit ABOVE the study page in the layout tree, so a context
 // can't reach them; this module state can, and both layouts read it directly.
 //
-// `on` is the mode and lasts only as long as the visit — every arrival at a
-// study page starts with the chrome up, and z is what takes it away — while
-// `studying` says a study page is mounted. The bars hide only when both hold,
+// `on` is the mode, kept in this browser until z, Escape or the button
+// turns it off: across tabs, decks and reloads. `studying` says a study page
+// is mounted. The bars hide only when both hold,
 // so zen never leaks into Cards, Add cards or the deck list. `peeking` is the
 // hover reveal: the pointer at the top of the window brings the bars back
 // while it stays there, which is what keeps the mode from feeling like a trap.
@@ -22,18 +22,12 @@ export const zenActive = () => zen.on && zen.studying;
 // under a floating copy of the chrome
 export const zenHidden = () => zenActive() && !zen.peeking && !zen.choosing;
 
-// A deck chosen from the switcher while in zen: the study page it leads to
-// carries on in zen. Kept as the page's address, so a choice that opened
-// elsewhere (a new tab) carries nothing to the next visit here.
-let carryTo = null;
-export const carryZenTo = href => { carryTo = zenActive() ? href : null };
+const ZEN_KEY = "chesscards:zen";
 
-// a study page starting up at its address: the mode is not remembered
-// between visits, so it starts off and the user presses z to enter it,
-// unless it is the deck just chosen from the switcher in zen
-export const resetZen = href => {
-	zen.on = href != null && href === carryTo;
-	carryTo = null;
+// a study page starting up: the mode as it was last left in this browser,
+// which another tab may have changed since
+export const restoreZen = () => {
+	try { zen.on = localStorage.getItem(ZEN_KEY) === "on"; } catch {}
 	zen.peeking = false;
 	zen.choosing = false;
 };
@@ -41,6 +35,7 @@ export const resetZen = href => {
 export const setZen = value => {
 	zen.on = value;
 	if (!value) zen.peeking = false;
+	try { localStorage.setItem(ZEN_KEY, value ? "on" : "off"); } catch {}
 }
 
 // The bars come back while the pointer is at the top of the window, which

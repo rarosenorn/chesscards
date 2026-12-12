@@ -1,7 +1,6 @@
 <script>
 	import { alignByWrap } from "$lib/text-block-wrap.js"
 	import { getContext, onMount, untrack } from "svelte"
-	import { page } from "$app/state"
 	import { enhance } from "$app/forms"
 	import { fsrs, Rating, StrategyMode, GenSeedStrategyWithCardId } from "ts-fsrs"
 	import { boardAlignment } from "$lib/side-alignment.js"
@@ -19,7 +18,7 @@
 	import PartyPopper from "$lib/icons/PartyPopper.svelte"
 	import { confirmModal, modalState, settleModal } from "$lib/modals.svelte.js"
 	import { PRACTICE_AGAIN_MS, startCram, answerCounts, backAt, takeNext, settle, forget, cardsLeft, resumeCram } from "$lib/cram.js"
-	import { zen, zenActive, resetZen, setZen, peekAt } from "$lib/zen-state.svelte.js"
+	import { zen, zenActive, restoreZen, setZen, peekAt } from "$lib/zen-state.svelte.js"
 	import { updateCardStudyStateAndAddLog, markArticleRead, logPractice, completeCramSession, updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
 
 	// The deck studied, with every deck inside it (deck.decks, it first) and
@@ -712,12 +711,10 @@
 	// Zen mode: the page's two bars step aside while a card is up (the store
 	// carries it to the layouts that own them; the counters and Edit stay).
 	// It is the study page that holds the mode — mounted here, dropped on the
-	// way out — and it is not remembered between visits: each arrival starts
-	// with the chrome up and z is what takes it away, unless the deck was
-	// chosen from the switcher in zen. Known by its address: the layout puts
-	// the new deck in context only after this page has mounted.
+	// way out — and the mode is kept in the browser until turned off, so it
+	// holds across tabs, decks and reloads.
 	onMount(() => {
-		resetZen(page.url.pathname);
+		restoreZen();
 		return () => { zen.studying = false; zen.peeking = false };
 	});
 	// On the "finished for now" screen the next card is often minutes away (the
@@ -921,11 +918,13 @@
 	{:else if studyCards.length}
 		<button class="page-btn" onclick={chooseCram}>Cram</button>
 	{/if}
-	<button
-		class="page-btn"
-		title="Shortcut key: z"
-		onclick={() => setZen(true)}
-	>Zen mode</button>
+	{#if !zen.on}
+		<button
+			class="page-btn"
+			title="Shortcut key: z"
+			onclick={() => setZen(true)}
+		>Zen mode</button>
+	{/if}
 </div>
 {/snippet}
 
@@ -993,9 +992,10 @@
 {/if}
 
 <!-- The way in, for a pointer: zen's own key is z, but a mode with no button
-     is a mode nobody finds. It shows only while the chrome does, and once zen
-     is on the top-edge peek and Escape are the ways back. -->
-{#if !zen.on}
+     is a mode nobody finds. The buttons show while the chrome does (out of
+     zen, or in it with no card up), Zen mode only out of it; once zen is on
+     the top-edge peek and Escape are the ways back. -->
+{#if !zenActive()}
 	{@render pageBtns()}
 {/if}
 

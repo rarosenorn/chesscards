@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach } from "vitest"
-import { zen, zenHidden, peekAt, carryZenTo, resetZen } from "./zen-state.svelte.js"
+import { describe, it, expect, beforeEach, vi } from "vitest"
+import { zen, zenHidden, peekAt, setZen, restoreZen } from "./zen-state.svelte.js"
 
 describe("the bars in zen mode", () => {
 	beforeEach(() => {
-		resetZen(null);
-		zen.on = true;
-		zen.studying = true;
+		const kept = new Map();
+		vi.stubGlobal("localStorage", { getItem: key => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, String(value)) } });
+		Object.assign(zen, { on: true, studying: true, peeking: false, choosing: false });
 	});
 
 	it("come back at the top edge and go once the pointer is well clear of them", () => {
@@ -27,22 +27,14 @@ describe("the bars in zen mode", () => {
 		expect(zenHidden()).toBe(true);
 	});
 
-	it("a deck chosen from the switcher in zen opens in zen; any other study page opens out of it", () => {
-		carryZenTo("/my-flashcards/own/study");
-		resetZen("/my-flashcards/own/study");
+	it("the mode is kept in the browser: a study page starting up, after a reload too, takes it as last left", () => {
+		setZen(true);
+		Object.assign(zen, { on: false, peeking: true, choosing: true });
+		restoreZen();
 		expect([zen.on, zen.choosing, zen.peeking]).toEqual([true, false, false]);
-		carryZenTo("/my-flashcards/own/study");
-		resetZen("/my-flashcards/beside/study");
-		expect(zen.on).toBe(false);
-		// once only: the next visit starts out of zen
-		resetZen("/my-flashcards/own/study");
-		expect(zen.on).toBe(false);
-	});
-
-	it("a deck chosen out of zen opens out of it", () => {
-		zen.on = false;
-		carryZenTo("/my-flashcards/own/study");
-		resetZen("/my-flashcards/own/study");
+		setZen(false);
+		zen.on = true;
+		restoreZen();
 		expect(zen.on).toBe(false);
 	});
 

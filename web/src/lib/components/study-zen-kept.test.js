@@ -17,7 +17,7 @@ vi.mock("$lib/cards.remote.js", () => ({
 }));
 
 const { default: Study } = await import("./Study.svelte");
-const { zen, carryZenTo, resetZen } = await import("$lib/zen-state.svelte.js");
+const { zen, zenActive } = await import("$lib/zen-state.svelte.js");
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const LINE = ["d4", "d5", "c4", "e6", "Nc3"];
@@ -56,7 +56,7 @@ const deckOf = cards => ({
 	cards
 });
 
-describe("a deck chosen from the switcher in zen", () => {
+describe("zen mode in Study", () => {
 	beforeAll(() => {
 		globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 		globalThis.AudioContext = class { constructor() { this.state = "running" } createBufferSource() { return { connect() {}, start() {} } } };
@@ -78,23 +78,52 @@ describe("a deck chosen from the switcher in zen", () => {
 		});
 	});
 
-	// the layout puts the new deck in its context only after the page has
-	// mounted: the page has to know itself by its address
-	it("opens in zen, though the deck in context is still the one before", async () => {
-		resetZen(null);
-		Object.assign(zen, { on: true, studying: true });
-		carryZenTo("/my-flashcards/own/study");
-		zen.studying = false;
+	const open = deck => {
 		const target = document.createElement("div");
 		document.body.append(target);
-		const before = { ...deckOf([card()]), id: "inner" };
 		const app = mount(Study, {
 			target,
-			context: new Map([["deck", reactiveProps(before)], ["studyState", reactiveProps({ turnedCardId: null, cram: null, played: null })]])
+			context: new Map([["deck", reactiveProps(deck)], ["studyState", reactiveProps({ turnedCardId: null, cram: null, played: null })]])
 		});
+		return { target, close: () => { unmount(app); target.remove(); } };
+	};
+	const key = async key => { document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); await tick(); };
+
+	it("is kept from one visit to the next, from deck to deck, and through a reload", async () => {
+		let view = open(deckOf([card()]));
+		await tick();
+		expect(zen.on).toBe(false);
+		await key("z");
+		expect(zenActive()).toBe(true);
+		view.close();
+
+		view = open({ ...deckOf([card()]), id: "another" });
+		await tick();
+		expect(zenActive()).toBe(true);
+		view.close();
+
+		zen.on = false;
+		view = open(deckOf([card()]));
+		await tick();
+		expect(zenActive()).toBe(true);
+		await key("Escape");
+		expect(zen.on).toBe(false);
+		view.close();
+
+		view = open(deckOf([card()]));
+		await tick();
+		expect(zen.on).toBe(false);
+		view.close();
+	});
+
+	it("on the finished screen in zen, keeps Cram and leaves out Zen mode", async () => {
+		const later = { ...card(), state: 2, reps: 3, stability: 10, last_review: new Date(Date.now() - 864e5), due: new Date(Date.now() + 5 * 864e5) };
+		localStorage.setItem("chesscards:zen", "on");
+		const view = open(deckOf([later]));
 		await tick();
 		expect(zen.on).toBe(true);
-		unmount(app);
-		target.remove();
+		const buttons = [...view.target.parentElement.querySelectorAll(".page-btn")].map(b => b.textContent.trim());
+		expect(buttons).toEqual(["Cram"]);
+		view.close();
 	});
 });

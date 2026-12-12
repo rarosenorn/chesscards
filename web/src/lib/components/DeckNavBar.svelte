@@ -1,7 +1,7 @@
 <script>
 	import { page } from "$app/state"
 	import { goto } from "$app/navigation"
-	import { zen, zenHidden, carryZenTo } from "$lib/zen-state.svelte.js"
+	import { zen, zenHidden } from "$lib/zen-state.svelte.js"
 	import { modalState } from "$lib/modals.svelte.js"
 
 	// The bar under the site's, on the pages of a deck: the way back to My
@@ -22,12 +22,6 @@
 		zen.choosing = open;
 	}
 	$effect(() => () => { zen.choosing = false });
-	// A deck chosen in zen opens in zen. Not one opened in a tab of its own,
-	// nor the deck already shown, which opens nothing.
-	const choose = (e, option) => {
-		if (!option.current && !e.ctrlKey && !e.metaKey && !e.shiftKey) carryZenTo(option.href);
-		setOpen(false);
-	}
 
 	// A tab's shortcut is a bare letter that jumps to it. It stands down
 	// wherever the keyboard is already spoken for — a field that takes
@@ -124,7 +118,7 @@
 								href={option.href}
 								aria-current={option.current ? "true" : undefined}
 								style:padding-left="{12 + option.depth * 14}px"
-								onclick={e => choose(e, option)}
+								onclick={() => setOpen(false)}
 							>
 								<span class="option-name">{option.name}</span>
 							</a>

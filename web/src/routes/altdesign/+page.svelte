@@ -5,7 +5,7 @@
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
 	import { sampleCard, loneBoardCard } from "$lib/design-sample-card.js"
 	import { onMount } from "svelte"
-	import { zen, zenHidden, resetZen, setZen, peekAt } from "$lib/zen-state.svelte.js"
+	import { zen, zenHidden, restoreZen, setZen, peekAt } from "$lib/zen-state.svelte.js"
 
 	const RIMS = [37, 52, 64, 80, 96];
 	const cards = [
@@ -18,7 +18,7 @@
 	// zen as study has it: z toggles, Escape leaves, the top edge peeks, and
 	// the switch bar steps aside with the top bar as the deck bar does
 	onMount(() => {
-		resetZen(null);
+		restoreZen();
 		zen.studying = true;
 		return () => { zen.studying = false; zen.peeking = false };
 	});

@@ -972,7 +972,7 @@
 				class:selected={mode === "setup"}
 				onclick={() => switchMode("setup")}
 			>
-				<span class="step-number">(1)</span> Set position
+				Set position
 			</button>
 			<button
 				role="tab"
@@ -982,7 +982,7 @@
 				title={canRecordMoves ? "" : "Enter a valid FEN to record moves"}
 				onclick={() => switchMode("moves")}
 			>
-				<span class="step-number">(2)</span> Moves
+				Moves
 			</button>
 		</div>
 		{#if mode === "setup"}
@@ -1310,10 +1310,6 @@
 		font-size: 0.9rem;
 		cursor: pointer;
 	}
-	.step-number {
-		font-size: 0.8rem;
-		color: rgba(0, 0, 0, 0.45);
-	}
 	.stage-segments button:hover:enabled:not(.selected) {
 		color: black;
 		background-color: rgba(0, 0, 0, 0.05);
@@ -1332,15 +1328,9 @@
 		color: black;
 		font-weight: 500;
 	}
-	.stage-segments button.selected .step-number {
-		color: rgba(0, 0, 0, 0.7);
-	}
 	.stage-segments button:disabled {
 		color: rgba(0, 0, 0, 0.3);
 		cursor: default;
-	}
-	.stage-segments button:disabled .step-number {
-		color: rgba(0, 0, 0, 0.3);
 	}
 	/* which side receives recordings: label and Front|Back segments on one
 	   line, together spanning the same width as the stage tabs below */

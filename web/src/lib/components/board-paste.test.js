@@ -74,7 +74,7 @@ describe("pasting a FEN or PGN into the text", () => {
 		const view = await open([text("Front")]);
 		expect(paste(view.doc, ` ${KINGS}\n`).defaultPrevented).toBe(true);
 		await settle();
-		expect(view.stage()).toBe("(2) Moves");
+		expect(view.stage()).toBe("Moves");
 		const side = await view.saved();
 		expect(side.map(block => block.type)).toEqual(["text", "chessboards"]);
 		expect(textIn(side)).toContain('"Front"');
@@ -86,7 +86,7 @@ describe("pasting a FEN or PGN into the text", () => {
 		const view = await open([text("Front")]);
 		paste(view.doc, '[Event "Live Chess"]\n\n1. e4 {[%clk 0:02:59]} e5\n2. Nf3 Nc6 1-0');
 		await settle();
-		expect(view.stage()).toBe("(2) Moves");
+		expect(view.stage()).toBe("Moves");
 		const side = await view.saved();
 		expect(boardsIn(side).map(b => [b.fen, b.moves])).toEqual([[START, ["e4", "e5", "Nf3", "Nc6"]]]);
 		view.close();

@@ -116,14 +116,27 @@ describe("zen mode in Study", () => {
 		view.close();
 	});
 
-	it("on the finished screen in zen, keeps Cram and leaves out Zen mode", async () => {
+	const buttons = () => [...document.querySelectorAll(".page-btn")].map(b => `${b.textContent.trim()}${b.getAttribute("aria-pressed") === "true" ? " (on)" : ""}`);
+
+	it("keeps the Zen mode button in zen, pressed, and it turns zen off", async () => {
+		localStorage.setItem("chesscards:zen", "on");
+		const view = open(deckOf([card()]));
+		await tick();
+		expect(buttons()).toEqual(["Zen mode (on)"]);
+		document.querySelector(".page-btn").click();
+		await tick();
+		expect(zen.on).toBe(false);
+		expect(buttons()).toEqual(["Cram", "Zen mode"]);
+		view.close();
+	});
+
+	it("on the finished screen in zen, keeps Cram beside the pressed Zen mode", async () => {
 		const later = { ...card(), state: 2, reps: 3, stability: 10, last_review: new Date(Date.now() - 864e5), due: new Date(Date.now() + 5 * 864e5) };
 		localStorage.setItem("chesscards:zen", "on");
 		const view = open(deckOf([later]));
 		await tick();
 		expect(zen.on).toBe(true);
-		const buttons = [...view.target.parentElement.querySelectorAll(".page-btn")].map(b => b.textContent.trim());
-		expect(buttons).toEqual(["Cram"]);
+		expect(buttons()).toEqual(["Cram", "Zen mode (on)"]);
 		view.close();
 	});
 });

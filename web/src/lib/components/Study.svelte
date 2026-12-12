@@ -913,18 +913,19 @@
 {#snippet pageBtns()}
 <div class="page-btns">
 	<!-- cramming: every card here, due or not; the same button ends it -->
-	{#if cram}
-		<button class="page-btn" onclick={endCram}>End cram</button>
-	{:else if studyCards.length}
-		<button class="page-btn" onclick={chooseCram}>Cram</button>
+	{#if !zenActive()}
+		{#if cram}
+			<button class="page-btn" onclick={endCram}>End cram</button>
+		{:else if studyCards.length}
+			<button class="page-btn" onclick={chooseCram}>Cram</button>
+		{/if}
 	{/if}
-	{#if !zen.on}
-		<button
-			class="page-btn"
-			title="Shortcut key: z"
-			onclick={() => setZen(true)}
-		>Zen mode</button>
-	{/if}
+	<button
+		class="page-btn"
+		title="Shortcut key: z"
+		aria-pressed={zen.on}
+		onclick={() => setZen(!zen.on)}
+	>Zen mode</button>
 </div>
 {/snippet}
 
@@ -991,13 +992,11 @@
 	</div>
 {/if}
 
-<!-- The way in, for a pointer: zen's own key is z, but a mode with no button
-     is a mode nobody finds. The buttons show while the chrome does (out of
-     zen, or in it with no card up), Zen mode only out of it; once zen is on
-     the top-edge peek and Escape are the ways back. -->
-{#if !zenActive()}
-	{@render pageBtns()}
-{/if}
+<!-- Zen's own key is z, but a mode with no button is a mode nobody finds,
+     and one kept from visit to visit needs a way out in sight: the Zen mode
+     button stays, pressed while zen is on. Cram steps aside with the chrome
+     while a card is up in zen. -->
+{@render pageBtns()}
 
 <!-- What a cram session is started with, in the modal that asks. Enter
      starts it from anywhere among the choices. -->
@@ -1065,6 +1064,12 @@
 	}
 	.page-btn:active {
 		transform: translateY(1px);
+	}
+	.page-btn[aria-pressed="true"] {
+		background-color: #e6e6e6;
+		border-color: darkgrey lightgrey lightgrey;
+		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+		color: rgba(0, 0, 0, 0.75);
 	}
 	/* the choices in the modal that starts a cram session */
 	.cram-options {

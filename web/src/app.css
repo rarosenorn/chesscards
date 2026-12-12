@@ -42,8 +42,8 @@
 	   height stops it first. */
 	--board-solo-scale: 2.05;
 	--solo-board-edge: 52px;
-	--solo-board-min-air: 90px;
-	--solo-board-air: 100px;
+	--solo-board-min-air: 80px;
+	--solo-board-air: 80px;
 	/* The air above and below a study card and the two previews (Cards, Add
 	   cards): the card fills the rest of the window's height. */
 	--card-air: 16px;
@@ -382,13 +382,18 @@ body.piece-grabbing * {
 }
 .flashcard:not(.description-view) .text-block {
 	max-width: none;
+	--card-text-line: clamp(
+		var(--card-text-measure),
+		var(--card-text-measure) + (var(--flashcard-width) - var(--card-text-measure) - 2 * var(--card-side-padding)) * 0.2,
+		80ch
+	);
 }
 .flashcard:not(.description-view) .card-side[data-board-align="center"] .text-block {
 	width: calc(
 		min(
 			100%,
 			max(
-				var(--card-text-measure),
+				var(--card-text-line),
 				min(
 					var(--solo-board-size),
 					100% - 2 * (var(--solo-board-edge) - var(--card-side-padding))
@@ -398,11 +403,11 @@ body.piece-grabbing * {
 	);
 }
 .flashcard:not(.description-view) .text-block > * {
-	max-width: var(--card-text-measure);
+	max-width: var(--card-text-line);
 }
 .flashcard:not(.description-view) .text-block > :is(ul, ol) {
 	margin-inline-start: -1.2em;
-	max-width: calc(var(--card-text-measure) + 1.2em);
+	max-width: calc(var(--card-text-line) + 1.2em);
 }
 /* boards are decided by the card's data: a lone board sits centered only
    while every board block on the side is a lone board */

@@ -122,11 +122,11 @@ describe("zen mode in Study", () => {
 		localStorage.setItem("chesscards:zen", "on");
 		const view = open(deckOf([card()]));
 		await tick();
-		expect(buttons()).toEqual(["Zen mode (on)"]);
+		expect(buttons()).toEqual(["Zen (on)"]);
 		document.querySelector(".page-btn").click();
 		await tick();
 		expect(zen.on).toBe(false);
-		expect(buttons()).toEqual(["Cram", "Zen mode"]);
+		expect(buttons()).toEqual(["Cram", "Zen"]);
 		view.close();
 	});
 
@@ -136,7 +136,7 @@ describe("zen mode in Study", () => {
 		const view = open(deckOf([later]));
 		await tick();
 		expect(zen.on).toBe(true);
-		expect(buttons()).toEqual(["Cram", "Zen mode (on)"]);
+		expect(buttons()).toEqual(["Cram", "Zen (on)"]);
 		view.close();
 	});
 });

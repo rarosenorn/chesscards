@@ -26,7 +26,7 @@
 	   column tracks the face rather than drifting when the size changes.
 	   Both live here rather than in the rule below so /design's card tab can
 	   render other values. */
-	--card-text-measure: 75ch;
+	--card-text-measure: 83ch;
 	--card-text-leading: 1.6;
 	/* Between the two boards of a row. A little tighter than the card's own
 	   side padding, so a pair reads as one row rather than two boards that
@@ -42,8 +42,8 @@
 	   height stops it first. */
 	--board-solo-scale: 2.05;
 	--solo-board-edge: 52px;
-	--solo-board-min-air: 80px;
-	--solo-board-air: 80px;
+	--solo-board-min-air: 90px;
+	--solo-board-air: 100px;
 	/* The air above and below a study card and the two previews (Cards, Add
 	   cards): the card fills the rest of the window's height. */
 	--card-air: 16px;
@@ -99,10 +99,10 @@
 	   size in disguise — a board is half the card — so anything that has to
 	   line up with a card's edge reads it from here rather than repeating
 	   the number (browse's toolbar does). It grows with the room a study
-	   card's lone board has, and never narrower than a line of card text
-	   with the card's side padding around it. */
+	   card's lone board has; at 920, less the card's side padding, it leaves
+	   846 of content: two 413 cells with the gap below between them. */
 	--flashcard-width: clamp(
-		var(--card-text-measure) + 2 * var(--card-side-padding),
+		920px,
 		100dvh - var(--study-chrome, 110px) - var(--card-air) - var(--card-furniture) + 2 * var(--solo-board-air),
 		1100px
 	);
@@ -382,18 +382,13 @@ body.piece-grabbing * {
 }
 .flashcard:not(.description-view) .text-block {
 	max-width: none;
-	--card-text-line: clamp(
-		var(--card-text-measure),
-		var(--card-text-measure) + (var(--flashcard-width) - var(--card-text-measure) - 2 * var(--card-side-padding)) * 0.2,
-		80ch
-	);
 }
 .flashcard:not(.description-view) .card-side[data-board-align="center"] .text-block {
 	width: calc(
 		min(
 			100%,
 			max(
-				var(--card-text-line),
+				var(--card-text-measure),
 				min(
 					var(--solo-board-size),
 					100% - 2 * (var(--solo-board-edge) - var(--card-side-padding))
@@ -403,11 +398,11 @@ body.piece-grabbing * {
 	);
 }
 .flashcard:not(.description-view) .text-block > * {
-	max-width: var(--card-text-line);
+	max-width: var(--card-text-measure);
 }
 .flashcard:not(.description-view) .text-block > :is(ul, ol) {
 	margin-inline-start: -1.2em;
-	max-width: calc(var(--card-text-line) + 1.2em);
+	max-width: calc(var(--card-text-measure) + 1.2em);
 }
 /* boards are decided by the card's data: a lone board sits centered only
    while every board block on the side is a lone board */

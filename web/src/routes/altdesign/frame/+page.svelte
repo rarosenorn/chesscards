@@ -17,6 +17,16 @@
 		return () => { zen.studying = false };
 	});
 
+	// a link followed in the frame leaves /altdesign altogether, rather than
+	// opening its page under the bar
+	const leaveFrame = e => {
+		const link = e.target.closest?.("a[href]");
+		if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+		e.preventDefault();
+		e.stopPropagation();
+		window.top.location.href = link.href;
+	};
+
 	// the card's width, told to the page holding the frame
 	const reportWidth = card => {
 		const observer = new ResizeObserver(() =>
@@ -25,6 +35,8 @@
 		return () => observer.disconnect();
 	};
 </script>
+
+<svelte:window onclickcapture={leaveFrame} />
 
 <div class="frame-page">
 	<div class="deck-bar" class:zen-hidden={zenHidden()}></div>

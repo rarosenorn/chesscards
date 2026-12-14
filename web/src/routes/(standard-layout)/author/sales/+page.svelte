@@ -20,30 +20,32 @@
 		· {formatCents(totals.earnedCents)} earned in all
 	</p>
 {/if}
-<table>
-	<thead>
-		<tr>
-			<th class="col-date">Date</th>
-			<th>Deck</th>
-			<th class="col-price num">Price</th>
-			<th class="col-share num">Your share</th>
-			<th class="col-refunded">Refunded</th>
-		</tr>
-	</thead>
-	<tbody>
-		{#each data.sales as sale (sale.id)}
-			<tr class="sale">
-				<td>{date(sale.createdAt)}</td>
-				<td><a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a></td>
-				<td class="num">{formatCents(sale.priceCents)}</td>
-				<td class="num">
-					{#if sale.shareCents == null}<span class="quiet">being worked out</span>{:else}{formatCents(sale.shareCents)}{/if}
-				</td>
-				<td>{sale.refunded ? "Refunded" : ""}</td>
+<div class="table-box">
+	<table>
+		<thead>
+			<tr>
+				<th class="col-date">Date</th>
+				<th>Deck</th>
+				<th class="col-price num">Price</th>
+				<th class="col-share num">Your share</th>
+				<th class="col-refunded">Refunded</th>
 			</tr>
-		{/each}
-	</tbody>
-</table>
+		</thead>
+		<tbody>
+			{#each data.sales as sale (sale.id)}
+				<tr class="sale">
+					<td>{date(sale.createdAt)}</td>
+					<td><a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a></td>
+					<td class="num">{formatCents(sale.priceCents)}</td>
+					<td class="num">
+						{#if sale.shareCents == null}<span class="quiet">being worked out</span>{:else}{formatCents(sale.shareCents)}{/if}
+					</td>
+					<td>{sale.refunded ? "Refunded" : ""}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</div>
 
 <style>
 	.quiet-line {
@@ -53,7 +55,12 @@
 	.totals {
 		margin-bottom: 14px;
 	}
-	/* the Cards table's look */
+	/* the Cards table's look, in a box */
+	.table-box {
+		border: 1px solid #dcdcdc;
+		border-radius: 4px;
+		overflow: hidden;
+	}
 	table {
 		table-layout: fixed;
 		width: 100%;
@@ -82,6 +89,10 @@
 	th:last-child,
 	td:last-child {
 		border-right: none;
+	}
+	/* the box draws the bottom edge */
+	table > :last-child > tr:last-child > * {
+		border-bottom: none;
 	}
 	.num {
 		text-align: right;

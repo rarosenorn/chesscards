@@ -43,11 +43,19 @@ const openDecks = async (data = {}, form = null) => {
 		cells: () => rows().map(row => [...row.children].slice(0, 7).map(squash)),
 		notes: () => [...view.target.querySelectorAll("tr.note")].map(squash),
 		footer: () => [...view.target.querySelectorAll("tfoot td")].map(squash),
-		menu: async i => {
-			rows()[i].querySelector(".menu-toggle").click();
-			await tick();
-			const menu = rows()[i].querySelector("[role=menu]");
+		menuItems: () => {
+			const menu = view.target.querySelector(".context-menu");
 			return menu && [...menu.querySelectorAll("[role=menuitem]")].map(el => ({ text: squash(el), href: el.getAttribute("href") }));
+		},
+		menu: async i => {
+			rows()[i].querySelector(".wheel").click();
+			await tick();
+			const menu = view.target.querySelector(".context-menu");
+			return menu && [...menu.querySelectorAll("[role=menuitem]")].map(el => ({ text: squash(el), href: el.getAttribute("href") }));
+		},
+		rightClick: async i => {
+			rows()[i].dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 40, clientY: 60 }));
+			await tick();
 		}
 	};
 };
@@ -72,7 +80,16 @@ describe("Author dashboard: Decks", () => {
 		view.close();
 	});
 
-	it("the menu closes on Escape, a press outside it, or a second press of its button", async () => {
+	it("a right-click on the row opens the same menu, at the pointer", async () => {
+		const view = await openDecks({ decks: [deck()] });
+		await view.rightClick(0);
+		expect(view.menuItems().map(item => item.text)).toEqual(["Take off sale", "Request changes"]);
+		const menu = view.target.querySelector(".context-menu");
+		expect([menu.style.left, menu.style.top]).toEqual(["40px", "60px"]);
+		view.close();
+	});
+
+	it("the menu closes on Escape, a press outside it, or a second press of the wheel", async () => {
 		const view = await openDecks({ decks: [deck()] });
 		const isOpen = () => view.target.querySelector("[role=menu]") != null;
 		await view.menu(0);
@@ -126,7 +143,9 @@ describe("Author dashboard: Decks", () => {
 			["Turned down", "Upload rejected", "Free", "", "", "", ""]
 		]);
 		expect(view.notes()).toEqual(['Rejected: "empty"']);
-		expect(view.target.querySelector(".menu-toggle")).toBe(null);
+		expect(view.target.querySelector(".wheel")).toBe(null);
+		await view.rightClick(0);
+		expect(view.menuItems()).toBe(null);
 		view.close();
 	});
 

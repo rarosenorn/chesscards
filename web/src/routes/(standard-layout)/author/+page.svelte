@@ -2,6 +2,7 @@
 	import { enhance } from "$app/forms"
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
+	import Wheel from "$lib/icons/Wheel.svelte"
 	import { isFree, formatPrice, formatCents } from "$lib/money.js"
 
 	let { data, form } = $props();
@@ -22,20 +23,16 @@
 		holders: data.decks.reduce((sum, deck) => sum + deck.holders, 0)
 	});
 
-	let menuFor = $state(null);
-	const closeMenu = () => { menuFor = null };
-	const handleKeyDown = e => {
-		if (e.key === "Escape" && menuFor) {
-			document.querySelector(`[data-menu-for="${menuFor}"]`)?.focus();
-			closeMenu();
-			e.preventDefault();
-		}
-	}
+	// a deck's menu, as in My flashcards: its wheel opens it under the
+	// wheel, a right-click on its row at the pointer
+	let menu = $state(null);
+	const openMenu = (deck, x, y) => { menu = { deck, x, y } };
+	const closeMenu = () => { menu = null };
 </script>
 
 <svelte:window
-	onkeydown={handleKeyDown}
-	onmousedown={e => { if (menuFor && !e.target.closest?.(".row-menu")) closeMenu() }}
+	onmousedown={closeMenu}
+	onkeydown={e => { if (e.key === "Escape") closeMenu() }}
 />
 
 {#snippet sales(deck)}
@@ -45,97 +42,114 @@
 {/snippet}
 
 <FormErrors {form} />
-<table>
-	<thead>
-		<tr>
-			<th>Deck</th>
-			<th class="col-status">Status</th>
-			<th class="col-price num">Price</th>
-			<th class="col-sales num">Sales</th>
-			<th class="col-earned num">Earned</th>
-			<th class="col-people num">People</th>
-			<th class="col-reviews">Reviews</th>
-			<th class="col-menu"></th>
-		</tr>
-	</thead>
-	{#each data.decks as deck, i (deck.id)}
-		<tbody class:even={i % 2 === 1}>
-			<tr class="deck">
-				<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
-				<td>{status(deck)}</td>
-				<td class="num">{formatPrice(deck.price)}</td>
-				<td class="num">{@render sales(deck)}</td>
-				<td class="num">{isFree(deck.price) ? "" : formatCents(deck.earnedCents)}</td>
-				<td class="num">{deck.holders}</td>
-				<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
-				<td class="row-menu">
-					<button
-						class="menu-toggle"
-						class:open={menuFor === deck.id}
-						aria-label="Actions for {deck.name}"
-						aria-haspopup="menu"
-						aria-expanded={menuFor === deck.id}
-						data-menu-for={deck.id}
-						onclick={() => menuFor = menuFor === deck.id ? null : deck.id}
-					></button>
-					{#if menuFor === deck.id}
-						<div class="menu" role="menu">
-							{#if !deck.takenDownReason}
-								<form method="POST" action="?/onSale" use:enhance={() => async ({ update }) => { closeMenu(); await update() }}>
-									<input type="hidden" name="deckId" value={deck.id}>
-									<input type="hidden" name="on-sale" value={!deck.onSale}>
-									<button role="menuitem">{deck.onSale ? "Take off sale" : "Put back on sale"}</button>
-								</form>
-							{/if}
-							<a role="menuitem" href="/author/{deck.id}/changes" onclick={closeMenu}>Request changes</a>
-						</div>
-					{/if}
-				</td>
-			</tr>
-			{#each notes(deck) as note}
-				<tr class="note"><td colspan="8">{note}</td></tr>
-			{/each}
-		</tbody>
-	{/each}
-	{#each data.requests as request, i (request.id)}
-		<tbody class:even={(data.decks.length + i) % 2 === 1}>
-			<tr class="deck request">
-				<td>{request.name}</td>
-				<td>{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
-				<td class="num">{formatPrice(request.price)}</td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-			</tr>
-			{#if request.status === "rejected" && request.rejectionReason}
-				<tr class="note"><td colspan="8">Rejected: "{request.rejectionReason}"</td></tr>
-			{/if}
-		</tbody>
-	{/each}
-	{#if data.decks.length > 1}
-		<tfoot>
+<div class="table-box">
+	<table>
+		<thead>
 			<tr>
-				<td>Total</td>
-				<td></td>
-				<td></td>
-				<td class="num">
-					{#if paid.length > 0}
-						{totals.sales}{#if totals.refunds > 0}<span class="quiet">{` (${totals.refunds} refunded)`}</span>{/if}
-					{/if}
-				</td>
-				<td class="num">{paid.length > 0 ? formatCents(totals.earnedCents) : ""}</td>
-				<td class="num">{totals.holders}</td>
-				<td></td>
-				<td></td>
+				<th>Deck</th>
+				<th class="col-status">Status</th>
+				<th class="col-price num">Price</th>
+				<th class="col-sales num">Sales</th>
+				<th class="col-earned num">Earned</th>
+				<th class="col-people num">People</th>
+				<th class="col-reviews">Reviews</th>
+				<th class="col-wheel"></th>
 			</tr>
-		</tfoot>
-	{/if}
-</table>
+		</thead>
+		{#each data.decks as deck, i (deck.id)}
+			<tbody class:even={i % 2 === 1}>
+				<tr class="deck" oncontextmenu={e => { e.preventDefault(); openMenu(deck, e.clientX, e.clientY) }}>
+					<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
+					<td>{status(deck)}</td>
+					<td class="num">{formatPrice(deck.price)}</td>
+					<td class="num">{@render sales(deck)}</td>
+					<td class="num">{isFree(deck.price) ? "" : formatCents(deck.earnedCents)}</td>
+					<td class="num">{deck.holders}</td>
+					<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
+					<td class="wheel-cell">
+						<button
+							class="wheel"
+							aria-label="Deck options"
+							aria-haspopup="menu"
+							aria-expanded={menu?.deck.id === deck.id}
+							onmousedown={e => e.stopPropagation()}
+							onclick={e => {
+								if (menu?.deck.id === deck.id) return closeMenu();
+								const box = e.currentTarget.getBoundingClientRect();
+								openMenu(deck, box.left, box.bottom + 2);
+							}}
+						><Wheel /></button>
+					</td>
+				</tr>
+				{#each notes(deck) as note}
+					<tr class="note"><td colspan="8">{note}</td></tr>
+				{/each}
+			</tbody>
+		{/each}
+		{#each data.requests as request, i (request.id)}
+			<tbody class:even={(data.decks.length + i) % 2 === 1}>
+				<tr class="deck request">
+					<td>{request.name}</td>
+					<td>{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
+					<td class="num">{formatPrice(request.price)}</td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+				</tr>
+				{#if request.status === "rejected" && request.rejectionReason}
+					<tr class="note"><td colspan="8">Rejected: "{request.rejectionReason}"</td></tr>
+				{/if}
+			</tbody>
+		{/each}
+		{#if data.decks.length > 1}
+			<tfoot>
+				<tr>
+					<td>Total</td>
+					<td></td>
+					<td></td>
+					<td class="num">
+						{#if paid.length > 0}
+							{totals.sales}{#if totals.refunds > 0}<span class="quiet">{` (${totals.refunds} refunded)`}</span>{/if}
+						{/if}
+					</td>
+					<td class="num">{paid.length > 0 ? formatCents(totals.earnedCents) : ""}</td>
+					<td class="num">{totals.holders}</td>
+					<td></td>
+					<td></td>
+				</tr>
+			</tfoot>
+		{/if}
+	</table>
+</div>
+
+{#if menu}
+	<div
+		class="context-menu"
+		role="menu"
+		tabindex="-1"
+		style="left: {menu.x}px; top: {menu.y}px"
+		onmousedown={e => e.stopPropagation()}
+	>
+		{#if !menu.deck.takenDownReason}
+			<form method="POST" action="?/onSale" use:enhance={() => async ({ update }) => { closeMenu(); await update() }}>
+				<input type="hidden" name="deckId" value={menu.deck.id}>
+				<input type="hidden" name="on-sale" value={!menu.deck.onSale}>
+				<button role="menuitem">{menu.deck.onSale ? "Take off sale" : "Put back on sale"}</button>
+			</form>
+		{/if}
+		<a role="menuitem" href="/author/{menu.deck.id}/changes" onclick={closeMenu}>Request changes</a>
+	</div>
+{/if}
 
 <style>
-	/* the Cards table's look */
+	/* the Cards table's look, in a box */
+	.table-box {
+		border: 1px solid #dcdcdc;
+		border-radius: 4px;
+		overflow: hidden;
+	}
 	table {
 		table-layout: fixed;
 		width: 100%;
@@ -165,6 +179,10 @@
 	td:last-child {
 		border-right: none;
 	}
+	/* the box draws the bottom edge */
+	table > :last-child > tr:last-child > * {
+		border-bottom: none;
+	}
 	.num {
 		text-align: right;
 	}
@@ -186,7 +204,7 @@
 	.col-reviews {
 		width: 95px;
 	}
-	.col-menu {
+	.col-wheel {
 		width: 36px;
 	}
 	tbody.even td {
@@ -218,73 +236,62 @@
 	}
 	tfoot td {
 		font-weight: 600;
-		border-bottom: none;
 	}
-	/* the row's actions: a menu off the end of the row, as the account menu */
-	td.row-menu {
-		position: relative;
-		overflow: visible;
+	/* the wheel that opens a deck's menu, as in My flashcards */
+	td.wheel-cell {
 		padding: 0;
 		text-align: center;
 	}
-	.menu-toggle {
-		width: 28px;
-		height: 22px;
+	.wheel {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
 		padding: 0;
 		border: none;
 		border-radius: 4px;
 		background: none;
+		color: rgba(0, 0, 0, 0.35);
 		cursor: pointer;
 		vertical-align: middle;
 	}
-	.menu-toggle::before {
-		content: "";
-		display: block;
-		width: 9px;
-		height: 9px;
-		margin: auto;
-		background-color: rgba(0, 0, 0, 0.5);
-		clip-path: polygon(0 17%, 100% 17%, 50% 83%);
+	.wheel :global(svg) {
+		width: 15px;
+		height: 15px;
 	}
-	.menu-toggle:hover::before,
-	.menu-toggle.open::before {
-		background-color: black;
+	.wheel:hover {
+		color: black;
+		background-color: rgba(0, 0, 0, 0.06);
 	}
-	.menu {
-		position: absolute;
-		top: calc(100% + 2px);
-		right: 4px;
-		z-index: 30;
-		min-width: 170px;
-		display: flex;
-		flex-direction: column;
+	.context-menu {
+		position: fixed;
+		z-index: 10;
 		background-color: white;
 		border: 1px solid #ccc;
 		border-radius: 4px;
 		box-shadow: rgba(0, 0, 0, 0.15) 0 2px 8px;
 		padding: 4px;
-		text-align: left;
 	}
-	.menu form {
+	.context-menu form {
 		display: contents;
 	}
-	.menu a,
-	.menu button {
+	.context-menu button,
+	.context-menu a {
 		display: block;
 		width: 100%;
-		padding: 6px 12px;
+		text-align: left;
+		padding: 4px 12px;
 		border: none;
 		background: none;
 		font: inherit;
-		font-size: 0.9rem;
-		text-align: left;
-		white-space: nowrap;
-		color: #404040;
+		color: inherit;
 		text-decoration: none;
+		white-space: nowrap;
 		cursor: pointer;
 	}
-	.menu a:hover,
-	.menu button:hover {
+	.context-menu button:hover,
+	.context-menu a:hover {
 		background-color: #f0f0f0;
 	}
 </style>

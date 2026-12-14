@@ -9,7 +9,7 @@
 
 <StandardLayout>
 	{#snippet headerActions()}
-		<nav class="tabs">
+		<nav class="tabs author-tabs">
 			{#each tabs as [name, href]}
 				<a {href} aria-current={page.url.pathname === href ? "page" : undefined}>{name}</a>
 			{/each}
@@ -19,6 +19,9 @@
 </StandardLayout>
 
 <style>
+	:global(.page-heading:has(> .author-tabs) > h1) {
+		margin-bottom: 10px;
+	}
 	/* the deck pages' tabs, standing on the heading's lower edge */
 	.tabs {
 		align-self: end;

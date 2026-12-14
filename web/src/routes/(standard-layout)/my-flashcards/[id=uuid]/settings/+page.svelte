@@ -54,6 +54,8 @@
 			});
 		if (confirmed) deleteForm.requestSubmit();
 	}
+
+	const listed = parts => parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 </script>
 
 <StandardLayout>
@@ -93,7 +95,17 @@
 					"{data.listing.name}" is off sale: only those who have it can see it on the marketplace.
 				</p>
 			{/if}
-			<a class="std-btn upload-btn" href="/author">Author dashboard</a>
+			{#if data.listing.changes?.status === "pending"}
+				<p class="section-note">Changes to the {listed(data.listing.changes.parts)} are waiting for review.</p>
+			{:else if data.listing.changes?.status === "rejected"}
+				<p class="section-note">
+					Changes to the {listed(data.listing.changes.parts)} were rejected: "{data.listing.changes.rejectionReason}"
+				</p>
+			{/if}
+			<div class="listing-actions">
+				<a class="std-btn upload-btn" href="/my-flashcards/{data.deck.id}/request-changes">Request changes</a>
+				<a class="std-btn upload-btn" href="/author">Author dashboard</a>
+			</div>
 		{:else if data.uploadRequest?.status === "approved"}
 			<p class="status status-approved">
 				This deck is on the marketplace as "{data.uploadRequest.name}" ({data.uploadRequest.theme}).
@@ -334,6 +346,10 @@
 	.upload-btn {
 		text-decoration: none;
 		color: inherit;
+	}
+	.listing-actions {
+		display: flex;
+		gap: 8px;
 	}
 	/* the in order / mixed choice, as the profile draws its choices */
 	.pills {

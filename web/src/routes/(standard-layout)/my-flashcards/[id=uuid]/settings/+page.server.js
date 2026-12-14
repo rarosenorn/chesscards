@@ -10,11 +10,13 @@ export const load = async ({ locals, params, parent }) => {
 	// it is studied: the deck's name, cards and listing are its author's
 	const { deck } = await parent();
 	const own = deck.isMarketplace ? null : await decks.getOwnListing(locals.userId, params.id);
+	const listing = own && await marketplace.getListingForDeck(locals.userId, params.id);
 
 	return {
 		pageTitle: "Settings",
 		uploadRequest: own && await marketplace.getUploadRequestForDeck(locals.userId, params.id),
-		listing: own && await marketplace.getListingForDeck(locals.userId, params.id),
+		// with the changes to its page asked for, waiting or turned down
+		listing: listing && { ...listing, changes: await marketplace.getChangeRequest(listing.id) },
 		// a marketplace deck taken inside it keeps it off the marketplace
 		holdsTaken: own?.holdsTaken ?? false
 	}

@@ -32,7 +32,7 @@
 	let fileInput = $state(null);
 	let cropper = $state(null);
 	let shown = $derived(keepPending
-		? `/author/${page.params.id}/changes/thumbnail?v=${Date.parse(data.pending.createdAt)}`
+		? `/my-flashcards/${page.params.id}/request-changes/thumbnail?v=${Date.parse(data.pending.createdAt)}`
 		: `/marketplace/${data.deck.slug}/thumbnail`);
 	let changed = $derived(Boolean(file) || keepPending);
 
@@ -83,7 +83,7 @@
 			});
 			const result = deserialize(await response.text());
 			if (result.type === "success") {
-				await goto("/author", { invalidateAll: true });
+				await goto(`/my-flashcards/${page.params.id}/settings`, { invalidateAll: true });
 			} else {
 				errors = result.data?.errors ?? ["Something went wrong. Please try again."];
 			}
@@ -98,9 +98,9 @@
 
 <div class="request-nav-container">
 	<div class="breadcrumbs">
-		<a href="/author">Author dashboard</a>
+		<a href="/my-flashcards">My flashcards</a>
 		<span>{"->"}</span>
-		<span>{data.deck.name}</span>
+		<a href="/my-flashcards/{page.params.id}/settings">{data.deckName}</a>
 		<span>{"->"}</span>
 		<span>Request changes</span>
 	</div>
@@ -160,7 +160,7 @@
 		{/if}
 
 		<div class="form-actions">
-			<a class="std-btn" href="/author">Cancel</a>
+			<a class="std-btn" href="/my-flashcards/{page.params.id}/settings">Cancel</a>
 			<button class="std-btn" form="change-details">Next</button>
 		</div>
 	</div>

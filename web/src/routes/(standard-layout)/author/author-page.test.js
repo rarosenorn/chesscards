@@ -4,11 +4,12 @@ import { mount, unmount, tick } from "svelte"
 vi.mock("$app/forms", () => ({ enhance: () => {} }));
 const marketplace = vi.hoisted(() => ({
 	getAuthorDecks: vi.fn(), getAuthorSales: vi.fn(), setOnSale: vi.fn(),
-	requestChanges: vi.fn(), getDeckForChanges: vi.fn(), getChangeRequest: vi.fn(), getDeckCards: vi.fn()
+	requestChanges: vi.fn(), getDeckForChanges: vi.fn(), getChangeRequest: vi.fn(), getDeckCards: vi.fn(), getListingForDeck: vi.fn()
 }));
 vi.mock("$lib/server/marketplace.js", () => marketplace);
 const payouts = vi.hoisted(() => ({ sellsDecks: vi.fn(), getPayoutDetails: vi.fn(), getEarnings: vi.fn(), savePayoutDetails: vi.fn() }));
 vi.mock("$lib/server/payouts.js", () => payouts);
+vi.mock("$lib/server/decks.js", () => ({ getDeck: vi.fn() }));
 
 const { default: DecksPage } = await import("./+page.svelte");
 const { default: SalesPage } = await import("./sales/+page.svelte");
@@ -17,7 +18,7 @@ const { actions } = await import("./+page.server.js");
 const payoutsServer = await import("./payouts/+page.server.js");
 const layout = await import("./+layout.server.js");
 const salesServer = await import("./sales/+page.server.js");
-const changes = await import("./[id=uuid]/changes/+page.server.js");
+const changes = await import("../my-flashcards/[id=uuid]/request-changes/+page.server.js");
 
 const DECK = "11111111-1111-4111-8111-111111111111";
 const deck = fields => ({
@@ -249,6 +250,8 @@ describe("the author page's actions", () => {
 	beforeEach(() => {
 		marketplace.setOnSale.mockReset();
 		marketplace.requestChanges.mockReset();
+		marketplace.getListingForDeck.mockReset();
+		marketplace.getListingForDeck.mockImplementation(async (userId, deckId) => deckId === OWN ? { id: DECK } : undefined);
 	});
 
 	it("on sale: only a deck of the author's own, by a well-formed id", async () => {
@@ -284,9 +287,10 @@ describe("the author page's actions", () => {
 
 	const description = JSON.stringify([{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Hi" }] }] } }]);
 	const asked = { name: "Alpha Deck", description, previewCardIds: JSON.stringify([DECK]) };
-	const request = (fields, locals) => post(changes.actions.requestChanges, fields, locals, { id: DECK });
+	const OWN = "44444444-4444-4444-8444-444444444444";
+	const request = (fields, locals, deckId = OWN) => post(changes.actions.requestChanges, fields, locals, { id: deckId });
 
-	it("request changes: what was asked for goes to the request", async () => {
+	it("request changes: from the author's own deck, what was asked for goes to the request of the deck it is on the marketplace as", async () => {
 		marketplace.requestChanges.mockResolvedValue(true);
 		expect(await request({ ...asked, keepPendingImage: "true" })).toBe(undefined);
 		expect(marketplace.requestChanges).toHaveBeenCalledWith("u", DECK, expect.objectContaining({
@@ -303,6 +307,9 @@ describe("the author page's actions", () => {
 		expect((await request(asked)).data.errors).toEqual(["Nothing is changed"]);
 		marketplace.requestChanges.mockResolvedValue(false);
 		expect((await request(asked)).status).toBe(404);
+		marketplace.requestChanges.mockClear();
+		expect((await request(asked, undefined, DECK)).status).toBe(404);
+		expect(marketplace.requestChanges).not.toHaveBeenCalled();
 	});
 
 	it("request changes says nothing of a database failure or a bug", async () => {

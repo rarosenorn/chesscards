@@ -85,6 +85,13 @@ export const actions = {
 		if (!deck.for_sale && !owned) error(404);
 		if (inLibrary) return fail(400, { errors: ["You already have this deck"] });
 
+		// the author, whose deck it was published from is gone, gets a deck of
+		// their own again, not a buyer's copy
+		if (deck.user_id === locals.userId) {
+			if (!await marketplace.restoreAuthorDeck(locals.userId, id)) return fail(400, { errors: ["You already have this deck"] });
+			redirect(303, "/my-flashcards");
+		}
+
 		if (owned || deck.price_cents === 0) {
 			try {
 				await marketplace.createDeckInstance(locals.userId, id);

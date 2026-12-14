@@ -719,6 +719,66 @@ const createDeckInstance = async (userId, marketplaceDeckId) => {
 	});
 }
 
+// The author's Get of their own marketplace deck once the deck it was
+// published from is deleted: a deck of their own again, rebuilt from what is
+// on the marketplace (its name, thumbnail and settings, its decks inside and
+// its cards, with no progress), where a Get puts a deck; the marketplace deck
+// is published from it from then on. No purchase: it is theirs. Null when
+// the marketplace deck isn't theirs or its deck is still there.
+const restoreAuthorDeck = (userId, marketplaceDeckId) => inTransaction(async client => {
+	const { rows: [deck] } = await client.query(`
+		insert into decks(user_id, name, description, theme, image, image_type, in_order, reviews_in_order, tactic_ladder, position)
+		select md.user_id, md.name, md.description, md.theme, md.image, md.image_type, md.in_order, md.reviews_in_order, md.tactic_ladder,
+			(select coalesce(max(position), 0) + 1 from (
+				select position from decks where user_id = $2 and parent_id is null
+				union all
+				select position from marketplace_deck_instances where user_id = $2 and parent_id is null) top)
+		from marketplace_decks md
+		where md.id = $1 and md.user_id = $2 and md.deck_id is null
+		returning id`,
+		[marketplaceDeckId, userId]
+	);
+	if (!deck) return null;
+	const emptyCard = createEmptyCard();
+	// as at the approval, every deck inside gets its id up front, so a copy
+	// can name its parent's (the restored deck for those directly inside)
+	// and each card its deck's; tactic cards and articles get no FSRS state,
+	// as a new card of theirs does
+	await client.query(`
+		with copies as (
+			select s.*, gen_random_uuid() copy_id from marketplace_subdecks s where s.marketplace_deck_id = $1
+		), copied_decks as (
+			insert into decks(id, user_id, parent_id, name, position, in_order, tactic_ladder)
+			select copy.copy_id, $2, coalesce(parent.copy_id, $3), copy.name, copy.position, copy.in_order, copy.tactic_ladder
+			from copies copy
+			left join copies parent on parent.id = copy.parent_id
+		)
+		insert into cards(deck_id, position, front, back, card_type,
+			due, stability, difficulty, elapsed_days, scheduled_days, reps, lapses, learning_steps, state, last_review)
+		select coalesce(copy.copy_id, $3), c.position, c.front, c.back, c.card_type, $4,
+			case when c.card_type <> 'basic' then null else $5::numeric end,
+			case when c.card_type <> 'basic' then null else $6::numeric end,
+			case when c.card_type <> 'basic' then null else $7::smallint end,
+			case when c.card_type <> 'basic' then null else $8::smallint end,
+			case when c.card_type <> 'basic' then null else $9::smallint end,
+			case when c.card_type <> 'basic' then null else $10::smallint end,
+			case when c.card_type <> 'basic' then null else $11::smallint end,
+			case when c.card_type <> 'basic' then null else $12::smallint end,
+			$13::timestamptz
+		from marketplace_cards c
+		left join copies copy on copy.id = c.subdeck_id
+		where c.marketplace_deck_id = $1`,
+		[
+			marketplaceDeckId, userId, deck.id,
+			emptyCard.due, emptyCard.stability, emptyCard.difficulty, emptyCard.elapsed_days,
+			emptyCard.scheduled_days, emptyCard.reps, emptyCard.lapses, emptyCard.learning_steps,
+			emptyCard.state, emptyCard.last_review
+		]
+	);
+	await client.query("update marketplace_decks set deck_id = $2 where id = $1", [marketplaceDeckId, deck.id]);
+	return deck.id;
+});
+
 // A paid purchase, once Stripe has the money: the deck comes into the
 // library unless it is there. "recorded" when this payment was recorded
 // before; "duplicate" when the user owned the deck already.
@@ -922,4 +982,4 @@ const setReviewResponse = async (userId, marketplaceDeckId, reviewId, response) 
 	return rowCount === 1;
 }
 
-export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, getDeckForSale, createDeckInstance, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }
+export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, getDeckForSale, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }

@@ -40,8 +40,11 @@
 	--board-solo-scale: 2.05;
 	--solo-board-edge: 52px;
 	--solo-board-air: 90px;
-	/* Where card text sits with no board edge to line up with: a card with
-	   no board, or a lone board a short window has shrunk. */
+	/* Card text takes a lone board's edges while the board stands no more
+	   than --board-text-air from the card's sides; past that (a short window
+	   shrinking the board), or with no board, it sits --card-text-edge from
+	   them. */
+	--board-text-air: 140px;
 	--card-text-edge: 50px;
 	/* The air above and below a study card and the two previews (Cards, Add
 	   cards): the card fills the rest of the window's height. */
@@ -378,10 +381,10 @@ body.piece-grabbing * {
 .flashcard:not(.description-view) .text-block {
 	max-width: none;
 }
-/* Beside a lone board at its full size the text takes the board's edges;
-   once a short window shrinks the board, or the card has no board, it sits
-   --card-text-edge from the card's sides. --shrunk is 0 while the board
-   keeps its air and huge once it has more, which picks one of the two. */
+/* Beside a lone board the text takes the board's edges, or
+   --card-text-edge once the board stands further than --board-text-air from
+   the card's sides. --shrunk is 0 within that air and huge past it, which
+   picks one of the two. */
 .flashcard:not(.description-view) .card-side[data-board-align="center"] .text-block {
 	--lone-board: min(
 		var(--solo-board-size),
@@ -389,7 +392,7 @@ body.piece-grabbing * {
 	);
 	--shrunk: clamp(
 		0px,
-		(100% - var(--lone-board) - 2 * (var(--solo-board-air) - var(--card-side-padding)) - 2px) * 100000,
+		(100% - var(--lone-board) - 2 * (var(--board-text-air) - var(--card-side-padding))) * 100000,
 		100000px
 	);
 	width: min(

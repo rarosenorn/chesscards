@@ -27,7 +27,7 @@ describe("the bars in zen mode", () => {
 		expect(zenHidden()).toBe(true);
 	});
 
-	it("stay 2 seconds after a deck is chosen, then go if the pointer has left the top", () => {
+	it("stay 1.2 seconds after a deck is chosen, then go if the pointer has left the top", () => {
 		vi.useFakeTimers();
 		setZen(true);
 		peekAt(10);
@@ -37,14 +37,14 @@ describe("the bars in zen mode", () => {
 		zen.choosing = false;
 		restoreZen();
 		expect(zenHidden()).toBe(false);
-		vi.advanceTimersByTime(1999);
+		vi.advanceTimersByTime(1199);
 		expect(zenHidden()).toBe(false);
 		vi.advanceTimersByTime(1);
 		expect(zenHidden()).toBe(true);
 		vi.useRealTimers();
 	});
 
-	it("stay on after the 2 seconds while the pointer is still at the top", () => {
+	it("stay on after the 1.2 seconds while the pointer is still at the top", () => {
 		vi.useFakeTimers();
 		setZen(true);
 		peekAt(10);
@@ -53,7 +53,7 @@ describe("the bars in zen mode", () => {
 		holdBars();
 		zen.choosing = false;
 		restoreZen();
-		vi.advanceTimersByTime(2000);
+		vi.advanceTimersByTime(1200);
 		expect(zenHidden()).toBe(false);
 		peekAt(300);
 		expect(zenHidden()).toBe(true);

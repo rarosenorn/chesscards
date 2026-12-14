@@ -57,7 +57,7 @@ export const peekAt = y => {
 // A deck chosen in the bars: they stay a moment rather than vanishing under
 // the click, the idle delay a video player gives its controls, and then the
 // pointer decides as it would have, from where it last was.
-const HOLD_MS = 2000;
+const HOLD_MS = 1200;
 let holdTimer;
 export const holdBars = () => {
 	if (!zenActive()) return;

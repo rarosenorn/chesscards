@@ -19,19 +19,6 @@
 	// 4 -> "4am", for the pills below
 	const hourLabel = hour => `${hour}am`;
 
-	// the last fit of the scheduling to the user's reviews, in words
-	let optimizing = $state(false);
-	const optimizeSubmit = () => {
-		optimizing = true;
-		return async ({ update }) => { await update({ reset: false }); optimizing = false; };
-	};
-	const fitStatus = (last, timeZone) => {
-		if (!last) return "Not optimized yet: study uses the default parameters.";
-		const when = new Date(last.optimizedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone });
-		const from = `Last optimized ${when} from ${last.reviews.toLocaleString("en-US")} ${last.reviews === 1 ? "review" : "reviews"}`;
-		return last.defaults ? `${from}; the default parameters are still in use.` : `${from}.`;
-	};
-
 	const themeLabels = {
 		"default": "Default",
 		"default-contrast": "Default contrast",
@@ -282,20 +269,6 @@
 			{#if form?.saved === "retentionEverywhere"}<span class="saved">Every deck uses this one now.</span>{/if}
 		</form>
 	</section>
-	<section>
-		<h3>Spaced repetition parameter optimization</h3>
-		<p class="section-note">
-			Spaced repetition algorithm parameters are automatically optimized
-			{data.fsrs.refitDays} days after the previous optimization.
-		</p>
-		<p class="fit-status" aria-live="polite">{fitStatus(data.fsrs.last, data.fsrs.timeZone)}</p>
-		<form method="POST" action="?/optimize" use:enhance={optimizeSubmit}>
-			<button class="std-btn">{optimizing ? "Optimizing…" : "Optimize parameters"}</button>
-		</form>
-		{#if form?.failed === "optimize"}
-			<p class="error">{form.errors[0]}</p>
-		{/if}
-	</section>
 	{#if data.twoFactor.required}
 		<TwoFactorSettings enabled={data.twoFactor.enabled} verified={data.twoFactor.verified} />
 	{/if}
@@ -442,11 +415,6 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-	}
-	.fit-status {
-		margin: 0;
-		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.75);
 	}
 	.saved {
 		color: var(--accent);

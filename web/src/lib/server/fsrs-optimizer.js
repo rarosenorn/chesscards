@@ -13,8 +13,6 @@ import { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE } from "$lib/rollover.js"
 // gives back the defaults. FSRS-6, the model ts-fsrs 5 schedules with.
 const MODEL = "FSRS-6";
 const REFIT_DAYS = 14;
-// Settings' button refits at most this often, counted from the last fit
-const MANUAL_GAP_MINUTES = 60;
 // Anki's training (rslib's fsrs/params.rs): 8 epochs where fsrs-rs's FSRS-6
 // default is 5, the rest fsrs-rs's own defaults
 const TRAINING = { numEpochs: 8, batchSize: 512, seed: 2023, learningRate: 4e-2, maxSeqLen: 256, gamma: 1 };
@@ -176,16 +174,6 @@ const refit = (userId, day) => {
 	return fitting.get(userId);
 }
 
-// Settings' Optimize parameters: a refit now, unless the last one was under
-// an hour ago; then the minutes left to wait
-const optimizeNow = async (userId, day) => {
-	const { rows: [row] } = await pool.query(`
-		select ceil(extract(epoch from optimized_at + make_interval(mins => $2) - now()) / 60)::int as wait
-		from fsrs_parameters where user_id = $1`, [userId, MANUAL_GAP_MINUTES]);
-	if (row?.wait > 0) return { wait: row.wait };
-	return { fitted: await refit(userId, day) };
-}
-
 // The parameters study schedules this user's cards with: their own, or null
 // for the defaults until the first fit. When they are missing or 14 days old
 // a refit starts, and `refitted` is it: the new parameters once it is done
@@ -198,17 +186,4 @@ const parametersFor = async (userId, day) => {
 	return { parameters: row?.parameters ?? null, refitted: under?.then(found => found?.parameters ?? null) ?? null };
 }
 
-// the defaults: what fsrs-rs gives back with too few reviews to fit, and what
-// stays when no fit has predicted the reviews better
-const isDefault = parameters =>
-	parameters.length === default_w.length && parameters.every((w, i) => Math.abs(w - default_w[i]) < 1e-4);
-
-// the last fit, for Settings: when, from how many reviews, and whether the
-// defaults are still in use; null before the first
-const lastFit = async userId => {
-	const { rows: [row] } = await pool.query(
-		"select parameters, reviews, optimized_at from fsrs_parameters where user_id = $1", [userId]);
-	return row ? { reviews: row.reviews, optimizedAt: row.optimized_at, defaults: isDefault(row.parameters) } : null;
-}
-
-export { parametersFor, refit, optimizeNow, fit, fitReviews, inWorker, lastFit, dayOf, REFIT_DAYS }
+export { parametersFor, refit, fit, fitReviews, inWorker, dayOf }

@@ -5,13 +5,11 @@ import { cleanName } from "$lib/display-name.js"
 import { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS } from "$lib/board-prefs.js"
 import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 import { RETENTIONS, DEFAULT_RETENTION } from "$lib/retention.js"
-import { optimizeNow, lastFit, dayOf, REFIT_DAYS } from "$lib/server/fsrs-optimizer.js"
 
-export const load = async ({ locals, cookies }) => ({
+export const load = async ({ locals }) => ({
 	pageTitle: "Settings",
 	rolloverHour: locals.user?.rolloverHour ?? DEFAULT_ROLLOVER_HOUR,
 	desiredRetention: locals.user?.desiredRetention ?? DEFAULT_RETENTION,
-	fsrs: { last: locals.userId ? await lastFit(locals.userId) : null, refitDays: REFIT_DAYS, timeZone: dayOf({ locals, cookies }).timeZone },
 	hasPublished: locals.userId
 		? (await pool.query("select 1 from marketplace_decks where user_id = $1 limit 1", [locals.userId])).rowCount > 0
 		: false
@@ -83,15 +81,5 @@ export const actions = {
 	retentionEverywhere: async ({ locals }) => {
 		await followRetention(locals.userId);
 		return { saved: "retentionEverywhere" };
-	},
-	// the scheduling refitted to the user's reviews now, rather than when
-	// it is next due; at most once an hour
-	optimize: async event => {
-		const { wait, fitted } = await optimizeNow(event.locals.userId, dayOf(event));
-		if (wait) {
-			return fail(429, { failed: "optimize", errors: [`Parameters can be optimized once an hour. Try again in ${wait} ${wait === 1 ? "minute" : "minutes"}.`] });
-		}
-		if (!fitted) return fail(500, { failed: "optimize", errors: ["Optimizing failed. Try again."] });
-		return { saved: "optimize" };
 	}
 }

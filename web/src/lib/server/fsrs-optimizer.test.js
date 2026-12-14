@@ -1,20 +1,19 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
-const db = vi.hoisted(() => ({ history: [], csv: null, stored: null, inserts: [], wait: null }));
+const db = vi.hoisted(() => ({ history: [], csv: null, stored: null, inserts: [] }));
 vi.mock("./pool.js", () => ({
 	pool: {
 		query: vi.fn(async (sql, params) => {
 			if (sql.includes("from review_logs")) return { rows: [{ reviews: db.history.length, csv: db.csv ?? db.history.map(row => `${row.card},${row.review.getTime()},${row.rating},${row.state},0`).join("\n") }] };
 			if (sql.includes("insert into fsrs_parameters")) { db.inserts.push(params); return { rows: [] }; }
-			if (sql.includes("as wait")) return { rows: db.wait == null ? [] : [{ wait: db.wait }] };
 			if (sql.includes("from fsrs_parameters")) return { rows: db.stored ? [db.stored] : [] };
 			throw new Error(`unexpected query: ${sql}`);
 		})
 	}
 }));
 
-const { parametersFor, fit, refit, optimizeNow, lastFit, dayOf } = await import("./fsrs-optimizer.js");
+const { parametersFor, fit, refit, dayOf } = await import("./fsrs-optimizer.js");
 const { default_w } = await import("ts-fsrs");
 
 const day = { rolloverHour: 4, timeZone: "Europe/Sofia" };
@@ -42,7 +41,7 @@ const historyOf = cards => {
 
 const settled = () => new Promise(resolve => setTimeout(resolve, 0));
 
-beforeEach(() => { db.history = []; db.csv = null; db.stored = null; db.inserts = []; db.wait = null; });
+beforeEach(() => { db.history = []; db.csv = null; db.stored = null; db.inserts = []; });
 
 describe("the FSRS optimizer", () => {
 	it("fits the user's own parameters from their reviews, and keeps the defaults with too few", async () => {
@@ -115,26 +114,5 @@ describe("the FSRS optimizer", () => {
 		expect(a).toBe(b);
 		expect((await a).reviews).toBe(db.history.length);
 		expect(db.inserts).toHaveLength(1);
-	})
-
-	it("optimizes from Settings at most once an hour, saying how long is left", async () => {
-		db.history = historyOf(300);
-		db.wait = 23;
-		expect(await optimizeNow("u", day)).toEqual({ wait: 23 });
-		expect(db.inserts).toHaveLength(0);
-		db.wait = -5;
-		expect((await optimizeNow("u", day)).fitted.reviews).toBe(db.history.length);
-		db.wait = null;
-		expect((await optimizeNow("first", day)).fitted).toBeTruthy();
-		expect(db.inserts).toHaveLength(2);
-	})
-
-	it("tells Settings when the last fit was, from how many reviews, and whether it kept the defaults", async () => {
-		expect(await lastFit("u")).toBe(null);
-		const at = new Date();
-		db.stored = { parameters: [...default_w], reviews: 40, optimized_at: at };
-		expect(await lastFit("u")).toEqual({ reviews: 40, optimizedAt: at, defaults: true });
-		db.stored = { parameters: default_w.map((w, i) => i === 0 ? w + 0.5 : w), reviews: 900, optimized_at: at };
-		expect((await lastFit("u")).defaults).toBe(false);
 	})
 })

@@ -57,14 +57,15 @@
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		margin: 0 0 10px -4px;
+		margin: 0 0 8px 5px;
 	}
 	.month {
 		min-width: 9em;
 		margin: 0;
 		text-align: center;
-		font-size: 1.1rem;
+		font-size: 0.95rem;
 		font-weight: 600;
+		color: rgba(0, 0, 0, 0.6);
 	}
 	.months a {
 		display: inline-flex;
@@ -93,7 +94,7 @@
 		text-align: left;
 		font-weight: 600;
 		font-size: 0.8rem;
-		color: rgba(0, 0, 0, 0.6);
+		color: black;
 		padding: 4px 8px;
 		border-bottom: 1px solid #dcdcdc;
 		border-right: 1px solid #e5e5e5;

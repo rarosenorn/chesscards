@@ -21,7 +21,7 @@
 
 {#snippet deckTable(title, decks, requests, paid)}
 	{@const columns = paid ? 6 : 4}
-	<h3 class="table-title">{title}<span class="count">{decks.length + requests.length}</span></h3>
+	<h3 class="table-title">{title}</h3>
 	<div class="table-box">
 		<table>
 			<thead>
@@ -59,7 +59,7 @@
 								<form method="POST" action="?/onSale" use:enhance>
 									<input type="hidden" name="deckId" value={deck.id}>
 									<input type="hidden" name="on-sale" value={!deck.onSale}>
-									<button class="std-btn row-btn">{deck.onSale ? "Unpublish" : "Publish"}</button>
+									<button class="std-btn row-btn" class:publish={!deck.onSale}>{deck.onSale ? "Unpublish" : "Publish"}</button>
 								</form>
 							{/if}
 						</td>
@@ -106,23 +106,13 @@
 	section.free {
 		margin-top: 32px;
 	}
-	/* the table's title over its box, with how many rows it holds */
+	/* the table's title over its box, quiet, in line with the text of its
+	   first column */
 	.table-title {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin: 0 0 10px 2px;
-		font-size: 1.1rem;
-		font-weight: 600;
-	}
-	.count {
-		padding: 1px 8px;
-		border-radius: 10px;
-		background-color: #ececec;
-		font-size: 0.8rem;
+		margin: 0 0 8px 9px;
+		font-size: 0.95rem;
 		font-weight: 600;
 		color: rgba(0, 0, 0, 0.6);
-		font-variant-numeric: tabular-nums;
 	}
 	/* the Cards table's look, in a box */
 	.table-box {
@@ -140,7 +130,7 @@
 		text-align: left;
 		font-weight: 600;
 		font-size: 0.8rem;
-		color: rgba(0, 0, 0, 0.6);
+		color: black;
 		padding: 4px 8px;
 		border-bottom: 1px solid #dcdcdc;
 		border-right: 1px solid #e5e5e5;
@@ -182,7 +172,7 @@
 		width: 95px;
 	}
 	.col-sale {
-		width: 150px;
+		width: 120px;
 	}
 	tbody.even td {
 		background-color: #f4f4f4;
@@ -211,15 +201,23 @@
 	tr.deck:has(+ tr.note) td {
 		border-bottom: none;
 	}
-	/* publish and unpublish, a small button the row's height */
+	/* publish in green and unpublish in red, small buttons the row's height,
+	   one size, in the middle of their column */
 	.sale-cell {
 		padding-top: 2px;
 		padding-bottom: 2px;
+		text-align: center;
+		white-space: normal;
+		font-size: 0.8rem;
 		color: rgba(0, 0, 0, 0.6);
 	}
 	.row-btn {
-		padding: 1px 10px;
+		width: 80px;
+		padding: 1px 0;
 		font-size: 0.8rem;
-		color: #333;
+		color: #c62828;
+	}
+	.row-btn.publish {
+		color: #5a8a2a;
 	}
 </style>

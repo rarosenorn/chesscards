@@ -9,13 +9,14 @@
 		<span>Total downloads: <strong>{downloads}</strong></span>
 	{:else}
 		<span>Total sales: <strong>{sales}</strong>{#if refunds > 0}{` (${refunds} refunded)`}{/if}</span>
-		<span>Total earned: <strong>{earned}</strong></span>
+		<span>Total earned: <strong class="earned">{earned}</strong></span>
 	{/if}
 </p>
 
 <style>
 	.totals {
 		display: flex;
+		justify-content: flex-end;
 		gap: 24px;
 		margin: 10px 0 0 0;
 		color: rgba(0, 0, 0, 0.75);
@@ -24,5 +25,9 @@
 	strong {
 		font-weight: 600;
 		color: black;
+	}
+	/* money in: the one green, as the reviews' thumbs */
+	.earned {
+		color: #5a8a2a;
 	}
 </style>

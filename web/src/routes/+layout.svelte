@@ -7,6 +7,7 @@
 	import Logo from "$lib/assets/Logo.svelte"
 	import ModalHost from "$lib/components/ModalHost.svelte"
 	import GlobalTooltip from "$lib/components/GlobalTooltip.svelte"
+	import AccountMenu from "$lib/components/AccountMenu.svelte"
 	import { DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
 	import { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE } from "$lib/rollover.js"
 	import "../reset.css"
@@ -69,7 +70,7 @@
 		</div>
 		<div class="right-nav">
 			{#if data.user?.email}
-				<a class="nav-link" href="/profile">Settings</a>
+				<AccountMenu />
 			{:else}
 				<a class="nav-link" href="/login">Log in</a>
 				<a class="primary-btn" href="/register">Register</a>

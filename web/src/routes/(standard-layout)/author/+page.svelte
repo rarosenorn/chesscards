@@ -4,7 +4,7 @@
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
 	import Wheel from "$lib/icons/Wheel.svelte"
 	import Totals from "./Totals.svelte"
-	import { formatPrice, formatCents } from "$lib/money.js"
+	import { isFree, formatPrice, formatCents } from "$lib/money.js"
 
 	let { data, form } = $props();
 
@@ -28,72 +28,95 @@
 	onkeydown={e => { if (e.key === "Escape") closeMenu() }}
 />
 
-{#snippet sales({ sales, refunds })}
-	{sales}{#if refunds > 0}<span class="quiet">{` (${refunds} refunded)`}</span>{/if}
+{#snippet deckTable(decks, requests, paid)}
+	{@const columns = paid ? 7 : 5}
+	<div class="table-box">
+		<table>
+			<thead>
+				<tr>
+					<th>Deck</th>
+					<th class="col-status">Status</th>
+					{#if paid}
+						<th class="col-price num">Price</th>
+						<th class="col-sales num">Sales</th>
+						<th class="col-earned num">Earned</th>
+					{:else}
+						<th class="col-downloads num">Downloads</th>
+					{/if}
+					<th class="col-reviews">Reviews</th>
+					<th class="col-wheel"></th>
+				</tr>
+			</thead>
+			{#each decks as deck, i (deck.id)}
+				<tbody class:even={i % 2 === 1}>
+					<tr class="deck" oncontextmenu={e => { e.preventDefault(); openMenu(deck, e.clientX, e.clientY) }}>
+						<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
+						<td>{status(deck)}</td>
+						{#if paid}
+							<td class="num">{formatPrice(deck.price)}</td>
+							<td class="num">
+								{deck.sales}{#if deck.refunds > 0}<span class="quiet">{` (${deck.refunds} refunded)`}</span>{/if}
+							</td>
+							<td class="num">{formatCents(deck.earnedCents)}</td>
+						{:else}
+							<td class="num">{deck.sales}</td>
+						{/if}
+						<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
+						<td class="wheel-cell">
+							<button
+								class="wheel"
+								aria-label="Deck options"
+								aria-haspopup="menu"
+								aria-expanded={menu?.deck.id === deck.id}
+								onmousedown={e => e.stopPropagation()}
+								onclick={e => {
+									if (menu?.deck.id === deck.id) return closeMenu();
+									const box = e.currentTarget.getBoundingClientRect();
+									openMenu(deck, box.left, box.bottom + 2);
+								}}
+							><Wheel /></button>
+						</td>
+					</tr>
+					{#each notes(deck) as note}
+						<tr class="note"><td colspan={columns}>{note}</td></tr>
+					{/each}
+				</tbody>
+			{/each}
+			{#each requests as request, i (request.id)}
+				<tbody class:even={(decks.length + i) % 2 === 1}>
+					<tr class="deck request">
+						<td>{request.name}</td>
+						<td>{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
+						{#if paid}
+							<td class="num">{formatPrice(request.price)}</td>
+							<td></td>
+							<td></td>
+						{:else}
+							<td></td>
+						{/if}
+						<td></td>
+						<td></td>
+					</tr>
+					{#if request.status === "rejected" && request.rejectionReason}
+						<tr class="note"><td colspan={columns}>Rejected: "{request.rejectionReason}"</td></tr>
+					{/if}
+				</tbody>
+			{/each}
+		</table>
+	</div>
 {/snippet}
 
 <FormErrors {form} />
-<Totals decks={data.decks} />
-<div class="table-box">
-	<table>
-		<thead>
-			<tr>
-				<th>Deck</th>
-				<th class="col-status">Status</th>
-				<th class="col-price num">Price</th>
-				<th class="col-sales num">Sales</th>
-				<th class="col-earned num">Earned</th>
-				<th class="col-reviews">Reviews</th>
-				<th class="col-wheel"></th>
-			</tr>
-		</thead>
-		{#each data.decks as deck, i (deck.id)}
-			<tbody class:even={i % 2 === 1}>
-				<tr class="deck" oncontextmenu={e => { e.preventDefault(); openMenu(deck, e.clientX, e.clientY) }}>
-					<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
-					<td>{status(deck)}</td>
-					<td class="num">{formatPrice(deck.price)}</td>
-					<td class="num">{@render sales(deck)}</td>
-					<td class="num">{formatCents(deck.earnedCents)}</td>
-					<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
-					<td class="wheel-cell">
-						<button
-							class="wheel"
-							aria-label="Deck options"
-							aria-haspopup="menu"
-							aria-expanded={menu?.deck.id === deck.id}
-							onmousedown={e => e.stopPropagation()}
-							onclick={e => {
-								if (menu?.deck.id === deck.id) return closeMenu();
-								const box = e.currentTarget.getBoundingClientRect();
-								openMenu(deck, box.left, box.bottom + 2);
-							}}
-						><Wheel /></button>
-					</td>
-				</tr>
-				{#each notes(deck) as note}
-					<tr class="note"><td colspan="7">{note}</td></tr>
-				{/each}
-			</tbody>
-		{/each}
-		{#each data.requests as request, i (request.id)}
-			<tbody class:even={(data.decks.length + i) % 2 === 1}>
-				<tr class="deck request">
-					<td>{request.name}</td>
-					<td>{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
-					<td class="num">{formatPrice(request.price)}</td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
-				</tr>
-				{#if request.status === "rejected" && request.rejectionReason}
-					<tr class="note"><td colspan="7">Rejected: "{request.rejectionReason}"</td></tr>
-				{/if}
-			</tbody>
-		{/each}
-	</table>
-</div>
+<section>
+	<h3>Paid decks</h3>
+	<Totals decks={data.decks} paid />
+	{@render deckTable(data.decks.filter(deck => !isFree(deck.price)), data.requests.filter(request => !isFree(request.price)), true)}
+</section>
+<section class="free">
+	<h3>Free decks</h3>
+	<Totals decks={data.decks} paid={false} />
+	{@render deckTable(data.decks.filter(deck => isFree(deck.price)), data.requests.filter(request => isFree(request.price)), false)}
+</section>
 
 {#if menu}
 	<div
@@ -115,6 +138,13 @@
 {/if}
 
 <style>
+	h3 {
+		margin: 0 0 8px 0;
+		font-size: 1.05rem;
+	}
+	section.free {
+		margin-top: 32px;
+	}
 	/* the Cards table's look, in a box */
 	.table-box {
 		border: 1px solid #dcdcdc;
@@ -168,6 +198,9 @@
 	}
 	.col-earned {
 		width: 95px;
+	}
+	.col-downloads {
+		width: 100px;
 	}
 	.col-reviews {
 		width: 95px;

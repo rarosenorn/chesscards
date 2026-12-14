@@ -1,21 +1,22 @@
 <script>
-	import { formatCents } from "$lib/money.js"
+	import { isFree, formatCents } from "$lib/money.js"
 
-	// the author's sales and earnings over all their decks, over the Decks and
-	// Sales tabs' tables
-	let { decks } = $props();
+	// over the author's paid decks their sales and earnings, over the free
+	// ones their downloads: above the Decks tab's two tables and the Sales tab's
+	let { decks, paid } = $props();
 
-	let sales = $derived(decks.reduce((sum, deck) => sum + deck.sales, 0));
-	let refunds = $derived(decks.reduce((sum, deck) => sum + deck.refunds, 0));
-	let earnedCents = $derived(decks.reduce((sum, deck) => sum + deck.earnedCents, 0));
+	let shown = $derived(decks.filter(deck => isFree(deck.price) !== paid));
+	const sum = key => shown.reduce((total, deck) => total + deck[key], 0);
 </script>
 
-{#if decks.length > 0}
-	<p class="totals">
-		<span>Total sales: <strong>{sales}</strong>{#if refunds > 0}{` (${refunds} refunded)`}{/if}</span>
-		<span>Total earned: <strong>{formatCents(earnedCents)}</strong></span>
-	</p>
-{/if}
+<p class="totals">
+	{#if paid}
+		<span>Total sales: <strong>{sum("sales")}</strong>{#if sum("refunds") > 0}{` (${sum("refunds")} refunded)`}{/if}</span>
+		<span>Total earned: <strong>{formatCents(sum("earnedCents"))}</strong></span>
+	{:else}
+		<span>Total downloads: <strong>{sum("sales")}</strong></span>
+	{/if}
+</p>
 
 <style>
 	.totals {

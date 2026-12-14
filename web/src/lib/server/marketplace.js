@@ -539,7 +539,8 @@ const getDeckForChanges = async (userId, marketplaceDeckId) => {
 	return deck;
 }
 
-// a sale is anyone's Get but the author's own, paid or free
+// anyone's Get but the author's own: a paid deck's sales, a free deck's
+// downloads
 const SALE = `p.user_id is distinct from md.user_id`;
 
 // The author's marketplace decks with how each is doing, and their upload
@@ -574,14 +575,13 @@ const getAuthorDecks = async userId => {
 	return { decks, requests };
 }
 
-// The author's latest sales, free ones too: nothing about who got the deck
+// The author's latest paid sales: nothing about who bought
 const getAuthorSales = async (userId, limit = 50) => {
 	const { rows } = await pool.query(`
 		select p.id, p.created_at "createdAt", md.name "deckName", md.slug, p.price_cents "priceCents",
-			case when p.price_cents = 0 then 0 else p.author_share_cents end "shareCents",
-			p.refunded_at is not null refunded
+			p.author_share_cents "shareCents", p.refunded_at is not null refunded
 		from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
-		where md.user_id = $1 and ${SALE}
+		where md.user_id = $1 and ${SALE} and p.price_cents > 0
 		order by p.created_at desc
 		limit $2`,
 		[userId, limit]

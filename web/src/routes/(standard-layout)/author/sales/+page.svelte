@@ -7,7 +7,7 @@
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: data.timeZone });
 </script>
 
-<Totals decks={data.decks} />
+<Totals decks={data.decks} paid />
 <div class="table-box">
 	<table>
 		<thead>

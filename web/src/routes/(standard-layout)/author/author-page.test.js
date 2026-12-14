@@ -37,12 +37,15 @@ const mountPage = async (Page, data, form = null) => {
 
 const openDecks = async (data = {}, form = null) => {
 	const view = await mountPage(DecksPage, data, form);
+	const section = paid => view.target.querySelectorAll("section")[paid ? 0 : 1];
 	const rows = () => [...view.target.querySelectorAll("tr.deck")];
 	return {
 		...view,
-		cells: () => rows().map(row => [...row.children].slice(0, 6).map(squash)),
+		headings: () => [...view.target.querySelectorAll("section h3")].map(squash),
+		columns: paid => [...section(paid).querySelectorAll("th")].map(squash),
+		cells: paid => [...section(paid).querySelectorAll("tr.deck")].map(row => [...row.children].slice(0, -1).map(squash)),
+		totals: paid => squash(section(paid).querySelector(".totals")),
 		notes: () => [...view.target.querySelectorAll("tr.note")].map(squash),
-		totals: () => view.target.querySelector(".totals") && squash(view.target.querySelector(".totals")),
 		menuItems: () => {
 			const menu = view.target.querySelector(".context-menu");
 			return menu && [...menu.querySelectorAll("[role=menuitem]")].map(el => ({ text: squash(el), href: el.getAttribute("href") }));
@@ -60,22 +63,44 @@ const openDecks = async (data = {}, form = null) => {
 	};
 };
 
+const FREE = "22222222-2222-4222-8222-222222222222";
+const free = fields => deck({ id: FREE, slug: "beta", name: "Beta", price: "0.00", sales: 6, refunds: 0, earnedCents: 0, reviewCount: 0, recommendCount: 0, ...fields });
+
 describe("Author dashboard: Decks", () => {
-	it("nothing on the marketplace: the table, empty", async () => {
+	it("nothing on the marketplace: both tables, empty, under totals of nothing", async () => {
 		const view = await openDecks();
-		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Deck", "Status", "Price", "Sales", "Earned", "Reviews", ""]);
-		expect(view.cells()).toEqual([]);
+		expect(view.headings()).toEqual(["Paid decks", "Free decks"]);
+		expect(view.columns(true)).toEqual(["Deck", "Status", "Price", "Sales", "Earned", "Reviews", ""]);
+		expect(view.columns(false)).toEqual(["Deck", "Status", "Downloads", "Reviews", ""]);
+		expect([view.cells(true), view.cells(false)]).toEqual([[], []]);
+		expect([view.totals(true), view.totals(false)]).toEqual(["Total sales: 0 Total earned: $0.00", "Total downloads: 0"]);
 		view.close();
 	});
 
-	it("a paid deck on sale: a row of its numbers, and a menu with Take off sale and Request changes", async () => {
+	it("a paid deck on sale: a row of its numbers in the paid table, and a menu with Take off sale and Request changes", async () => {
 		const view = await openDecks({ decks: [deck()] });
-		expect(view.cells()).toEqual([["Alpha", "On sale", "$10.00", "4 (1 refunded)", "$18.00", "1 (50%)"]]);
+		expect(view.cells(true)).toEqual([["Alpha", "On sale", "$10.00", "4 (1 refunded)", "$18.00", "1 (50%)"]]);
+		expect(view.cells(false)).toEqual([]);
 		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
 		expect(await view.menu(0)).toEqual([
 			{ text: "Take off sale", href: null },
 			{ text: "Request changes", href: `/author/${DECK}/changes` }
 		]);
+		view.close();
+	});
+
+	it("a free deck: in the free table, its downloads", async () => {
+		const view = await openDecks({ decks: [free({ onSale: false })] });
+		expect(view.cells(true)).toEqual([]);
+		expect(view.cells(false)).toEqual([["Beta", "Off sale", "6", ""]]);
+		expect((await view.menu(0))[0].text).toBe("Put back on sale");
+		view.close();
+	});
+
+	it("each table's totals over its own decks", async () => {
+		const view = await openDecks({ decks: [deck(), deck({ id: "33333333-3333-4333-8333-333333333333", slug: "gamma", name: "Gamma", sales: 2, refunds: 0, earnedCents: 900 }), free()] });
+		expect(view.totals(true)).toBe("Total sales: 6 (1 refunded) Total earned: $27.00");
+		expect(view.totals(false)).toBe("Total downloads: 6");
 		view.close();
 	});
 
@@ -108,16 +133,9 @@ describe("Author dashboard: Decks", () => {
 		view.close();
 	});
 
-	it("off sale: Put back on sale; a free deck's sales are its Gets, earning nothing", async () => {
-		const view = await openDecks({ decks: [deck({ onSale: false, price: "0.00", sales: 6, refunds: 0, earnedCents: 0, reviewCount: 0, recommendCount: 0 })] });
-		expect(view.cells()).toEqual([["Alpha", "Off sale", "Free", "6", "$0.00", ""]]);
-		expect((await view.menu(0))[0].text).toBe("Put back on sale");
-		view.close();
-	});
-
 	it("taken down: why, under the row, and no way to put it back on sale", async () => {
 		const view = await openDecks({ decks: [deck({ takenDownReason: "copied from a book" })] });
-		expect(view.cells()[0][1]).toBe("Taken down");
+		expect(view.cells(true)[0][1]).toBe("Taken down");
 		expect(view.notes()).toEqual(["Taken down by Chesscards: copied from a book"]);
 		expect((await view.menu(0)).map(item => item.text)).toEqual(["Request changes"]);
 		view.close();
@@ -127,59 +145,46 @@ describe("Author dashboard: Decks", () => {
 		const waiting = await openDecks({ decks: [deck({ changes: { status: "pending", parts: ["name", "thumbnail", "sample cards"] } })] });
 		expect(waiting.notes()).toEqual(["Changes to the name, thumbnail and sample cards are waiting for review."]);
 		waiting.close();
-		const rejected = await openDecks({ decks: [deck({ changes: { status: "rejected", parts: ["description"], rejectionReason: "too short" } })] });
+		const rejected = await openDecks({ decks: [free({ changes: { status: "rejected", parts: ["description"], rejectionReason: "too short" } })] });
 		expect(rejected.notes()).toEqual(['Changes to the description were rejected: "too short"']);
+		expect(rejected.target.querySelector("tr.note td").getAttribute("colspan")).toBe("5");
 		rejected.close();
 	});
 
-	it("upload requests waiting or rejected, with no menu", async () => {
+	it("upload requests waiting or rejected, each in its table by price, with no menu", async () => {
 		const view = await openDecks({ requests: [
 			{ id: "r1", deckId: "d1", name: "Waiting", price: "5.00", status: "pending" },
 			{ id: "r2", deckId: "d2", name: "Turned down", price: "0.00", status: "rejected", rejectionReason: "empty" }
 		] });
-		expect(view.cells()).toEqual([
-			["Waiting", "Upload in review", "$5.00", "", "", ""],
-			["Turned down", "Upload rejected", "Free", "", "", ""]
-		]);
+		expect(view.cells(true)).toEqual([["Waiting", "Upload in review", "$5.00", "", "", ""]]);
+		expect(view.cells(false)).toEqual([["Turned down", "Upload rejected", "", ""]]);
 		expect(view.notes()).toEqual(['Rejected: "empty"']);
 		expect(view.target.querySelector(".wheel")).toBe(null);
 		await view.rightClick(0);
 		expect(view.menuItems()).toBe(null);
 		view.close();
 	});
-
-	it("the totals over every deck, above the table; none with no deck", async () => {
-		const view = await openDecks({ decks: [deck(), deck({ id: "22222222-2222-4222-8222-222222222222", slug: "beta", name: "Beta", price: "0.00", sales: 5, refunds: 0, earnedCents: 0 })] });
-		expect(view.totals()).toBe("Total sales: 9 (1 refunded) Total earned: $18.00");
-		expect(view.target.querySelector(".totals + .table-box")).toBeTruthy();
-		view.close();
-		const none = await openDecks();
-		expect(none.totals()).toBe(null);
-		none.close();
-	});
 });
 
 describe("Author dashboard: Sales", () => {
-	it("no sales yet: the table, empty, under totals of nothing", async () => {
-		const view = await mountPage(SalesPage, { decks: [deck({ sales: 0, refunds: 0, earnedCents: 0 })], sales: [] });
+	it("no sales yet: the table, empty, under totals of nothing; a free deck's downloads are no sales", async () => {
+		const view = await mountPage(SalesPage, { decks: [deck({ sales: 0, refunds: 0, earnedCents: 0 }), free()], sales: [] });
 		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Date", "Deck", "Price", "Your share", "Refunded"]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Total earned: $0.00");
 		view.close();
 	});
 
-	it("the totals, then a row per sale, free ones too: date, deck, price, the author's share, refunded", async () => {
+	it("the totals, then a row per sale: date, deck, price, the author's share, refunded", async () => {
 		const view = await mountPage(SalesPage, { decks: [deck()], sales: [
 			{ id: "s1", createdAt: "2026-11-03T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: 600, refunded: true },
-			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: null, refunded: false },
-			{ id: "s3", createdAt: "2026-11-01T10:00:00Z", deckName: "Beta", slug: "beta", priceCents: 0, shareCents: 0, refunded: false }
+			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: null, refunded: false }
 		] });
 		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 4 (1 refunded) Total earned: $18.00");
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
 			["Nov 3, 2026", "Alpha", "$10.00", "$6.00", "Refunded"],
-			["Nov 2, 2026", "Alpha", "$10.00", "being worked out", ""],
-			["Nov 1, 2026", "Beta", "$0.00", "$0.00", ""]
+			["Nov 2, 2026", "Alpha", "$10.00", "being worked out", ""]
 		]);
 		view.close();
 	});

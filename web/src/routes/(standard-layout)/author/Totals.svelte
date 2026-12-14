@@ -1,20 +1,15 @@
 <script>
-	import { isFree, formatCents } from "$lib/money.js"
-
-	// over the author's paid decks their sales and earnings, over the free
-	// ones their downloads: under the Decks tab's two tables and the Sales tab's
-	let { decks, paid } = $props();
-
-	let shown = $derived(decks.filter(deck => isFree(deck.price) !== paid));
-	const sum = key => shown.reduce((total, deck) => total + deck[key], 0);
+	// a table's totals, under it: paid decks' or a month's sales and
+	// earnings, or free decks' downloads
+	let { sales = 0, refunds = 0, earned = "", downloads = null } = $props();
 </script>
 
 <p class="totals">
-	{#if paid}
-		<span>Total sales: <strong>{sum("sales")}</strong>{#if sum("refunds") > 0}{` (${sum("refunds")} refunded)`}{/if}</span>
-		<span>Total earned: <strong>{formatCents(sum("earnedCents"))}</strong></span>
+	{#if downloads != null}
+		<span>Total downloads: <strong>{downloads}</strong></span>
 	{:else}
-		<span>Total downloads: <strong>{sum("sales")}</strong></span>
+		<span>Total sales: <strong>{sales}</strong>{#if refunds > 0}{` (${refunds} refunded)`}{/if}</span>
+		<span>Total earned: <strong>{earned}</strong></span>
 	{/if}
 </p>
 

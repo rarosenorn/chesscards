@@ -575,16 +575,16 @@ const getAuthorDecks = async userId => {
 	return { decks, requests };
 }
 
-// The author's latest paid sales: nothing about who bought
-const getAuthorSales = async (userId, limit = 50) => {
+// The author's paid sales in [from, to), latest first: nothing about who bought
+const getAuthorSales = async (userId, from, to) => {
 	const { rows } = await pool.query(`
 		select p.id, p.created_at "createdAt", md.name "deckName", md.slug, p.price_cents "priceCents",
 			p.author_share_cents "shareCents", p.refunded_at is not null refunded
 		from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
 		where md.user_id = $1 and ${SALE} and p.price_cents > 0
-		order by p.created_at desc
-		limit $2`,
-		[userId, limit]
+			and p.created_at >= $2 and p.created_at < $3
+		order by p.created_at desc`,
+		[userId, from, to]
 	);
 	return rows;
 }

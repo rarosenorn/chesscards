@@ -16,6 +16,10 @@
 		...(deck.changes?.status === "rejected" ? [`Changes to the ${listed(deck.changes.parts)} were rejected: "${deck.changes.rejectionReason}"`] : [])
 	];
 
+	let paidDecks = $derived(data.decks.filter(deck => !isFree(deck.price)));
+	let freeDecks = $derived(data.decks.filter(deck => isFree(deck.price)));
+	const sum = (decks, key) => decks.reduce((total, deck) => total + deck[key], 0);
+
 	// a deck's menu, as in My flashcards: its wheel opens it under the
 	// wheel, a right-click on its row at the pointer
 	let menu = $state(null);
@@ -109,13 +113,13 @@
 <FormErrors {form} />
 <section>
 	<h3>Paid decks</h3>
-	{@render deckTable(data.decks.filter(deck => !isFree(deck.price)), data.requests.filter(request => !isFree(request.price)), true)}
-	<Totals decks={data.decks} paid />
+	{@render deckTable(paidDecks, data.requests.filter(request => !isFree(request.price)), true)}
+	<Totals sales={sum(paidDecks, "sales")} refunds={sum(paidDecks, "refunds")} earned={formatCents(sum(paidDecks, "earnedCents"))} />
 </section>
 <section class="free">
 	<h3>Free decks</h3>
-	{@render deckTable(data.decks.filter(deck => isFree(deck.price)), data.requests.filter(request => isFree(request.price)), false)}
-	<Totals decks={data.decks} paid={false} />
+	{@render deckTable(freeDecks, data.requests.filter(request => isFree(request.price)), false)}
+	<Totals downloads={sum(freeDecks, "sales")} />
 </section>
 
 {#if menu}

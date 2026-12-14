@@ -1,11 +1,23 @@
 <script>
 	import { formatCents } from "$lib/money.js"
+	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
+	import ChevronRight from "$lib/icons/ChevronRight.svelte"
 	import Totals from "../Totals.svelte"
 
 	let { data } = $props();
 
-	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: data.timeZone });
+	// dated in UTC, as the month is, so every sale shown falls in it
+	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+	let kept = $derived(data.sales.filter(sale => !sale.refunded));
 </script>
+
+<nav class="months">
+	<a href="?month={data.month.previous}" aria-label="Previous month" data-sveltekit-noscroll><ChevronLeft /></a>
+	<span class="month">{data.month.name}</span>
+	{#if data.month.next}
+		<a href="?month={data.month.next}" aria-label="Next month" data-sveltekit-noscroll><ChevronRight /></a>
+	{/if}
+</nav>
 
 <div class="table-box">
 	<table>
@@ -33,9 +45,36 @@
 		</tbody>
 	</table>
 </div>
-<Totals decks={data.decks} paid />
+<Totals
+	sales={data.sales.length}
+	refunds={data.sales.length - kept.length}
+	earned={formatCents(kept.reduce((sum, sale) => sum + (sale.shareCents ?? 0), 0))}
+/>
 
 <style>
+	/* the month shown, between the ways to the one before and after */
+	.months {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 12px;
+	}
+	.month {
+		min-width: 9.5em;
+		text-align: center;
+		font-weight: 600;
+	}
+	.months a {
+		display: inline-flex;
+		padding: 4px;
+		border-radius: 4px;
+		font-size: 1.2rem;
+		color: rgba(0, 0, 0, 0.6);
+	}
+	.months a:hover {
+		color: black;
+		background-color: rgba(0, 0, 0, 0.06);
+	}
 	/* the Cards table's look, in a box */
 	.table-box {
 		border: 1px solid #dcdcdc;

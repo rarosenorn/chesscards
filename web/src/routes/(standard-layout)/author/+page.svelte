@@ -59,12 +59,7 @@
 		{#each data.decks as deck, i (deck.id)}
 			<tbody class:even={i % 2 === 1}>
 				<tr class="deck" oncontextmenu={e => { e.preventDefault(); openMenu(deck, e.clientX, e.clientY) }}>
-					<td>
-						<a class="deck-link" href="/marketplace/{deck.slug}">
-							<img class="thumb" src="/marketplace/{deck.slug}/thumbnail" alt="" />
-							<span class="deck-name">{deck.name}</span>
-						</a>
-					</td>
+					<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
 					<td>{status(deck)}</td>
 					<td class="num">{formatPrice(deck.price)}</td>
 					<td class="num">{@render sales(deck)}</td>
@@ -94,12 +89,7 @@
 		{#each data.requests as request, i (request.id)}
 			<tbody class:even={(data.decks.length + i) % 2 === 1}>
 				<tr class="deck request">
-					<td>
-						<span class="deck-link">
-							<span class="thumb"></span>
-							<span class="deck-name">{request.name}</span>
-						</span>
-					</td>
+					<td>{request.name}</td>
 					<td>{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
 					<td class="num">{formatPrice(request.price)}</td>
 					<td></td>
@@ -223,30 +213,11 @@
 	tbody:hover td {
 		background-color: #ececec;
 	}
-	/* the deck's thumbnail, small, before its name; an upload in review
-	   holds the room for it */
-	.deck-link {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		min-width: 0;
+	.deck-name {
 		color: inherit;
 		text-decoration: none;
 	}
-	.thumb {
-		flex: none;
-		display: block;
-		width: 54px;
-		aspect-ratio: 3 / 2;
-		object-fit: cover;
-		border-radius: 3px;
-		background-color: #e6e6e6;
-	}
-	.deck-name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	a.deck-link:hover .deck-name {
+	.deck-name:hover {
 		text-decoration: underline;
 	}
 	.quiet {
@@ -256,7 +227,7 @@
 	tr.note td {
 		white-space: normal;
 		padding-top: 0;
-		padding-left: 72px;
+		padding-left: 20px;
 		font-size: 0.8rem;
 		color: rgba(0, 0, 0, 0.6);
 	}

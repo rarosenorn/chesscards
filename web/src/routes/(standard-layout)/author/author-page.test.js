@@ -72,7 +72,6 @@ describe("Author dashboard: Decks", () => {
 		const view = await openDecks({ decks: [deck()] });
 		expect(view.cells()).toEqual([["Alpha", "On sale", "$10.00", "4 (1 refunded)", "$18.00", "3", "1 (50%)"]]);
 		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
-		expect(view.target.querySelector("tr.deck img").getAttribute("src")).toBe("/marketplace/alpha/thumbnail");
 		expect(await view.menu(0)).toEqual([
 			{ text: "Take off sale", href: null },
 			{ text: "Request changes", href: `/author/${DECK}/changes` }

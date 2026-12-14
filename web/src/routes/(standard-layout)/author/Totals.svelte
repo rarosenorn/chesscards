@@ -9,7 +9,7 @@
 		<span>Total downloads: {downloads}</span>
 	{:else}
 		<span>Total sales: {sales}{#if refunds > 0}{` (${refunds} refunded)`}{/if}</span>
-		<span>Your share: <strong class="earned">{earned}</strong></span>
+		<span>Your share: <span class="earned">{earned}</span></span>
 	{/if}
 </p>
 
@@ -21,10 +21,6 @@
 		margin: 10px 0 0 0;
 		color: rgba(0, 0, 0, 0.75);
 		font-variant-numeric: tabular-nums;
-	}
-	strong {
-		font-weight: 600;
-		color: black;
 	}
 	/* the author's money: the one green, as the reviews' thumbs */
 	.earned {

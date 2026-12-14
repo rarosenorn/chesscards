@@ -539,17 +539,16 @@ const getDeckForChanges = async (userId, marketplaceDeckId) => {
 	return deck;
 }
 
-// someone who has the deck: not the author, who may take their own
-const HOLDERS = `p.user_id is not null and p.user_id is distinct from md.user_id`;
+// a sale is anyone's Get but the author's own, paid or free
+const SALE = `p.user_id is distinct from md.user_id`;
 
 // The author's marketplace decks with how each is doing, and their upload
 // requests still waiting or turned down
 const getAuthorDecks = async userId => {
 	const { rows: listed } = await pool.query(`
 		select md.id, md.slug, md.name, md.price, md.on_sale "onSale", md.taken_down_reason "takenDownReason",
-			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${HOLDERS} and p.refunded_at is null)::int holders,
-			(select count(*) from purchases p where p.marketplace_deck_id = md.id and p.price_cents > 0)::int sales,
-			(select count(*) from purchases p where p.marketplace_deck_id = md.id and p.price_cents > 0 and p.refunded_at is not null)::int refunds,
+			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE})::int sales,
+			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE} and p.refunded_at is not null)::int refunds,
 			(select coalesce(sum(p.author_share_cents), 0) from purchases p
 				where p.marketplace_deck_id = md.id and p.refunded_at is null)::int "earnedCents",
 			${REVIEW_COUNTS}
@@ -575,13 +574,14 @@ const getAuthorDecks = async userId => {
 	return { decks, requests };
 }
 
-// The author's latest sales, paid ones only: nothing about who bought
+// The author's latest sales, free ones too: nothing about who got the deck
 const getAuthorSales = async (userId, limit = 50) => {
 	const { rows } = await pool.query(`
 		select p.id, p.created_at "createdAt", md.name "deckName", md.slug, p.price_cents "priceCents",
-			p.author_share_cents "shareCents", p.refunded_at is not null refunded
+			case when p.price_cents = 0 then 0 else p.author_share_cents end "shareCents",
+			p.refunded_at is not null refunded
 		from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
-		where md.user_id = $1 and p.price_cents > 0
+		where md.user_id = $1 and ${SALE}
 		order by p.created_at desc
 		limit $2`,
 		[userId, limit]

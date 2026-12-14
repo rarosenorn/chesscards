@@ -3,7 +3,7 @@
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
 	import Wheel from "$lib/icons/Wheel.svelte"
-	import { isFree, formatPrice, formatCents } from "$lib/money.js"
+	import { formatPrice, formatCents } from "$lib/money.js"
 
 	let { data, form } = $props();
 
@@ -15,12 +15,10 @@
 		...(deck.changes?.status === "rejected" ? [`Changes to the ${listed(deck.changes.parts)} were rejected: "${deck.changes.rejectionReason}"`] : [])
 	];
 
-	let paid = $derived(data.decks.filter(deck => !isFree(deck.price)));
 	let totals = $derived({
-		sales: paid.reduce((sum, deck) => sum + deck.sales, 0),
-		refunds: paid.reduce((sum, deck) => sum + deck.refunds, 0),
-		earnedCents: data.decks.reduce((sum, deck) => sum + deck.earnedCents, 0),
-		holders: data.decks.reduce((sum, deck) => sum + deck.holders, 0)
+		sales: data.decks.reduce((sum, deck) => sum + deck.sales, 0),
+		refunds: data.decks.reduce((sum, deck) => sum + deck.refunds, 0),
+		earnedCents: data.decks.reduce((sum, deck) => sum + deck.earnedCents, 0)
 	});
 
 	// a deck's menu, as in My flashcards: its wheel opens it under the
@@ -35,10 +33,8 @@
 	onkeydown={e => { if (e.key === "Escape") closeMenu() }}
 />
 
-{#snippet sales(deck)}
-	{#if !isFree(deck.price)}
-		{deck.sales}{#if deck.refunds > 0}<span class="quiet">{` (${deck.refunds} refunded)`}</span>{/if}
-	{/if}
+{#snippet sales({ sales, refunds })}
+	{sales}{#if refunds > 0}<span class="quiet">{` (${refunds} refunded)`}</span>{/if}
 {/snippet}
 
 <FormErrors {form} />
@@ -51,7 +47,6 @@
 				<th class="col-price num">Price</th>
 				<th class="col-sales num">Sales</th>
 				<th class="col-earned num">Earned</th>
-				<th class="col-people num">People</th>
 				<th class="col-reviews">Reviews</th>
 				<th class="col-wheel"></th>
 			</tr>
@@ -63,8 +58,7 @@
 					<td>{status(deck)}</td>
 					<td class="num">{formatPrice(deck.price)}</td>
 					<td class="num">{@render sales(deck)}</td>
-					<td class="num">{isFree(deck.price) ? "" : formatCents(deck.earnedCents)}</td>
-					<td class="num">{deck.holders}</td>
+					<td class="num">{formatCents(deck.earnedCents)}</td>
 					<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
 					<td class="wheel-cell">
 						<button
@@ -82,7 +76,7 @@
 					</td>
 				</tr>
 				{#each notes(deck) as note}
-					<tr class="note"><td colspan="8">{note}</td></tr>
+					<tr class="note"><td colspan="7">{note}</td></tr>
 				{/each}
 			</tbody>
 		{/each}
@@ -96,10 +90,9 @@
 					<td></td>
 					<td></td>
 					<td></td>
-					<td></td>
 				</tr>
 				{#if request.status === "rejected" && request.rejectionReason}
-					<tr class="note"><td colspan="8">Rejected: "{request.rejectionReason}"</td></tr>
+					<tr class="note"><td colspan="7">Rejected: "{request.rejectionReason}"</td></tr>
 				{/if}
 			</tbody>
 		{/each}
@@ -109,13 +102,8 @@
 					<td>Total</td>
 					<td></td>
 					<td></td>
-					<td class="num">
-						{#if paid.length > 0}
-							{totals.sales}{#if totals.refunds > 0}<span class="quiet">{` (${totals.refunds} refunded)`}</span>{/if}
-						{/if}
-					</td>
-					<td class="num">{paid.length > 0 ? formatCents(totals.earnedCents) : ""}</td>
-					<td class="num">{totals.holders}</td>
+					<td class="num">{@render sales(totals)}</td>
+					<td class="num">{formatCents(totals.earnedCents)}</td>
 					<td></td>
 					<td></td>
 				</tr>
@@ -197,9 +185,6 @@
 	}
 	.col-earned {
 		width: 95px;
-	}
-	.col-people {
-		width: 70px;
 	}
 	.col-reviews {
 		width: 95px;

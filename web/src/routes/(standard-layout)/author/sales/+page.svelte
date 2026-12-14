@@ -1,15 +1,14 @@
 <script>
-	import { isFree, formatCents } from "$lib/money.js"
+	import { formatCents } from "$lib/money.js"
 
 	let { data } = $props();
 
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: data.timeZone });
 	const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-	let paid = $derived(data.decks.filter(deck => !isFree(deck.price)));
 	let totals = $derived({
-		sales: paid.reduce((sum, deck) => sum + deck.sales, 0),
-		refunds: paid.reduce((sum, deck) => sum + deck.refunds, 0),
+		sales: data.decks.reduce((sum, deck) => sum + deck.sales, 0),
+		refunds: data.decks.reduce((sum, deck) => sum + deck.refunds, 0),
 		earnedCents: data.decks.reduce((sum, deck) => sum + deck.earnedCents, 0)
 	});
 </script>

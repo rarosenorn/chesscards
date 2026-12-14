@@ -22,7 +22,7 @@ const changes = await import("./[id=uuid]/changes/+page.server.js");
 const DECK = "11111111-1111-4111-8111-111111111111";
 const deck = fields => ({
 	id: DECK, slug: "alpha", name: "Alpha", price: "10.00", onSale: true, takenDownReason: null, deckId: "own",
-	holders: 3, sales: 4, refunds: 1, earnedCents: 1800, reviewCount: 2, recommendCount: 1, changes: undefined, ...fields
+	sales: 4, refunds: 1, earnedCents: 1800, reviewCount: 2, recommendCount: 1, changes: undefined, ...fields
 });
 const payout = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, payouts: [] };
 const squash = el => el.textContent.replace(/\s+/g, " ").trim();
@@ -40,7 +40,7 @@ const openDecks = async (data = {}, form = null) => {
 	const rows = () => [...view.target.querySelectorAll("tr.deck")];
 	return {
 		...view,
-		cells: () => rows().map(row => [...row.children].slice(0, 7).map(squash)),
+		cells: () => rows().map(row => [...row.children].slice(0, 6).map(squash)),
 		notes: () => [...view.target.querySelectorAll("tr.note")].map(squash),
 		footer: () => [...view.target.querySelectorAll("tfoot td")].map(squash),
 		menuItems: () => {
@@ -63,14 +63,14 @@ const openDecks = async (data = {}, form = null) => {
 describe("Author dashboard: Decks", () => {
 	it("nothing on the marketplace: the table, empty", async () => {
 		const view = await openDecks();
-		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Deck", "Status", "Price", "Sales", "Earned", "People", "Reviews", ""]);
+		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Deck", "Status", "Price", "Sales", "Earned", "Reviews", ""]);
 		expect(view.cells()).toEqual([]);
 		view.close();
 	});
 
 	it("a paid deck on sale: a row of its numbers, and a menu with Take off sale and Request changes", async () => {
 		const view = await openDecks({ decks: [deck()] });
-		expect(view.cells()).toEqual([["Alpha", "On sale", "$10.00", "4 (1 refunded)", "$18.00", "3", "1 (50%)"]]);
+		expect(view.cells()).toEqual([["Alpha", "On sale", "$10.00", "4 (1 refunded)", "$18.00", "1 (50%)"]]);
 		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
 		expect(await view.menu(0)).toEqual([
 			{ text: "Take off sale", href: null },
@@ -109,9 +109,9 @@ describe("Author dashboard: Decks", () => {
 		view.close();
 	});
 
-	it("off sale: Put back on sale; a free deck shows no sales or earnings", async () => {
-		const view = await openDecks({ decks: [deck({ onSale: false, price: "0.00", holders: 1, sales: 0, refunds: 0, earnedCents: 0, reviewCount: 0, recommendCount: 0 })] });
-		expect(view.cells()).toEqual([["Alpha", "Off sale", "Free", "", "", "1", ""]]);
+	it("off sale: Put back on sale; a free deck's sales are its Gets, earning nothing", async () => {
+		const view = await openDecks({ decks: [deck({ onSale: false, price: "0.00", sales: 6, refunds: 0, earnedCents: 0, reviewCount: 0, recommendCount: 0 })] });
+		expect(view.cells()).toEqual([["Alpha", "Off sale", "Free", "6", "$0.00", ""]]);
 		expect((await view.menu(0))[0].text).toBe("Put back on sale");
 		view.close();
 	});
@@ -139,8 +139,8 @@ describe("Author dashboard: Decks", () => {
 			{ id: "r2", deckId: "d2", name: "Turned down", price: "0.00", status: "rejected", rejectionReason: "empty" }
 		] });
 		expect(view.cells()).toEqual([
-			["Waiting", "Upload in review", "$5.00", "", "", "", ""],
-			["Turned down", "Upload rejected", "Free", "", "", "", ""]
+			["Waiting", "Upload in review", "$5.00", "", "", ""],
+			["Turned down", "Upload rejected", "Free", "", "", ""]
 		]);
 		expect(view.notes()).toEqual(['Rejected: "empty"']);
 		expect(view.target.querySelector(".wheel")).toBe(null);
@@ -150,8 +150,8 @@ describe("Author dashboard: Decks", () => {
 	});
 
 	it("two decks or more: a totals row", async () => {
-		const view = await openDecks({ decks: [deck(), deck({ id: "22222222-2222-4222-8222-222222222222", slug: "beta", name: "Beta", price: "0.00", holders: 5, sales: 0, refunds: 0, earnedCents: 0 })] });
-		expect(view.footer()).toEqual(["Total", "", "", "4 (1 refunded)", "$18.00", "8", "", ""]);
+		const view = await openDecks({ decks: [deck(), deck({ id: "22222222-2222-4222-8222-222222222222", slug: "beta", name: "Beta", price: "0.00", sales: 5, refunds: 0, earnedCents: 0 })] });
+		expect(view.footer()).toEqual(["Total", "", "", "9 (1 refunded)", "$18.00", "", ""]);
 		view.close();
 	});
 });
@@ -165,16 +165,18 @@ describe("Author dashboard: Sales", () => {
 		view.close();
 	});
 
-	it("the totals, then a row per sale: date, deck, price, the author's share, refunded", async () => {
+	it("the totals, then a row per sale, free ones too: date, deck, price, the author's share, refunded", async () => {
 		const view = await mountPage(SalesPage, { decks: [deck()], sales: [
 			{ id: "s1", createdAt: "2026-11-03T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: 600, refunded: true },
-			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: null, refunded: false }
+			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: null, refunded: false },
+			{ id: "s3", createdAt: "2026-11-01T10:00:00Z", deckName: "Beta", slug: "beta", priceCents: 0, shareCents: 0, refunded: false }
 		] });
 		expect(squash(view.target.querySelector(".totals"))).toBe("4 sales, 1 refunded · $18.00 earned in all");
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
 			["Nov 3, 2026", "Alpha", "$10.00", "$6.00", "Refunded"],
-			["Nov 2, 2026", "Alpha", "$10.00", "being worked out", ""]
+			["Nov 2, 2026", "Alpha", "$10.00", "being worked out", ""],
+			["Nov 1, 2026", "Beta", "$0.00", "$0.00", ""]
 		]);
 		view.close();
 	});

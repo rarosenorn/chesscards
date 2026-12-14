@@ -24,15 +24,15 @@ describe("the account menu", () => {
 		auth.signOut = vi.fn(async () => {});
 	});
 
-	it("opens on Account with Author dashboard, Settings and Log out", () => {
+	it("opens on Account with Settings, Author dashboard and Log out", () => {
 		const view = open();
 		expect(view.menu()).toBeNull();
 		view.click(view.toggle());
 		expect(view.toggle().getAttribute("aria-expanded")).toBe("true");
 		const items = [...view.menu().querySelectorAll("[role=menuitem]")];
-		expect(items.map(item => item.textContent)).toEqual(["Author dashboard", "Settings", "Log out"]);
-		expect(items[0].getAttribute("href")).toBe("/author");
-		expect(items[1].getAttribute("href")).toBe("/profile");
+		expect(items.map(item => item.textContent)).toEqual(["Settings", "Author dashboard", "Log out"]);
+		expect(items[0].getAttribute("href")).toBe("/profile");
+		expect(items[1].getAttribute("href")).toBe("/author");
 		view.click(view.toggle());
 		expect(view.menu()).toBeNull();
 		view.close();

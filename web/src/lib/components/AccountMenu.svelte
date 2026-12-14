@@ -38,8 +38,8 @@
 	>Account</button>
 	{#if open}
 		<div class="menu" role="menu">
-			<a role="menuitem" href="/author" onclick={close}>Author dashboard</a>
 			<a role="menuitem" href="/profile" onclick={close}>Settings</a>
+			<a role="menuitem" href="/author" onclick={close}>Author dashboard</a>
 			<button role="menuitem" onclick={logout}>Log out</button>
 		</div>
 	{/if}

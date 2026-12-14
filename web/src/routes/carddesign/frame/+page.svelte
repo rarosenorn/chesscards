@@ -1,5 +1,5 @@
 <script>
-	// One window of /altdesign: the card as study shows it, in a frame as
+	// One window of /carddesign: the card as study shows it, in a frame as
 	// tall as the window being tried. The bar stands in for study's deck tab
 	// bar; in zen it steps aside with the top bar, as study's does.
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
@@ -17,7 +17,7 @@
 		return () => { zen.studying = false };
 	});
 
-	// a link followed in the frame leaves /altdesign altogether, rather than
+	// a link followed in the frame leaves /carddesign altogether, rather than
 	// opening its page under the bar
 	const leaveFrame = e => {
 		const link = e.target.closest?.("a[href]");

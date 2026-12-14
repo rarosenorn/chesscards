@@ -53,7 +53,7 @@ export const longTextCard = {
 	]
 };
 
-// the cards /altdesign shows, each a kind of content
+// the cards /carddesign shows, each a kind of content
 export const sampleCards = [
 	{ id: "long-text", name: "One board, long text", card: longTextCard },
 	{ id: "one-board", name: "One board", card: loneBoardCard },

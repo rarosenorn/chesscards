@@ -46,7 +46,7 @@
 <iframe
 	bind:this={frame}
 	title="A window {height}px tall"
-	src="/altdesign/frame?card={shown}&zen={zenOn ? 1 : 0}"
+	src="/carddesign/frame?card={shown}&zen={zenOn ? 1 : 0}"
 	style:height="{height}px"
 ></iframe>
 

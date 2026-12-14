@@ -131,7 +131,7 @@ describe("Author dashboard: Sales", () => {
 	it("no sales in the month: the table, empty, under totals of nothing", async () => {
 		const view = await mountPage(SalesPage, { decks: [deck()], sales: [], month: NOVEMBER });
 		expect([...view.target.querySelectorAll("th")].map(squash))
-			.toEqual(["Date", "Deck", "Country", "Price", "VAT", "Fee", "Chesscards", "Your share"]);
+			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Fee", "Chesscards", "Your share"]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Your share: $0.00");
@@ -151,10 +151,10 @@ describe("Author dashboard: Sales", () => {
 		] });
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
-			["Nov 3", "Alpha (refunded)", "DE", "$10.00", "$1.60 (19%)", "$0.42", "$1.98", "$6.00"],
-			["Nov 2", "Alpha", "—", "$10.00", "$0.00", "being worked out"],
-			["Nov 30", "Alpha", "US", "$10.00", "$0.00", "$0.58", "$2.36", "$7.06"],
-			["Nov 29", "Alpha", "FR", "$5.00", "$0.26 (5.5%)", "$0.35", "$1.10", "$3.29"]
+			["Nov 3", "Alpha (refunded)", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
+			["Nov 2", "Alpha", "$10.00", "—", "—", "$0.00", "being worked out"],
+			["Nov 30", "Alpha", "$10.00", "US", "0%", "$0.00", "$0.58", "$2.36", "$7.06"],
+			["Nov 29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"]
 		]);
 		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 4 (1 refunded) Your share: $10.35");
 		expect([...view.target.querySelectorAll("tr.sale.refunded")].length).toBe(1);

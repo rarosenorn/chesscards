@@ -9,9 +9,7 @@
 	// dated in UTC, as the month is, so every sale shown falls in it
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 	let kept = $derived(data.sales.filter(sale => !sale.refunded));
-	const vat = sale => sale.taxCents > 0 && sale.taxRate != null
-		? `${formatCents(sale.taxCents)} (${Number(sale.taxRate.toFixed(2))}%)`
-		: formatCents(sale.taxCents ?? 0);
+	const rate = sale => sale.taxRate == null ? "—" : `${Number(sale.taxRate.toFixed(2))}%`;
 	const chesscardsCut = sale => sale.priceCents - (sale.taxCents ?? 0) - sale.feeCents - sale.shareCents;
 </script>
 
@@ -28,8 +26,9 @@
 			<tr>
 				<th class="col-date">Date</th>
 				<th>Deck</th>
-				<th class="col-country">Country</th>
 				<th class="col-price num">Price</th>
+				<th class="col-country">Country</th>
+				<th class="col-rate num">VAT %</th>
 				<th class="col-vat num">VAT</th>
 				<th class="col-fee num">Fee</th>
 				<th class="col-money num">Chesscards</th>
@@ -43,9 +42,10 @@
 					<td>
 						<a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a>{#if sale.refunded}<span class="quiet">{" (refunded)"}</span>{/if}
 					</td>
-					<td>{sale.country ?? "—"}</td>
 					<td class="num">{formatCents(sale.priceCents)}</td>
-					<td class="num">{vat(sale)}</td>
+					<td>{sale.country ?? "—"}</td>
+					<td class="num">{rate(sale)}</td>
+					<td class="num">{formatCents(sale.taxCents ?? 0)}</td>
 					{#if sale.feeCents == null || sale.shareCents == null}
 						<td class="num quiet" colspan="3">being worked out</td>
 					{:else}
@@ -55,7 +55,7 @@
 					{/if}
 				</tr>
 			{:else}
-				<tr class="empty"><td colspan="8">No sales</td></tr>
+				<tr class="empty"><td colspan="9">No sales</td></tr>
 			{/each}
 		</tbody>
 	</table>
@@ -149,8 +149,11 @@
 	.col-price {
 		width: 75px;
 	}
+	.col-rate {
+		width: 65px;
+	}
 	.col-vat {
-		width: 110px;
+		width: 70px;
 	}
 	.col-fee {
 		width: 65px;

@@ -1,7 +1,7 @@
 <script>
 	import { page } from "$app/state"
 	import { goto } from "$app/navigation"
-	import { zen, zenHidden } from "$lib/zen-state.svelte.js"
+	import { zen, zenHidden, holdBars } from "$lib/zen-state.svelte.js"
 	import { modalState } from "$lib/modals.svelte.js"
 
 	// The bar under the site's, on the pages of a deck: the way back to My
@@ -118,7 +118,7 @@
 								href={option.href}
 								aria-current={option.current ? "true" : undefined}
 								style:padding-left="{12 + option.depth * 14}px"
-								onclick={() => setOpen(false)}
+								onclick={() => { holdBars(); setOpen(false) }}
 							>
 								<span class="option-name">{option.name}</span>
 							</a>

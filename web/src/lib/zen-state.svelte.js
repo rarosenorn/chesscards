@@ -10,8 +10,9 @@
 // hover reveal: the pointer at the top of the window brings the bars back
 // while it stays there, which is what keeps the mode from feeling like a trap.
 // `choosing` is the deck switcher's menu open in the deck's bar: the bars
-// stay until it is closed or a deck is chosen.
-export const zen = $state({ on: false, studying: false, peeking: false, choosing: false });
+// stay until it is closed or a deck is chosen. `holding` is the moment after
+// a deck is chosen there (holdBars).
+export const zen = $state({ on: false, studying: false, peeking: false, choosing: false, holding: false });
 
 // zen is in force on this page: the two top bars leave the flow, so the card
 // rises into the room they were holding
@@ -20,7 +21,7 @@ export const zenActive = () => zen.on && zen.studying;
 // ...and the peek puts them straight back, in the flow, so what returns is the
 // ordinary layout — the card sits below them at its usual distance rather than
 // under a floating copy of the chrome
-export const zenHidden = () => zenActive() && !zen.peeking && !zen.choosing;
+export const zenHidden = () => zenActive() && !zen.peeking && !zen.choosing && !zen.holding;
 
 const ZEN_KEY = "chesscards:zen";
 
@@ -45,8 +46,25 @@ export const setZen = value => {
 // on its way to a tab.
 const PEEK_IN = 20;
 const PEEK_OUT = 150;
+let pointerY = null;
 export const peekAt = y => {
+	pointerY = y;
 	if (!zenActive()) return;
 	if (y <= PEEK_IN) zen.peeking = true;
 	else if (y > PEEK_OUT) zen.peeking = false;
+}
+
+// A deck chosen in the bars: they stay a moment rather than vanishing under
+// the click, the idle delay a video player gives its controls, and then the
+// pointer decides as it would have, from where it last was.
+const HOLD_MS = 2000;
+let holdTimer;
+export const holdBars = () => {
+	if (!zenActive()) return;
+	clearTimeout(holdTimer);
+	zen.holding = true;
+	holdTimer = setTimeout(() => {
+		zen.holding = false;
+		if (pointerY != null) zen.peeking = pointerY <= PEEK_OUT;
+	}, HOLD_MS);
 }

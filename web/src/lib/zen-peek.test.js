@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
-import { zen, zenHidden, peekAt, setZen, restoreZen } from "./zen-state.svelte.js"
+import { zen, zenHidden, peekAt, setZen, restoreZen, holdBars } from "./zen-state.svelte.js"
 
 describe("the bars in zen mode", () => {
 	beforeEach(() => {
 		const kept = new Map();
 		vi.stubGlobal("localStorage", { getItem: key => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, String(value)) } });
-		Object.assign(zen, { on: true, studying: true, peeking: false, choosing: false });
+		Object.assign(zen, { on: true, studying: true, peeking: false, choosing: false, holding: false });
 	});
 
 	it("come back at the top edge and go once the pointer is well clear of them", () => {
@@ -25,6 +25,39 @@ describe("the bars in zen mode", () => {
 		expect(zenHidden()).toBe(false);
 		zen.choosing = false;
 		expect(zenHidden()).toBe(true);
+	});
+
+	it("stay 2 seconds after a deck is chosen, then go if the pointer has left the top", () => {
+		vi.useFakeTimers();
+		setZen(true);
+		peekAt(10);
+		zen.choosing = true;
+		peekAt(400);
+		holdBars();
+		zen.choosing = false;
+		restoreZen();
+		expect(zenHidden()).toBe(false);
+		vi.advanceTimersByTime(1999);
+		expect(zenHidden()).toBe(false);
+		vi.advanceTimersByTime(1);
+		expect(zenHidden()).toBe(true);
+		vi.useRealTimers();
+	});
+
+	it("stay on after the 2 seconds while the pointer is still at the top", () => {
+		vi.useFakeTimers();
+		setZen(true);
+		peekAt(10);
+		zen.choosing = true;
+		peekAt(120);
+		holdBars();
+		zen.choosing = false;
+		restoreZen();
+		vi.advanceTimersByTime(2000);
+		expect(zenHidden()).toBe(false);
+		peekAt(300);
+		expect(zenHidden()).toBe(true);
+		vi.useRealTimers();
 	});
 
 	it("the mode is kept in the browser: a study page starting up, after a reload too, takes it as last left", () => {

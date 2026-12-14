@@ -6,9 +6,9 @@
 
 <p class="totals">
 	{#if downloads != null}
-		<span>Total downloads: <strong>{downloads}</strong></span>
+		<span>Total downloads: {downloads}</span>
 	{:else}
-		<span>Total sales: <strong>{sales}</strong>{#if refunds > 0}{` (${refunds} refunded)`}{/if}</span>
+		<span>Total sales: {sales}{#if refunds > 0}{` (${refunds} refunded)`}{/if}</span>
 		<span>Your share: <strong class="earned">{earned}</strong></span>
 	{/if}
 </p>

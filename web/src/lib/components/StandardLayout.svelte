@@ -1,9 +1,9 @@
 <script>
 	import { page } from "$app/state";
-	let { children, headerActions, width = 1000 } = $props();
+	let { children, headerActions } = $props();
 </script>
 
-<div class="page-container" style:max-width="{width}px">
+<div class="page-container">
 	<div class="page-heading">
 		<h1>{page.data.pageTitle}</h1>
 		{#if headerActions}
@@ -17,6 +17,7 @@
 
 <style>
 	.page-container {
+		max-width: 1000px;
 		margin: 0 auto;
 		margin-top: 25px;
 		display: flex;

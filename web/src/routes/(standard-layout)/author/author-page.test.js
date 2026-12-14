@@ -11,8 +11,12 @@ const payouts = vi.hoisted(() => ({ sellsDecks: vi.fn(), getPayoutDetails: vi.fn
 vi.mock("$lib/server/payouts.js", () => payouts);
 vi.mock("$lib/server/fsrs-optimizer.js", () => ({ dayOf: () => ({ timeZone: "UTC" }) }));
 
-const { default: AuthorPage } = await import("./+page.svelte");
+const { default: DecksPage } = await import("./+page.svelte");
+const { default: SalesPage } = await import("./sales/+page.svelte");
+const { default: PayoutsPage } = await import("./payouts/+page.svelte");
 const { actions } = await import("./+page.server.js");
+const payoutsServer = await import("./payouts/+page.server.js");
+const layout = await import("./+layout.server.js");
 const changes = await import("./[id=uuid]/changes/+page.server.js");
 
 const DECK = "11111111-1111-4111-8111-111111111111";
@@ -21,101 +25,153 @@ const deck = fields => ({
 	holders: 3, sales: 4, refunds: 1, earnedCents: 1800, reviewCount: 2, recommendCount: 1, changes: undefined, ...fields
 });
 const payout = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, payouts: [] };
+const squash = el => el.textContent.replace(/\s+/g, " ").trim();
 
-const open = async ({ decks = [], requests = [], sales = [], payouts = null, form = null } = {}) => {
+const mountPage = async (Page, data, form = null) => {
 	const target = document.createElement("div");
 	document.body.append(target);
-	const data = { decks, requests, sales, payouts, timeZone: "UTC", user: { email: "me@example.com" } };
-	const app = mount(AuthorPage, { target, props: { data, form } });
+	const app = mount(Page, { target, props: { data: { decks: [], requests: [], timeZone: "UTC", user: { email: "me@example.com" }, ...data }, form } });
 	await tick();
-	const rows = [...target.querySelectorAll(".deck")];
+	return { target, text: () => target.textContent.replace(/\s+/g, " "), close: () => { unmount(app); target.remove(); } };
+};
+
+const openDecks = async (data = {}, form = null) => {
+	const view = await mountPage(DecksPage, data, form);
+	const rows = () => [...view.target.querySelectorAll("tr.deck")];
 	return {
-		target,
-		text: target.textContent.replace(/\s+/g, " "),
-		rows: rows.map(row => ({
-			text: row.textContent.replace(/\s+/g, " ").trim(),
-			actions: [...row.querySelectorAll(".actions button, .actions a")].map(el => el.textContent.trim()),
-			links: [...row.querySelectorAll(".actions a")].map(el => el.getAttribute("href"))
-		})),
-		close: () => { unmount(app); target.remove(); }
+		...view,
+		cells: () => rows().map(row => [...row.children].slice(0, 7).map(squash)),
+		notes: () => [...view.target.querySelectorAll("tr.note")].map(squash),
+		footer: () => [...view.target.querySelectorAll("tfoot td")].map(squash),
+		menu: async i => {
+			rows()[i].querySelector(".menu-toggle").click();
+			await tick();
+			const menu = rows()[i].querySelector("[role=menu]");
+			return menu && [...menu.querySelectorAll("[role=menuitem]")].map(el => ({ text: squash(el), href: el.getAttribute("href") }));
+		}
 	};
 };
 
-describe("Author dashboard", () => {
+describe("Author dashboard: Decks", () => {
 	it("nothing on the marketplace: how to put a deck there", async () => {
-		const view = await open();
-		expect(view.text).toContain("You have no decks on the marketplace");
-		expect(view.target.querySelector(".totals")).toBe(null);
+		const view = await openDecks();
+		expect(view.text()).toContain("You have no decks on the marketplace");
+		expect(view.target.querySelector("table")).toBe(null);
 		view.close();
 	});
 
-	it("a paid deck on sale: its numbers, Take off sale, Request changes", async () => {
-		const view = await open({ decks: [deck()], payouts: payout });
-		expect(view.text).toContain("4 sales, 1 refunded · $18.00 earned in all");
-		expect(view.rows[0].text).toContain("On sale · $10.00");
-		expect(view.rows[0].text).toContain("4 sales, 1 refunded · $18.00 earned · 3 people have it");
-		expect(view.rows[0].actions).toEqual(["Take off sale", "Request changes"]);
-		expect(view.rows[0].links).toEqual([`/author/${DECK}/changes`]);
-		expect(view.target.querySelector("#payouts")).toBeTruthy();
+	it("a paid deck on sale: a row of its numbers, and a menu with Take off sale and Request changes", async () => {
+		const view = await openDecks({ decks: [deck()] });
+		expect(view.cells()).toEqual([["Alpha", "On sale", "$10.00", "4 (1 refunded)", "$18.00", "3", "1 (50%)"]]);
+		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
+		expect(await view.menu(0)).toEqual([
+			{ text: "Take off sale", href: null },
+			{ text: "Request changes", href: `/author/${DECK}/changes` }
+		]);
+		expect(view.target.querySelector("tfoot")).toBe(null);
 		view.close();
 	});
 
-	it("a refused payout detail is said once, in the payouts", async () => {
-		const view = await open({ decks: [deck()], payouts: payout, form: { failed: "payout", errors: ["Choose your bank account's currency"] } });
-		expect(view.text.split("Choose your bank account's currency").length - 1).toBe(1);
-		expect(view.target.querySelector("#payouts").textContent).toContain("Choose your bank account's currency");
+	it("the menu closes on Escape, a press outside it, or a second press of its button", async () => {
+		const view = await openDecks({ decks: [deck()] });
+		const isOpen = () => view.target.querySelector("[role=menu]") != null;
+		await view.menu(0);
+		window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+		await tick();
+		expect(isOpen()).toBe(false);
+		await view.menu(0);
+		view.target.querySelector("[role=menu]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+		await tick();
+		expect(isOpen()).toBe(true);
+		document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+		await tick();
+		expect(isOpen()).toBe(false);
+		await view.menu(0);
+		await view.menu(0);
+		expect(isOpen()).toBe(false);
 		view.close();
 	});
 
-	it("off sale: Put back on sale; a free deck shows no sales, payouts or totals", async () => {
-		const view = await open({ decks: [deck({ onSale: false, price: "0.00", holders: 1 })] });
-		expect(view.rows[0].actions[0]).toBe("Put back on sale");
-		expect(view.rows[0].text).toContain("Off sale · Free");
-		expect(view.rows[0].text).toContain("1 person has it");
-		expect(view.rows[0].text).not.toContain("sales");
-		expect([view.target.querySelector(".totals"), view.target.querySelector(".sales"), view.target.querySelector("#payouts")]).toEqual([null, null, null]);
+	it("off sale: Put back on sale; a free deck shows no sales or earnings", async () => {
+		const view = await openDecks({ decks: [deck({ onSale: false, price: "0.00", holders: 1, sales: 0, refunds: 0, earnedCents: 0, reviewCount: 0, recommendCount: 0 })] });
+		expect(view.cells()).toEqual([["Alpha", "Off sale", "Free", "", "", "1", ""]]);
+		expect((await view.menu(0))[0].text).toBe("Put back on sale");
 		view.close();
 	});
 
-	it("taken down: why, and no way to put it back on sale", async () => {
-		const view = await open({ decks: [deck({ takenDownReason: "copied from a book" })] });
-		expect(view.rows[0].text).toContain("Taken down by Chesscards: copied from a book");
-		expect(view.rows[0].actions).toEqual(["Request changes"]);
+	it("taken down: why, under the row, and no way to put it back on sale", async () => {
+		const view = await openDecks({ decks: [deck({ takenDownReason: "copied from a book" })] });
+		expect(view.cells()[0][1]).toBe("Taken down");
+		expect(view.notes()).toEqual(["Taken down by Chesscards: copied from a book"]);
+		expect((await view.menu(0)).map(item => item.text)).toEqual(["Request changes"]);
 		view.close();
 	});
 
 	it("changes waiting for review, or rejected with the reason", async () => {
-		const waiting = await open({ decks: [deck({ changes: { status: "pending", parts: ["name", "thumbnail", "sample cards"] } })] });
-		expect(waiting.rows[0].text).toContain("Changes to the name, thumbnail and sample cards are waiting for review.");
+		const waiting = await openDecks({ decks: [deck({ changes: { status: "pending", parts: ["name", "thumbnail", "sample cards"] } })] });
+		expect(waiting.notes()).toEqual(["Changes to the name, thumbnail and sample cards are waiting for review."]);
 		waiting.close();
-		const rejected = await open({ decks: [deck({ changes: { status: "rejected", parts: ["description"], rejectionReason: "too short" } })] });
-		expect(rejected.rows[0].text).toContain('Changes to the description were rejected: "too short"');
+		const rejected = await openDecks({ decks: [deck({ changes: { status: "rejected", parts: ["description"], rejectionReason: "too short" } })] });
+		expect(rejected.notes()).toEqual(['Changes to the description were rejected: "too short"']);
 		rejected.close();
 	});
 
-	it("upload requests waiting or rejected", async () => {
-		const view = await open({ requests: [
+	it("upload requests waiting or rejected, with no menu", async () => {
+		const view = await openDecks({ requests: [
 			{ id: "r1", deckId: "d1", name: "Waiting", price: "5.00", status: "pending" },
 			{ id: "r2", deckId: "d2", name: "Turned down", price: "0.00", status: "rejected", rejectionReason: "empty" }
 		] });
-		expect(view.rows.map(row => row.text)).toEqual([
-			"Waiting Upload waiting for review · $5.00",
-			'Turned down Upload rejected · Free "empty"'
+		expect(view.cells()).toEqual([
+			["Waiting", "Upload in review", "$5.00", "", "", "", ""],
+			["Turned down", "Upload rejected", "Free", "", "", "", ""]
 		]);
-		expect(view.rows[1].links).toEqual([]);
+		expect(view.notes()).toEqual(['Rejected: "empty"']);
+		expect(view.target.querySelector(".menu-toggle")).toBe(null);
 		view.close();
 	});
 
-	it("the latest sales: date, deck, price, the author's share, refunds", async () => {
-		const view = await open({ decks: [deck()], sales: [
+	it("two decks or more: a totals row", async () => {
+		const view = await openDecks({ decks: [deck(), deck({ id: "22222222-2222-4222-8222-222222222222", slug: "beta", name: "Beta", price: "0.00", holders: 5, sales: 0, refunds: 0, earnedCents: 0 })] });
+		expect(view.footer()).toEqual(["Total", "", "", "4 (1 refunded)", "$18.00", "8", "", ""]);
+		view.close();
+	});
+});
+
+describe("Author dashboard: Sales", () => {
+	it("no sales yet", async () => {
+		const view = await mountPage(SalesPage, { decks: [deck({ sales: 0, refunds: 0, earnedCents: 0 })], sales: [] });
+		expect(view.text()).toContain("No sales yet.");
+		expect(view.target.querySelector("table")).toBe(null);
+		view.close();
+	});
+
+	it("the totals, then a row per sale: date, deck, price, the author's share, refunded", async () => {
+		const view = await mountPage(SalesPage, { decks: [deck()], sales: [
 			{ id: "s1", createdAt: "2026-11-03T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: 600, refunded: true },
 			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: null, refunded: false }
 		] });
-		const lines = [...view.target.querySelectorAll(".sales li")].map(li => li.textContent.replace(/\s+/g, " ").trim());
-		expect(lines).toEqual([
-			"Nov 3, 2026 Alpha $10.00 your share $6.00 refunded",
-			"Nov 2, 2026 Alpha $10.00 your share is being worked out"
+		expect(squash(view.target.querySelector(".totals"))).toBe("4 sales, 1 refunded · $18.00 earned in all");
+		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
+		expect(rows).toEqual([
+			["Nov 3, 2026", "Alpha", "$10.00", "$6.00", "Refunded"],
+			["Nov 2, 2026", "Alpha", "$10.00", "being worked out", ""]
 		]);
+		view.close();
+	});
+});
+
+describe("Author dashboard: Payouts", () => {
+	it("no paid deck: nothing to pay out yet", async () => {
+		const view = await mountPage(PayoutsPage, { payouts: null });
+		expect(view.text()).toContain("Payouts start once you have a paid deck on the marketplace.");
+		expect(view.target.querySelector("form")).toBe(null);
+		view.close();
+	});
+
+	it("a refused payout detail is said once", async () => {
+		const view = await mountPage(PayoutsPage, { payouts: payout }, { failed: "payout", errors: ["Choose your bank account's currency"] });
+		expect(view.text().split("Choose your bank account's currency").length - 1).toBe(1);
+		expect(view.target.querySelector(".payouts form")).toBeTruthy();
 		view.close();
 	});
 });
@@ -144,6 +200,27 @@ describe("the author page's actions", () => {
 		marketplace.setOnSale.mockResolvedValue(false);
 		expect((await post(actions.onSale, { deckId: DECK, "on-sale": "true" })).status).toBe(404);
 		expect((await post(actions.onSale, { deckId: DECK, "on-sale": "true" }, {})).status).toBe(404);
+	});
+
+	it("payout details: only from an author of a paid deck, refusals said back", async () => {
+		const locals = { userId: "u", user: { id: "u" } };
+		const fields = { "payout-email": "me@example.com", "payout-name": "Me", "payout-currency": "EUR" };
+		payouts.sellsDecks.mockResolvedValue(false);
+		expect((await post(payoutsServer.actions.payoutDetails, fields, locals)).status).toBe(403);
+		expect(payouts.savePayoutDetails).not.toHaveBeenCalled();
+		payouts.sellsDecks.mockResolvedValue(true);
+		payouts.savePayoutDetails.mockResolvedValue("saved");
+		expect(await post(payoutsServer.actions.payoutDetails, fields, locals)).toEqual({ saved: "payout" });
+		expect(payouts.savePayoutDetails).toHaveBeenCalledWith(locals.user, { email: "me@example.com", name: "Me", currency: "EUR" });
+		payouts.savePayoutDetails.mockResolvedValue("Choose your bank account's currency");
+		expect((await post(payoutsServer.actions.payoutDetails, fields, locals)).data.errors).toEqual(["Choose your bank account's currency"]);
+	});
+
+	it("the dashboard is only the signed-in user's", async () => {
+		await expect(layout.load({ locals: {}, cookies: {} })).rejects.toMatchObject({ status: 404 });
+		marketplace.getAuthorDecks.mockResolvedValue({ decks: [], requests: [] });
+		expect(await layout.load({ locals: { userId: "u" }, cookies: {} })).toMatchObject({ pageTitle: "Author dashboard", decks: [], requests: [] });
+		expect(marketplace.getAuthorDecks).toHaveBeenCalledWith("u");
 	});
 
 	const description = JSON.stringify([{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Hi" }] }] } }]);

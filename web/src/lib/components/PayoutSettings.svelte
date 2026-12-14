@@ -6,8 +6,7 @@
 	let { payouts, accountEmail, form } = $props();
 </script>
 
-<section class="payouts" id="payouts">
-	<h3>Payouts</h3>
+<section class="payouts">
 	<p>
 		On the 1st of each month we pay your share of the previous month's sales by Wise, to an
 		email: Wise writes to it and you collect the money into your bank account. Under $10 waits

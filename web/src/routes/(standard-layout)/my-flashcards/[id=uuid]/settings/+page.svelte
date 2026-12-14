@@ -92,7 +92,7 @@
 				</p>
 			{:else}
 				<p class="section-note">
-					"{data.listing.name}" is off sale: only those who have it can see it on the marketplace.
+					"{data.listing.name}" is unpublished: only those who have it can see it on the marketplace.
 				</p>
 			{/if}
 			{#if data.listing.changes?.status === "pending"}

@@ -11,14 +11,14 @@
 	let kept = $derived(data.sales.filter(sale => !sale.refunded));
 </script>
 
+<nav class="months">
+	<a href="?month={data.month.previous}" aria-label="Previous month" data-sveltekit-noscroll><ChevronLeft /></a>
+	<h3 class="month">{data.month.name}</h3>
+	{#if data.month.next}
+		<a href="?month={data.month.next}" aria-label="Next month" data-sveltekit-noscroll><ChevronRight /></a>
+	{/if}
+</nav>
 <div class="table-box">
-	<nav class="months">
-		<a href="?month={data.month.previous}" aria-label="Previous month" data-sveltekit-noscroll><ChevronLeft /></a>
-		<span class="month">{data.month.name}</span>
-		{#if data.month.next}
-			<a href="?month={data.month.next}" aria-label="Next month" data-sveltekit-noscroll><ChevronRight /></a>
-		{/if}
-	</nav>
 	<table>
 		<thead>
 			<tr>
@@ -51,27 +51,26 @@
 />
 
 <style>
-	/* the box's head: the month shown, between the ways to the one before
-	   and after */
+	/* the month shown, over the table as the Decks tab's titles are, between
+	   the ways to the one before and after */
 	.months {
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		padding: 4px 6px;
-		background-color: #f3f3f3;
-		border-bottom: 1px solid #dcdcdc;
+		margin: 0 0 10px -4px;
 	}
 	.month {
-		min-width: 9.5em;
+		min-width: 9em;
+		margin: 0;
 		text-align: center;
-		font-size: 0.95rem;
+		font-size: 1.1rem;
 		font-weight: 600;
 	}
 	.months a {
 		display: inline-flex;
 		padding: 3px;
 		border-radius: 4px;
-		font-size: 1.15rem;
+		font-size: 1.2rem;
 		color: rgba(0, 0, 0, 0.6);
 	}
 	.months a:hover {

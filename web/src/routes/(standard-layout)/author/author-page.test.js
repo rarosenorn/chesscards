@@ -41,7 +41,7 @@ const openDecks = async (data = {}, form = null) => {
 	const section = paid => view.target.querySelectorAll("section")[paid ? 0 : 1];
 	return {
 		...view,
-		titles: () => [...view.target.querySelectorAll(".table-title")].map(squash),
+		titles: () => [...view.target.querySelectorAll(".table-title")].map(h => [h.firstChild.textContent.trim(), squash(h.querySelector(".count"))]),
 		columns: paid => [...section(paid).querySelectorAll("th")].map(squash),
 		cells: paid => [...section(paid).querySelectorAll("tr.deck")].map(row => [...row.children].map(squash)),
 		buttons: () => [...view.target.querySelectorAll("tr.deck button")].map(button => ({
@@ -60,7 +60,7 @@ const free = fields => deck({ id: FREE, slug: "beta", name: "Beta", price: "0.00
 describe("Author dashboard: Decks", () => {
 	it("nothing on the marketplace: both tables, titled, empty, over totals of nothing", async () => {
 		const view = await openDecks();
-		expect(view.titles()).toEqual(["Paid decks", "Free decks"]);
+		expect(view.titles()).toEqual([["Paid decks", "0"], ["Free decks", "0"]]);
 		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Earned", "Reviews", ""]);
 		expect(view.columns(false)).toEqual(["Deck", "Downloads", "Reviews", ""]);
 		expect([view.cells(true), view.cells(false)]).toEqual([[], []]);
@@ -68,20 +68,20 @@ describe("Author dashboard: Decks", () => {
 		view.close();
 	});
 
-	it("a paid deck on sale: a row of its numbers in the paid table, and Take off sale", async () => {
+	it("a paid deck on sale: a row of its numbers in the paid table, and Unpublish", async () => {
 		const view = await openDecks({ decks: [deck()] });
-		expect(view.cells(true)).toEqual([["Alpha", "$10.00", "4 (1 refunded)", "$18.00", "1 (50%)", "Take off sale"]]);
+		expect(view.cells(true)).toEqual([["Alpha", "$10.00", "4 (1 refunded)", "$18.00", "1 (50%)", "Unpublish"]]);
 		expect(view.cells(false)).toEqual([]);
 		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
-		expect(view.buttons()).toEqual([{ text: "Take off sale", onSale: "false", deckId: DECK }]);
+		expect(view.buttons()).toEqual([{ text: "Unpublish", onSale: "false", deckId: DECK }]);
 		view.close();
 	});
 
-	it("a free deck off sale: in the free table, its downloads, and Put back on sale", async () => {
+	it("a free deck off sale: in the free table, its downloads, and Publish", async () => {
 		const view = await openDecks({ decks: [free({ onSale: false })] });
 		expect(view.cells(true)).toEqual([]);
-		expect(view.cells(false)).toEqual([["Beta", "6", "", "Put back on sale"]]);
-		expect(view.buttons()).toEqual([{ text: "Put back on sale", onSale: "true", deckId: FREE }]);
+		expect(view.cells(false)).toEqual([["Beta", "6", "", "Publish"]]);
+		expect(view.buttons()).toEqual([{ text: "Publish", onSale: "true", deckId: FREE }]);
 		view.close();
 	});
 
@@ -120,6 +120,7 @@ describe("Author dashboard: Decks", () => {
 		expect(view.cells(false)).toEqual([["Turned down", "", "", "Upload rejected"]]);
 		expect(view.notes()).toEqual(['Rejected: "empty"']);
 		expect(view.buttons()).toEqual([]);
+		expect(view.titles()).toEqual([["Paid decks", "1"], ["Free decks", "1"]]);
 		view.close();
 	});
 });

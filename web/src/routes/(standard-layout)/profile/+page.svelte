@@ -94,7 +94,7 @@
 		const confirmed = await typedConfirmModal({
 			title: "Delete account",
 			message: "Deleting your account deletes your decks, cards and review history."
-				+ (data.hasPublished ? " Decks you published stay with those who have them, off sale." : ""),
+				+ (data.hasPublished ? " Decks you published stay with those who have them, unpublished." : ""),
 			requiredText: data.user.email,
 			confirmLabel: "Delete account"
 		});

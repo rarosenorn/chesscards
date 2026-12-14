@@ -21,8 +21,8 @@
 
 {#snippet deckTable(title, decks, requests, paid)}
 	{@const columns = paid ? 6 : 4}
+	<h3 class="table-title">{title}<span class="count">{decks.length + requests.length}</span></h3>
 	<div class="table-box">
-		<h3 class="table-title">{title}</h3>
 		<table>
 			<thead>
 				<tr>
@@ -59,7 +59,7 @@
 								<form method="POST" action="?/onSale" use:enhance>
 									<input type="hidden" name="deckId" value={deck.id}>
 									<input type="hidden" name="on-sale" value={!deck.onSale}>
-									<button class="std-btn row-btn">{deck.onSale ? "Take off sale" : "Put back on sale"}</button>
+									<button class="std-btn row-btn">{deck.onSale ? "Unpublish" : "Publish"}</button>
 								</form>
 							{/if}
 						</td>
@@ -106,19 +106,29 @@
 	section.free {
 		margin-top: 32px;
 	}
-	/* the Cards table's look, in a box headed by its title */
+	/* the table's title over its box, with how many rows it holds */
+	.table-title {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0 0 10px 2px;
+		font-size: 1.1rem;
+		font-weight: 600;
+	}
+	.count {
+		padding: 1px 8px;
+		border-radius: 10px;
+		background-color: #ececec;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: rgba(0, 0, 0, 0.6);
+		font-variant-numeric: tabular-nums;
+	}
+	/* the Cards table's look, in a box */
 	.table-box {
 		border: 1px solid #dcdcdc;
 		border-radius: 4px;
 		overflow: hidden;
-	}
-	.table-title {
-		margin: 0;
-		padding: 8px 10px;
-		font-size: 0.95rem;
-		font-weight: 600;
-		background-color: #f3f3f3;
-		border-bottom: 1px solid #dcdcdc;
 	}
 	table {
 		table-layout: fixed;
@@ -201,7 +211,7 @@
 	tr.deck:has(+ tr.note) td {
 		border-bottom: none;
 	}
-	/* on and off sale, a small button the row's height */
+	/* publish and unpublish, a small button the row's height */
 	.sale-cell {
 		padding-top: 2px;
 		padding-bottom: 2px;

@@ -2,14 +2,12 @@
 	import { enhance } from "$app/forms"
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
-	import Wheel from "$lib/icons/Wheel.svelte"
 	import Totals from "./Totals.svelte"
 	import { isFree, formatPrice, formatCents } from "$lib/money.js"
 
 	let { data, form } = $props();
 
 	const listed = parts => parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
-	const status = deck => deck.takenDownReason ? "Taken down" : deck.onSale ? "On sale" : "Off sale";
 	const notes = deck => [
 		...(deck.takenDownReason ? [`Taken down by Chesscards: ${deck.takenDownReason}`] : []),
 		...(deck.changes?.status === "pending" ? [`Changes to the ${listed(deck.changes.parts)} are waiting for review.`] : []),
@@ -19,27 +17,16 @@
 	let paidDecks = $derived(data.decks.filter(deck => !isFree(deck.price)));
 	let freeDecks = $derived(data.decks.filter(deck => isFree(deck.price)));
 	const sum = (decks, key) => decks.reduce((total, deck) => total + deck[key], 0);
-
-	// a deck's menu, as in My flashcards: its wheel opens it under the
-	// wheel, a right-click on its row at the pointer
-	let menu = $state(null);
-	const openMenu = (deck, x, y) => { menu = { deck, x, y } };
-	const closeMenu = () => { menu = null };
 </script>
 
-<svelte:window
-	onmousedown={closeMenu}
-	onkeydown={e => { if (e.key === "Escape") closeMenu() }}
-/>
-
-{#snippet deckTable(decks, requests, paid)}
-	{@const columns = paid ? 7 : 5}
+{#snippet deckTable(title, decks, requests, paid)}
+	{@const columns = paid ? 6 : 4}
 	<div class="table-box">
+		<h3 class="table-title">{title}</h3>
 		<table>
 			<thead>
 				<tr>
 					<th>Deck</th>
-					<th class="col-status">Status</th>
 					{#if paid}
 						<th class="col-price num">Price</th>
 						<th class="col-sales num">Sales</th>
@@ -48,14 +35,13 @@
 						<th class="col-downloads num">Downloads</th>
 					{/if}
 					<th class="col-reviews">Reviews</th>
-					<th class="col-wheel"></th>
+					<th class="col-sale"></th>
 				</tr>
 			</thead>
 			{#each decks as deck, i (deck.id)}
 				<tbody class:even={i % 2 === 1}>
-					<tr class="deck" oncontextmenu={e => { e.preventDefault(); openMenu(deck, e.clientX, e.clientY) }}>
+					<tr class="deck">
 						<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
-						<td>{status(deck)}</td>
 						{#if paid}
 							<td class="num">{formatPrice(deck.price)}</td>
 							<td class="num">
@@ -66,19 +52,16 @@
 							<td class="num">{deck.sales}</td>
 						{/if}
 						<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
-						<td class="wheel-cell">
-							<button
-								class="wheel"
-								aria-label="Deck options"
-								aria-haspopup="menu"
-								aria-expanded={menu?.deck.id === deck.id}
-								onmousedown={e => e.stopPropagation()}
-								onclick={e => {
-									if (menu?.deck.id === deck.id) return closeMenu();
-									const box = e.currentTarget.getBoundingClientRect();
-									openMenu(deck, box.left, box.bottom + 2);
-								}}
-							><Wheel /></button>
+						<td class="sale-cell">
+							{#if deck.takenDownReason}
+								Taken down
+							{:else}
+								<form method="POST" action="?/onSale" use:enhance>
+									<input type="hidden" name="deckId" value={deck.id}>
+									<input type="hidden" name="on-sale" value={!deck.onSale}>
+									<button class="std-btn row-btn">{deck.onSale ? "Take off sale" : "Put back on sale"}</button>
+								</form>
+							{/if}
 						</td>
 					</tr>
 					{#each notes(deck) as note}
@@ -90,7 +73,6 @@
 				<tbody class:even={(decks.length + i) % 2 === 1}>
 					<tr class="deck request">
 						<td>{request.name}</td>
-						<td>{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
 						{#if paid}
 							<td class="num">{formatPrice(request.price)}</td>
 							<td></td>
@@ -99,7 +81,7 @@
 							<td></td>
 						{/if}
 						<td></td>
-						<td></td>
+						<td class="sale-cell">{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
 					</tr>
 					{#if request.status === "rejected" && request.rejectionReason}
 						<tr class="note"><td colspan={columns}>Rejected: "{request.rejectionReason}"</td></tr>
@@ -112,48 +94,31 @@
 
 <FormErrors {form} />
 <section>
-	<h3>Paid decks</h3>
-	{@render deckTable(paidDecks, data.requests.filter(request => !isFree(request.price)), true)}
+	{@render deckTable("Paid decks", paidDecks, data.requests.filter(request => !isFree(request.price)), true)}
 	<Totals sales={sum(paidDecks, "sales")} refunds={sum(paidDecks, "refunds")} earned={formatCents(sum(paidDecks, "earnedCents"))} />
 </section>
 <section class="free">
-	<h3>Free decks</h3>
-	{@render deckTable(freeDecks, data.requests.filter(request => isFree(request.price)), false)}
+	{@render deckTable("Free decks", freeDecks, data.requests.filter(request => isFree(request.price)), false)}
 	<Totals downloads={sum(freeDecks, "sales")} />
 </section>
 
-{#if menu}
-	<div
-		class="context-menu"
-		role="menu"
-		tabindex="-1"
-		style="left: {menu.x}px; top: {menu.y}px"
-		onmousedown={e => e.stopPropagation()}
-	>
-		{#if !menu.deck.takenDownReason}
-			<form method="POST" action="?/onSale" use:enhance={() => async ({ update }) => { closeMenu(); await update() }}>
-				<input type="hidden" name="deckId" value={menu.deck.id}>
-				<input type="hidden" name="on-sale" value={!menu.deck.onSale}>
-				<button role="menuitem">{menu.deck.onSale ? "Take off sale" : "Put back on sale"}</button>
-			</form>
-		{/if}
-		<a role="menuitem" href="/author/{menu.deck.id}/changes" onclick={closeMenu}>Request changes</a>
-	</div>
-{/if}
-
 <style>
-	h3 {
-		margin: 0 0 8px 0;
-		font-size: 1.05rem;
-	}
 	section.free {
 		margin-top: 32px;
 	}
-	/* the Cards table's look, in a box */
+	/* the Cards table's look, in a box headed by its title */
 	.table-box {
 		border: 1px solid #dcdcdc;
 		border-radius: 4px;
 		overflow: hidden;
+	}
+	.table-title {
+		margin: 0;
+		padding: 8px 10px;
+		font-size: 0.95rem;
+		font-weight: 600;
+		background-color: #f3f3f3;
+		border-bottom: 1px solid #dcdcdc;
 	}
 	table {
 		table-layout: fixed;
@@ -191,9 +156,6 @@
 	.num {
 		text-align: right;
 	}
-	.col-status {
-		width: 130px;
-	}
 	.col-price {
 		width: 80px;
 	}
@@ -209,8 +171,8 @@
 	.col-reviews {
 		width: 95px;
 	}
-	.col-wheel {
-		width: 36px;
+	.col-sale {
+		width: 150px;
 	}
 	tbody.even td {
 		background-color: #f4f4f4;
@@ -239,61 +201,15 @@
 	tr.deck:has(+ tr.note) td {
 		border-bottom: none;
 	}
-	/* the wheel that opens a deck's menu, as in My flashcards */
-	td.wheel-cell {
-		padding: 0;
-		text-align: center;
+	/* on and off sale, a small button the row's height */
+	.sale-cell {
+		padding-top: 2px;
+		padding-bottom: 2px;
+		color: rgba(0, 0, 0, 0.6);
 	}
-	.wheel {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 24px;
-		height: 24px;
-		padding: 0;
-		border: none;
-		border-radius: 4px;
-		background: none;
-		color: rgba(0, 0, 0, 0.35);
-		cursor: pointer;
-		vertical-align: middle;
-	}
-	.wheel :global(svg) {
-		width: 15px;
-		height: 15px;
-	}
-	.wheel:hover {
-		color: black;
-		background-color: rgba(0, 0, 0, 0.06);
-	}
-	.context-menu {
-		position: fixed;
-		z-index: 10;
-		background-color: white;
-		border: 1px solid #ccc;
-		border-radius: 4px;
-		box-shadow: rgba(0, 0, 0, 0.15) 0 2px 8px;
-		padding: 4px;
-	}
-	.context-menu form {
-		display: contents;
-	}
-	.context-menu button,
-	.context-menu a {
-		display: block;
-		width: 100%;
-		text-align: left;
-		padding: 4px 12px;
-		border: none;
-		background: none;
-		font: inherit;
-		color: inherit;
-		text-decoration: none;
-		white-space: nowrap;
-		cursor: pointer;
-	}
-	.context-menu button:hover,
-	.context-menu a:hover {
-		background-color: #f0f0f0;
+	.row-btn {
+		padding: 1px 10px;
+		font-size: 0.8rem;
+		color: #333;
 	}
 </style>

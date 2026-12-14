@@ -88,6 +88,11 @@
 					{/if}
 				</tbody>
 			{/each}
+			{#if decks.length === 0 && requests.length === 0}
+				<tbody>
+					<tr class="empty"><td colspan={columns}>{paid ? "No paid decks" : "No free decks"}</td></tr>
+				</tbody>
+			{/if}
 		</table>
 	</div>
 {/snippet}
@@ -153,6 +158,13 @@
 	}
 	.num {
 		text-align: right;
+	}
+	.table-box tr.empty td {
+		background-color: white;
+		padding-top: 10px;
+		padding-bottom: 10px;
+		text-align: center;
+		color: rgba(0, 0, 0, 0.5);
 	}
 	.col-price {
 		width: 80px;

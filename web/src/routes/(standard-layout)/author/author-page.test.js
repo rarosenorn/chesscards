@@ -64,6 +64,7 @@ describe("Author dashboard: Decks", () => {
 		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Your share", "Reviews", ""]);
 		expect(view.columns(false)).toEqual(["Deck", "Downloads", "Reviews", ""]);
 		expect([view.cells(true), view.cells(false)]).toEqual([[], []]);
+		expect([...view.target.querySelectorAll("tr.empty")].map(squash)).toEqual(["No paid decks", "No free decks"]);
 		expect([view.totals(true), view.totals(false)]).toEqual(["Total sales: 0 Your share: $0.00", "Total downloads: 0"]);
 		view.close();
 	});
@@ -131,6 +132,7 @@ describe("Author dashboard: Sales", () => {
 		const view = await mountPage(SalesPage, { decks: [deck()], sales: [], month: NOVEMBER });
 		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Date", "Deck", "Price", "Your share", "Refunded"]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
+		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Your share: $0.00");
 		view.close();
 	});

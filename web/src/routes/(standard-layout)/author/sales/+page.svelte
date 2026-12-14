@@ -40,6 +40,8 @@
 					</td>
 					<td>{sale.refunded ? "Refunded" : ""}</td>
 				</tr>
+			{:else}
+				<tr class="empty"><td colspan="5">No sales</td></tr>
 			{/each}
 		</tbody>
 	</table>
@@ -118,6 +120,13 @@
 	}
 	.num {
 		text-align: right;
+	}
+	.table-box tr.empty td {
+		background-color: white;
+		padding-top: 10px;
+		padding-bottom: 10px;
+		text-align: center;
+		color: rgba(0, 0, 0, 0.5);
 	}
 	.col-date {
 		width: 120px;

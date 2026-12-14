@@ -860,10 +860,10 @@
 	/>
 {/snippet}
 
-{#snippet side(side, boardNumberOffset, revealed, marksBack = false, onBack = false)}
+{#snippet side(side, otherSide, boardNumberOffset, revealed, marksBack = false, onBack = false)}
 <div
 	class="card-side"
-	data-board-align={boardAlignment(side)}
+	data-board-align={boardAlignment(side, otherSide)}
 >
 	{#each side as block, blockIndex}
 		{#if block.type === "text"}
@@ -954,16 +954,17 @@
 	<div
 		class="flashcard card-surface"
 		class:zen={zenActive()}
+		class:text-only={cardBoardCount === 0}
 		bind:this={cardElement}
 	>
 		<!-- turning reveals front boards' back layers (moves/annotations) in
 		     place, on top of showing the back side below -->
-		{@render side(currentCard.front, 0, isCardTurned, isCardTurned)}
+		{@render side(currentCard.front, currentCard.back, 0, isCardTurned, isCardTurned)}
 		{#if isCardTurned}
 			{#if sideHasContent(currentCard.back)}
 				<div class="side-gap"></div>
 			{/if}
-			{@render side(currentCard.back, frontBoardCount, true, false, true)}
+			{@render side(currentCard.back, currentCard.front, frontBoardCount, true, false, true)}
 		{/if}
 		{@render actions()}
 	</div>

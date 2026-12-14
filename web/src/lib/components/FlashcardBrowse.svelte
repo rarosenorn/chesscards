@@ -53,10 +53,10 @@
 	}
 </script>
 
-{#snippet side(side, boardNumberOffset, authorView, onBack = false)}
+{#snippet side(side, otherSide, boardNumberOffset, authorView, onBack = false)}
 <div
 	class="card-side"
-	data-board-align={boardAlignment(side)}
+	data-board-align={boardAlignment(side, otherSide)}
 >
 	{#each side as block, blockIndex}
 		{#if block.type === "text"}
@@ -107,16 +107,17 @@
 {:else}
 <div
 	class="flashcard card-surface"
+	class:text-only={frontBoardCount + countBoards(card.back) === 0}
 	bind:this={cardElement}
 >
-	{@render side(card.front, 0, true)}
+	{@render side(card.front, card.back, 0, true)}
 	<!-- the divider only when the back has VISIBLE content — a card whose
 	     answer lives on the front boards' back layers gets no delimiter -->
 	{#if !hidden}
 		{#if sideHasContent(card.back)}
 			<div class="side-gap"></div>
 		{/if}
-		{@render side(card.back, frontBoardCount, false, true)}
+		{@render side(card.back, card.front, frontBoardCount, false, true)}
 	{/if}
 	{@render footer?.()}
 </div>

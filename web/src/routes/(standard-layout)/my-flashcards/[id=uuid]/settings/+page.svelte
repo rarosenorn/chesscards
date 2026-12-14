@@ -93,7 +93,7 @@
 					"{data.listing.name}" is off sale: only those who have it can see it on the marketplace.
 				</p>
 			{/if}
-			<a class="std-btn upload-btn" href="/author">Your marketplace decks</a>
+			<a class="std-btn upload-btn" href="/author">Author dashboard</a>
 		{:else if data.uploadRequest?.status === "approved"}
 			<p class="status status-approved">
 				This deck is on the marketplace as "{data.uploadRequest.name}" ({data.uploadRequest.theme}).

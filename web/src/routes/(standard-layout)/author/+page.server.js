@@ -9,7 +9,7 @@ export const load = async ({ locals, cookies }) => {
 	if (!locals.userId) error(404);
 	const { decks, requests } = await marketplace.getAuthorDecks(locals.userId);
 	return {
-		pageTitle: "Your marketplace decks",
+		pageTitle: "Author dashboard",
 		decks,
 		requests,
 		sales: await marketplace.getAuthorSales(locals.userId),

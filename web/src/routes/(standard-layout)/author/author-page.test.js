@@ -41,7 +41,7 @@ const open = async ({ decks = [], requests = [], sales = [], payouts = null, for
 	};
 };
 
-describe("Your marketplace decks", () => {
+describe("Author dashboard", () => {
 	it("nothing on the marketplace: how to put a deck there", async () => {
 		const view = await open();
 		expect(view.text).toContain("You have no decks on the marketplace");

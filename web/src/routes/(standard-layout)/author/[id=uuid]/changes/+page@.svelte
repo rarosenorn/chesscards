@@ -98,7 +98,7 @@
 
 <div class="request-nav-container">
 	<div class="breadcrumbs">
-		<a href="/author">Your marketplace decks</a>
+		<a href="/author">Author dashboard</a>
 		<span>{"->"}</span>
 		<span>{data.deck.name}</span>
 		<span>{"->"}</span>

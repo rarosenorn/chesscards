@@ -14,7 +14,7 @@
 
 	// the author owns their deck, and has it while they keep the one they
 	// published it from; the page is the same for them as for anyone who has
-	// it, as the deck is run from Your marketplace decks (/author)
+	// it, as the deck is run from the Author dashboard (/author)
 	const { owned, inLibrary } = $derived(data.ownership);
 	const buying = $derived(!owned && !isFree(data.mpDeck.price));
 	const priceLabel = $derived(isFree(data.mpDeck.price) ? "Get for free" : `Buy for ${formatPrice(data.mpDeck.price)}`);

@@ -24,13 +24,13 @@ describe("the account menu", () => {
 		auth.signOut = vi.fn(async () => {});
 	});
 
-	it("opens on Account with Your marketplace decks, Settings and Log out", () => {
+	it("opens on Account with Author dashboard, Settings and Log out", () => {
 		const view = open();
 		expect(view.menu()).toBeNull();
 		view.click(view.toggle());
 		expect(view.toggle().getAttribute("aria-expanded")).toBe("true");
 		const items = [...view.menu().querySelectorAll("[role=menuitem]")];
-		expect(items.map(item => item.textContent)).toEqual(["Your marketplace decks", "Settings", "Log out"]);
+		expect(items.map(item => item.textContent)).toEqual(["Author dashboard", "Settings", "Log out"]);
 		expect(items[0].getAttribute("href")).toBe("/author");
 		expect(items[1].getAttribute("href")).toBe("/profile");
 		view.click(view.toggle());

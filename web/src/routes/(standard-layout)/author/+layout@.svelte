@@ -23,6 +23,8 @@
 	.tabs {
 		align-self: end;
 		margin-bottom: -15px;
+		margin-left: 25px;
+		margin-right: auto;
 		display: flex;
 		gap: 5px;
 	}

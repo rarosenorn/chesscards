@@ -19,15 +19,14 @@
 </StandardLayout>
 
 <style>
-	:global(.page-heading:has(> .author-tabs) > h1) {
-		margin-bottom: 10px;
+	:global(.page-heading:has(> .author-tabs)) {
+		flex-direction: column;
+		align-items: flex-start;
 	}
 	/* the deck pages' tabs, standing on the heading's lower edge */
 	.tabs {
-		align-self: end;
+		margin-top: 12px;
 		margin-bottom: -15px;
-		margin-left: 25px;
-		margin-right: auto;
 		display: flex;
 		gap: 5px;
 	}

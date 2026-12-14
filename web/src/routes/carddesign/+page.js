@@ -1,1 +1,1 @@
-export const load = () => ({ pageTitle: "Alt design" });
+export const load = () => ({ pageTitle: "Card design" });

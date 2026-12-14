@@ -575,10 +575,12 @@ const getAuthorDecks = async userId => {
 	return { decks, requests };
 }
 
-// The author's paid sales in [from, to), latest first: nothing about who bought
+// The author's paid sales in [from, to), latest first: the buyer's country
+// but nothing about who they are
 const getAuthorSales = async (userId, from, to) => {
 	const { rows } = await pool.query(`
-		select p.id, p.created_at "createdAt", md.name "deckName", md.slug, p.price_cents "priceCents",
+		select p.id, p.created_at "createdAt", md.name "deckName", md.slug, p.country, p.price_cents "priceCents",
+			p.tax_cents "taxCents", p.tax_rate::float8 "taxRate", p.fee_cents "feeCents",
 			p.author_share_cents "shareCents", p.refunded_at is not null refunded
 		from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
 		where md.user_id = $1 and ${SALE} and p.price_cents > 0
@@ -792,12 +794,12 @@ const restoreAuthorDeck = (userId, marketplaceDeckId) => inTransaction(async cli
 const recordPaidPurchase = (purchase) => inTransaction(async client => {
 	const { rowCount } = await client.query(`
 		insert into purchases (user_id, marketplace_deck_id, price_cents, currency, tax_cents, fee_cents, author_share_cents,
-			stripe_checkout_session_id, stripe_payment_intent_id, terms_version)
-		values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+			stripe_checkout_session_id, stripe_payment_intent_id, terms_version, country, tax_rate)
+		values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 		on conflict do nothing`,
 		[purchase.userId, purchase.marketplaceDeckId, purchase.priceCents, purchase.currency, purchase.taxCents,
 			purchase.feeCents, purchase.authorShareCents, purchase.checkoutSessionId, purchase.paymentIntentId,
-			purchase.termsVersion]
+			purchase.termsVersion, purchase.country ?? null, purchase.taxRate ?? null]
 	);
 	if (rowCount === 0) {
 		const { rowCount: recorded } = await client.query(

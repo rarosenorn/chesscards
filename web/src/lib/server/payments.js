@@ -91,7 +91,7 @@ const sendConfirmation = async ({ userId, deckName, priceCents, date }) => {
 // back to, whichever comes first; the second does nothing.
 const fulfillCheckout = async (sessionId, expectedUserId) => {
 	const session = await stripe().checkout.sessions.retrieve(sessionId, {
-		expand: ["payment_intent.latest_charge.balance_transaction"]
+		expand: ["payment_intent.latest_charge.balance_transaction", "total_details.breakdown"]
 	});
 	if (session.status !== "complete" || session.payment_status === "unpaid") return "unpaid";
 	const { userId, marketplaceDeckId, termsVersion } = session.metadata ?? {};
@@ -109,9 +109,16 @@ const fulfillCheckout = async (sessionId, expectedUserId) => {
 
 	const priceCents = session.amount_total;
 	const taxCents = session.total_details?.amount_tax ?? 0;
+	const taxes = session.total_details?.breakdown?.taxes ?? [];
+	// effective_percentage: with automatic tax, percentage also counts the
+	// rates of places we don't collect in
+	const taxRate = taxes.length > 0
+		? taxes.reduce((sum, tax) => sum + (tax.amount > 0 ? Number(tax.rate?.effective_percentage ?? tax.rate?.percentage ?? 0) : 0), 0)
+		: taxCents === 0 ? 0 : null;
 	const feeCents = balance ? feeInSaleCurrency({ priceCents, currency: session.currency }, balance) : null;
 	const result = await marketplace.recordPaidPurchase({
-		userId, marketplaceDeckId, priceCents, taxCents, feeCents,
+		userId, marketplaceDeckId, priceCents, taxCents, taxRate, feeCents,
+		country: session.customer_details?.address?.country ?? null,
 		currency: session.currency,
 		authorShareCents: feeCents === null ? null : authorShare({ priceCents, taxCents, feeCents }),
 		checkoutSessionId: session.id,

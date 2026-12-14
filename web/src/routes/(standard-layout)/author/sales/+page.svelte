@@ -9,6 +9,12 @@
 	// dated in UTC, as the month is, so every sale shown falls in it
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 	let kept = $derived(data.sales.filter(sale => !sale.refunded));
+	const regions = new Intl.DisplayNames(["en"], { type: "region" });
+	const country = code => code ? regions.of(code) : "—";
+	const vat = sale => sale.taxCents > 0 && sale.taxRate != null
+		? `${formatCents(sale.taxCents)} (${Number(sale.taxRate.toFixed(2))}%)`
+		: formatCents(sale.taxCents ?? 0);
+	const chesscardsCut = sale => sale.priceCents - (sale.taxCents ?? 0) - sale.feeCents - sale.shareCents;
 </script>
 
 <nav class="months">
@@ -24,8 +30,12 @@
 			<tr>
 				<th class="col-date">Date</th>
 				<th>Deck</th>
+				<th class="col-country">Country</th>
 				<th class="col-price num">Price</th>
-				<th class="col-share num">Your share</th>
+				<th class="col-vat num">VAT</th>
+				<th class="col-money num">Payment fee</th>
+				<th class="col-money num">Chesscards</th>
+				<th class="col-money num">Your share</th>
 				<th class="col-refunded">Refunded</th>
 			</tr>
 		</thead>
@@ -34,14 +44,20 @@
 				<tr class="sale">
 					<td>{date(sale.createdAt)}</td>
 					<td><a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a></td>
+					<td>{country(sale.country)}</td>
 					<td class="num">{formatCents(sale.priceCents)}</td>
-					<td class="num">
-						{#if sale.shareCents == null}<span class="quiet">being worked out</span>{:else}{formatCents(sale.shareCents)}{/if}
-					</td>
+					<td class="num">{vat(sale)}</td>
+					{#if sale.feeCents == null || sale.shareCents == null}
+						<td class="num quiet" colspan="3">being worked out</td>
+					{:else}
+						<td class="num">{formatCents(sale.feeCents)}</td>
+						<td class="num">{formatCents(chesscardsCut(sale))}</td>
+						<td class="num">{formatCents(sale.shareCents)}</td>
+					{/if}
 					<td>{sale.refunded ? "Refunded" : ""}</td>
 				</tr>
 			{:else}
-				<tr class="empty"><td colspan="5">No sales</td></tr>
+				<tr class="empty"><td colspan="9">No sales</td></tr>
 			{/each}
 		</tbody>
 	</table>
@@ -127,16 +143,22 @@
 		color: rgba(0, 0, 0, 0.5);
 	}
 	.col-date {
-		width: 120px;
+		width: 110px;
+	}
+	.col-country {
+		width: 130px;
 	}
 	.col-price {
-		width: 90px;
+		width: 80px;
 	}
-	.col-share {
-		width: 140px;
+	.col-vat {
+		width: 120px;
+	}
+	.col-money {
+		width: 100px;
 	}
 	.col-refunded {
-		width: 100px;
+		width: 90px;
 	}
 	tbody tr:nth-child(even) td {
 		background-color: #f4f4f4;

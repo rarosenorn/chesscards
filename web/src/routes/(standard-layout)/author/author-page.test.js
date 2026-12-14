@@ -130,26 +130,33 @@ const NOVEMBER = { name: "November 2026", previous: "2026-10", next: "2026-12" }
 describe("Author dashboard: Sales", () => {
 	it("no sales in the month: the table, empty, under totals of nothing", async () => {
 		const view = await mountPage(SalesPage, { decks: [deck()], sales: [], month: NOVEMBER });
-		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Date", "Deck", "Price", "Your share", "Refunded"]);
+		expect([...view.target.querySelectorAll("th")].map(squash))
+			.toEqual(["Date", "Deck", "Country", "Price", "VAT", "Payment fee", "Chesscards", "Your share", "Refunded"]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Your share: $0.00");
 		view.close();
 	});
 
-	it("the month's sales: date, deck, price, the author's share, refunded; its totals under them", async () => {
+	it("the month's sales: where to, the price and where it went, refunded; its totals under them", async () => {
 		const view = await mountPage(SalesPage, { decks: [deck()], month: NOVEMBER, sales: [
-			{ id: "s1", createdAt: "2026-11-03T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: 600, refunded: true },
-			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: null, refunded: false },
-			{ id: "s3", createdAt: "2026-11-30T23:30:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: 650, refunded: false }
+			{ id: "s1", createdAt: "2026-11-03T10:00:00Z", deckName: "Alpha", slug: "alpha", country: "DE", priceCents: 1000,
+				taxCents: 160, taxRate: 19, feeCents: 42, shareCents: 600, refunded: true },
+			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", country: null, priceCents: 1000,
+				taxCents: 0, taxRate: null, feeCents: null, shareCents: null, refunded: false },
+			{ id: "s3", createdAt: "2026-11-30T23:30:00Z", deckName: "Alpha", slug: "alpha", country: "US", priceCents: 1000,
+				taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706, refunded: false },
+			{ id: "s4", createdAt: "2026-11-29T09:00:00Z", deckName: "Alpha", slug: "alpha", country: "FR", priceCents: 500,
+				taxCents: 26, taxRate: 5.5, feeCents: 35, shareCents: 329, refunded: false }
 		] });
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
-			["Nov 3, 2026", "Alpha", "$10.00", "$6.00", "Refunded"],
-			["Nov 2, 2026", "Alpha", "$10.00", "being worked out", ""],
-			["Nov 30, 2026", "Alpha", "$10.00", "$6.50", ""]
+			["Nov 3, 2026", "Alpha", "Germany", "$10.00", "$1.60 (19%)", "$0.42", "$1.98", "$6.00", "Refunded"],
+			["Nov 2, 2026", "Alpha", "—", "$10.00", "$0.00", "being worked out", ""],
+			["Nov 30, 2026", "Alpha", "United States", "$10.00", "$0.00", "$0.58", "$2.36", "$7.06", ""],
+			["Nov 29, 2026", "Alpha", "France", "$5.00", "$0.26 (5.5%)", "$0.35", "$1.10", "$3.29", ""]
 		]);
-		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 3 (1 refunded) Your share: $6.50");
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 4 (1 refunded) Your share: $10.35");
 		view.close();
 	});
 

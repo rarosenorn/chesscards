@@ -305,6 +305,9 @@ create table purchases (
 	price_cents integer not null check (price_cents >= 0),
 	currency text not null default 'usd',
 	tax_cents integer,
+	-- the buyer's country (ISO code) and the VAT rate charged, in percent
+	country text,
+	tax_rate numeric,
 	fee_cents integer,
 	author_share_cents integer,
 	stripe_checkout_session_id text unique,

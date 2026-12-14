@@ -40,11 +40,11 @@
 	--board-solo-scale: 2.05;
 	--solo-board-edge: 52px;
 	--solo-board-air: 90px;
-	/* Card text takes a lone board's edges while the board stands less
-	   than --board-text-air from the card's sides; from there on (a short window
-	   shrinking the board), or with no board, it sits --card-text-edge from
-	   them. */
-	--board-text-air: 120px;
+	/* Card text takes a lone board's edges only while the board is at its
+	   full size, --solo-board-air from the card's sides (the 1px is rounding);
+	   once a short window shrinks it, or with no board, the text sits
+	   --card-text-edge from them. */
+	--board-text-air: calc(var(--solo-board-air) + 1px);
 	--card-text-edge: 50px;
 	/* The air above and below a study card and the two previews (Cards, Add
 	   cards): the card fills the rest of the window's height. */

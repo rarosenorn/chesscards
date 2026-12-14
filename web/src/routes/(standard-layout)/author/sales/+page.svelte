@@ -123,8 +123,6 @@
 	}
 	.table-box tr.empty td {
 		background-color: white;
-		padding-top: 10px;
-		padding-bottom: 10px;
 		text-align: center;
 		color: rgba(0, 0, 0, 0.5);
 	}

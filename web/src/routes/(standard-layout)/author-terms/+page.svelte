@@ -37,16 +37,16 @@
 		you earn.
 	</p>
 
-	<h2>Taking a deck off sale</h2>
+	<h2>Unpublishing a deck</h2>
 	<p>
-		You can take your deck off sale and put it back at any time. We may take a deck down if it
+		You can unpublish your deck and publish it again at any time. We may take a deck down if it
 		breaks this agreement or the law, and we tell you why. Either way, those who have the deck
 		keep it.
 	</p>
 
 	<h2>Deleting your account</h2>
 	<p>
-		Your decks stay with those who have them, off sale, under the name you last had. What you
+		Your decks stay with those who have them, unpublished, under the name you last had. What you
 		have earned and not yet been paid is paid with the next monthly payout, whatever the
 		amount, to the payout email you gave, which we keep until then.
 	</p>

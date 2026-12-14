@@ -113,10 +113,8 @@
 		font-weight: 600;
 		color: rgba(0, 0, 0, 0.8);
 	}
-	/* the Cards table's look, in a box */
 	.table-box {
-		border: 1px solid #dcdcdc;
-		border-radius: 4px;
+		border: 1px solid #a9a9a9;
 		overflow: hidden;
 	}
 	table {
@@ -131,8 +129,9 @@
 		font-size: 0.8rem;
 		color: black;
 		padding: 4px 8px;
-		border-bottom: 1px solid #dcdcdc;
-		border-right: 1px solid #e5e5e5;
+		background-color: #e6e6e6;
+		border-bottom: 1px solid #a9a9a9;
+		border-right: 1px solid #c4c4c4;
 	}
 	td {
 		white-space: nowrap;
@@ -141,8 +140,8 @@
 		padding: 3px 8px;
 		font-size: 0.875rem;
 		color: #333;
-		border-right: 1px solid #ececec;
-		border-bottom: 1px solid #ececec;
+		border-right: 1px solid #d4d4d4;
+		border-bottom: 1px solid #d4d4d4;
 	}
 	th:last-child,
 	td:last-child {

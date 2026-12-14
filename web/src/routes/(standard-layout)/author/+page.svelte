@@ -3,6 +3,7 @@
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
 	import Wheel from "$lib/icons/Wheel.svelte"
+	import Totals from "./Totals.svelte"
 	import { formatPrice, formatCents } from "$lib/money.js"
 
 	let { data, form } = $props();
@@ -14,12 +15,6 @@
 		...(deck.changes?.status === "pending" ? [`Changes to the ${listed(deck.changes.parts)} are waiting for review.`] : []),
 		...(deck.changes?.status === "rejected" ? [`Changes to the ${listed(deck.changes.parts)} were rejected: "${deck.changes.rejectionReason}"`] : [])
 	];
-
-	let totals = $derived({
-		sales: data.decks.reduce((sum, deck) => sum + deck.sales, 0),
-		refunds: data.decks.reduce((sum, deck) => sum + deck.refunds, 0),
-		earnedCents: data.decks.reduce((sum, deck) => sum + deck.earnedCents, 0)
-	});
 
 	// a deck's menu, as in My flashcards: its wheel opens it under the
 	// wheel, a right-click on its row at the pointer
@@ -38,6 +33,7 @@
 {/snippet}
 
 <FormErrors {form} />
+<Totals decks={data.decks} />
 <div class="table-box">
 	<table>
 		<thead>
@@ -96,19 +92,6 @@
 				{/if}
 			</tbody>
 		{/each}
-		{#if data.decks.length > 1}
-			<tfoot>
-				<tr>
-					<td>Total</td>
-					<td></td>
-					<td></td>
-					<td class="num">{@render sales(totals)}</td>
-					<td class="num">{formatCents(totals.earnedCents)}</td>
-					<td></td>
-					<td></td>
-				</tr>
-			</tfoot>
-		{/if}
 	</table>
 </div>
 
@@ -218,9 +201,6 @@
 	}
 	tr.deck:has(+ tr.note) td {
 		border-bottom: none;
-	}
-	tfoot td {
-		font-weight: 600;
 	}
 	/* the wheel that opens a deck's menu, as in My flashcards */
 	td.wheel-cell {

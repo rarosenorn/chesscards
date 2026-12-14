@@ -1,24 +1,13 @@
 <script>
 	import { formatCents } from "$lib/money.js"
+	import Totals from "../Totals.svelte"
 
 	let { data } = $props();
 
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: data.timeZone });
-	const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-
-	let totals = $derived({
-		sales: data.decks.reduce((sum, deck) => sum + deck.sales, 0),
-		refunds: data.decks.reduce((sum, deck) => sum + deck.refunds, 0),
-		earnedCents: data.decks.reduce((sum, deck) => sum + deck.earnedCents, 0)
-	});
 </script>
 
-{#if data.sales.length > 0}
-	<p class="quiet-line totals">
-		{plural(totals.sales, "sale")}{#if totals.refunds > 0}, {totals.refunds} refunded{/if}
-		· {formatCents(totals.earnedCents)} earned in all
-	</p>
-{/if}
+<Totals decks={data.decks} />
 <div class="table-box">
 	<table>
 		<thead>
@@ -47,13 +36,6 @@
 </div>
 
 <style>
-	.quiet-line {
-		margin: 0;
-		color: rgba(0, 0, 0, 0.75);
-	}
-	.totals {
-		margin-bottom: 14px;
-	}
 	/* the Cards table's look, in a box */
 	.table-box {
 		border: 1px solid #dcdcdc;

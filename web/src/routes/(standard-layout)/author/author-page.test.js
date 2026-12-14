@@ -42,7 +42,7 @@ const openDecks = async (data = {}, form = null) => {
 		...view,
 		cells: () => rows().map(row => [...row.children].slice(0, 6).map(squash)),
 		notes: () => [...view.target.querySelectorAll("tr.note")].map(squash),
-		footer: () => [...view.target.querySelectorAll("tfoot td")].map(squash),
+		totals: () => view.target.querySelector(".totals") && squash(view.target.querySelector(".totals")),
 		menuItems: () => {
 			const menu = view.target.querySelector(".context-menu");
 			return menu && [...menu.querySelectorAll("[role=menuitem]")].map(el => ({ text: squash(el), href: el.getAttribute("href") }));
@@ -76,7 +76,6 @@ describe("Author dashboard: Decks", () => {
 			{ text: "Take off sale", href: null },
 			{ text: "Request changes", href: `/author/${DECK}/changes` }
 		]);
-		expect(view.target.querySelector("tfoot")).toBe(null);
 		view.close();
 	});
 
@@ -149,19 +148,23 @@ describe("Author dashboard: Decks", () => {
 		view.close();
 	});
 
-	it("two decks or more: a totals row", async () => {
+	it("the totals over every deck, above the table; none with no deck", async () => {
 		const view = await openDecks({ decks: [deck(), deck({ id: "22222222-2222-4222-8222-222222222222", slug: "beta", name: "Beta", price: "0.00", sales: 5, refunds: 0, earnedCents: 0 })] });
-		expect(view.footer()).toEqual(["Total", "", "", "9 (1 refunded)", "$18.00", "", ""]);
+		expect(view.totals()).toBe("Total sales: 9 (1 refunded) Total earned: $18.00");
+		expect(view.target.querySelector(".totals + .table-box")).toBeTruthy();
 		view.close();
+		const none = await openDecks();
+		expect(none.totals()).toBe(null);
+		none.close();
 	});
 });
 
 describe("Author dashboard: Sales", () => {
-	it("no sales yet: the table, empty, and no totals", async () => {
+	it("no sales yet: the table, empty, under totals of nothing", async () => {
 		const view = await mountPage(SalesPage, { decks: [deck({ sales: 0, refunds: 0, earnedCents: 0 })], sales: [] });
 		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Date", "Deck", "Price", "Your share", "Refunded"]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
-		expect(view.target.querySelector(".totals")).toBe(null);
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Total earned: $0.00");
 		view.close();
 	});
 
@@ -171,7 +174,7 @@ describe("Author dashboard: Sales", () => {
 			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", priceCents: 1000, shareCents: null, refunded: false },
 			{ id: "s3", createdAt: "2026-11-01T10:00:00Z", deckName: "Beta", slug: "beta", priceCents: 0, shareCents: 0, refunded: false }
 		] });
-		expect(squash(view.target.querySelector(".totals"))).toBe("4 sales, 1 refunded · $18.00 earned in all");
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 4 (1 refunded) Total earned: $18.00");
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
 			["Nov 3, 2026", "Alpha", "$10.00", "$6.00", "Refunded"],

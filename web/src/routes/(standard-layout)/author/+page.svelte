@@ -59,7 +59,7 @@
 								<form method="POST" action="?/onSale" use:enhance>
 									<input type="hidden" name="deckId" value={deck.id}>
 									<input type="hidden" name="on-sale" value={!deck.onSale}>
-									<button class="std-btn row-btn" class:publish={!deck.onSale}>{deck.onSale ? "Unpublish" : "Publish"}</button>
+									<button class="row-link" class:publish={!deck.onSale}>{deck.onSale ? "Unpublish" : "Publish"}</button>
 								</form>
 							{/if}
 						</td>
@@ -209,23 +209,26 @@
 	tr.deck:has(+ tr.note) td {
 		border-bottom: none;
 	}
-	/* publish in black and unpublish in red, small buttons the row's height,
-	   one size, in the middle of their column */
 	.sale-cell {
-		padding-top: 2px;
-		padding-bottom: 2px;
 		text-align: center;
 		white-space: normal;
 		font-size: 0.8rem;
 		color: rgba(0, 0, 0, 0.6);
 	}
-	.row-btn {
-		width: 80px;
-		padding: 1px 0;
-		font-size: 0.8rem;
+	.row-link {
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		font-size: 0.875rem;
 		color: #c62828;
+		text-decoration: underline;
+		cursor: pointer;
 	}
-	.row-btn.publish {
+	.row-link.publish {
 		color: black;
+	}
+	.row-link:hover {
+		text-decoration-thickness: 2px;
 	}
 </style>

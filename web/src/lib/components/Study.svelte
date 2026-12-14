@@ -954,7 +954,6 @@
 	<div
 		class="flashcard card-surface"
 		class:zen={zenActive()}
-		class:text-only={cardBoardCount === 0}
 		bind:this={cardElement}
 	>
 		<!-- turning reveals front boards' back layers (moves/annotations) in

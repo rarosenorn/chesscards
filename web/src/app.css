@@ -19,13 +19,10 @@
 	   a paragraph looks the same where it is written as where it is
 	   answered. */
 	--card-text-size: 16.2px;
-	/* The measure card prose is held to, and its leading. The card is wide
-	   because two boards are, not because a line of text wants to be: so the
-	   text takes a column of its own and the boards break out wider than it,
-	   the arrangement a textbook or a chess book uses. ch, not px, so the
-	   column tracks the face rather than drifting when the size changes.
-	   Both live here rather than in the rule below so /design's card tab can
-	   render other values. */
+	/* The measure a deck intro's prose is held to, and the leading of all
+	   card text. ch, not px, so the column tracks the face rather than
+	   drifting when the size changes. Both live here rather than in the rule
+	   below so /design's card tab can render other values. */
 	--card-text-measure: 83ch;
 	--card-text-leading: 1.6;
 	/* Between the two boards of a row. A little tighter than the card's own
@@ -347,13 +344,9 @@ body.piece-grabbing * {
 	align-items: center;
 }
 .flashcard .text-block {
-	/* Text carries its own measure, apart from the boards: the card is wide
-	   for their sake, and prose is held to a readable column while the boards
-	   break out wider than it. The min keeps the column from outrunning a
-	   card narrowed by a small viewport. The editors stay uncapped, so a line
-	   there breaks wider than it will on the card. On a card, as against a
-	   deck intro or an article, the column is a lone board's, or on a card
-	   with no board the card's own width up to the measure (below). */
+	/* A deck intro holds its text to the measure. On a card the text takes
+	   the card's whole width, the same margin on every card and window size,
+	   as the editors do (below). */
 	width: calc(100% - 6px);
 	max-width: min(var(--card-text-measure), 100%);
 	margin-inline: 3px;
@@ -383,23 +376,8 @@ body.piece-grabbing * {
 .flashcard:not(.description-view) .text-block {
 	max-width: none;
 }
-.flashcard:not(.description-view) .card-side[data-board-align="center"] .text-block {
-	width: calc(
-		min(
-			max(var(--solo-board-size), 60ch),
-			100% - 2 * (var(--solo-board-edge) - var(--card-side-padding))
-		) - 6px
-	);
-}
-.flashcard.text-only .card-side[data-board-align="center"] .text-block {
-	width: calc(min(100%, var(--card-text-measure)) - 6px);
-}
-.flashcard:not(.description-view) .text-block > * {
-	max-width: var(--card-text-measure);
-}
 .flashcard:not(.description-view) .text-block > :is(ul, ol) {
 	margin-inline-start: -1.2em;
-	max-width: calc(var(--card-text-measure) + 1.2em);
 }
 /* boards are decided by the card's data: a lone board sits centered only
    while every board block on the side is a lone board */

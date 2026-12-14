@@ -107,7 +107,6 @@
 {:else}
 <div
 	class="flashcard card-surface"
-	class:text-only={frontBoardCount + countBoards(card.back) === 0}
 	bind:this={cardElement}
 >
 	{@render side(card.front, 0, true)}

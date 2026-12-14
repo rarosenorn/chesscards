@@ -1,7 +1,8 @@
 <script>
 	// a table's totals, under it: paid decks' or a month's sales and
-	// earnings, or free decks' downloads
-	let { sales = 0, refunds = 0, earned = "", downloads = null } = $props();
+	// earnings, or free decks' downloads; refunds are those of the sales
+	// counted, refundsMade the month's own, whichever sales they undo
+	let { sales = 0, refunds = 0, refundsMade = 0, earned = "", downloads = null } = $props();
 </script>
 
 <p class="totals">
@@ -9,6 +10,7 @@
 		<span>Total downloads: {downloads}</span>
 	{:else}
 		<span>Total sales: {sales}{#if refunds > 0}{` (${refunds} refunded)`}{/if}</span>
+		{#if refundsMade > 0}<span>Refunds: {refundsMade}</span>{/if}
 		<span>Your share: <span class="earned">{earned}</span></span>
 	{/if}
 </p>

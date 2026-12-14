@@ -575,17 +575,20 @@ const getAuthorDecks = async userId => {
 	return { decks, requests };
 }
 
-// The author's paid sales in [from, to), latest first: the buyer's country
-// but nothing about who they are
+// The author's paid sales and refunds in [from, to), latest first, a refund
+// a row of its own on the day it was made: the buyer's country but nothing
+// about who they are
 const getAuthorSales = async (userId, from, to) => {
+	const columns = `p.id, md.name "deckName", md.slug, p.country, p.price_cents "priceCents",
+		p.tax_cents "taxCents", p.tax_rate::float8 "taxRate", p.fee_cents "feeCents",
+		p.author_share_cents "shareCents", p.refunded_at is not null refunded`;
+	const paid = `purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
+		where md.user_id = $1 and ${SALE} and p.price_cents > 0`;
 	const { rows } = await pool.query(`
-		select p.id, p.created_at "createdAt", md.name "deckName", md.slug, p.country, p.price_cents "priceCents",
-			p.tax_cents "taxCents", p.tax_rate::float8 "taxRate", p.fee_cents "feeCents",
-			p.author_share_cents "shareCents", p.refunded_at is not null refunded
-		from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
-		where md.user_id = $1 and ${SALE} and p.price_cents > 0
-			and p.created_at >= $2 and p.created_at < $3
-		order by p.created_at desc`,
+		select 'sale' kind, p.created_at "at", ${columns} from ${paid} and p.created_at >= $2 and p.created_at < $3
+		union all
+		select 'refund' kind, p.refunded_at "at", ${columns} from ${paid} and p.refunded_at >= $2 and p.refunded_at < $3
+		order by "at" desc`,
 		[userId, from, to]
 	);
 	return rows;

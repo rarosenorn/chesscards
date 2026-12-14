@@ -8,9 +8,24 @@
 
 	// dated in UTC, as the month is, so every sale shown falls in it
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-	let kept = $derived(data.sales.filter(sale => !sale.refunded));
 	const rate = sale => sale.taxRate == null ? "—" : `${Number(sale.taxRate.toFixed(2))}%`;
-	const chesscardsCut = sale => sale.priceCents - (sale.taxCents ?? 0) - sale.feeCents - sale.shareCents;
+	// a refund takes back the price, the VAT and the share; Stripe keeps its fee
+	let rows = $derived(data.sales.map(sale => {
+		const sign = sale.kind === "refund" ? -1 : 1;
+		const fee = sale.kind === "refund" ? 0 : sale.feeCents;
+		const known = sale.shareCents != null && fee != null;
+		return {
+			...sale,
+			price: sign * sale.priceCents,
+			tax: sign * (sale.taxCents ?? 0),
+			fee,
+			share: known ? sign * sale.shareCents : null,
+			cut: known ? sign * (sale.priceCents - (sale.taxCents ?? 0) - sale.shareCents) - fee : null,
+			pending: !known && !sale.refunded
+		};
+	}));
+	let sales = $derived(rows.filter(row => row.kind === "sale"));
+	let refunds = $derived(rows.filter(row => row.kind === "refund"));
 </script>
 
 <nav class="months">
@@ -36,22 +51,22 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each data.sales as sale (sale.id)}
-				<tr class="sale" class:refunded={sale.refunded}>
-					<td>{date(sale.createdAt)}</td>
+			{#each rows as sale (`${sale.kind}-${sale.id}`)}
+				<tr class="sale" class:refund={sale.kind === "refund"}>
+					<td>{date(sale.at)}</td>
 					<td>
-						<a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a>{#if sale.refunded}<span class="quiet">{" (refunded)"}</span>{/if}
+						<a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a>{#if sale.kind === "refund"}<span class="quiet">{" (refund)"}</span>{/if}
 					</td>
-					<td class="num">{formatCents(sale.priceCents)}</td>
+					<td class="num">{formatCents(sale.price)}</td>
 					<td>{sale.country ?? "—"}</td>
 					<td class="num">{rate(sale)}</td>
-					<td class="num">{formatCents(sale.taxCents ?? 0)}</td>
-					{#if sale.feeCents == null || sale.shareCents == null}
-						<td class="num quiet" colspan="3">being worked out</td>
+					<td class="num">{formatCents(sale.tax)}</td>
+					{#if sale.share == null}
+						<td class="num quiet" colspan="3">{sale.pending ? "being worked out" : "—"}</td>
 					{:else}
-						<td class="num">{formatCents(sale.feeCents)}</td>
-						<td class="num">{formatCents(chesscardsCut(sale))}</td>
-						<td class="num">{formatCents(sale.shareCents)}</td>
+						<td class="num">{formatCents(sale.fee)}</td>
+						<td class="num">{formatCents(sale.cut)}</td>
+						<td class="num">{formatCents(sale.share)}</td>
 					{/if}
 				</tr>
 			{:else}
@@ -61,9 +76,9 @@
 	</table>
 </div>
 <Totals
-	sales={data.sales.length}
-	refunds={data.sales.length - kept.length}
-	earned={formatCents(kept.reduce((sum, sale) => sum + (sale.shareCents ?? 0), 0))}
+	sales={sales.length}
+	refundsMade={refunds.length}
+	earned={formatCents(rows.reduce((sum, row) => sum + (row.share ?? 0), 0))}
 />
 
 <style>
@@ -160,9 +175,6 @@
 	}
 	.col-money {
 		width: 95px;
-	}
-	tr.refunded td {
-		color: rgba(0, 0, 0, 0.45);
 	}
 	tbody tr:nth-child(even) td {
 		background-color: #f4f4f4;

@@ -138,26 +138,30 @@ describe("Author dashboard: Sales", () => {
 		view.close();
 	});
 
-	it("the month's sales: where to, the price and where it went, refunded; its totals under them", async () => {
+	it("the month's sales and refunds: where to, the price and where it went; a refund takes back all but Stripe's fee", async () => {
+		const sale = fields => ({ kind: "sale", deckName: "Alpha", slug: "alpha", refunded: false, ...fields });
 		const view = await mountPage(SalesPage, { decks: [deck()], month: NOVEMBER, sales: [
-			{ id: "s1", createdAt: "2026-11-03T10:00:00Z", deckName: "Alpha", slug: "alpha", country: "DE", priceCents: 1000,
-				taxCents: 160, taxRate: 19, feeCents: 42, shareCents: 600, refunded: true },
-			{ id: "s2", createdAt: "2026-11-02T10:00:00Z", deckName: "Alpha", slug: "alpha", country: null, priceCents: 1000,
-				taxCents: 0, taxRate: null, feeCents: null, shareCents: null, refunded: false },
-			{ id: "s3", createdAt: "2026-11-30T23:30:00Z", deckName: "Alpha", slug: "alpha", country: "US", priceCents: 1000,
-				taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706, refunded: false },
-			{ id: "s4", createdAt: "2026-11-29T09:00:00Z", deckName: "Alpha", slug: "alpha", country: "FR", priceCents: 500,
-				taxCents: 26, taxRate: 5.5, feeCents: 35, shareCents: 329, refunded: false }
+			sale({ id: "s5", kind: "refund", at: "2026-11-30T23:50:00Z", country: "DE", priceCents: 2000,
+				taxCents: 319, taxRate: 19, feeCents: 57, shareCents: 1218, refunded: true }),
+			sale({ id: "s3", at: "2026-11-30T23:30:00Z", country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }),
+			sale({ id: "s4", at: "2026-11-29T09:00:00Z", country: "FR", priceCents: 500, taxCents: 26, taxRate: 5.5, feeCents: 35, shareCents: 329 }),
+			sale({ id: "s1", at: "2026-11-03T10:00:00Z", country: "DE", priceCents: 1000, taxCents: 160, taxRate: 19, feeCents: 42, shareCents: 600, refunded: true }),
+			sale({ id: "s1", kind: "refund", at: "2026-11-03T12:00:00Z", country: "DE", priceCents: 1000, taxCents: 160, taxRate: 19, feeCents: 42, shareCents: 600, refunded: true }),
+			sale({ id: "s2", at: "2026-11-02T10:00:00Z", country: null, priceCents: 1000, taxCents: 0, taxRate: null, feeCents: null, shareCents: null }),
+			sale({ id: "s6", at: "2026-11-01T10:00:00Z", country: "DK", priceCents: 1000, taxCents: 200, taxRate: 25, feeCents: null, shareCents: null, refunded: true })
 		] });
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
-			["Nov 3", "Alpha (refunded)", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
-			["Nov 2", "Alpha", "$10.00", "—", "—", "$0.00", "being worked out"],
+			["Nov 30", "Alpha (refund)", "−$20.00", "DE", "19%", "−$3.19", "$0.00", "−$4.63", "−$12.18"],
 			["Nov 30", "Alpha", "$10.00", "US", "0%", "$0.00", "$0.58", "$2.36", "$7.06"],
-			["Nov 29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"]
+			["Nov 29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"],
+			["Nov 3", "Alpha", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
+			["Nov 3", "Alpha (refund)", "−$10.00", "DE", "19%", "−$1.60", "$0.00", "−$2.40", "−$6.00"],
+			["Nov 2", "Alpha", "$10.00", "—", "—", "$0.00", "being worked out"],
+			["Nov 1", "Alpha", "$10.00", "DK", "25%", "$2.00", "—"]
 		]);
-		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 4 (1 refunded) Your share: $10.35");
-		expect([...view.target.querySelectorAll("tr.sale.refunded")].length).toBe(1);
+		expect(view.target.querySelectorAll("tr.sale.refund").length).toBe(2);
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 5 Refunds: 2 Your share: −$1.83");
 		view.close();
 	});
 

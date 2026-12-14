@@ -726,6 +726,13 @@ const createDeckInstance = async (userId, marketplaceDeckId) => {
 // is published from it from then on. No purchase: it is theirs. Null when
 // the marketplace deck isn't theirs or its deck is still there.
 const restoreAuthorDeck = (userId, marketplaceDeckId) => inTransaction(async client => {
+	// locked, so a second Get at the same time waits and then finds it
+	// published from the deck this one makes
+	const { rowCount } = await client.query(
+		"select 1 from marketplace_decks where id = $1 and user_id = $2 and deck_id is null for update",
+		[marketplaceDeckId, userId]
+	);
+	if (rowCount !== 1) return null;
 	const { rows: [deck] } = await client.query(`
 		insert into decks(user_id, name, description, theme, image, image_type, in_order, reviews_in_order, tactic_ladder, position)
 		select md.user_id, md.name, md.description, md.theme, md.image, md.image_type, md.in_order, md.reviews_in_order, md.tactic_ladder,

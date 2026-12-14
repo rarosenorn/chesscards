@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { mount, unmount, flushSync } from "svelte"
 
-const nav = vi.hoisted(() => ({ goto: null }));
-vi.mock("$app/navigation", () => ({ goto: (...args) => nav.goto(...args) }));
+const nav = vi.hoisted(() => ({ goto: null, after: [] }));
+vi.mock("$app/navigation", () => ({ goto: (...args) => nav.goto(...args), afterNavigate: fn => nav.after.push(fn) }));
 const auth = vi.hoisted(() => ({ signOut: null }));
 vi.mock("$lib/auth-client.js", () => ({ authClient: { signOut: (...args) => auth.signOut(...args) } }));
 const { default: AccountMenu } = await import("./AccountMenu.svelte");
@@ -21,6 +21,7 @@ const open = () => {
 describe("the account menu", () => {
 	beforeEach(() => {
 		nav.goto = vi.fn(async () => {});
+		nav.after = [];
 		auth.signOut = vi.fn(async () => {});
 	});
 
@@ -77,6 +78,15 @@ describe("the account menu", () => {
 		view.click(view.menu().querySelector("button"));
 		await vi.waitFor(() => expect(nav.goto).toHaveBeenCalledWith("/login", { invalidateAll: true }));
 		expect(auth.signOut).toHaveBeenCalledOnce();
+		expect(view.menu()).toBeNull();
+		view.close();
+	});
+
+	it("closes when the page changes some other way, as browser Back", () => {
+		const view = open();
+		view.click(view.toggle());
+		for (const fn of nav.after) fn({ type: "popstate" });
+		flushSync();
 		expect(view.menu()).toBeNull();
 		view.close();
 	});

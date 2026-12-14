@@ -90,6 +90,14 @@ describe.skipIf(!reachable)("the author's own deck back from the marketplace", (
 		expect(await tree(OTHER)).toEqual([]);
 	});
 
+	it("two Gets at once (a double click, two tabs) make one deck", async () => {
+		// two connections open first, so neither Get waits for one
+		await Promise.all([pool.query("select pg_sleep(0.05)"), pool.query("select pg_sleep(0.05)")]);
+		const ids = await Promise.all([m.restoreAuthorDeck(A, MP), m.restoreAuthorDeck(A, MP)]);
+		expect(ids.filter(Boolean)).toHaveLength(1);
+		expect((await tree(A)).filter(deck => deck.name === "Alpha Deck")).toHaveLength(1);
+	});
+
 	it("comes after a marketplace deck taken at the top of the list", async () => {
 		await pool.query(`
 			insert into marketplace_decks(id, user_id, name, slug, description, price, theme, image, image_type)

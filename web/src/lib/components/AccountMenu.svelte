@@ -1,11 +1,14 @@
 <script>
-	import { goto } from "$app/navigation"
+	import { goto, afterNavigate } from "$app/navigation"
 	import { authClient } from "$lib/auth-client.js"
 
 	let open = $state(false);
 	let toggle;
 
 	const close = () => { open = false };
+	// it lives in the top bar, across pages: a page left by Back, a link
+	// elsewhere or a redirect leaves it shut
+	afterNavigate(close);
 
 	const logout = async () => {
 		close();

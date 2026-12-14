@@ -57,7 +57,7 @@
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		margin: 0 0 8px 5px;
+		margin: 0 0 8px 0;
 	}
 	.month {
 		min-width: 9em;
@@ -65,7 +65,7 @@
 		text-align: center;
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: rgba(0, 0, 0, 0.6);
+		color: rgba(0, 0, 0, 0.8);
 	}
 	.months a {
 		display: inline-flex;

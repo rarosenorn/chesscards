@@ -61,10 +61,10 @@ describe("Author dashboard: Decks", () => {
 	it("nothing on the marketplace: both tables, titled, empty, over totals of nothing", async () => {
 		const view = await openDecks();
 		expect(view.titles()).toEqual(["Paid decks", "Free decks"]);
-		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Earned", "Reviews", ""]);
+		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Your share", "Reviews", ""]);
 		expect(view.columns(false)).toEqual(["Deck", "Downloads", "Reviews", ""]);
 		expect([view.cells(true), view.cells(false)]).toEqual([[], []]);
-		expect([view.totals(true), view.totals(false)]).toEqual(["Total sales: 0 Total earned: $0.00", "Total downloads: 0"]);
+		expect([view.totals(true), view.totals(false)]).toEqual(["Total sales: 0 Your share: $0.00", "Total downloads: 0"]);
 		view.close();
 	});
 
@@ -87,7 +87,7 @@ describe("Author dashboard: Decks", () => {
 
 	it("each table's totals over its own decks, under it", async () => {
 		const view = await openDecks({ decks: [deck(), deck({ id: "33333333-3333-4333-8333-333333333333", slug: "gamma", name: "Gamma", sales: 2, refunds: 0, earnedCents: 900 }), free()] });
-		expect(view.totals(true)).toBe("Total sales: 6 (1 refunded) Total earned: $27.00");
+		expect(view.totals(true)).toBe("Total sales: 6 (1 refunded) Your share: $27.00");
 		expect(view.totals(false)).toBe("Total downloads: 6");
 		expect(view.target.querySelectorAll(".table-box + .totals").length).toBe(2);
 		view.close();
@@ -131,7 +131,7 @@ describe("Author dashboard: Sales", () => {
 		const view = await mountPage(SalesPage, { decks: [deck()], sales: [], month: NOVEMBER });
 		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Date", "Deck", "Price", "Your share", "Refunded"]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
-		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Total earned: $0.00");
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Your share: $0.00");
 		view.close();
 	});
 
@@ -147,7 +147,7 @@ describe("Author dashboard: Sales", () => {
 			["Nov 2, 2026", "Alpha", "$10.00", "being worked out", ""],
 			["Nov 30, 2026", "Alpha", "$10.00", "$6.50", ""]
 		]);
-		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 3 (1 refunded) Total earned: $6.50");
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 3 (1 refunded) Your share: $6.50");
 		view.close();
 	});
 

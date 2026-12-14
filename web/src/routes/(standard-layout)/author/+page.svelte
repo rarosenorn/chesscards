@@ -30,7 +30,7 @@
 					{#if paid}
 						<th class="col-price num">Price</th>
 						<th class="col-sales num">Sales</th>
-						<th class="col-earned num">Earned</th>
+						<th class="col-earned num">Your share</th>
 					{:else}
 						<th class="col-downloads num">Downloads</th>
 					{/if}
@@ -106,13 +106,12 @@
 	section.free {
 		margin-top: 32px;
 	}
-	/* the table's title over its box, quiet, in line with the text of its
-	   first column */
+	/* the table's title over its box, a little quiet and a little in */
 	.table-title {
-		margin: 0 0 8px 9px;
+		margin: 0 0 8px 4px;
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: rgba(0, 0, 0, 0.6);
+		color: rgba(0, 0, 0, 0.8);
 	}
 	/* the Cards table's look, in a box */
 	.table-box {
@@ -201,7 +200,7 @@
 	tr.deck:has(+ tr.note) td {
 		border-bottom: none;
 	}
-	/* publish in green and unpublish in red, small buttons the row's height,
+	/* publish in black and unpublish in red, small buttons the row's height,
 	   one size, in the middle of their column */
 	.sale-cell {
 		padding-top: 2px;
@@ -218,6 +217,6 @@
 		color: #c62828;
 	}
 	.row-btn.publish {
-		color: #5a8a2a;
+		color: black;
 	}
 </style>

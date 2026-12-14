@@ -14,38 +14,36 @@
 	});
 </script>
 
-{#if data.sales.length === 0}
-	<p class="quiet-line">No sales yet.</p>
-{:else}
+{#if data.sales.length > 0}
 	<p class="quiet-line totals">
 		{plural(totals.sales, "sale")}{#if totals.refunds > 0}, {totals.refunds} refunded{/if}
 		· {formatCents(totals.earnedCents)} earned in all
 	</p>
-	<table>
-		<thead>
-			<tr>
-				<th class="col-date">Date</th>
-				<th>Deck</th>
-				<th class="col-price num">Price</th>
-				<th class="col-share num">Your share</th>
-				<th class="col-refunded">Refunded</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each data.sales as sale (sale.id)}
-				<tr class="sale">
-					<td>{date(sale.createdAt)}</td>
-					<td><a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a></td>
-					<td class="num">{formatCents(sale.priceCents)}</td>
-					<td class="num">
-						{#if sale.shareCents == null}<span class="quiet">being worked out</span>{:else}{formatCents(sale.shareCents)}{/if}
-					</td>
-					<td>{sale.refunded ? "Refunded" : ""}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</table>
 {/if}
+<table>
+	<thead>
+		<tr>
+			<th class="col-date">Date</th>
+			<th>Deck</th>
+			<th class="col-price num">Price</th>
+			<th class="col-share num">Your share</th>
+			<th class="col-refunded">Refunded</th>
+		</tr>
+	</thead>
+	<tbody>
+		{#each data.sales as sale (sale.id)}
+			<tr class="sale">
+				<td>{date(sale.createdAt)}</td>
+				<td><a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a></td>
+				<td class="num">{formatCents(sale.priceCents)}</td>
+				<td class="num">
+					{#if sale.shareCents == null}<span class="quiet">being worked out</span>{:else}{formatCents(sale.shareCents)}{/if}
+				</td>
+				<td>{sale.refunded ? "Refunded" : ""}</td>
+			</tr>
+		{/each}
+	</tbody>
+</table>
 
 <style>
 	.quiet-line {

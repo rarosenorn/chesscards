@@ -53,10 +53,10 @@ const openDecks = async (data = {}, form = null) => {
 };
 
 describe("Author dashboard: Decks", () => {
-	it("nothing on the marketplace: how to put a deck there", async () => {
+	it("nothing on the marketplace: the table, empty", async () => {
 		const view = await openDecks();
-		expect(view.text()).toContain("You have no decks on the marketplace");
-		expect(view.target.querySelector("table")).toBe(null);
+		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Deck", "Status", "Price", "Sales", "Earned", "People", "Reviews", ""]);
+		expect(view.cells()).toEqual([]);
 		view.close();
 	});
 
@@ -138,10 +138,11 @@ describe("Author dashboard: Decks", () => {
 });
 
 describe("Author dashboard: Sales", () => {
-	it("no sales yet", async () => {
+	it("no sales yet: the table, empty, and no totals", async () => {
 		const view = await mountPage(SalesPage, { decks: [deck({ sales: 0, refunds: 0, earnedCents: 0 })], sales: [] });
-		expect(view.text()).toContain("No sales yet.");
-		expect(view.target.querySelector("table")).toBe(null);
+		expect([...view.target.querySelectorAll("th")].map(squash)).toEqual(["Date", "Deck", "Price", "Your share", "Refunded"]);
+		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
+		expect(view.target.querySelector(".totals")).toBe(null);
 		view.close();
 	});
 

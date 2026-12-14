@@ -45,107 +45,96 @@
 {/snippet}
 
 <FormErrors {form} />
-{#if data.decks.length === 0 && data.requests.length === 0}
-	<p class="empty">
-		You have no decks on the marketplace. To share one, open the deck's Settings in
-		<a href="/my-flashcards">My flashcards</a> and choose Request upload to marketplace.
-	</p>
-{:else}
-	<table>
-		<thead>
-			<tr>
-				<th>Deck</th>
-				<th class="col-status">Status</th>
-				<th class="col-price num">Price</th>
-				<th class="col-sales num">Sales</th>
-				<th class="col-earned num">Earned</th>
-				<th class="col-people num">People</th>
-				<th class="col-reviews">Reviews</th>
-				<th class="col-menu"></th>
+<table>
+	<thead>
+		<tr>
+			<th>Deck</th>
+			<th class="col-status">Status</th>
+			<th class="col-price num">Price</th>
+			<th class="col-sales num">Sales</th>
+			<th class="col-earned num">Earned</th>
+			<th class="col-people num">People</th>
+			<th class="col-reviews">Reviews</th>
+			<th class="col-menu"></th>
+		</tr>
+	</thead>
+	{#each data.decks as deck, i (deck.id)}
+		<tbody class:even={i % 2 === 1}>
+			<tr class="deck">
+				<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
+				<td>{status(deck)}</td>
+				<td class="num">{formatPrice(deck.price)}</td>
+				<td class="num">{@render sales(deck)}</td>
+				<td class="num">{isFree(deck.price) ? "" : formatCents(deck.earnedCents)}</td>
+				<td class="num">{deck.holders}</td>
+				<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
+				<td class="row-menu">
+					<button
+						class="menu-toggle"
+						class:open={menuFor === deck.id}
+						aria-label="Actions for {deck.name}"
+						aria-haspopup="menu"
+						aria-expanded={menuFor === deck.id}
+						data-menu-for={deck.id}
+						onclick={() => menuFor = menuFor === deck.id ? null : deck.id}
+					></button>
+					{#if menuFor === deck.id}
+						<div class="menu" role="menu">
+							{#if !deck.takenDownReason}
+								<form method="POST" action="?/onSale" use:enhance={() => async ({ update }) => { closeMenu(); await update() }}>
+									<input type="hidden" name="deckId" value={deck.id}>
+									<input type="hidden" name="on-sale" value={!deck.onSale}>
+									<button role="menuitem">{deck.onSale ? "Take off sale" : "Put back on sale"}</button>
+								</form>
+							{/if}
+							<a role="menuitem" href="/author/{deck.id}/changes" onclick={closeMenu}>Request changes</a>
+						</div>
+					{/if}
+				</td>
 			</tr>
-		</thead>
-		{#each data.decks as deck, i (deck.id)}
-			<tbody class:even={i % 2 === 1}>
-				<tr class="deck">
-					<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
-					<td>{status(deck)}</td>
-					<td class="num">{formatPrice(deck.price)}</td>
-					<td class="num">{@render sales(deck)}</td>
-					<td class="num">{isFree(deck.price) ? "" : formatCents(deck.earnedCents)}</td>
-					<td class="num">{deck.holders}</td>
-					<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
-					<td class="row-menu">
-						<button
-							class="menu-toggle"
-							class:open={menuFor === deck.id}
-							aria-label="Actions for {deck.name}"
-							aria-haspopup="menu"
-							aria-expanded={menuFor === deck.id}
-							data-menu-for={deck.id}
-							onclick={() => menuFor = menuFor === deck.id ? null : deck.id}
-						></button>
-						{#if menuFor === deck.id}
-							<div class="menu" role="menu">
-								{#if !deck.takenDownReason}
-									<form method="POST" action="?/onSale" use:enhance={() => async ({ update }) => { closeMenu(); await update() }}>
-										<input type="hidden" name="deckId" value={deck.id}>
-										<input type="hidden" name="on-sale" value={!deck.onSale}>
-										<button role="menuitem">{deck.onSale ? "Take off sale" : "Put back on sale"}</button>
-									</form>
-								{/if}
-								<a role="menuitem" href="/author/{deck.id}/changes" onclick={closeMenu}>Request changes</a>
-							</div>
-						{/if}
-					</td>
-				</tr>
-				{#each notes(deck) as note}
-					<tr class="note"><td colspan="8">{note}</td></tr>
-				{/each}
-			</tbody>
-		{/each}
-		{#each data.requests as request, i (request.id)}
-			<tbody class:even={(data.decks.length + i) % 2 === 1}>
-				<tr class="deck request">
-					<td>{request.name}</td>
-					<td>{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
-					<td class="num">{formatPrice(request.price)}</td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
-				</tr>
-				{#if request.status === "rejected" && request.rejectionReason}
-					<tr class="note"><td colspan="8">Rejected: "{request.rejectionReason}"</td></tr>
-				{/if}
-			</tbody>
-		{/each}
-		{#if data.decks.length > 1}
-			<tfoot>
-				<tr>
-					<td>Total</td>
-					<td></td>
-					<td></td>
-					<td class="num">
-						{#if paid.length > 0}
-							{totals.sales}{#if totals.refunds > 0}<span class="quiet">{` (${totals.refunds} refunded)`}</span>{/if}
-						{/if}
-					</td>
-					<td class="num">{paid.length > 0 ? formatCents(totals.earnedCents) : ""}</td>
-					<td class="num">{totals.holders}</td>
-					<td></td>
-					<td></td>
-				</tr>
-			</tfoot>
-		{/if}
-	</table>
-{/if}
+			{#each notes(deck) as note}
+				<tr class="note"><td colspan="8">{note}</td></tr>
+			{/each}
+		</tbody>
+	{/each}
+	{#each data.requests as request, i (request.id)}
+		<tbody class:even={(data.decks.length + i) % 2 === 1}>
+			<tr class="deck request">
+				<td>{request.name}</td>
+				<td>{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
+				<td class="num">{formatPrice(request.price)}</td>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td></td>
+			</tr>
+			{#if request.status === "rejected" && request.rejectionReason}
+				<tr class="note"><td colspan="8">Rejected: "{request.rejectionReason}"</td></tr>
+			{/if}
+		</tbody>
+	{/each}
+	{#if data.decks.length > 1}
+		<tfoot>
+			<tr>
+				<td>Total</td>
+				<td></td>
+				<td></td>
+				<td class="num">
+					{#if paid.length > 0}
+						{totals.sales}{#if totals.refunds > 0}<span class="quiet">{` (${totals.refunds} refunded)`}</span>{/if}
+					{/if}
+				</td>
+				<td class="num">{paid.length > 0 ? formatCents(totals.earnedCents) : ""}</td>
+				<td class="num">{totals.holders}</td>
+				<td></td>
+				<td></td>
+			</tr>
+		</tfoot>
+	{/if}
+</table>
 
 <style>
-	.empty {
-		margin: 0;
-		color: rgba(0, 0, 0, 0.75);
-	}
 	/* the Cards table's look */
 	table {
 		table-layout: fixed;

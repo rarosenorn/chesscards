@@ -2,7 +2,7 @@
 	import { isFree, formatCents } from "$lib/money.js"
 
 	// over the author's paid decks their sales and earnings, over the free
-	// ones their downloads: above the Decks tab's two tables and the Sales tab's
+	// ones their downloads: under the Decks tab's two tables and the Sales tab's
 	let { decks, paid } = $props();
 
 	let shown = $derived(decks.filter(deck => isFree(deck.price) !== paid));
@@ -22,7 +22,7 @@
 	.totals {
 		display: flex;
 		gap: 24px;
-		margin: 0 0 14px 0;
+		margin: 10px 0 0 0;
 		color: rgba(0, 0, 0, 0.75);
 		font-variant-numeric: tabular-nums;
 	}

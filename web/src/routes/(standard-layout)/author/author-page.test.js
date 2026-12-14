@@ -97,10 +97,11 @@ describe("Author dashboard: Decks", () => {
 		view.close();
 	});
 
-	it("each table's totals over its own decks", async () => {
+	it("each table's totals over its own decks, under it", async () => {
 		const view = await openDecks({ decks: [deck(), deck({ id: "33333333-3333-4333-8333-333333333333", slug: "gamma", name: "Gamma", sales: 2, refunds: 0, earnedCents: 900 }), free()] });
 		expect(view.totals(true)).toBe("Total sales: 6 (1 refunded) Total earned: $27.00");
 		expect(view.totals(false)).toBe("Total downloads: 6");
+		expect(view.target.querySelectorAll(".table-box + .totals").length).toBe(2);
 		view.close();
 	});
 

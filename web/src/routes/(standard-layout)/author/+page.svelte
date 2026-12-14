@@ -109,13 +109,13 @@
 <FormErrors {form} />
 <section>
 	<h3>Paid decks</h3>
-	<Totals decks={data.decks} paid />
 	{@render deckTable(data.decks.filter(deck => !isFree(deck.price)), data.requests.filter(request => !isFree(request.price)), true)}
+	<Totals decks={data.decks} paid />
 </section>
 <section class="free">
 	<h3>Free decks</h3>
-	<Totals decks={data.decks} paid={false} />
 	{@render deckTable(data.decks.filter(deck => isFree(deck.price)), data.requests.filter(request => isFree(request.price)), false)}
+	<Totals decks={data.decks} paid={false} />
 </section>
 
 {#if menu}

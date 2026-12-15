@@ -49,7 +49,6 @@ const openDecks = async (data = {}, form = null) => {
 			onSale: button.form.querySelector("[name=on-sale]").value,
 			deckId: button.form.querySelector("[name=deckId]").value
 		})),
-		totals: paid => squash(section(paid).querySelector(".totals")),
 		notes: () => [...view.target.querySelectorAll("tr.note")].map(squash)
 	};
 };
@@ -58,14 +57,14 @@ const FREE = "22222222-2222-4222-8222-222222222222";
 const free = fields => deck({ id: FREE, slug: "beta", name: "Beta", price: "0.00", sales: 6, refunds: 0, earnedCents: 0, reviewCount: 0, recommendCount: 0, ...fields });
 
 describe("Author dashboard: Decks", () => {
-	it("nothing on the marketplace: both tables, titled, empty, over totals of nothing", async () => {
+	it("nothing on the marketplace: both tables, titled, empty, with no totals", async () => {
 		const view = await openDecks();
 		expect(view.titles()).toEqual(["Paid decks", "Free decks"]);
 		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Your share", "Reviews", ""]);
 		expect(view.columns(false)).toEqual(["Deck", "Downloads", "Reviews", ""]);
 		expect([view.cells(true), view.cells(false)]).toEqual([[], []]);
 		expect([...view.target.querySelectorAll("tr.empty")].map(squash)).toEqual(["No paid decks", "No free decks"]);
-		expect([view.totals(true), view.totals(false)]).toEqual(["Total sales: 0 Your share: $0.00", "Total downloads: 0"]);
+		expect(view.target.querySelector(".totals")).toBeNull();
 		view.close();
 	});
 
@@ -83,14 +82,6 @@ describe("Author dashboard: Decks", () => {
 		expect(view.cells(true)).toEqual([]);
 		expect(view.cells(false)).toEqual([["Beta", "6", "", "Publish"]]);
 		expect(view.buttons()).toEqual([{ text: "Publish", onSale: "true", deckId: FREE }]);
-		view.close();
-	});
-
-	it("each table's totals over its own decks, under it", async () => {
-		const view = await openDecks({ decks: [deck(), deck({ id: "33333333-3333-4333-8333-333333333333", slug: "gamma", name: "Gamma", sales: 2, refunds: 0, earnedCents: 900 }), free()] });
-		expect(view.totals(true)).toBe("Total sales: 6 (1 refunded) Your share: $27.00");
-		expect(view.totals(false)).toBe("Total downloads: 6");
-		expect(view.target.querySelectorAll(".table-box + .totals").length).toBe(2);
 		view.close();
 	});
 

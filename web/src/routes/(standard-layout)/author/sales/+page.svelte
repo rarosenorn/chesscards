@@ -2,7 +2,7 @@
 	import { formatCents } from "$lib/money.js"
 	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
 	import ChevronRight from "$lib/icons/ChevronRight.svelte"
-	import Totals from "../Totals.svelte"
+	import Totals from "./Totals.svelte"
 
 	let { data } = $props();
 

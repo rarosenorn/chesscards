@@ -2,7 +2,6 @@
 	import { enhance } from "$app/forms"
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
-	import Totals from "./Totals.svelte"
 	import { isFree, formatPrice, formatCents } from "$lib/money.js"
 
 	let { data, form } = $props();
@@ -16,7 +15,6 @@
 
 	let paidDecks = $derived(data.decks.filter(deck => !isFree(deck.price)));
 	let freeDecks = $derived(data.decks.filter(deck => isFree(deck.price)));
-	const sum = (decks, key) => decks.reduce((total, deck) => total + deck[key], 0);
 </script>
 
 {#snippet deckTable(title, decks, requests, paid)}
@@ -100,11 +98,9 @@
 <FormErrors {form} />
 <section>
 	{@render deckTable("Paid decks", paidDecks, data.requests.filter(request => !isFree(request.price)), true)}
-	<Totals sales={sum(paidDecks, "sales")} refunds={sum(paidDecks, "refunds")} earned={formatCents(sum(paidDecks, "earnedCents"))} />
 </section>
 <section class="free">
 	{@render deckTable("Free decks", freeDecks, data.requests.filter(request => isFree(request.price)), false)}
-	<Totals downloads={sum(freeDecks, "sales")} />
 </section>
 
 <style>

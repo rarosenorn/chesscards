@@ -61,27 +61,34 @@ const noticeOldPayoutEmail = async (oldEmail, email) => {
 	]).catch(err => console.error("payout change notice failed", err));
 }
 
-// name and currency are saved as given; a new email waits for its link,
-// unless it is the account's own email, where that link would go
+// Each may be left empty, payouts waiting until all three are given. Name
+// and currency are saved as given; a new email waits for its link, unless
+// it is the account's own email, where that link would go.
 const savePayoutDetails = async (user, { email, name, currency }) => {
-	name = name?.toString().trim() ?? "";
-	if (!name || name.length > 100 || !NAME.test(name)) return "Give the name on your bank account";
-	if (!PAYOUT_CURRENCIES.includes(currency)) return "Choose your bank account's currency";
+	name = name?.toString().trim() || null;
+	if (name && (name.length > 100 || !NAME.test(name))) return "Give the account holder name as on your bank account";
+	currency = currency?.toString() || null;
+	if (currency && !PAYOUT_CURRENCIES.includes(currency)) return "Choose your bank account's currency";
 	email = email?.toString().trim() ?? "";
-	if (email.length > 254 || !EMAIL.test(email)) return "That doesn't look like an email address";
+	if (email && (email.length > 254 || !EMAIL.test(email))) return "That doesn't look like an email address";
 	const { rows: [saved] } = await pool.query(`
 		insert into payout_details (user_id, name, currency) values ($1, $2, $3)
 		on conflict (user_id) do update set name = excluded.name, currency = excluded.currency
-		returning email`, [user.id, name, currency]);
-	if (saved.email?.toLowerCase() === email.toLowerCase()) return "saved";
-	if (email.toLowerCase() === user.email.toLowerCase()) {
+		returning email, pending_email "pendingEmail"`, [user.id, name, currency]);
+	if ((saved.email ?? "").toLowerCase() === email.toLowerCase() && (email || !saved.pendingEmail)) return "saved";
+	if (!email || email.toLowerCase() === user.email.toLowerCase()) {
 		const { rows: [changed] } = await pool.query(`
-			update payout_details p set email = $2, changed_at = now(),
+			update payout_details p set email = $2,
+				changed_at = case when p.email is distinct from $2 then now() else p.changed_at end,
 				pending_email = null, pending_token_hash = null, pending_expires_at = null
 			from (select user_id, email from payout_details where user_id = $1 for update) old
 			where p.user_id = old.user_id
-			returning old.email "oldEmail"`, [user.id, user.email]);
-		await noticeOldPayoutEmail(changed.oldEmail, user.email);
+			returning old.email "oldEmail"`, [user.id, email ? user.email : null]);
+		if (email) await noticeOldPayoutEmail(changed.oldEmail, user.email);
+		else if (changed.oldEmail) await mail(changed.oldEmail, "Your Chesscards payout email was removed", [
+			"Your Chesscards marketplace earnings are no longer paid to this address; they are kept until a payout email is added.",
+			"If you didn't do this, reply to this email right away."
+		]).catch(err => console.error("payout removal notice failed", err));
 		return "saved";
 	}
 	await requestPayoutEmail(user, email);

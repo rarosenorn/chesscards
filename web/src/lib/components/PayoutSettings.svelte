@@ -95,16 +95,16 @@
 				<form class="details-box" method="POST" action="?/payoutDetails" use:enhance={save} bind:this={detailsForm}>
 					<label>
 						Payout email
-						<input type="email" name="payout-email" required autocomplete="email" value={payouts.email ?? accountEmail} />
+						<input type="email" name="payout-email" autocomplete="email" value={payouts.email ?? accountEmail} />
 					</label>
 					<label>
 						Account holder name
-						<input name="payout-name" required maxlength="100" autocomplete="name" value={payouts.name ?? ""} />
+						<input name="payout-name" maxlength="100" autocomplete="name" value={payouts.name ?? ""} />
 					</label>
 					<label>
 						Your bank account's currency
-						<select name="payout-currency" required value={payouts.currency ?? ""}>
-							<option value="" disabled>Choose</option>
+						<select name="payout-currency" value={payouts.currency ?? ""}>
+							<option value="">Choose</option>
 							{#each PAYOUT_CURRENCIES as currency}
 								<option value={currency}>{currency}</option>
 							{/each}

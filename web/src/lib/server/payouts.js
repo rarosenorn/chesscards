@@ -74,8 +74,10 @@ const savePayoutDetails = async (user, { email, name, currency }) => {
 	const { rows: [saved] } = await pool.query(`
 		insert into payout_details (user_id, name, currency) values ($1, $2, $3)
 		on conflict (user_id) do update set name = excluded.name, currency = excluded.currency
-		returning email, pending_email "pendingEmail"`, [user.id, name, currency]);
+		returning email, case when pending_expires_at > now() then pending_email end "pendingEmail"`, [user.id, name, currency]);
 	if ((saved.email ?? "").toLowerCase() === email.toLowerCase() && (email || !saved.pendingEmail)) return "saved";
+	// the email already waiting for its link: no second link
+	if (email && saved.pendingEmail?.toLowerCase() === email.toLowerCase()) return "sent";
 	if (!email || email.toLowerCase() === user.email.toLowerCase()) {
 		const { rows: [changed] } = await pool.query(`
 			update payout_details p set email = $2,
@@ -280,9 +282,6 @@ const getEarnings = async userId => {
 			min(case when pu.payout_id is null then pu.created_at else pu.refunded_at end) "oldest"
 		from (${lines()}) l join purchases pu on pu.id = l.id
 		where l.author_id = $1 and l.amount is not null`, [userId]);
-	const { rows: [{ hasSales }] } = await pool.query(`
-		select exists (select 1 from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
-			where ${AUTHOR} = $1 and p.price_cents > 0 and p.refunded_at is null) "hasSales"`, [userId]);
 	const now = new Date();
 	const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 	const { rows: payouts } = await pool.query(`
@@ -299,7 +298,6 @@ const getEarnings = async userId => {
 			(p.period_end - 1)::text "periodTo"
 		from payouts p where p.author_id = $1 order by p.period_end desc`, [userId]);
 	return {
-		hasSales,
 		owedCents: owed.owedCents,
 		owedSalesCents: owed.owedSalesCents,
 		owedRefundsCents: owed.owedRefundsCents,

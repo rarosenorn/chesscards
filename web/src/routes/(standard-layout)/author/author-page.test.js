@@ -29,7 +29,7 @@ const deck = fields => ({
 	sales: 4, refunds: 1, reviewCount: 2, recommendCount: 1, changes: undefined, ...fields
 });
 const payout = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, owedSalesCents: 0, owedRefundsCents: 0, minimumCents: 1000,
-	balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-31T00:00:00.000Z", hasSales: false, payouts: [] };
+	balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-31T00:00:00.000Z", payouts: [] };
 const squash = el => el.textContent.replace(/\s+/g, " ").trim();
 
 const mountPage = async (Page, data, form = null) => {

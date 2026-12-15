@@ -10,24 +10,34 @@
 	let hasDetails = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
 	let editing = $state(false);
 	let detailsForm = $state();
+	let editLink = $state();
+	// a refused save keeps the form open until Cancel closes it
+	let closedRefusal = $state.raw(null);
+	let refusal = $derived(form?.failed === "payout" && closedRefusal !== form ? form.errors[0] : null);
 	const edit = async field => {
 		editing = true;
 		await tick();
 		detailsForm?.elements.namedItem(field ?? "payout-email")?.focus();
+	};
+	const close = async () => {
+		editing = false;
+		closedRefusal = form;
+		await tick();
+		editLink?.focus();
 	};
 	const DETAILS = [
 		["Payout email", "email", "payout-email", "Add payout email"],
 		["Account holder name", "name", "payout-name", "Add account holder name"],
 		["Currency", "currency", "payout-currency", "Choose currency"]
 	];
-	let showForm = $derived(editing || form?.failed === "payout");
+	let showForm = $derived(editing || refusal != null);
 	const day = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 	const range = (from, to) => new Date(from).getUTCFullYear() === new Date(to).getUTCFullYear()
 		? `${day(from)} - ${date(to)}`
 		: `${date(from)} - ${date(to)}`;
 	const save = () => async ({ result, update }) => {
 		await update({ reset: false });
-		if (result.type === "success") editing = false;
+		if (result.type === "success") await close();
 	};
 </script>
 
@@ -86,16 +96,13 @@
 		<div class="details">
 			<div class="details-head">
 				<h3 class="table-title">Payout details</h3>
-				{#if !showForm}<button type="button" class="row-link" onclick={() => edit()}>Edit</button>{/if}
+				{#if !showForm}<button type="button" class="row-link" onclick={() => edit()} bind:this={editLink}>Edit</button>{/if}
 			</div>
-			{#if !hasDetails && payouts.hasSales}
-				<p class="missing">Add your payout details to get paid.</p>
-			{/if}
 			{#if showForm}
 				<form class="details-box" method="POST" action="?/payoutDetails" use:enhance={save} bind:this={detailsForm}>
 					<label>
 						Payout email
-						<input type="email" name="payout-email" autocomplete="email" value={payouts.email ?? accountEmail} />
+						<input type="email" name="payout-email" autocomplete="email" value={payouts.email ?? payouts.pendingEmail ?? accountEmail} />
 					</label>
 					<label>
 						Account holder name
@@ -112,7 +119,7 @@
 					</label>
 					<div class="form-row">
 						<button class="std-btn">Save</button>
-						<button type="button" class="row-link" onclick={() => editing = false}>Cancel</button>
+						<button type="button" class="row-link" onclick={close}>Cancel</button>
 					</div>
 				</form>
 			{:else}
@@ -122,6 +129,8 @@
 							<span class="label">{label}</span>
 							{#if payouts[key]}
 								<span class="value">{payouts[key]}</span>
+							{:else if key === "email" && payouts.pendingEmail}
+								<span class="value">{payouts.pendingEmail}<span class="quiet">{" (not confirmed yet)"}</span></span>
 							{:else}
 								<button type="button" class="row-link add" onclick={() => edit(field)}>{add}</button>
 							{/if}
@@ -132,8 +141,8 @@
 			{#if payouts.pendingEmail}
 				<p class="note pending">Check {accountEmail} for a link to confirm {payouts.pendingEmail}.</p>
 			{/if}
-			{#if form?.failed === "payout"}
-				<p class="error">{form.errors[0]}</p>
+			{#if refusal}
+				<p class="error">{refusal}</p>
 			{/if}
 		</div>
 		<div class="how-box">
@@ -307,14 +316,12 @@
 	.details-head .row-link {
 		margin-right: 4px;
 	}
+	.quiet {
+		color: rgba(0, 0, 0, 0.5);
+	}
 	.row-link.add {
 		align-self: start;
 		font-size: 0.95rem;
-	}
-	.missing {
-		margin: 0 0 8px 4px;
-		font-size: 0.875rem;
-		color: #c62828;
 	}
 	input, select {
 		border: 1px solid lightgrey;

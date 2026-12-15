@@ -53,7 +53,16 @@ const requestPayoutEmail = async (user, email) => {
 	return "sent";
 }
 
-// name and currency are saved as given; a new email waits for its link
+const noticeOldPayoutEmail = async (oldEmail, email) => {
+	if (!oldEmail || oldEmail.toLowerCase() === email.toLowerCase()) return;
+	await mail(oldEmail, "Your Chesscards payout email was changed", [
+		`Your Chesscards marketplace earnings will now be paid to ${email}, not to this address.`,
+		"If you didn't do this, reply to this email right away."
+	]).catch(err => console.error("payout change notice failed", err));
+}
+
+// name and currency are saved as given; a new email waits for its link,
+// unless it is the account's own email, where that link would go
 const savePayoutDetails = async (user, { email, name, currency }) => {
 	name = name?.toString().trim() ?? "";
 	if (!name || name.length > 100 || !NAME.test(name)) return "Give the name on your bank account";
@@ -65,6 +74,16 @@ const savePayoutDetails = async (user, { email, name, currency }) => {
 		on conflict (user_id) do update set name = excluded.name, currency = excluded.currency
 		returning email`, [user.id, name, currency]);
 	if (saved.email?.toLowerCase() === email.toLowerCase()) return "saved";
+	if (email.toLowerCase() === user.email.toLowerCase()) {
+		const { rows: [changed] } = await pool.query(`
+			update payout_details p set email = $2, changed_at = now(),
+				pending_email = null, pending_token_hash = null, pending_expires_at = null
+			from (select user_id, email from payout_details where user_id = $1 for update) old
+			where p.user_id = old.user_id
+			returning old.email "oldEmail"`, [user.id, user.email]);
+		await noticeOldPayoutEmail(changed.oldEmail, user.email);
+		return "saved";
+	}
 	await requestPayoutEmail(user, email);
 	return "sent";
 }
@@ -87,12 +106,7 @@ const confirmPayoutEmail = async token => {
 		where p.user_id = old.user_id
 		returning p.email, old.email "oldEmail"`, [hash(token)]);
 	if (!changed) return null;
-	if (changed.oldEmail && changed.oldEmail.toLowerCase() !== changed.email.toLowerCase()) {
-		await mail(changed.oldEmail, "Your Chesscards payout email was changed", [
-			`Your Chesscards marketplace earnings will now be paid to ${changed.email}, not to this address.`,
-			"If you didn't do this, reply to this email right away."
-		]).catch(err => console.error("payout change notice failed", err));
-	}
+	await noticeOldPayoutEmail(changed.oldEmail, changed.email);
 	return changed.email;
 }
 

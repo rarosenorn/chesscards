@@ -47,22 +47,20 @@
 					<th class="col-month">Through</th>
 					<th class="col-money num">Sales</th>
 					<th class="col-money num">Refunds</th>
-					<th class="col-money num">Amount</th>
-					<th class="col-status">Status</th>
+					<th class="col-money num">Net</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each payouts.payouts as payout (payout.id)}
 					<tr class="payout">
-						<td>{payout.paidAt ? date(payout.paidAt) : "-"}</td>
+						<td>{payout.paidAt ? date(payout.paidAt) : "Processing"}</td>
 						<td><a class="month" href="/author/sales?period={payout.monthKey}">{payout.month}</a></td>
 						<td class="num">{formatCents(payout.salesCents)}</td>
 						<td class="num" class:negative={payout.refundsCents > 0}>{formatCents(-payout.refundsCents)}</td>
 						<td class="num">{formatCents(payout.amountCents)}</td>
-						<td>{payout.paidAt ? "Paid" : "Being paid"}</td>
 					</tr>
 				{:else}
-					<tr class="empty"><td colspan="6">No payouts yet</td></tr>
+					<tr class="empty"><td colspan="5">No payouts yet</td></tr>
 				{/each}
 			</tbody>
 		</table>
@@ -200,9 +198,6 @@
 		width: 150px;
 	}
 	.col-money {
-		width: 90px;
-	}
-	.col-status {
 		width: 90px;
 	}
 	.col-email {

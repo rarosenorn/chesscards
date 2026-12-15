@@ -48,8 +48,8 @@ describe("payouts tab", () => {
 		] });
 		expect(view.summary()).toEqual(["$12.34", "Dec 1 - Dec 15, 2026"]);
 		expect(view.history()).toEqual([
-			["-", "November 2026", "$17.00", "-$6.00", "$11.00", "Being paid"],
-			["Nov 1, 2026", "October 2026", "$25.00", "$0.00", "$25.00", "Paid"]
+			["Processing", "November 2026", "$17.00", "-$6.00", "$11.00"],
+			["Nov 1, 2026", "October 2026", "$25.00", "$0.00", "$25.00"]
 		]);
 		expect([...view.target.querySelectorAll("tr.payout td.negative")].map(cell => cell.textContent)).toEqual(["-$6.00"]);
 		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?period=2026-11");

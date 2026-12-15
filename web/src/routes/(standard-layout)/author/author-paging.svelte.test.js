@@ -41,15 +41,15 @@ describe("long lists, a page at a time", () => {
 		expect([view.rows("tr.sale"), pager(), current(), disabled()]).toEqual([25, "Previous 1 2 3 Next", "1", ["Previous"]]);
 		expect(squash(view.target.querySelector("tr.total td:last-child"))).toBe("$427.20");
 		await press("3");
-		expect([view.rows("tr.sale"), current(), disabled()]).toEqual([10, "3", ["Next"]]);
+		expect([view.rows("tr.sale"), view.rows("tr.filler"), current(), disabled()]).toEqual([10, 15, "3", ["Next"]]);
 		await press("Previous");
-		expect([view.rows("tr.sale"), current()]).toEqual([25, "2"]);
+		expect([view.rows("tr.sale"), view.rows("tr.filler"), current()]).toEqual([25, 0, "2"]);
 		props.data = { ...props.data, period: month("2026-10", "October 2026"), sales: sales(30) };
 		await tick();
 		expect([view.rows("tr.sale"), pager(), current()]).toEqual([25, "Previous 1 2 Next", "1"]);
 		props.data = { ...props.data, sales: sales(20) };
 		await tick();
-		expect(view.target.querySelector(".pager")).toBeNull();
+		expect([view.target.querySelector(".pager"), view.rows("tr.filler")]).toEqual([null, 0]);
 		view.close();
 	});
 

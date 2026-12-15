@@ -146,6 +146,12 @@
 			{:else}
 				<tr class="empty"><td colspan="9">No sales</td></tr>
 			{/each}
+			<!-- a short last page filled out, so the pages and the Total stay put -->
+			{#if pageCount > 1}
+				{#each { length: page * pageSize - Math.min(shown.length, page * pageSize) }}
+					<tr class="filler" aria-hidden="true">{#each { length: 9 }}<td>{"\u00a0"}</td>{/each}</tr>
+				{/each}
+			{/if}
 		</tbody>
 	</table>
 </div>
@@ -353,6 +359,9 @@
 		color: black;
 		background-color: #e6e6e6;
 		border-right-color: #c4c4c4;
+	}
+	.table-box tr.filler td {
+		background-color: white;
 	}
 	.table-box tr.empty td {
 		background-color: white;

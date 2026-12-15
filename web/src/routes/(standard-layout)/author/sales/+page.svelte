@@ -4,7 +4,6 @@
 	import { saleRows } from "$lib/author-sales.js"
 	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
 	import ChevronRight from "$lib/icons/ChevronRight.svelte"
-	import Totals from "./Totals.svelte"
 
 	let { data } = $props();
 
@@ -18,8 +17,20 @@
 	const PERIODS = [["month", "Month"], ["year", "Year"], ["all", "All time"]];
 	const rate = sale => sale.taxRate == null ? "-" : `${Number(sale.taxRate.toFixed(2))}%`;
 	let rows = $derived(saleRows(data.sales));
-	let sales = $derived(rows.filter(row => row.kind === "sale"));
-	let refunds = $derived(rows.filter(row => row.kind === "refund"));
+	// latest first, or by deck name (latest first within a deck); a second
+	// press turns it round
+	let sort = $state({ column: "date", descending: true });
+	const toggleSort = column => {
+		sort = sort.column === column ? { column, descending: !sort.descending } : { column, descending: column === "date" };
+	}
+	let shown = $derived([...rows].sort((a, b) => {
+		const latest = Date.parse(b.at) - Date.parse(a.at);
+		if (sort.column === "deck") {
+			const byName = a.deckName.localeCompare(b.deckName);
+			return (sort.descending ? -byName : byName) || latest;
+		}
+		return sort.descending ? latest : -latest;
+	}));
 	// what the rows come to, the ones still without a fee left out of its columns
 	const total = key => rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
 </script>
@@ -60,8 +71,19 @@
 	<table class:all-time={allTime}>
 		<thead>
 			<tr>
-				<th class="col-date">Date</th>
-				<th>Deck</th>
+				{#each [["date", "Date", "col-date"], ["deck", "Deck", ""]] as [column, label, cls]}
+					<th
+						class="sortable {cls}"
+						aria-sort={sort.column !== column ? "none" : sort.descending ? "descending" : "ascending"}
+					>
+						<button class="sort-btn" onclick={() => toggleSort(column)}>
+							{label}
+							{#if sort.column === column}
+								<span class="sort-arrow" class:descending={sort.descending}></span>
+							{/if}
+						</button>
+					</th>
+				{/each}
 				<th class="col-price num">Price</th>
 				<th class="col-country">Country</th>
 				<th class="col-rate num">VAT %</th>
@@ -72,19 +94,19 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each rows as sale (`${sale.kind}-${sale.id}`)}
+			{#each shown as sale (`${sale.kind}-${sale.id}`)}
 				<tr class="sale" class:refund={sale.kind === "refund"}>
 					<td>{date(sale.at)}</td>
 					<td>
 						{sale.deckName}{#if sale.kind === "refund"}<span class="quiet">{" (refund)"}</span>{/if}
 					</td>
-					<td class="num">{formatCents(sale.price)}</td>
+					<td class="num" class:negative={sale.price < 0}>{formatCents(sale.price)}</td>
 					<td class="country">{sale.country ?? "-"}</td>
 					<td class="num">{rate(sale)}</td>
-					<td class="num">{formatCents(sale.tax)}</td>
+					<td class="num" class:negative={sale.tax < 0}>{formatCents(sale.tax)}</td>
 					<!-- a dash until Stripe gives the fee -->
 					{#each [sale.fee, sale.cut, sale.share] as cents}
-						<td class="num" class:quiet={cents == null}>{cents == null ? "-" : formatCents(cents)}</td>
+						<td class="num" class:quiet={cents == null} class:negative={cents < 0}>{cents == null ? "-" : formatCents(cents)}</td>
 					{/each}
 				</tr>
 			{:else}
@@ -100,19 +122,17 @@
 			<tr class="total">
 				<td class="col-date">Total</td>
 				<td>-</td>
-				<td class="col-price num">{formatCents(total("price"))}</td>
+				<td class="col-price num" class:negative={total("price") < 0}>{formatCents(total("price"))}</td>
 				<td class="col-country country">-</td>
 				<td class="col-rate num">-</td>
-				<td class="col-vat num">{formatCents(total("tax"))}</td>
-				<td class="col-fee num">{formatCents(total("fee"))}</td>
-				<td class="col-cut num">{formatCents(total("cut"))}</td>
-				<td class="col-share num earned">{formatCents(total("share"))}</td>
+				<td class="col-vat num" class:negative={total("tax") < 0}>{formatCents(total("tax"))}</td>
+				<td class="col-fee num" class:negative={total("fee") < 0}>{formatCents(total("fee"))}</td>
+				<td class="col-cut num" class:negative={total("cut") < 0}>{formatCents(total("cut"))}</td>
+				<td class="col-share num earned" class:negative={total("share") < 0}>{formatCents(total("share"))}</td>
 			</tr>
 		</tbody>
 	</table>
 </div>
-<Totals sales={sales.length} refundsMade={refunds.length} />
-
 <style>
 	/* over the table: the period shown, between the ways to the one before
 	   and after, then at the right which kind of period and which deck */
@@ -240,6 +260,38 @@
 	.num {
 		text-align: right;
 	}
+	/* Date and Deck sort: the whole heading cell is the button, the arrow at
+	   its right edge (as the Cards tab's) */
+	th.sortable {
+		padding: 0;
+	}
+	.sort-btn {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px;
+		width: 100%;
+		padding: 4px 8px;
+		border: none;
+		background-color: transparent;
+		font: inherit;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.sort-btn:hover {
+		background-color: #dcdcdc;
+	}
+	.sort-arrow {
+		flex: none;
+		width: 9px;
+		height: 6px;
+		background-color: black;
+		clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	}
+	.sort-arrow.descending {
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
+	}
 	/* the amounts added up, grey as the heading is */
 	.total-box {
 		margin-top: 6px;
@@ -299,5 +351,10 @@
 	}
 	.quiet {
 		color: rgba(0, 0, 0, 0.55);
+	}
+	/* money going back, a refund's or a total's: red, and still minus */
+	td.negative,
+	tr.total td.negative {
+		color: #c62828;
 	}
 </style>

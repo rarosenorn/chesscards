@@ -47,7 +47,7 @@
 						{:else}
 							<td class="num">{deck.sales}</td>
 						{/if}
-						<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
+						<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="-" /></td>
 						<td class="sale-cell">
 							{#if deck.takenDownReason}
 								{deck.removed ? "Removed" : "Taken down"}
@@ -71,12 +71,12 @@
 						<td>{request.name}</td>
 						{#if paid}
 							<td class="num">{formatPrice(request.price)}</td>
-							<td></td>
-							<td></td>
+							<td class="num">-</td>
+							<td class="num">-</td>
 						{:else}
-							<td></td>
+							<td class="num">-</td>
 						{/if}
-						<td></td>
+						<td>-</td>
 						<td class="sale-cell">{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
 					</tr>
 					{#if request.status === "rejected" && request.rejectionReason}

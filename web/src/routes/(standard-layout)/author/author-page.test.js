@@ -85,7 +85,7 @@ describe("Author dashboard: Decks", () => {
 	it("a free deck off sale: in the free table, its downloads, and Publish", async () => {
 		const view = await openDecks({ decks: [free({ onSale: false })] });
 		expect(view.cells(true)).toEqual([]);
-		expect(view.cells(false)).toEqual([["Beta", "6", "", "Publish"]]);
+		expect(view.cells(false)).toEqual([["Beta", "6", "-", "Publish"]]);
 		expect(view.buttons()).toEqual([{ text: "Publish", onSale: "true", deckId: FREE }]);
 		view.close();
 	});
@@ -121,8 +121,8 @@ describe("Author dashboard: Decks", () => {
 			{ id: "r1", deckId: "d1", name: "Waiting", price: "5.00", status: "pending" },
 			{ id: "r2", deckId: "d2", name: "Turned down", price: "0.00", status: "rejected", rejectionReason: "empty" }
 		] });
-		expect(view.cells(true)).toEqual([["Waiting", "$5.00", "", "", "", "Upload in review"]]);
-		expect(view.cells(false)).toEqual([["Turned down", "", "", "Upload rejected"]]);
+		expect(view.cells(true)).toEqual([["Waiting", "$5.00", "-", "-", "-", "Upload in review"]]);
+		expect(view.cells(false)).toEqual([["Turned down", "-", "-", "Upload rejected"]]);
 		expect(view.notes()).toEqual(['Rejected: "empty"']);
 		expect(view.buttons()).toEqual([]);
 		view.close();

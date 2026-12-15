@@ -335,10 +335,10 @@
 		width: 65px;
 	}
 	.col-vat {
-		width: 70px;
+		width: 80px;
 	}
 	.col-fee {
-		width: 65px;
+		width: 80px;
 	}
 	.col-share {
 		width: 105px;

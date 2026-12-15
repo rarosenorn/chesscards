@@ -91,18 +91,24 @@
 				<tr class="empty"><td colspan="9">No sales</td></tr>
 			{/each}
 		</tbody>
-		<tfoot>
+	</table>
+</div>
+<!-- the amounts added up, a little under the rows, in their columns -->
+<div class="table-box total-box">
+	<table class:all-time={allTime}>
+		<tbody>
 			<tr class="total">
-				<td colspan="2">Total</td>
-				<td class="num">{formatCents(total("price"))}</td>
-				<td class="country"></td>
-				<td></td>
-				<td class="num">{formatCents(total("tax"))}</td>
-				<td class="num">{formatCents(total("fee"))}</td>
-				<td class="num">{formatCents(total("cut"))}</td>
-				<td class="num earned">{formatCents(total("share"))}</td>
+				<td class="col-date">Total</td>
+				<td>-</td>
+				<td class="col-price num">{formatCents(total("price"))}</td>
+				<td class="col-country country">-</td>
+				<td class="col-rate num">-</td>
+				<td class="col-vat num">{formatCents(total("tax"))}</td>
+				<td class="col-fee num">{formatCents(total("fee"))}</td>
+				<td class="col-cut num">{formatCents(total("cut"))}</td>
+				<td class="col-share num earned">{formatCents(total("share"))}</td>
 			</tr>
-		</tfoot>
+		</tbody>
 	</table>
 </div>
 <Totals sales={sales.length} refundsMade={refunds.length} />
@@ -234,12 +240,14 @@
 	.num {
 		text-align: right;
 	}
-	/* the amounts added up, under the rows as the heading is over them */
+	/* the amounts added up, grey as the heading is */
+	.total-box {
+		margin-top: 6px;
+	}
 	tr.total td {
 		font-weight: 600;
 		color: black;
 		background-color: #e6e6e6;
-		border-top: 1px solid #a9a9a9;
 		border-right-color: #c4c4c4;
 	}
 	tr.total .earned {

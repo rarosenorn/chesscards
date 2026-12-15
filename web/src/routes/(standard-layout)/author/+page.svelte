@@ -108,7 +108,7 @@
 		max-width: 900px;
 	}
 	section.free {
-		margin-top: 32px;
+		margin-top: 29px;
 	}
 	/* the table's title over its box, a little quiet and a little in */
 	.table-title {

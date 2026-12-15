@@ -51,7 +51,7 @@ describe("payouts tab", () => {
 			["—", "November 2026", "$17.00", "−$6.00", "$11.00", "Being paid"],
 			["Nov 1, 2026", "October 2026", "$25.00", "$0.00", "$25.00", "Paid"]
 		]);
-		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?month=2026-11");
+		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?period=2026-11");
 		expect(view.details()).toEqual(["pay@example.com", "Ann Lee", "EUR", "Edit"]);
 		expect(view.form()).toBe(null);
 		view.target.querySelector("tr.details button").click();

@@ -57,7 +57,7 @@
 				{#each payouts.payouts as payout (payout.id)}
 					<tr class="payout">
 						<td>{payout.paidAt ? date(payout.paidAt) : "—"}</td>
-						<td><a class="month" href="/author/sales?month={payout.monthKey}">{payout.month}</a></td>
+						<td><a class="month" href="/author/sales?period={payout.monthKey}">{payout.month}</a></td>
 						<td class="num">{formatCents(payout.salesCents)}</td>
 						<td class="num">{formatCents(-payout.refundsCents)}</td>
 						<td class="num">{formatCents(payout.amountCents)}</td>

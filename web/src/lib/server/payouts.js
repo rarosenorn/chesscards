@@ -256,9 +256,15 @@ const getEarnings = async userId => {
 		select coalesce(sum(amount), 0)::int "owedCents" from (${lines()}) l
 		where l.author_id = $1 and l.amount is not null`, [userId]);
 	const { rows: payouts } = await pool.query(`
-		select ${PAYOUT_FIELDS} from payouts p where p.author_id = $1 order by p.period_end desc`, [userId]);
+		select ${PAYOUT_FIELDS},
+			(select coalesce(sum(author_share_cents), 0) from purchases where payout_id = p.id)::int "salesCents",
+			(select coalesce(sum(author_share_cents), 0) from purchases where clawback_payout_id = p.id)::int "refundsCents",
+			to_char(p.period_end - interval '1 month', 'YYYY-MM') "monthKey"
+		from payouts p where p.author_id = $1 order by p.period_end desc`, [userId]);
 	return {
 		owedCents: owed.owedCents,
+		minimumCents: MINIMUM_CENTS,
+		nextPayoutAt: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString(),
 		payouts: payouts.map(p => ({ ...p, month: monthBefore(new Date(p.periodEnd)) }))
 	};
 }

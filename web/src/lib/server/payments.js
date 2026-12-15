@@ -4,11 +4,10 @@ import { pool } from "./pool.js"
 import * as marketplace from "./marketplace.js"
 import { removeTaken } from "./decks.js"
 import { sendMail, supportEmail } from "./mail.js"
-import { formatCents } from "../money.js"
+import { formatCents, AUTHOR_SHARE } from "../money.js"
 
 const TERMS_VERSION = "2026-11-05";
 const AUTHOR_TERMS_VERSION = "2026-11-05";
-const AUTHOR_SHARE = 0.75;
 // on-demand online course, written material
 const TAX_CODE = "txcd_20060358";
 

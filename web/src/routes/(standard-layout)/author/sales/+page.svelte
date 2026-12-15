@@ -1,7 +1,9 @@
 <script>
 	import { goto } from "$app/navigation"
-	import { formatCents } from "$lib/money.js"
+	import { formatCents, AUTHOR_SHARE } from "$lib/money.js"
+	import { saleRows } from "$lib/author-sales.js"
 	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
+	import Info from "$lib/icons/Info.svelte"
 	import ChevronRight from "$lib/icons/ChevronRight.svelte"
 	import Totals from "./Totals.svelte"
 
@@ -16,21 +18,7 @@
 	const href = (period, deck = data.deck) => `?period=${period}${deck ? `&deck=${deck}` : ""}`;
 	const PERIODS = [["month", "Month"], ["year", "Year"], ["all", "All time"]];
 	const rate = sale => sale.taxRate == null ? "—" : `${Number(sale.taxRate.toFixed(2))}%`;
-	// a refund takes back the price, the VAT and the share; Stripe keeps its fee
-	let rows = $derived(data.sales.map(sale => {
-		const sign = sale.kind === "refund" ? -1 : 1;
-		const fee = sale.kind === "refund" ? 0 : sale.feeCents;
-		const known = sale.shareCents != null && fee != null;
-		return {
-			...sale,
-			price: sign * sale.priceCents,
-			tax: sign * (sale.taxCents ?? 0),
-			fee,
-			share: known ? sign * sale.shareCents : null,
-			cut: known ? sign * (sale.priceCents - (sale.taxCents ?? 0) - sale.shareCents) - fee : null,
-			pending: !known && !sale.refunded
-		};
-	}));
+	let rows = $derived(saleRows(data.sales));
 	let sales = $derived(rows.filter(row => row.kind === "sale"));
 	let refunds = $derived(rows.filter(row => row.kind === "refund"));
 </script>
@@ -65,6 +53,7 @@
 			<option value={deck.id}>{deck.name}</option>
 		{/each}
 	</select>
+	<a class="std-btn export" href="/author/sales/export{href(data.period.key)}" download>Download CSV</a>
 </div>
 <div class="table-box">
 	<table class:all-time={allTime}>
@@ -78,7 +67,9 @@
 				<th class="col-vat num">VAT</th>
 				<th class="col-fee num">Fee</th>
 				<th class="col-money num">Chesscards</th>
-				<th class="col-money num">Your share</th>
+				<th class="col-share num">
+					Author share <span class="info" title="{AUTHOR_SHARE * 100}% of (Price − VAT − Fee)"><Info /></span>
+				</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -176,6 +167,19 @@
 		background-color: var(--accent);
 		border-color: var(--accent);
 	}
+	.export {
+		padding: 3px 10px;
+		font-size: 0.85rem;
+		color: #333;
+		text-decoration: none;
+	}
+	/* how the author's share is worked out, on hover */
+	.info {
+		display: inline-flex;
+		vertical-align: -2px;
+		cursor: help;
+		color: rgba(0, 0, 0, 0.55);
+	}
 	.deck-filter {
 		max-width: 260px;
 		padding: 3px 6px;
@@ -251,6 +255,9 @@
 	}
 	.col-fee {
 		width: 65px;
+	}
+	.col-share {
+		width: 115px;
 	}
 	.col-money {
 		width: 95px;

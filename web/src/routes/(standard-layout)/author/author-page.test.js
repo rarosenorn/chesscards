@@ -20,12 +20,13 @@ const { actions } = await import("./+page.server.js");
 const payoutsServer = await import("./payouts/+page.server.js");
 const layout = await import("./+layout.server.js");
 const salesServer = await import("./sales/+page.server.js");
+const salesExport = await import("./sales/export/+server.js");
 const changes = await import("../my-flashcards/[id=uuid]/request-changes/+page.server.js");
 
 const DECK = "11111111-1111-4111-8111-111111111111";
 const deck = fields => ({
 	id: DECK, slug: "alpha", name: "Alpha", price: "10.00", onSale: true, takenDownReason: null, deckId: "own",
-	sales: 4, refunds: 1, earnedCents: 1800, reviewCount: 2, recommendCount: 1, changes: undefined, ...fields
+	sales: 4, refunds: 1, reviewCount: 2, recommendCount: 1, changes: undefined, ...fields
 });
 const payout = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, payouts: [] };
 const squash = el => el.textContent.replace(/\s+/g, " ").trim();
@@ -56,13 +57,13 @@ const openDecks = async (data = {}, form = null) => {
 };
 
 const FREE = "22222222-2222-4222-8222-222222222222";
-const free = fields => deck({ id: FREE, slug: "beta", name: "Beta", price: "0.00", sales: 6, refunds: 0, earnedCents: 0, reviewCount: 0, recommendCount: 0, ...fields });
+const free = fields => deck({ id: FREE, slug: "beta", name: "Beta", price: "0.00", sales: 6, refunds: 0, reviewCount: 0, recommendCount: 0, ...fields });
 
 describe("Author dashboard: Decks", () => {
 	it("nothing on the marketplace: both tables, titled, empty, with no totals", async () => {
 		const view = await openDecks();
 		expect(view.titles()).toEqual(["Paid decks", "Free decks"]);
-		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Refunds", "Your share", "Reviews", ""]);
+		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Refunds", "Reviews", ""]);
 		expect(view.columns(false)).toEqual(["Deck", "Downloads", "Reviews", ""]);
 		expect([view.cells(true), view.cells(false)]).toEqual([[], []]);
 		expect([...view.target.querySelectorAll("tr.empty")].map(squash)).toEqual(["No paid decks", "No free decks"]);
@@ -72,7 +73,7 @@ describe("Author dashboard: Decks", () => {
 
 	it("a paid deck on sale: a row of its numbers in the paid table, and Unpublish", async () => {
 		const view = await openDecks({ decks: [deck()] });
-		expect(view.cells(true)).toEqual([["Alpha", "$10.00", "4", "1", "$18.00", "1 (50%)", "Unpublish"]]);
+		expect(view.cells(true)).toEqual([["Alpha", "$10.00", "4", "1", "1 (50%)", "Unpublish"]]);
 		expect(view.target.querySelector("a.sales-link").getAttribute("href")).toBe(`/author/sales?period=all&deck=${DECK}`);
 		expect(view.cells(false)).toEqual([]);
 		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
@@ -111,7 +112,7 @@ describe("Author dashboard: Decks", () => {
 			{ id: "r1", deckId: "d1", name: "Waiting", price: "5.00", status: "pending" },
 			{ id: "r2", deckId: "d2", name: "Turned down", price: "0.00", status: "rejected", rejectionReason: "empty" }
 		] });
-		expect(view.cells(true)).toEqual([["Waiting", "$5.00", "", "", "", "", "Upload in review"]]);
+		expect(view.cells(true)).toEqual([["Waiting", "$5.00", "", "", "", "Upload in review"]]);
 		expect(view.cells(false)).toEqual([["Turned down", "", "", "Upload rejected"]]);
 		expect(view.notes()).toEqual(['Rejected: "empty"']);
 		expect(view.buttons()).toEqual([]);
@@ -145,10 +146,11 @@ describe("Author dashboard: Sales", () => {
 	it("no sales in the month: the table, empty, under totals of nothing", async () => {
 		const view = await openSales();
 		expect([...view.target.querySelectorAll("th")].map(squash))
-			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Fee", "Chesscards", "Your share"]);
+			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Fee", "Chesscards", "Author share"]);
+		expect(view.target.querySelector("th .info").getAttribute("title")).toBe("75% of (Price − VAT − Fee)");
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
-		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Your share: $0.00");
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Author share: $0.00");
 		view.close();
 	});
 
@@ -175,7 +177,7 @@ describe("Author dashboard: Sales", () => {
 			["Nov 1", "Alpha", "$10.00", "DK", "25%", "$2.00", "—"]
 		]);
 		expect(view.target.querySelectorAll("tr.sale.refund").length).toBe(2);
-		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 5 Refunds: 2 Your share: −$1.83");
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 5 Refunds: 2 Author share: −$1.83");
 		view.close();
 	});
 
@@ -212,6 +214,7 @@ describe("Author dashboard: Sales", () => {
 		expect([...view.select().options].map(option => option.textContent)).toEqual(["All decks", "Alpha", "Gamma"]);
 		expect(view.arrows()).toEqual([`?period=2026-10&deck=${DECK}`, `?period=2026-12&deck=${DECK}`]);
 		expect(view.periods()[2][1]).toBe(`?period=all&deck=${DECK}`);
+		expect(view.target.querySelector("a.export").getAttribute("href")).toBe(`/author/sales/export?period=2026-11&deck=${DECK}`);
 		view.select().value = "33333333-3333-4333-8333-333333333333";
 		view.select().dispatchEvent(new Event("change", { bubbles: true }));
 		expect(nav.goto).toHaveBeenLastCalledWith("?period=2026-11&deck=33333333-3333-4333-8333-333333333333", { noScroll: true, keepFocus: true });
@@ -256,6 +259,57 @@ describe("Author dashboard: Sales", () => {
 			expect((await load(other)).deck).toBe(null);
 			expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, null);
 		}
+	});
+});
+
+describe("Author dashboard: Sales as CSV", () => {
+	const get = async (query, locals = { userId: "u" }) => {
+		try {
+			return await salesExport.GET({ locals, url: new URL(`http://localhost/author/sales/export${query}`) });
+		} catch (thrown) {
+			return { status: thrown.status };
+		}
+	};
+
+	beforeEach(() => {
+		marketplace.getAuthorDecks.mockResolvedValue({ decks: [deck(), free()], requests: [] });
+	});
+
+	it("the rows the tab shows, in dollars, a refund negative, the share blank until Stripe gives the fee; named for the period and deck", async () => {
+		vi.useFakeTimers({ now: new Date("2026-12-14T12:00:00Z"), toFake: ["Date"] });
+		const sale = fields => ({ kind: "sale", deckName: "Alpha", slug: "alpha", refunded: false, ...fields });
+		marketplace.getAuthorSales.mockResolvedValue([
+			sale({ id: "s5", kind: "refund", at: "2026-11-30T23:50:00Z", country: "DE", priceCents: 2000, taxCents: 319, taxRate: 19, feeCents: 57, shareCents: 1218, refunded: true }),
+			sale({ id: "s4", at: "2026-11-29T09:00:00Z", country: "FR", priceCents: 500, taxCents: 26, taxRate: 5.5, feeCents: 35, shareCents: 329 }),
+			sale({ id: "s2", at: "2026-11-02T10:00:00Z", deckName: '=HYPERLINK("x"), "quoted"', country: null, priceCents: 1000, taxCents: 0, taxRate: null, feeCents: null, shareCents: null })
+		]);
+		const response = await get(`?period=2026-11&deck=${DECK}`);
+		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", new Date("2026-11-01T00:00:00Z"), new Date("2026-12-01T00:00:00Z"), DECK);
+		expect(response.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
+		expect(response.headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-sales-2026-11-alpha.csv"');
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		expect([...bytes.slice(0, 3)]).toEqual([0xEF, 0xBB, 0xBF]);
+		expect(new TextDecoder().decode(bytes).split("\r\n")).toEqual([
+			"Date,Type,Deck,Price (USD),Country,VAT %,VAT (USD),Payment fee (USD),Chesscards (USD),Author share (USD)",
+			"2026-11-30,Refund,Alpha,-20.00,DE,19,-3.19,0.00,-4.63,-12.18",
+			"2026-11-29,Sale,Alpha,5.00,FR,5.5,0.26,0.35,1.10,3.29",
+			`2026-11-02,Sale,"'=HYPERLINK(""x""), ""quoted""",10.00,,,0.00,,,`,
+			""
+		]);
+		expect((await get("?period=all")).headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-sales-all-time.csv"');
+		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, null);
+		vi.useRealTimers();
+	});
+
+	it("only the author's own paid deck narrows it; logged out, nothing", async () => {
+		marketplace.getAuthorSales.mockResolvedValue([]);
+		for (const other of [`&deck=${FREE}`, "&deck=44444444-4444-4444-8444-444444444444", "&deck=junk"]) {
+			await get(`?period=2026${other}`);
+			expect(marketplace.getAuthorSales.mock.lastCall[3]).toBe(null);
+		}
+		marketplace.getAuthorSales.mockClear();
+		expect((await get("?period=all", {})).status).toBe(404);
+		expect(marketplace.getAuthorSales).not.toHaveBeenCalled();
 	});
 });
 

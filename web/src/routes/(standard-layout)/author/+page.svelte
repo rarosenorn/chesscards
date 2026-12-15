@@ -2,7 +2,7 @@
 	import { enhance } from "$app/forms"
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
-	import { isFree, formatPrice, formatCents } from "$lib/money.js"
+	import { isFree, formatPrice } from "$lib/money.js"
 
 	let { data, form } = $props();
 
@@ -18,7 +18,7 @@
 </script>
 
 {#snippet deckTable(title, decks, requests, paid)}
-	{@const columns = paid ? 7 : 4}
+	{@const columns = paid ? 6 : 4}
 	<h3 class="table-title">{title}</h3>
 	<div class="table-box">
 		<table>
@@ -29,7 +29,6 @@
 						<th class="col-price num">Price</th>
 						<th class="col-sales num">Sales</th>
 						<th class="col-refunds num">Refunds</th>
-						<th class="col-earned num">Your share</th>
 					{:else}
 						<th class="col-downloads num">Downloads</th>
 					{/if}
@@ -45,7 +44,6 @@
 							<td class="num">{formatPrice(deck.price)}</td>
 							<td class="num"><a class="sales-link" href="/author/sales?period=all&deck={deck.id}">{deck.sales}</a></td>
 							<td class="num">{deck.refunds}</td>
-							<td class="num">{formatCents(deck.earnedCents)}</td>
 						{:else}
 							<td class="num">{deck.sales}</td>
 						{/if}
@@ -73,7 +71,6 @@
 						<td>{request.name}</td>
 						{#if paid}
 							<td class="num">{formatPrice(request.price)}</td>
-							<td></td>
 							<td></td>
 							<td></td>
 						{:else}
@@ -169,9 +166,6 @@
 	}
 	.col-refunds {
 		width: 75px;
-	}
-	.col-earned {
-		width: 95px;
 	}
 	.col-downloads {
 		width: 100px;

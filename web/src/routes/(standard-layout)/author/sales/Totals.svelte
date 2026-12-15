@@ -7,7 +7,7 @@
 <p class="totals">
 	<span>Total sales: {sales}{#if refunds > 0}{` (${refunds} refunded)`}{/if}</span>
 	{#if refundsMade > 0}<span>Refunds: {refundsMade}</span>{/if}
-	<span>Your share: <span class="earned">{earned}</span></span>
+	<span>Author share: <span class="earned">{earned}</span></span>
 </p>
 
 <style>

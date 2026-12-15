@@ -550,8 +550,6 @@ const getAuthorDecks = async userId => {
 		select md.id, md.slug, md.name, md.price, md.on_sale "onSale", md.taken_down_reason "takenDownReason",
 			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE})::int sales,
 			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE} and p.refunded_at is not null)::int refunds,
-			(select coalesce(sum(p.author_share_cents), 0) from purchases p
-				where p.marketplace_deck_id = md.id and p.refunded_at is null)::int "earnedCents",
 			${REVIEW_COUNTS}
 		from marketplace_decks md
 		where md.user_id = $1

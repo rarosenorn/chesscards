@@ -36,7 +36,7 @@
 					<td>{range(payouts.balanceFrom, payouts.balanceTo)}</td>
 					<td class="num">{formatCents(payouts.owedSalesCents)}</td>
 					<td class="num" class:negative={payouts.owedRefundsCents > 0}>{formatCents(-payouts.owedRefundsCents)}</td>
-					<td class="num" class:earned={payouts.owedCents > 0} class:negative={payouts.owedCents < 0}>{formatCents(payouts.owedCents)}</td>
+					<td class="num" class:negative={payouts.owedCents < 0}>{formatCents(payouts.owedCents)}</td>
 				</tr>
 			</tbody>
 		</table>
@@ -232,9 +232,6 @@
 		background-color: white;
 		text-align: center;
 		color: rgba(0, 0, 0, 0.5);
-	}
-	.earned {
-		color: #5a8a2a;
 	}
 	.negative {
 		color: #c62828;

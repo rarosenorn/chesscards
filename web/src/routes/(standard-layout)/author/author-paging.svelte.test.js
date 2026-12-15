@@ -53,24 +53,24 @@ describe("long lists, a page at a time", () => {
 		view.close();
 	});
 
-	it("sales: many pages, the first and last, two each side of this one and a gap between", async () => {
+	it("sales: many pages, the first and last, two each side of this one, nine places on every page", async () => {
 		const view = open(SalesPage, { data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(300) } });
 		const pager = () => [...view.target.querySelector(".pager").children].map(squash).join(" ");
 		const press = async label => {
 			[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === label).click();
 			await tick();
 		};
-		expect(pager()).toBe("Previous 1 2 3 … 12 Next");
+		expect(pager()).toBe("Previous 1 2 3 4 5 6 7 … 12 Next");
 		await press("3");
 		await press("5");
 		await press("6");
 		expect(pager()).toBe("Previous 1 … 4 5 6 7 8 … 12 Next");
 		await press("12");
-		expect(pager()).toBe("Previous 1 … 10 11 12 Next");
+		expect(pager()).toBe("Previous 1 … 6 7 8 9 10 11 12 Next");
 		view.close();
 	});
 
-	it("payouts: the latest twelve, then twelve older at a time", async () => {
+	it("payouts: twelve a page, numbered as the sales are, the last page as tall as the others", async () => {
 		const payouts = Array.from({ length: 15 }, (_, i) => ({
 			id: `p${i}`, monthKey: "2026-01", periodFrom: "2026-01-01", periodTo: "2026-01-31",
 			amountCents: 1000, salesCents: 1000, refundsCents: 0, paidAt: "2026-02-01T10:00:00Z"
@@ -79,12 +79,12 @@ describe("long lists, a page at a time", () => {
 			email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, owedSalesCents: 0, owedRefundsCents: 0,
 			minimumCents: 1000, balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-31T00:00:00.000Z", payouts
 		} });
-		expect(view.rows("tr.payout")).toBe(12);
-		expect(squash(view.more())).toBe("Show older payouts");
-		view.more().querySelector("button").click();
+		const pager = () => [...view.target.querySelector(".pager").children].map(squash).join(" ");
+		const filler = () => view.target.querySelector(".pager").previousElementSibling.style.height;
+		expect([view.rows("tr.payout"), pager(), filler()]).toEqual([12, "Previous 1 2 Next", ""]);
+		[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === "2").click();
 		await tick();
-		expect(view.rows("tr.payout")).toBe(15);
-		expect(view.more()).toBeNull();
+		expect([view.rows("tr.payout"), filler()]).toEqual([3, "252px"]);
 		view.close();
 	});
 });

@@ -3,13 +3,22 @@
 	import { enhance } from "$app/forms"
 	import { formatCents } from "$lib/money.js"
 	import { PAYOUT_CURRENCIES } from "$lib/payout-currencies.js"
+	import Pager from "$lib/components/Pager.svelte"
 
 	let { payouts, accountEmail, form } = $props();
 
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 	let hasDetails = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
-	// the latest year of payouts, then a year more at a time
-	let historyLimit = $state(12);
+	// a year of payouts a page
+	const HISTORY_PAGE = 12;
+	let historyPage = $state(1);
+	let historyPages = $derived(Math.ceil(payouts.payouts.length / HISTORY_PAGE));
+	let historyRows = $state();
+	let rowHeight = $state(28);
+	$effect(() => {
+		const measured = historyRows?.querySelector("tr.payout")?.getBoundingClientRect().height;
+		if (measured) rowHeight = measured;
+	});
 	let editing = $state(false);
 	let detailsForm = $state();
 	let editLink = $state();
@@ -67,6 +76,7 @@
 	</div>
 
 	<h3 class="table-title">Payout history</h3>
+	<div class="history">
 	<div class="table-box">
 		<table>
 			<thead>
@@ -78,8 +88,8 @@
 					<th class="col-money num">Net</th>
 				</tr>
 			</thead>
-			<tbody>
-				{#each payouts.payouts.slice(0, historyLimit) as payout (payout.id)}
+			<tbody bind:this={historyRows}>
+				{#each payouts.payouts.slice((historyPage - 1) * HISTORY_PAGE, historyPage * HISTORY_PAGE) as payout (payout.id)}
 					<tr class="payout">
 						<td>{payout.paidAt ? date(payout.paidAt) : "Processing"}</td>
 						<td><a class="month" href="/author/sales?period={payout.monthKey}">{range(payout.periodFrom, payout.periodTo)}</a></td>
@@ -93,9 +103,12 @@
 			</tbody>
 		</table>
 	</div>
-	{#if payouts.payouts.length > historyLimit}
-		<div class="more"><button type="button" class="row-link" onclick={() => historyLimit += 12}>Show older payouts</button></div>
+	<!-- a short last page as tall as the others, so the pages stay put -->
+	{#if historyPages > 1 && historyPage * HISTORY_PAGE > payouts.payouts.length}
+		<div style:height="{(historyPage * HISTORY_PAGE - payouts.payouts.length) * rowHeight}px"></div>
 	{/if}
+	<Pager page={historyPage} pageCount={historyPages} onpage={n => historyPage = n} />
+	</div>
 
 	<div class="details-row">
 		<div class="details">
@@ -267,10 +280,9 @@
 		font-size: 0.85rem;
 		color: rgba(0, 0, 0, 0.6);
 	}
-	.more {
-		display: flex;
-		justify-content: flex-end;
-		margin: 8px 4px 0 0;
+	.history {
+		width: fit-content;
+		max-width: 100%;
 	}
 	.row-link {
 		padding: 0;

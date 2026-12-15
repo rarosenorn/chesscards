@@ -5,6 +5,7 @@
 	import { saleRows } from "$lib/author-sales.js"
 	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
 	import ChevronRight from "$lib/icons/ChevronRight.svelte"
+	import Pager from "$lib/components/Pager.svelte"
 
 	let { data } = $props();
 
@@ -61,10 +62,6 @@
 		shown.length;
 		tick().then(() => untrack(fit));
 	});
-	// the first and last pages, and two each side of this one, a gap between
-	let pageList = $derived(Array.from({ length: pageCount }, (_, i) => i + 1)
-		.filter(n => n === 1 || n === pageCount || Math.abs(n - page) <= 2)
-		.flatMap((n, i, list) => i > 0 && n - list[i - 1] > 1 ? ["gap", n] : [n]));
 	// what the rows come to, the ones still without a fee left out of its columns
 	const total = key => rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
 </script>
@@ -155,19 +152,7 @@
 		<div class="filler" style:height="{(page * pageSize - shown.length) * rowHeight}px"></div>
 	{/if}
 </div>
-{#if pageCount > 1}
-	<nav class="pager" aria-label="Pages" bind:this={pagerEl}>
-		<button type="button" class="row-link" disabled={page === 1} onclick={() => page--}>Previous</button>
-		{#each pageList as n, i (n === "gap" ? `gap-${i}` : n)}
-			{#if n === "gap"}
-				<span class="quiet">…</span>
-			{:else}
-				<button type="button" class="row-link" aria-current={n === page ? "page" : undefined} onclick={() => page = n}>{n}</button>
-			{/if}
-		{/each}
-		<button type="button" class="row-link" disabled={page === pageCount} onclick={() => page++}>Next</button>
-	</nav>
-{/if}
+<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
 <!-- the amounts added up, a little under the rows, in their columns -->
 <div class="table-box total-box" bind:this={totalEl}>
 	<table class:all-time={allTime}>
@@ -364,36 +349,6 @@
 		background-color: white;
 		text-align: center;
 		color: rgba(0, 0, 0, 0.5);
-	}
-	.pager {
-		display: flex;
-		justify-content: center;
-		gap: 10px;
-		margin: 6px 0 0 0;
-		font-size: 0.875rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.pager [aria-current="page"] {
-		font-weight: 600;
-		text-decoration: none;
-		cursor: default;
-	}
-	.pager .row-link:disabled {
-		color: rgba(0, 0, 0, 0.35);
-		text-decoration: none;
-		cursor: default;
-	}
-	.row-link {
-		padding: 0;
-		border: none;
-		background: none;
-		font: inherit;
-		color: black;
-		text-decoration: underline;
-		cursor: pointer;
-	}
-	.row-link:hover {
-		text-decoration-thickness: 2px;
 	}
 	.col-date {
 		width: 70px;

@@ -209,9 +209,10 @@
 		border-color: var(--accent);
 	}
 	/* how the two shares are worked out, on hover */
+	/* a border rather than a text underline: its dashes are fitted to the
+	   text's length, so they start and end at its edges */
 	.explained {
-		text-decoration: underline dashed rgba(0, 0, 0, 0.35);
-		text-underline-offset: 3px;
+		border-bottom: 1px dashed rgba(0, 0, 0, 0.45);
 		cursor: help;
 	}
 	.deck-filter {

@@ -1,9 +1,10 @@
 <script>
 	import { page } from "$app/state";
-	let { children, headerActions } = $props();
+	// width: the page's widest, for a page that needs more than the usual
+	let { children, headerActions, width = 1000 } = $props();
 </script>
 
-<div class="page-container">
+<div class="page-container" style:max-width="{width}px">
 	<div class="page-heading">
 		<h1>{page.data.pageTitle}</h1>
 		{#if headerActions}
@@ -17,7 +18,6 @@
 
 <style>
 	.page-container {
-		max-width: 1000px;
 		margin: 0 auto;
 		margin-top: 25px;
 		display: flex;

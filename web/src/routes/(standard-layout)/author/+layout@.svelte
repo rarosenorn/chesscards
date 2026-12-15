@@ -7,7 +7,8 @@
 	const tabs = [["Decks", "/author"], ["Sales", "/author/sales"], ["Payouts", "/author/payouts"]];
 </script>
 
-<StandardLayout>
+<!-- wider than the usual page: Sales has nine columns of money -->
+<StandardLayout width={1100}>
 	{#snippet headerActions()}
 		<nav class="tabs">
 			{#each tabs as [name, href]}

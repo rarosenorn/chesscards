@@ -29,7 +29,9 @@
 		if (!button.form.reportValidity()) return;
 		const confirmed = await confirmModal({
 			title: "Remove for everyone",
-			message: `"${data.mpDeck.name}" leaves every library for good, everyone who bought it is refunded, and the author's share of those sales is taken back.`,
+			message: isFree(data.mpDeck.price)
+				? `"${data.mpDeck.name}" leaves every library for good.`
+				: `"${data.mpDeck.name}" leaves every library for good, everyone who bought it is refunded, and the author's share of those sales is taken back.`,
 			confirmLabel: "Remove",
 			danger: true
 		});
@@ -96,7 +98,7 @@
 							</form>
 						{/if}
 						<form class="take-down" method="POST" action="/marketplace/{data.mpDeck.slug}?/takeDown">
-							<input name="reason" required placeholder="Reason, sent to the author">
+							<input name="reason" required placeholder="Reason, emailed to those affected">
 							{#if !data.mpDeck.takenDownReason}
 								<button class="std-btn">Take down</button>
 							{/if}

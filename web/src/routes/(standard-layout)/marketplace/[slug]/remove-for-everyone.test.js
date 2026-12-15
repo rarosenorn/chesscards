@@ -47,6 +47,12 @@ describe("Remove for everyone", () => {
 		expect(mail.sendMail.mock.calls[0][0].text).toBe(`We have removed "Alpha" from Chesscards for everyone who had it: Copied\n\nThose who bought it are refunded, and your share of those sales is taken back from your payouts. The deck in your own flashcards stays. If you think this is wrong, reply to this email.`);
 	});
 
+	it("a deck no one paid for: the author isn't told of refunds", async () => {
+		payments.removeForEveryone.mockResolvedValue({ first: true, name: "Alpha", reason: "Copied", authorEmail: "author@x", refunded: 0, failed: 0 });
+		await post("removeForEveryone", { reason: "Copied" });
+		expect(mail.sendMail.mock.calls[0][0].text).toBe(`We have removed "Alpha" from Chesscards for everyone who had it: Copied\n\nThe deck in your own flashcards stays. If you think this is wrong, reply to this email.`);
+	});
+
 	it("posted again for a removed deck, tries the refunds again without a reason and tells the author nothing", async () => {
 		marketplace.getDeckForSale.mockResolvedValue({ id: "m", removed: true });
 		payments.removeForEveryone.mockResolvedValue({ first: false, name: "Alpha", reason: "Copied", authorEmail: "author@x", refunded: 1, failed: 0 });

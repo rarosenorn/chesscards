@@ -139,7 +139,8 @@ export const actions = {
 		const removal = await payments.removeForEveryone(found.id, reason);
 		if (!removal) error(404);
 		if (removal.first) {
-			await tellAuthor(removal, `We have removed "${removal.name}" from Chesscards for everyone who had it: ${removal.reason}\n\nThose who bought it are refunded, and your share of those sales is taken back from your payouts. The deck in your own flashcards stays. If you think this is wrong, reply to this email.`);
+			const refunds = removal.refunded + removal.failed > 0 ? "Those who bought it are refunded, and your share of those sales is taken back from your payouts. " : "";
+			await tellAuthor(removal, `We have removed "${removal.name}" from Chesscards for everyone who had it: ${removal.reason}\n\n${refunds}The deck in your own flashcards stays. If you think this is wrong, reply to this email.`);
 		}
 		redirect(303, deckPage(found));
 	},

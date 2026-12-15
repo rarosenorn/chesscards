@@ -8,9 +8,10 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vites
 import { readFileSync } from "node:fs"
 import pg from "pg"
 
-const stripe = vi.hoisted(() => ({ refunds: [], failFor: new Set(), refundedFor: new Set() }));
+const stripe = vi.hoisted(() => ({ refunds: [], failFor: new Set(), refundedFor: new Set(), session: null }));
 vi.mock("stripe", () => ({
 	default: class {
+		checkout = { sessions: { retrieve: async () => stripe.session } };
 		refunds = {
 			create: async (params, options) => {
 				if (stripe.failFor.has(params.payment_intent)) throw new Error("charge disputed");
@@ -33,6 +34,7 @@ const PAID = "00000000-0000-4000-8000-00000000000b";
 const LEFT = "00000000-0000-4000-8000-00000000000c";
 const DISPUTED = "00000000-0000-4000-8000-00000000000d";
 const FREE = "00000000-0000-4000-8000-00000000000e";
+const LATE = "00000000-0000-4000-8000-00000000000f";
 const MP = "00000000-0000-4000-8000-0000000000a1";
 const OWN = "00000000-0000-4000-8000-0000000000c1";
 
@@ -148,6 +150,66 @@ describe.skipIf(!reachable)("removing a marketplace deck for everyone", () => {
 		expect(await payments.removeForEveryone(MP, "Copied from a book")).toMatchObject({ refunded: 4, failed: 0 });
 		expect(await refundedOf("pi_left")).not.toBeNull();
 		expect(mail.sent.find(message => message.to === "left@x").text).toContain("we have refunded the $20.00");
+	});
+
+	it("refunds a buyer whose account is gone when the author's is gone too", async () => {
+		await pool.query("update marketplace_decks set user_id = null, former_author_id = $1", [AUTHOR]);
+		expect(await payments.removeForEveryone(MP, "Copied from a book")).toMatchObject({ refunded: 4, failed: 0 });
+		expect(await refundedOf("pi_gone")).not.toBeNull();
+	});
+
+	it("lists a failed refund of a buyer whose account is gone when the author's is gone too", async () => {
+		await pool.query("update marketplace_decks set user_id = null, former_author_id = $1", [AUTHOR]);
+		stripe.failFor.add("pi_gone");
+		await payments.removeForEveryone(MP, "Copied from a book");
+		expect(await m.getUnrefunded(MP)).toEqual([expect.objectContaining({ email: null, priceCents: 2000 })]);
+	});
+
+	it("a Get after the removal is refused", async () => {
+		await payments.removeForEveryone(MP, "Copied from a book");
+		await expect(m.createDeckInstance(LEFT, MP)).rejects.toThrow("This deck was removed from Chesscards");
+		expect((await pool.query("select count(*)::int n from marketplace_deck_instances")).rows[0].n).toBe(0);
+	});
+
+	it("a checkout paid after the removal is refunded and not given, and its buyer told why", async () => {
+		await payments.removeForEveryone(MP, "Copied from a book");
+		await pool.query("insert into \"user\"(id, name, email, \"emailVerified\") values ($1, 'Late', 'late@x', true)", [LATE]);
+		mail.sent = [];
+		stripe.session = {
+			id: "cs_late", status: "complete", payment_status: "paid", amount_total: 2000, currency: "usd", created: 1,
+			metadata: { userId: LATE, marketplaceDeckId: MP }, total_details: { amount_tax: 0, breakdown: { taxes: [] } },
+			customer_details: { address: { country: "US" } },
+			payment_intent: { id: "pi_late", latest_charge: { refunded: false, balance_transaction: { fee: 88, amount: 2000, currency: "usd" } } }
+		};
+		expect(await payments.fulfillCheckout("cs_late")).toBe("removed");
+		expect(stripe.refunds.map(refund => refund.payment_intent)).toContain("pi_late");
+		expect(await refundedOf("pi_late")).not.toBeNull();
+		expect((await pool.query("select count(*)::int n from marketplace_deck_instances where user_id = $1", [LATE])).rows[0].n).toBe(0);
+		expect(mail.sent.map(message => [message.to, message.text])).toEqual([["late@x", [
+			`We have removed "Copied Deck" from Chesscards: Copied from a book`, "We have refunded the $20.00 you paid for it.", "Questions? Reply to this email."
+		].join("\n\n")]]);
+		// the same checkout again (Stripe's notification after the return page) does nothing more
+		expect(await payments.fulfillCheckout("cs_late")).toBe("recorded");
+		expect(stripe.refunds.filter(refund => refund.payment_intent === "pi_late")).toHaveLength(1);
+	});
+
+	it("a checkout paid after the removal whose refund fails: its buyer told the refund will come, and listed to try again", async () => {
+		await payments.removeForEveryone(MP, "Copied from a book");
+		await pool.query("insert into \"user\"(id, name, email, \"emailVerified\") values ($1, 'Late', 'late@x', true)", [LATE]);
+		stripe.failFor.add("pi_late");
+		stripe.session = {
+			id: "cs_late", status: "complete", payment_status: "paid", amount_total: 2000, currency: "usd", created: 1,
+			metadata: { userId: LATE, marketplaceDeckId: MP }, total_details: { amount_tax: 0, breakdown: { taxes: [] } },
+			payment_intent: { id: "pi_late", latest_charge: { refunded: false } }
+		};
+		mail.sent = [];
+		expect(await payments.fulfillCheckout("cs_late")).toBe("removed");
+		expect(mail.sent.map(message => message.to)).toEqual(["late@x"]);
+		expect(mail.sent[0].text).toContain("\n\nWe will refund the $20.00 you paid for it.\n\n");
+		expect(await m.getUnrefunded(MP)).toEqual([expect.objectContaining({ email: "late@x" })]);
+		stripe.failFor.clear();
+		expect(await payments.removeForEveryone(MP, "")).toMatchObject({ first: false, refunded: 1 });
+		expect(await refundedOf("pi_late")).not.toBeNull();
 	});
 
 	it("can't be restored or taken down again once removed", async () => {

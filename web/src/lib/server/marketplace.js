@@ -641,6 +641,10 @@ const setTakenDown = async (marketplaceDeckId, reason) => {
 	return deck;
 }
 
+// anyone's payment but the author's own, a buyer's whose account is gone too
+// even when the author's is
+const NOT_AUTHORS = (buyer, author) => `coalesce(${buyer} <> ${author}, true)`;
+
 // The deck removed for everyone, for good, with its reviews: the payments
 // still to refund (a buyer's account may be gone) and who has it, as it was
 // before. first: it was not removed already; done again, the reason stays.
@@ -657,7 +661,7 @@ const markRemoved = (marketplaceDeckId, reason) => inTransaction(async client =>
 	const { rows: [{ taken_down_reason: removedFor }] } = await client.query("select taken_down_reason from marketplace_decks where id = $1", [deck.id]);
 	const { rows: owed } = await client.query(`
 		select id, user_id "userId", price_cents "priceCents", stripe_payment_intent_id "paymentIntentId"
-		from purchases where marketplace_deck_id = $1 and refunded_at is null and price_cents > 0 and user_id is distinct from $2
+		from purchases where marketplace_deck_id = $1 and refunded_at is null and price_cents > 0 and ${NOT_AUTHORS("user_id", "$2")}
 		order by created_at`,
 		[deck.id, deck.user_id]
 	);
@@ -680,13 +684,13 @@ const getUnrefunded = async marketplaceDeckId => (await pool.query(`
 	select p.id, u.email, p.price_cents "priceCents" from purchases p
 	join marketplace_decks md on md.id = p.marketplace_deck_id
 	left join "user" u on u.id = p.user_id
-	where md.id = $1 and md.removed_at is not null and p.refunded_at is null and p.price_cents > 0 and ${SALE}
+	where md.id = $1 and md.removed_at is not null and p.refunded_at is null and p.price_cents > 0 and ${NOT_AUTHORS("p.user_id", "md.user_id")}
 	order by p.created_at`,
 	[marketplaceDeckId])).rows;
 
 const getDeckForSale = async marketplaceDeckId => {
 	const { rows: [deck] } = await pool.query(
-		`select id, name, slug, user_id, ${FOR_SALE} for_sale, removed_at is not null removed, round(price * 100)::int price_cents from marketplace_decks md where id = $1`,
+		`select id, name, slug, user_id, ${FOR_SALE} for_sale, removed_at is not null removed, taken_down_reason, round(price * 100)::int price_cents from marketplace_decks md where id = $1`,
 		[marketplaceDeckId]
 	);
 	return deck;
@@ -759,6 +763,10 @@ const createDeckInstance = async (userId, marketplaceDeckId) => {
 		throw new Error("You already have this deck");
 	}
 	return inTransaction(async client => {
+		// a removal under way finishes first
+		const { rowCount: there } = await client.query(
+			"select 1 from marketplace_decks where id = $1 and removed_at is null for share", [marketplaceDeckId]);
+		if (!there) throw new Error("This deck was removed from Chesscards");
 		await client.query(`
 			insert into purchases (user_id, marketplace_deck_id, price_cents)
 			values ($1, $2, 0)
@@ -841,7 +849,13 @@ const restoreAuthorDeck = (userId, marketplaceDeckId) => inTransaction(async cli
 // A paid purchase, once Stripe has the money: the deck comes into the
 // library unless it is there. "recorded" when this payment was recorded
 // before; "duplicate" when the user owned the deck already.
+// "removed": paid for after the deck was removed for everyone, so recorded
+// to refund and not given (a refund that fails is listed on the deck's page,
+// as the removal's own)
 const recordPaidPurchase = (purchase) => inTransaction(async client => {
+	// a removal under way finishes first
+	const { rows: [deck] } = await client.query(
+		"select removed_at is not null removed from marketplace_decks where id = $1 for share", [purchase.marketplaceDeckId]);
 	const { rowCount } = await client.query(`
 		insert into purchases (user_id, marketplace_deck_id, price_cents, currency, tax_cents, fee_cents, author_share_cents,
 			stripe_checkout_session_id, stripe_payment_intent_id, terms_version, country, tax_rate)
@@ -856,6 +870,7 @@ const recordPaidPurchase = (purchase) => inTransaction(async client => {
 			"select 1 from purchases where stripe_checkout_session_id = $1", [purchase.checkoutSessionId]);
 		return recorded ? "recorded" : "duplicate";
 	}
+	if (deck?.removed) return "removed";
 	await insertDeckInstance(client, purchase.userId, purchase.marketplaceDeckId);
 	return "new";
 });

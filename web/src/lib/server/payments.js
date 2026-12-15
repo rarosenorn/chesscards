@@ -130,6 +130,16 @@ const fulfillCheckout = async (sessionId, expectedUserId) => {
 			{ idempotencyKey: `duplicate-${session.id}` }
 		);
 	}
+	if (result === "removed") {
+		const refunded = await refundRemoved(session.payment_intent.id);
+		const deck = await marketplace.getDeckForSale(marketplaceDeckId);
+		const { rows: [buyer] } = await pool.query('select email from "user" where id = $1', [userId]);
+		if (deck && buyer) {
+			const line = `We ${refunded ? "have refunded" : "will refund"} the ${formatCents(priceCents)} you paid for it.`;
+			await sendRemovalNotice(buyer.email, deck.name, deck.taken_down_reason, line)
+				.catch(err => console.error("removal email failed", err));
+		}
+	}
 	if (result === "new") {
 		const deck = await marketplace.getDeckForSale(marketplaceDeckId);
 		await sendConfirmation({ userId, deckName: deck?.name ?? "your deck", priceCents, date: new Date(session.created * 1000) })
@@ -170,6 +180,35 @@ const refundPurchase = async paymentIntentId => {
 	return true;
 }
 
+// A payment for a deck removed for everyone, refunded. False when Stripe
+// refuses: the deck's page lists it for an admin to try again. No idempotency
+// key: Stripe keeps a key's failure for a day, which would fail the retry the
+// same way, and it refuses a second full refund anyway; one refunded already
+// (by hand in Stripe, say) counts as done.
+const refundRemoved = async paymentIntentId => {
+	try {
+		if (!paymentIntentId) throw new Error("no Stripe payment");
+		await stripe().refunds.create({ payment_intent: paymentIntentId, metadata: { reason: "deck removed" } })
+			.catch(err => { if (err.code !== "charge_already_refunded") throw err; });
+		await refundPurchase(paymentIntentId);
+		return true;
+	} catch (err) {
+		console.error(`refund of payment ${paymentIntentId} for a removed deck failed:`, err.message);
+		return false;
+	}
+}
+
+const sendRemovalNotice = (to, deckName, reason, line) => {
+	const lines = [`We have removed "${deckName}" from Chesscards: ${reason}`, line, "Questions? Reply to this email."];
+	return sendMail({
+		to,
+		replyTo: supportEmail(),
+		subject: `Removed from Chesscards: ${deckName}`,
+		text: lines.join("\n\n"),
+		html: lines.map(line => `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("")
+	});
+}
+
 const refundLine = (purchase, refunded) => !purchase ? "It is no longer in your flashcards."
 	: refunded ? `It is no longer in your flashcards, and we have refunded the ${formatCents(purchase.priceCents)} you paid for it.`
 	: `It is no longer in your flashcards. We will refund the ${formatCents(purchase.priceCents)} you paid for it.`;
@@ -183,33 +222,15 @@ const removeForEveryone = async (marketplaceDeckId, reason) => {
 	if (!removal) return null;
 	const { deck, owed, holders } = removal;
 	const refunded = new Set();
-	// no idempotency key: Stripe keeps a key's failure for a day, which would
-	// fail the retry the same way, and it refuses a second full refund anyway;
-	// one refunded already (by hand in Stripe, say) counts as done
 	for (const purchase of owed) {
-		try {
-			if (!purchase.paymentIntentId) throw new Error("no Stripe payment");
-			await stripe().refunds.create({ payment_intent: purchase.paymentIntentId, metadata: { reason: "deck removed" } })
-				.catch(err => { if (err.code !== "charge_already_refunded") throw err; });
-			await refundPurchase(purchase.paymentIntentId);
-			refunded.add(purchase.id);
-		} catch (err) {
-			console.error(`refund of purchase ${purchase.id} for a removed deck failed:`, err.message);
-		}
+		if (await refundRemoved(purchase.paymentIntentId)) refunded.add(purchase.id);
 	}
 	for (const instance of await marketplace.getDeckInstances(deck.id)) await removeTaken(instance.userId, instance.id);
 	if (deck.first) {
-		const support = supportEmail();
 		for (const holder of holders.filter(holder => holder.email)) {
 			const purchase = owed.find(owing => owing.userId === holder.id);
-			const lines = [`We have removed "${deck.name}" from Chesscards: ${deck.reason}`, refundLine(purchase, purchase && refunded.has(purchase.id)), `Questions? Reply to this email.`];
-			await sendMail({
-				to: holder.email,
-				replyTo: support,
-				subject: `Removed from Chesscards: ${deck.name}`,
-				text: lines.join("\n\n"),
-				html: lines.map(line => `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("")
-			}).catch(err => console.error("removal email failed", err));
+			await sendRemovalNotice(holder.email, deck.name, deck.reason, refundLine(purchase, purchase && refunded.has(purchase.id)))
+				.catch(err => console.error("removal email failed", err));
 		}
 	}
 	return { ...deck, refunded: refunded.size, failed: owed.length - refunded.size };

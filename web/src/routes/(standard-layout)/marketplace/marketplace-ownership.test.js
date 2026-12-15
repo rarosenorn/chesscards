@@ -108,6 +108,18 @@ describe("the marketplace deck's buy button", () => {
 		admin.close();
 	});
 
+	it("Remove for everyone on a free deck asks without speaking of refunds", async () => {
+		const admin = await open({ owned: false, inLibrary: false }, "0.00", false, true, { isAdmin: true });
+		const remove = [...admin.target.querySelectorAll(".buy-row button")].find(b => b.textContent.trim() === "Remove for everyone");
+		vi.spyOn(remove.form, "requestSubmit").mockImplementation(() => {});
+		admin.reason.value = "copied from a book";
+		modals.confirmModal.mockResolvedValueOnce(false);
+		remove.click();
+		await tick();
+		expect(modals.confirmModal.mock.lastCall[0].message).toBe(`"Deck" leaves every library for good.`);
+		admin.close();
+	});
+
 	it("removed: the admin sees why and whose refunds failed, to try again; no restoring it", async () => {
 		const admin = await open({ owned: false, inLibrary: false }, "10.00", false, false, {
 			takenDownReason: "copied from a book", removed: true, isAdmin: true,

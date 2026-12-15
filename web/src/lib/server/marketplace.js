@@ -578,18 +578,20 @@ const getAuthorDecks = async userId => {
 // The author's paid sales and refunds in [from, to), latest first, a refund
 // a row of its own on the day it was made: the buyer's country but nothing
 // about who they are
-const getAuthorSales = async (userId, from, to) => {
+const getAuthorSales = async (userId, from, to, marketplaceDeckId = null) => {
 	const columns = `p.id, md.name "deckName", md.slug, p.country, p.price_cents "priceCents",
 		p.tax_cents "taxCents", p.tax_rate::float8 "taxRate", p.fee_cents "feeCents",
 		p.author_share_cents "shareCents", p.refunded_at is not null refunded`;
 	const paid = `purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
-		where md.user_id = $1 and ${SALE} and p.price_cents > 0`;
+		where md.user_id = $1 and ${SALE} and p.price_cents > 0 and ($4::uuid is null or md.id = $4)`;
+	// no from or to: all time
+	const within = at => `${at} >= coalesce($2::timestamptz, '-infinity') and ${at} < coalesce($3::timestamptz, 'infinity')`;
 	const { rows } = await pool.query(`
-		select 'sale' kind, p.created_at "at", ${columns} from ${paid} and p.created_at >= $2 and p.created_at < $3
+		select 'sale' kind, p.created_at "at", ${columns} from ${paid} and ${within("p.created_at")}
 		union all
-		select 'refund' kind, p.refunded_at "at", ${columns} from ${paid} and p.refunded_at >= $2 and p.refunded_at < $3
+		select 'refund' kind, p.refunded_at "at", ${columns} from ${paid} and ${within("p.refunded_at")}
 		order by "at" desc`,
-		[userId, from, to]
+		[userId, from, to, marketplaceDeckId]
 	);
 	return rows;
 }

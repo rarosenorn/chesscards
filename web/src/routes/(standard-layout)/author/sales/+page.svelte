@@ -1,4 +1,5 @@
 <script>
+	import { goto } from "$app/navigation"
 	import { formatCents } from "$lib/money.js"
 	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
 	import ChevronRight from "$lib/icons/ChevronRight.svelte"
@@ -6,8 +7,14 @@
 
 	let { data } = $props();
 
-	// dated in UTC, as the month is, so every sale shown falls in it
-	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+	// dated in UTC, as the month is, so every sale shown falls in it; the
+	// year only where the heading doesn't say it
+	let allTime = $derived(data.period.kind === "all");
+	const date = value => new Date(value).toLocaleDateString("en-US",
+		{ month: "short", day: "numeric", ...(allTime ? { year: "numeric" } : {}), timeZone: "UTC" });
+	// a period and a deck to show, the deck kept unless another is given
+	const href = (period, deck = data.deck) => `?period=${period}${deck ? `&deck=${deck}` : ""}`;
+	const PERIODS = [["month", "Month"], ["year", "Year"], ["all", "All time"]];
 	const rate = sale => sale.taxRate == null ? "—" : `${Number(sale.taxRate.toFixed(2))}%`;
 	// a refund takes back the price, the VAT and the share; Stripe keeps its fee
 	let rows = $derived(data.sales.map(sale => {
@@ -28,15 +35,39 @@
 	let refunds = $derived(rows.filter(row => row.kind === "refund"));
 </script>
 
-<nav class="months">
-	<a href="?month={data.month.previous}" aria-label="Previous month" data-sveltekit-noscroll><ChevronLeft /></a>
-	<h3 class="month">{data.month.name}</h3>
-	{#if data.month.next}
-		<a href="?month={data.month.next}" aria-label="Next month" data-sveltekit-noscroll><ChevronRight /></a>
-	{/if}
-</nav>
+<div class="filters">
+	<nav class="months">
+		{#if data.period.previous}
+			<a href={href(data.period.previous)} aria-label="Previous {data.period.kind}" data-sveltekit-noscroll><ChevronLeft /></a>
+		{/if}
+		<h3 class="month">{data.period.name}</h3>
+		{#if data.period.next}
+			<a href={href(data.period.next)} aria-label="Next {data.period.kind}" data-sveltekit-noscroll><ChevronRight /></a>
+		{/if}
+	</nav>
+	<nav class="periods" aria-label="Period">
+		{#each PERIODS as [kind, label]}
+			<a
+				href={href(kind === "all" ? "all" : data.period[kind])}
+				aria-current={data.period.kind === kind ? "true" : undefined}
+				data-sveltekit-noscroll
+			>{label}</a>
+		{/each}
+	</nav>
+	<select
+		class="deck-filter"
+		aria-label="Deck"
+		value={data.deck ?? ""}
+		onchange={e => goto(href(data.period.key, e.currentTarget.value || null), { noScroll: true, keepFocus: true })}
+	>
+		<option value="">All decks</option>
+		{#each data.paidDecks as deck (deck.id)}
+			<option value={deck.id}>{deck.name}</option>
+		{/each}
+	</select>
+</div>
 <div class="table-box">
-	<table>
+	<table class:all-time={allTime}>
 		<thead>
 			<tr>
 				<th class="col-date">Date</th>
@@ -82,13 +113,19 @@
 />
 
 <style>
-	/* the month shown, over the table as the Decks tab's titles are, between
-	   the ways to the one before and after */
+	/* over the table: the period shown, between the ways to the one before
+	   and after, then at the right which kind of period and which deck */
+	.filters {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 0 0 8px 0;
+	}
 	.months {
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		margin: 0 0 8px 0;
+		margin-right: auto;
 	}
 	.month {
 		min-width: 9em;
@@ -108,6 +145,45 @@
 	.months a:hover {
 		color: black;
 		background-color: rgba(0, 0, 0, 0.06);
+	}
+	/* month, year or all time: one choice in a row of three */
+	.periods {
+		display: flex;
+	}
+	.periods a {
+		padding: 3px 10px;
+		border: 1px solid #a9a9a9;
+		font-size: 0.85rem;
+		color: #333;
+		text-decoration: none;
+		background-color: white;
+	}
+	.periods a + a {
+		margin-left: -1px;
+	}
+	.periods a:first-child {
+		border-radius: 4px 0 0 4px;
+	}
+	.periods a:last-child {
+		border-radius: 0 4px 4px 0;
+	}
+	.periods a:hover {
+		background-color: #f0f0f0;
+	}
+	.periods a[aria-current] {
+		position: relative;
+		color: var(--accent-text);
+		background-color: var(--accent);
+		border-color: var(--accent);
+	}
+	.deck-filter {
+		max-width: 260px;
+		padding: 3px 6px;
+		border: 1px solid #a9a9a9;
+		border-radius: 4px;
+		font: inherit;
+		font-size: 0.85rem;
+		background-color: white;
 	}
 	.table-box {
 		border: 1px solid #a9a9a9;
@@ -157,6 +233,9 @@
 	}
 	.col-date {
 		width: 70px;
+	}
+	.all-time .col-date {
+		width: 100px;
 	}
 	.col-country {
 		width: 70px;

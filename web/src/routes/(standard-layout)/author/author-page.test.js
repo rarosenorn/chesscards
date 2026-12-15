@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 import { mount, unmount, tick } from "svelte"
 
 vi.mock("$app/forms", () => ({ enhance: () => {} }));
+const nav = vi.hoisted(() => ({ goto: null }));
+vi.mock("$app/navigation", () => ({ goto: (...args) => nav.goto(...args) }));
 const marketplace = vi.hoisted(() => ({
 	getAuthorDecks: vi.fn(), getAuthorSales: vi.fn(), setOnSale: vi.fn(),
 	requestChanges: vi.fn(), getDeckForChanges: vi.fn(), getChangeRequest: vi.fn(), getDeckCards: vi.fn(), getListingForDeck: vi.fn()
@@ -60,7 +62,7 @@ describe("Author dashboard: Decks", () => {
 	it("nothing on the marketplace: both tables, titled, empty, with no totals", async () => {
 		const view = await openDecks();
 		expect(view.titles()).toEqual(["Paid decks", "Free decks"]);
-		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Your share", "Reviews", ""]);
+		expect(view.columns(true)).toEqual(["Deck", "Price", "Sales", "Refunds", "Your share", "Reviews", ""]);
 		expect(view.columns(false)).toEqual(["Deck", "Downloads", "Reviews", ""]);
 		expect([view.cells(true), view.cells(false)]).toEqual([[], []]);
 		expect([...view.target.querySelectorAll("tr.empty")].map(squash)).toEqual(["No paid decks", "No free decks"]);
@@ -70,7 +72,8 @@ describe("Author dashboard: Decks", () => {
 
 	it("a paid deck on sale: a row of its numbers in the paid table, and Unpublish", async () => {
 		const view = await openDecks({ decks: [deck()] });
-		expect(view.cells(true)).toEqual([["Alpha", "$10.00", "4 (1 refunded)", "$18.00", "1 (50%)", "Unpublish"]]);
+		expect(view.cells(true)).toEqual([["Alpha", "$10.00", "4", "1", "$18.00", "1 (50%)", "Unpublish"]]);
+		expect(view.target.querySelector("a.sales-link").getAttribute("href")).toBe(`/author/sales?period=all&deck=${DECK}`);
 		expect(view.cells(false)).toEqual([]);
 		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
 		expect(view.buttons()).toEqual([{ text: "Unpublish", onSale: "false", deckId: DECK }]);
@@ -108,7 +111,7 @@ describe("Author dashboard: Decks", () => {
 			{ id: "r1", deckId: "d1", name: "Waiting", price: "5.00", status: "pending" },
 			{ id: "r2", deckId: "d2", name: "Turned down", price: "0.00", status: "rejected", rejectionReason: "empty" }
 		] });
-		expect(view.cells(true)).toEqual([["Waiting", "$5.00", "", "", "", "Upload in review"]]);
+		expect(view.cells(true)).toEqual([["Waiting", "$5.00", "", "", "", "", "Upload in review"]]);
 		expect(view.cells(false)).toEqual([["Turned down", "", "", "Upload rejected"]]);
 		expect(view.notes()).toEqual(['Rejected: "empty"']);
 		expect(view.buttons()).toEqual([]);
@@ -116,11 +119,31 @@ describe("Author dashboard: Decks", () => {
 	});
 });
 
-const NOVEMBER = { name: "November 2026", previous: "2026-10", next: "2026-12" };
+const NOVEMBER = {
+	period: { kind: "month", key: "2026-11", name: "November 2026", previous: "2026-10", next: "2026-12", month: "2026-11", year: "2026" },
+	deck: null,
+	paidDecks: [{ id: DECK, name: "Alpha" }, { id: "33333333-3333-4333-8333-333333333333", name: "Gamma" }]
+};
+
+const openSales = async data => {
+	const view = await mountPage(SalesPage, { ...NOVEMBER, sales: [], ...data });
+	const hrefs = selector => [...view.target.querySelectorAll(selector)].map(a => a.getAttribute("href"));
+	return {
+		...view,
+		heading: () => squash(view.target.querySelector(".month")),
+		arrows: () => hrefs(".months a"),
+		periods: () => [...view.target.querySelectorAll(".periods a")].map(a => [squash(a), a.getAttribute("href"), a.getAttribute("aria-current") === "true"]),
+		select: () => view.target.querySelector("select.deck-filter")
+	};
+};
 
 describe("Author dashboard: Sales", () => {
+	beforeEach(() => {
+		nav.goto = vi.fn(async () => {});
+	});
+
 	it("no sales in the month: the table, empty, under totals of nothing", async () => {
-		const view = await mountPage(SalesPage, { decks: [deck()], sales: [], month: NOVEMBER });
+		const view = await openSales();
 		expect([...view.target.querySelectorAll("th")].map(squash))
 			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Fee", "Chesscards", "Your share"]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
@@ -131,7 +154,7 @@ describe("Author dashboard: Sales", () => {
 
 	it("the month's sales and refunds: where to, the price and where it went; a refund takes back all but Stripe's fee", async () => {
 		const sale = fields => ({ kind: "sale", deckName: "Alpha", slug: "alpha", refunded: false, ...fields });
-		const view = await mountPage(SalesPage, { decks: [deck()], month: NOVEMBER, sales: [
+		const view = await mountPage(SalesPage, { ...NOVEMBER, sales: [
 			sale({ id: "s5", kind: "refund", at: "2026-11-30T23:50:00Z", country: "DE", priceCents: 2000,
 				taxCents: 319, taxRate: 19, feeCents: 57, shareCents: 1218, refunded: true }),
 			sale({ id: "s3", at: "2026-11-30T23:30:00Z", country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }),
@@ -156,28 +179,83 @@ describe("Author dashboard: Sales", () => {
 		view.close();
 	});
 
-	it("the month named between links to the one before and after; none after this month", async () => {
-		const view = await mountPage(SalesPage, { sales: [], month: NOVEMBER });
-		expect(squash(view.target.querySelector(".month"))).toBe("November 2026");
-		expect([...view.target.querySelectorAll(".months a")].map(a => a.getAttribute("href"))).toEqual(["?month=2026-10", "?month=2026-12"]);
+	it("a month: named between the months before and after (none after this one); Month, Year and All time, Month chosen", async () => {
+		const view = await openSales();
+		expect(view.heading()).toBe("November 2026");
+		expect(view.arrows()).toEqual(["?period=2026-10", "?period=2026-12"]);
+		expect(view.periods()).toEqual([["Month", "?period=2026-11", true], ["Year", "?period=2026", false], ["All time", "?period=all", false]]);
 		view.close();
-		const current = await mountPage(SalesPage, { sales: [], month: { ...NOVEMBER, next: null } });
+		const current = await openSales({ period: { ...NOVEMBER.period, next: null } });
 		expect([...current.target.querySelectorAll(".months a")].map(a => a.getAttribute("aria-label"))).toEqual(["Previous month"]);
 		current.close();
 	});
 
-	it("loads the asked month's sales in UTC; this month for a missing, bad or future month", async () => {
+	it("a year and all time: the year between its neighbours, all time with no arrows and the year in each date", async () => {
+		const year = await openSales({ period: { kind: "year", key: "2025", name: "2025", previous: "2024", next: "2026", month: "2025-12", year: "2025" } });
+		expect([year.heading(), year.arrows()]).toEqual(["2025", ["?period=2024", "?period=2026"]]);
+		expect(year.periods().map(([label, , current]) => [label, current])).toEqual([["Month", false], ["Year", true], ["All time", false]]);
+		year.close();
+		const all = await openSales({
+			period: { kind: "all", key: "all", name: "All time", previous: null, next: null, month: "2026-12", year: "2026" },
+			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
+				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }]
+		});
+		expect([all.heading(), all.arrows()]).toEqual(["All time", []]);
+		expect(all.periods().map(([, href]) => href)).toEqual(["?period=2026-12", "?period=2026", "?period=all"]);
+		expect(squash(all.target.querySelector("tr.sale td"))).toBe("Mar 4, 2025");
+		all.close();
+	});
+
+	it("a deck chosen: kept by every link; choosing another, or All decks, goes there in the same period", async () => {
+		const view = await openSales({ deck: DECK });
+		expect(view.select().value).toBe(DECK);
+		expect([...view.select().options].map(option => option.textContent)).toEqual(["All decks", "Alpha", "Gamma"]);
+		expect(view.arrows()).toEqual([`?period=2026-10&deck=${DECK}`, `?period=2026-12&deck=${DECK}`]);
+		expect(view.periods()[2][1]).toBe(`?period=all&deck=${DECK}`);
+		view.select().value = "33333333-3333-4333-8333-333333333333";
+		view.select().dispatchEvent(new Event("change", { bubbles: true }));
+		expect(nav.goto).toHaveBeenLastCalledWith("?period=2026-11&deck=33333333-3333-4333-8333-333333333333", { noScroll: true, keepFocus: true });
+		view.select().value = "";
+		view.select().dispatchEvent(new Event("change", { bubbles: true }));
+		expect(nav.goto).toHaveBeenLastCalledWith("?period=2026-11", { noScroll: true, keepFocus: true });
+		view.close();
+	});
+
+	it("loads a month, a year or all time in UTC, this month for anything else; a month or year to come is this one", async () => {
 		vi.useFakeTimers({ now: new Date("2026-12-14T12:00:00Z"), toFake: ["Date"] });
 		marketplace.getAuthorSales.mockResolvedValue([]);
-		const load = month => salesServer.load({ locals: { userId: "u" }, url: new URL(`http://localhost/author/sales${month ? `?month=${month}` : ""}`) });
-		expect((await load("2026-02")).month).toEqual({ name: "February 2026", previous: "2026-01", next: "2026-03" });
-		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", new Date("2026-02-01T00:00:00Z"), new Date("2026-03-01T00:00:00Z"));
-		expect((await load("2026-01")).month.previous).toBe("2025-12");
-		for (const month of [null, "2026-13", "1999-05", "x", "2027-01", "2026-12"]) {
-			expect((await load(month)).month).toEqual({ name: "December 2026", previous: "2026-11", next: null });
+		const decks = [deck(), deck({ id: "33333333-3333-4333-8333-333333333333", name: "Gamma" }), free()];
+		const load = query => salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales${query}`) });
+		const utc = text => new Date(`${text}T00:00:00Z`);
+
+		expect((await load("?period=2026-02")).period).toEqual({ kind: "month", key: "2026-02", name: "February 2026", previous: "2026-01", next: "2026-03", month: "2026-02", year: "2026" });
+		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", utc("2026-02-01"), utc("2026-03-01"), null);
+		for (const query of ["", "?period=2026-13", "?period=1999-05", "?period=x", "?period=2027-01", "?period=2026-12", "?month=2026-02"]) {
+			expect((await load(query)).period).toEqual({ kind: "month", key: "2026-12", name: "December 2026", previous: "2026-11", next: null, month: "2026-12", year: "2026" });
 		}
-		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", new Date("2026-12-01T00:00:00Z"), new Date("2027-01-01T00:00:00Z"));
+
+		expect((await load("?period=2025")).period).toEqual({ kind: "year", key: "2025", name: "2025", previous: "2024", next: "2026", month: "2025-12", year: "2025" });
+		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", utc("2025-01-01"), utc("2026-01-01"), null);
+		for (const query of ["?period=2026", "?period=2031"]) {
+			expect((await load(query)).period).toEqual({ kind: "year", key: "2026", name: "2026", previous: "2025", next: null, month: "2026-12", year: "2026" });
+		}
+
+		expect((await load("?period=all")).period).toEqual({ kind: "all", key: "all", name: "All time", previous: null, next: null, month: "2026-12", year: "2026" });
+		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, null);
 		vi.useRealTimers();
+	});
+
+	it("a deck asked for: only one of the author's paid decks; the deck list is those", async () => {
+		marketplace.getAuthorSales.mockResolvedValue([]);
+		const decks = [deck(), free()];
+		const load = query => salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales?period=all${query}`) });
+		const mine = await load(`&deck=${DECK}`);
+		expect([mine.deck, mine.paidDecks]).toEqual([DECK, [{ id: DECK, name: "Alpha" }]]);
+		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, DECK);
+		for (const other of [`&deck=${FREE}`, "&deck=44444444-4444-4444-8444-444444444444", "&deck=junk", "&deck="]) {
+			expect((await load(other)).deck).toBe(null);
+			expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, null);
+		}
 	});
 });
 

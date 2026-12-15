@@ -921,7 +921,7 @@
 					class="std-btn freeze-btn"
 					class:frozen
 					aria-pressed={frozen}
-					aria-label={frozen ? "Unfreeze this board — it will clear with its side" : "Freeze this board — it will stay for the next card"}
+					aria-label={frozen ? "Unfreeze this board: it will clear with its side" : "Freeze this board: it will stay for the next card"}
 					onclick={onToggleFrozen}
 				>
 					<Snowflake />

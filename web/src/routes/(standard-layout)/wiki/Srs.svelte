@@ -23,7 +23,7 @@
 	chapter by chapter instead of all at once: each deck inside opens once the
 	one before it is learned (the deck's own cards count as the first). Mixed,
 	every deck inside is open from the start and new cards come from each in
-	turn — for studying separate decks together. Each deck keeps its own
+	turn, for studying separate decks together. Each deck keeps its own
 	choice wherever you start studying from, so a course in order stays in
 	order inside a mixed deck. On a deck taken from the marketplace the choice
 	is yours; it starts as the author's.
@@ -34,8 +34,8 @@
 	it:
 </p>
 <ul>
-	<li>every card has been <strong>seen</strong> — met at least once</li>
-	<li>at least <strong>80%</strong> have <strong>graduated</strong> — proved
+	<li>every card has been <strong>seen</strong>: met at least once</li>
+	<li>at least <strong>80%</strong> have <strong>graduated</strong>: proved
 		once, meaning they have reached Review. A card that lapses back to
 		Relearning still counts: it was proved, and a lapse does not un-prove
 		it. A tactic card graduates the first time you get it right.</li>
@@ -52,7 +52,7 @@
 <p>
 	Progression gates only the <strong>introduction of unseen cards</strong>.
 	A card you have already met keeps coming back for review on schedule even
-	if its deck has since fallen behind the bar — because cards were moved, or
+	if its deck has since fallen behind the bar because cards were moved, or
 	decks regrouped. Locking a deck never takes work away from you; it only
 	stops new work arriving.
 </p>
@@ -75,7 +75,7 @@
 	Cards due for review come <strong>shuffled</strong>, unless the deck at
 	the top of the list is set under its <strong>Settings</strong> to take its
 	due cards <strong>in order</strong>: then they come in the order new cards
-	do — for lines best seen in sequence, like openings. Every deck inside it
+	do, for lines best seen in sequence, like openings. Every deck inside it
 	follows it. On a deck taken from the marketplace the choice is yours; it
 	starts as the author's.
 </p>

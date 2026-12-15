@@ -54,7 +54,7 @@
 		<tr><td><kbd>T</kbd></td><td>Switch between recording the front and the back</td></tr>
 		<tr><td><kbd>1</kbd> / <kbd>2</kbd></td><td>Set position, Moves</td></tr>
 		<tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Save the board</td></tr>
-		<tr><td>Right-drag / right-click</td><td>Draw an arrow / a circle — modifiers pick the colour, see <a href="?section=annotation-colors">Annotation colors</a></td></tr>
+		<tr><td>Right-drag / right-click</td><td>Draw an arrow / a circle; modifiers pick the colour, see <a href="?section=annotation-colors">Annotation colors</a></td></tr>
 	</tbody>
 </table>
 

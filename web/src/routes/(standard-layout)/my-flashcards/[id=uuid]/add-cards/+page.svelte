@@ -384,7 +384,7 @@
 			class="freeze-btn"
 			class:frozen={frozenSides[side]}
 			aria-pressed={frozenSides[side]}
-			aria-label={frozenSides[side] ? `Unfreeze ${label} — it will clear after each card` : `Freeze ${label} — it will stay for the next card`}
+			aria-label={frozenSides[side] ? `Unfreeze ${label}: it will clear after each card` : `Freeze ${label}: it will stay for the next card`}
 			onclick={() => toggleFrozen(side)}
 		>
 			<Snowflake />

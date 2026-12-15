@@ -36,7 +36,7 @@
 	<h1>Register</h1>
 	{#if sent}
 		<p class="sent">
-			Almost there — we sent a verification link to <strong>{email}</strong>.
+			Almost there! We sent a verification link to <strong>{email}</strong>.
 			Click it to activate your account.
 		</p>
 	{:else}

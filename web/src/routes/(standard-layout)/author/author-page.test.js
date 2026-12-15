@@ -29,7 +29,7 @@ const deck = fields => ({
 	sales: 4, refunds: 1, reviewCount: 2, recommendCount: 1, changes: undefined, ...fields
 });
 const payout = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, minimumCents: 1000,
-	nextPayoutAt: "2027-01-01T00:00:00.000Z", payouts: [] };
+	balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-15T13:00:00.000Z", payouts: [] };
 const squash = el => el.textContent.replace(/\s+/g, " ").trim();
 
 const mountPage = async (Page, data, form = null) => {
@@ -156,7 +156,7 @@ describe("Author dashboard: Sales", () => {
 		expect([...view.target.querySelectorAll("th")].map(squash))
 			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Processing fee", "Chesscards share", "Author share"]);
 		expect([...view.target.querySelectorAll("th .explained")].map(label => [squash(label), label.getAttribute("title")])).toEqual([
-			["Chesscards share", "25% of (Price − VAT − Processing fee)"], ["Author share", "75% of (Price − VAT − Processing fee)"]
+			["Chesscards share", "25% of (Price - VAT - Processing fee)"], ["Author share", "75% of (Price - VAT - Processing fee)"]
 		]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
@@ -179,10 +179,10 @@ describe("Author dashboard: Sales", () => {
 		] });
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
-			["Nov 30", "Alpha (refund)", "−$20.00", "DE", "19%", "−$3.19", "$0.00", "−$4.63", "−$12.18"],
+			["Nov 30", "Alpha (refund)", "-$20.00", "DE", "19%", "-$3.19", "$0.00", "-$4.63", "-$12.18"],
 			["Nov 30", "Alpha", "$10.00", "US", "0%", "$0.00", "$0.58", "$2.36", "$7.06"],
 			["Nov 29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"],
-			["Nov 3", "Alpha (refund)", "−$10.00", "DE", "19%", "−$1.60", "$0.00", "−$2.40", "−$6.00"],
+			["Nov 3", "Alpha (refund)", "-$10.00", "DE", "19%", "-$1.60", "$0.00", "-$2.40", "-$6.00"],
 			["Nov 3", "Alpha", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
 			["Nov 2", "Alpha", "$10.00", "-", "-", "$0.00", "-", "-", "-"],
 			["Nov 1", "Alpha", "$10.00", "DK", "25%", "$2.00", "-", "-", "-"]
@@ -190,10 +190,10 @@ describe("Author dashboard: Sales", () => {
 		expect(view.target.querySelectorAll("tr.sale.refund").length).toBe(2);
 		// money going back in red, its minus kept
 		expect([...view.target.querySelectorAll("tr.sale.refund")[0].querySelectorAll("td.negative")].map(squash))
-			.toEqual(["−$20.00", "−$3.19", "−$4.63", "−$12.18"]);
-		expect([...view.target.querySelectorAll("tr.total td.negative")].map(squash)).toEqual(["−$0.93", "−$1.59", "−$1.83"]);
+			.toEqual(["-$20.00", "-$3.19", "-$4.63", "-$12.18"]);
+		expect([...view.target.querySelectorAll("tr.total td.negative")].map(squash)).toEqual(["-$0.93", "-$1.59", "-$1.83"]);
 		// the amounts added up; the sales still without a fee only in Price and VAT
-		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "$15.00", "-", "-", "−$0.93", "$1.35", "−$1.59", "−$1.83"]);
+		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "$15.00", "-", "-", "-$0.93", "$1.35", "-$1.59", "-$1.83"]);
 		view.close();
 	});
 

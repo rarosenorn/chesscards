@@ -89,8 +89,8 @@
 				<th class="col-rate num">VAT %</th>
 				<th class="col-vat num">VAT</th>
 				<th class="col-fee num">Processing fee</th>
-				<th class="col-cut num"><span class="explained" title="{Math.round((1 - AUTHOR_SHARE) * 100)}% of (Price − VAT − Processing fee)">Chesscards share</span></th>
-				<th class="col-share num"><span class="explained" title="{AUTHOR_SHARE * 100}% of (Price − VAT − Processing fee)">Author share</span></th>
+				<th class="col-cut num"><span class="explained" title="{Math.round((1 - AUTHOR_SHARE) * 100)}% of (Price - VAT - Processing fee)">Chesscards share</span></th>
+				<th class="col-share num"><span class="explained" title="{AUTHOR_SHARE * 100}% of (Price - VAT - Processing fee)">Author share</span></th>
 			</tr>
 		</thead>
 		<tbody>

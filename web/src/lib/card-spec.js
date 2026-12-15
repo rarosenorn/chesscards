@@ -57,7 +57,7 @@ export const cardBuilder = bad => {
 			const end = looseChess(line.fens.at(-1))
 			if (end.moveNumber() === number && end.turn() === color) return line.moveInfos.length
 		} catch { /* an invalid FEN is already reported by buildBoard */ }
-		bad(`${label}: [${written}] — the board's line has no move ${number}${color === "b" ? "..." : "."} to hang them off`)
+		bad(`${label}: [${written}]: the board's line has no move ${number}${color === "b" ? "..." : "."} to hang them off`)
 		return null
 	}
 
@@ -76,11 +76,11 @@ export const cardBuilder = bad => {
 		if (from == null) return [text(raw)]
 		const parsed = parseAside(line.fens[from], written)
 		if (parsed.error) {
-			bad(`${label}: [${raw}] — ${parsed.error} does not play after ${line.fens[from]}`)
+			bad(`${label}: [${raw}]: ${parsed.error} does not play after ${line.fens[from]}`)
 			return [text(raw)]
 		}
 		if (parsed.moves.length === 0) {
-			bad(`${label}: [${raw}] — no moves in the brackets`)
+			bad(`${label}: [${raw}]: no moves in the brackets`)
 			return [text(raw)]
 		}
 		return [text(lineText({ board: board.number, fen: line.fens[from], moves: parsed.moves, fallback: ctx.fallback, glyphs: annotationsOf(written) }))]
@@ -188,7 +188,7 @@ export const cardBuilder = bad => {
 			if (!Number.isInteger(solutionFrom) || solutionFrom < 0 || solutionFrom > moves.length)
 				bad(`${label}: solutionFrom ${solutionFrom} outside 0..${moves.length}`)
 			else if (solutionFrom === moves.length)
-				bad(`${label}: solutionFrom ${solutionFrom} hides nothing — the whole line is already visible`)
+				bad(`${label}: solutionFrom ${solutionFrom} hides nothing, the whole line is already visible`)
 		}
 
 		if (openAt != null && (!Number.isInteger(openAt) || openAt < 0 || openAt > moves.length))
@@ -217,7 +217,7 @@ export const cardBuilder = bad => {
 		// the nearest board above in the card, or the first below
 		if (spec.text?.trim()) blocks.push({ type: "text", content: textDoc(spec.text, { label, boards: cardBoards, fallback: defaultBoard(before, cardBoards.length) }) })
 		if (boards.length > 0) blocks.push({ type: "chessboards", content: boards })
-		if (blocks.length === 0) bad(`${label}: empty — needs text or at least one board`)
+		if (blocks.length === 0) bad(`${label}: empty, needs text or at least one board`)
 		return blocks
 	}
 
@@ -267,7 +267,7 @@ export const cardBuilder = bad => {
 			const before = built.slice(0, index).filter(Array.isArray).flat().length
 			blocks.push({ type: "text", content: textDoc(part, { label, boards, headings: true, fallback: defaultBoard(before, pageBoards.length) }) })
 		}
-		if (blocks.length === 0) bad(`${label}: empty — needs text or at least one board`)
+		if (blocks.length === 0) bad(`${label}: empty, needs text or at least one board`)
 		return blocks
 	}
 

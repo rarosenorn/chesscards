@@ -61,7 +61,7 @@
 	const resendVerification = async () => {
 		await authClient.sendVerificationEmail({ email, callbackURL: "/my-flashcards" });
 		unverified = false;
-		errors = ["Verification email sent — check your inbox"];
+		errors = ["Verification email sent. Check your inbox"];
 	}
 </script>
 

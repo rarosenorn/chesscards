@@ -11,8 +11,8 @@
 	let showForm = $derived(editing || !hasDetails || form?.failed === "payout");
 	const day = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 	let period = $derived(new Date(payouts.balanceFrom).getUTCFullYear() === new Date(payouts.balanceTo).getUTCFullYear()
-		? `${day(payouts.balanceFrom)} – ${date(payouts.balanceTo)}`
-		: `${date(payouts.balanceFrom)} – ${date(payouts.balanceTo)}`);
+		? `${day(payouts.balanceFrom)} - ${date(payouts.balanceTo)}`
+		: `${date(payouts.balanceFrom)} - ${date(payouts.balanceTo)}`);
 	const save = () => async ({ result, update }) => {
 		await update({ reset: false });
 		if (result.type === "success") editing = false;
@@ -54,7 +54,7 @@
 			<tbody>
 				{#each payouts.payouts as payout (payout.id)}
 					<tr class="payout">
-						<td>{payout.paidAt ? date(payout.paidAt) : "—"}</td>
+						<td>{payout.paidAt ? date(payout.paidAt) : "-"}</td>
 						<td><a class="month" href="/author/sales?period={payout.monthKey}">{payout.month}</a></td>
 						<td class="num">{formatCents(payout.salesCents)}</td>
 						<td class="num">{formatCents(-payout.refundsCents)}</td>

@@ -215,7 +215,7 @@
 		<p class="section-note">
 			A card scheduled a day or more ahead, or a learning step that
 			would end past this hour, waits for this hour rather than for the
-			time of day you last saw it — so studying past midnight is still
+			time of day you last saw it. So studying past midnight is still
 			the same day's session instead of two days' cards at once.
 			Learning steps that end before it keep their exact times. Pick an
 			hour you are reliably asleep at.
@@ -243,7 +243,7 @@
 		<h3 id="desired-retention">Desired retention</h3>
 		<p class="section-note">
 			How likely you are to remember a card when it comes back. Higher means
-			more reviews: 95% takes about 1.5–2× the reviews of 90%. A deck can have
+			more reviews: 95% takes about 1.5 to 2× the reviews of 90%. A deck can have
 			its own, in its Settings; the others use this one.
 		</p>
 		<form

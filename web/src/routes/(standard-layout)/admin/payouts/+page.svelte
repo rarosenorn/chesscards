@@ -40,7 +40,7 @@
 					</td>
 					<td>{row.sales}</td>
 					<td>{formatCents(row.earned)}</td>
-					<td>{row.refunds ? `−${formatCents(row.refunds)}` : ""}</td>
+					<td>{row.refunds ? `-${formatCents(row.refunds)}` : ""}</td>
 					<td>{formatCents(row.total)}</td>
 					<td>{row.rollsOver ? `Rolls over: ${row.rollsOver}` : ""}</td>
 				</tr>

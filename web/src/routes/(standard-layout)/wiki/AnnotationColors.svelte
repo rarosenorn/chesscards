@@ -1,6 +1,6 @@
 <p>
 	<em>Claude:</em> boards carry arrows and circles drawn with the right
-	mouse button — drag between two squares for an arrow, click one square for
+	mouse button: drag between two squares for an arrow, click one square for
 	a circle. Right-clicking the same thing again removes it. Four colours are
 	available, chosen by holding a modifier while you draw:
 </p>
@@ -18,7 +18,7 @@
 </table>
 
 <p>
-	<em>Claude:</em> the app enforces no meaning — an arrow is stored with its
+	<em>Claude:</em> the app enforces no meaning; an arrow is stored with its
 	colour and drawn back as you left it. The meanings below are the
 	convention from
 	<a href="https://lichess.org/study/C5GpgbT8" rel="noreferrer">General
@@ -26,26 +26,26 @@
 	there as a draft). The modifier keys are the same ones this editor uses.
 </p>
 
-<h3>Green — what is good now</h3>
+<h3>Green: what is good now</h3>
 <ul>
 	<li><strong>Arrows:</strong> good moves, or good possible moves, in the current position.</li>
 	<li><strong>Circles:</strong> a good or important piece; an outpost.</li>
 </ul>
 
-<h3>Blue — ideas and plans</h3>
+<h3>Blue: ideas and plans</h3>
 <ul>
 	<li><strong>Arrows:</strong> ideas that may not be good <em>now</em> but
 		are the plan later; general themes and structural features.</li>
 	<li><strong>Circles:</strong> squares that matter, potentially.</li>
 </ul>
 
-<h3>Red — the opponent</h3>
+<h3>Red: the opponent</h3>
 <ul>
 	<li><strong>Arrows:</strong> the opponent's threats.</li>
 	<li><strong>Circles:</strong> weak squares, and squares under threat.</li>
 </ul>
 
-<h3>Orange — variations</h3>
+<h3>Orange: variations</h3>
 <ul>
 	<li><strong>Arrows:</strong> the moves available here, so the alternatives
 		can be read off the board at once.</li>

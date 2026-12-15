@@ -1,4 +1,5 @@
 <script>
+	import { tick, untrack } from "svelte"
 	import { goto } from "$app/navigation"
 	import { formatCents, AUTHOR_SHARE } from "$lib/money.js"
 	import { saleRows } from "$lib/author-sales.js"
@@ -31,11 +32,33 @@
 		}
 		return sort.descending ? latest : -latest;
 	}));
-	// twenty-five rows a page, back to the first for another period, deck
-	// or order
-	const PAGE = 25;
+	// as many rows a page as put the Total near the bottom of the window,
+	// back to the first page for another period, deck or order
+	let pageSize = $state(25);
 	let page = $derived.by(() => (data.period.key, data.deck, sort, 1));
-	let pageCount = $derived(Math.ceil(shown.length / PAGE));
+	let pageCount = $derived(Math.ceil(shown.length / pageSize));
+	let rowsEl = $state();
+	let pagerEl = $state();
+	let totalEl = $state();
+	const BELOW = 40;
+	const outerHeight = el => el.getBoundingClientRect().height + parseFloat(getComputedStyle(el).marginTop);
+	const fit = () => {
+		const rowHeight = rowsEl?.querySelector("tr.sale")?.getBoundingClientRect().height;
+		if (!rowHeight) return;
+		const room = window.innerHeight - BELOW - (rowsEl.getBoundingClientRect().top + window.scrollY) - outerHeight(totalEl);
+		const pagerHeight = pagerEl ? outerHeight(pagerEl) : rowHeight + 6;
+		const size = Math.max(5, shown.length <= Math.floor(room / rowHeight)
+			? Math.floor(room / rowHeight)
+			: Math.floor((room - pagerHeight) / rowHeight));
+		// the first row shown stays on the page shown
+		const first = (page - 1) * pageSize;
+		pageSize = size;
+		page = Math.floor(first / size) + 1;
+	};
+	$effect(() => {
+		shown.length;
+		tick().then(() => untrack(fit));
+	});
 	// the first and last pages, and two each side of this one, a gap between
 	let pageList = $derived(Array.from({ length: pageCount }, (_, i) => i + 1)
 		.filter(n => n === 1 || n === pageCount || Math.abs(n - page) <= 2)
@@ -43,6 +66,8 @@
 	// what the rows come to, the ones still without a fee left out of its columns
 	const total = key => rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
 </script>
+
+<svelte:window onresize={fit} />
 
 <div class="filters">
 	<nav class="months">
@@ -102,8 +127,8 @@
 				<th class="col-share num"><span class="explained" title="{AUTHOR_SHARE * 100}% of (Price - VAT - Processing fee)">Author share</span></th>
 			</tr>
 		</thead>
-		<tbody>
-			{#each shown.slice((page - 1) * PAGE, page * PAGE) as sale (`${sale.kind}-${sale.id}`)}
+		<tbody bind:this={rowsEl}>
+			{#each shown.slice((page - 1) * pageSize, page * pageSize) as sale (`${sale.kind}-${sale.id}`)}
 				<tr class="sale" class:refund={sale.kind === "refund"}>
 					<td>{date(sale.at)}</td>
 					<td>
@@ -125,7 +150,7 @@
 	</table>
 </div>
 {#if pageCount > 1}
-	<nav class="pager" aria-label="Pages">
+	<nav class="pager" aria-label="Pages" bind:this={pagerEl}>
 		<button type="button" class="row-link" disabled={page === 1} onclick={() => page--}>Previous</button>
 		{#each pageList as n, i (n === "gap" ? `gap-${i}` : n)}
 			{#if n === "gap"}
@@ -138,7 +163,7 @@
 	</nav>
 {/if}
 <!-- the amounts added up, a little under the rows, in their columns -->
-<div class="table-box total-box">
+<div class="table-box total-box" bind:this={totalEl}>
 	<table class:all-time={allTime}>
 		<tbody>
 			<tr class="total">

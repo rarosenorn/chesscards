@@ -80,13 +80,10 @@
 					<td class="country">{sale.country ?? "—"}</td>
 					<td class="num">{rate(sale)}</td>
 					<td class="num">{formatCents(sale.tax)}</td>
-					{#if sale.share == null}
-						<td class="num quiet" colspan="3">{sale.pending ? "Processing" : "—"}</td>
-					{:else}
-						<td class="num">{formatCents(sale.fee)}</td>
-						<td class="num">{formatCents(sale.cut)}</td>
-						<td class="num">{formatCents(sale.share)}</td>
-					{/if}
+					<!-- a dash until Stripe gives the fee -->
+					{#each [sale.fee, sale.cut, sale.share] as cents}
+						<td class="num" class:quiet={cents == null}>{cents == null ? "—" : formatCents(cents)}</td>
+					{/each}
 				</tr>
 			{:else}
 				<tr class="empty"><td colspan="9">No sales</td></tr>

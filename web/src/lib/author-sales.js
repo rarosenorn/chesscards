@@ -49,8 +49,7 @@ const saleRows = sales => sales.map(sale => {
 		tax: sign * (sale.taxCents ?? 0),
 		fee: known ? fee : null,
 		share: known ? sign * sale.shareCents : null,
-		cut: known ? sign * (sale.priceCents - (sale.taxCents ?? 0) - sale.shareCents) - fee : null,
-		pending: !known && !sale.refunded
+		cut: known ? sign * (sale.priceCents - (sale.taxCents ?? 0) - sale.shareCents) - fee : null
 	};
 });
 

@@ -172,8 +172,8 @@ describe("Author dashboard: Sales", () => {
 			["Nov 29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"],
 			["Nov 3", "Alpha", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
 			["Nov 3", "Alpha (refund)", "−$10.00", "DE", "19%", "−$1.60", "$0.00", "−$2.40", "−$6.00"],
-			["Nov 2", "Alpha", "$10.00", "—", "—", "$0.00", "Processing"],
-			["Nov 1", "Alpha", "$10.00", "DK", "25%", "$2.00", "—"]
+			["Nov 2", "Alpha", "$10.00", "—", "—", "$0.00", "—", "—", "—"],
+			["Nov 1", "Alpha", "$10.00", "DK", "25%", "$2.00", "—", "—", "—"]
 		]);
 		expect(view.target.querySelectorAll("tr.sale.refund").length).toBe(2);
 		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 5 Refunds: 2 Author share: −$1.83");

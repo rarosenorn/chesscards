@@ -35,7 +35,6 @@ describe("payouts tab", () => {
 		const view = await open({ owedCents: 1234 });
 		expect(view.summary()).toEqual(["$12.34", "Jan 1, 2027 (add a payout method)", "None yet"]);
 		expect(view.history()).toEqual([["No payouts yet"]]);
-		expect(view.text()).toContain("Total paid: $0.00");
 		expect(view.text()).toContain("Your earnings are kept until you add one");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);
 		expect(view.target.querySelector(".form-row .row-link")).toBe(null);
@@ -53,7 +52,6 @@ describe("payouts tab", () => {
 			["Nov 1, 2026", "October 2026", "$25.00", "$0.00", "$25.00", "Paid"]
 		]);
 		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?month=2026-11");
-		expect(view.text()).toContain("Total paid: $25.00");
 		expect(view.method()).toEqual(["pay@example.com", "Ann Lee", "EUR", "Edit"]);
 		expect(view.form()).toBe(null);
 		view.target.querySelector("tr.method button").click();

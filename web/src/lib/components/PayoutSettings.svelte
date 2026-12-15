@@ -16,7 +16,6 @@
 		: payouts.owedCents < payouts.minimumCents ? `under ${formatCents(payouts.minimumCents)}, waits a month`
 		: `about ${formatCents(payouts.owedCents)}`
 	);
-	let totalPaid = $derived(payouts.payouts.filter(payout => payout.paidAt).reduce((sum, payout) => sum + payout.amountCents, 0));
 	const save = () => async ({ result, update }) => {
 		await update({ reset: false });
 		if (result.type === "success") editing = false;
@@ -80,7 +79,6 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="totals">Total paid: {formatCents(totalPaid)}</p>
 
 	<h3 class="table-title">Payout method</h3>
 	{#if showForm}
@@ -234,13 +232,6 @@
 		margin: 8px 0 0 4px;
 		font-size: 0.85rem;
 		color: rgba(0, 0, 0, 0.6);
-	}
-	.totals {
-		display: flex;
-		justify-content: flex-end;
-		margin: 10px 0 0 0;
-		color: rgba(0, 0, 0, 0.75);
-		font-variant-numeric: tabular-nums;
 	}
 	.edit-cell {
 		text-align: center;

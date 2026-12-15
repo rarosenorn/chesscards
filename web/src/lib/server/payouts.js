@@ -254,6 +254,8 @@ const cancelPayout = async id => {
 const getEarnings = async userId => {
 	const { rows: [owed] } = await pool.query(`
 		select coalesce(sum(l.amount), 0)::int "owedCents",
+			coalesce(sum(l.amount) filter (where l.amount > 0), 0)::int "owedSalesCents",
+			(-coalesce(sum(l.amount) filter (where l.amount < 0), 0))::int "owedRefundsCents",
 			min(case when pu.payout_id is null then pu.created_at else pu.refunded_at end) "oldest"
 		from (${lines()}) l join purchases pu on pu.id = l.id
 		where l.author_id = $1 and l.amount is not null`, [userId]);
@@ -274,6 +276,8 @@ const getEarnings = async userId => {
 		from payouts p where p.author_id = $1 order by p.period_end desc`, [userId]);
 	return {
 		owedCents: owed.owedCents,
+		owedSalesCents: owed.owedSalesCents,
+		owedRefundsCents: owed.owedRefundsCents,
 		minimumCents: MINIMUM_CENTS,
 		// whole months: this one, and back to the oldest sale or refund not
 		// yet paid out when a balance rolled over

@@ -25,14 +25,18 @@
 		<table>
 			<thead>
 				<tr>
-					<th class="col-balance">Amount</th>
 					<th class="col-period">Period</th>
+					<th class="col-money num">Sales</th>
+					<th class="col-money num">Refunds</th>
+					<th class="col-money num">Net</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr class="summary">
-					<td class:earned={payouts.owedCents > 0} class:negative={payouts.owedCents < 0}>{formatCents(payouts.owedCents)}</td>
 					<td>{range(payouts.balanceFrom, payouts.balanceTo)}</td>
+					<td class="num">{formatCents(payouts.owedSalesCents)}</td>
+					<td class="num" class:negative={payouts.owedRefundsCents > 0}>{formatCents(-payouts.owedRefundsCents)}</td>
+					<td class="num" class:earned={payouts.owedCents > 0} class:negative={payouts.owedCents < 0}>{formatCents(payouts.owedCents)}</td>
 				</tr>
 			</tbody>
 		</table>
@@ -187,9 +191,6 @@
 	}
 	.col-period {
 		width: 230px;
-	}
-	.col-balance {
-		width: 120px;
 	}
 	.col-date {
 		width: 110px;

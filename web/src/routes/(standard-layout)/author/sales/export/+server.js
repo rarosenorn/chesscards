@@ -2,17 +2,9 @@ import { error } from "@sveltejs/kit"
 import * as marketplace from "$lib/server/marketplace.js"
 import { isFree } from "$lib/money.js"
 import { periodOf, saleRows } from "$lib/author-sales.js"
+import { amount, words, csvResponse } from "$lib/server/csv.js"
 
 const HEADER = ["Date", "Type", "Deck", "Price (USD)", "Country", "VAT %", "VAT (USD)", "Processing fee (USD)", "Chesscards share (USD)", "Author share (USD)"];
-
-const amount = cents => cents == null ? "" : (cents / 100).toFixed(2);
-// words a spreadsheet would read as a formula stay words
-const words = value => /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-// quoted when it must be
-const cell = value => {
-	const text = String(value);
-	return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
 
 // The Sales tab's rows as a CSV, for the period and deck it shows
 export const GET = async ({ locals, url }) => {
@@ -34,12 +26,5 @@ export const GET = async ({ locals, url }) => {
 		amount(row.share)
 	])];
 	const name = `chesscards-sales-${key === "all" ? "all-time" : key}${deck ? `-${deck.slug}` : ""}.csv`;
-	// the byte order mark has Excel read it as UTF-8
-	return new Response("﻿" + lines.map(line => line.map(cell).join(",")).join("\r\n") + "\r\n", {
-		headers: {
-			"Content-Type": "text/csv; charset=utf-8",
-			"Content-Disposition": `attachment; filename="${name}"`,
-			"Cache-Control": "private, no-store"
-		}
-	});
+	return csvResponse(lines, name);
 }

@@ -272,19 +272,10 @@ const cancelPayout = async id => {
 	return rowCount === 1;
 }
 
-// what the author is owed so far, this month's sales included, and what
-// they have been paid
-const getEarnings = async userId => {
-	const { rows: [owed] } = await pool.query(`
-		select coalesce(sum(l.amount), 0)::int "owedCents",
-			coalesce(sum(l.amount) filter (where l.amount > 0), 0)::int "owedSalesCents",
-			(-coalesce(sum(l.amount) filter (where l.amount < 0), 0))::int "owedRefundsCents",
-			min(case when pu.payout_id is null then pu.created_at else pu.refunded_at end) "oldest"
-		from (${lines()}) l join purchases pu on pu.id = l.id
-		where l.author_id = $1 and l.amount is not null`, [userId]);
-	const now = new Date();
-	const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-	const { rows: payouts } = await pool.query(`
+// what the author has been paid, latest first: each payout's sales and the
+// refunds taken from it, and the months they came from
+const getPayoutHistory = async userId => {
+	const { rows } = await pool.query(`
 		select ${PAYOUT_FIELDS},
 			(select coalesce(sum(author_share_cents), 0) from purchases where payout_id = p.id)::int "salesCents",
 			(select coalesce(sum(author_share_cents), 0) from purchases where clawback_payout_id = p.id)::int "refundsCents",
@@ -297,6 +288,22 @@ const getEarnings = async userId => {
 			) at time zone 'UTC')::date, (p.period_end - interval '1 month')::date)::text "periodFrom",
 			(p.period_end - 1)::text "periodTo"
 		from payouts p where p.author_id = $1 order by p.period_end desc`, [userId]);
+	return rows.map(p => ({ ...p, month: monthBefore(new Date(p.periodEnd)) }));
+}
+
+// what the author is owed so far, this month's sales included, and what
+// they have been paid
+const getEarnings = async userId => {
+	const { rows: [owed] } = await pool.query(`
+		select coalesce(sum(l.amount), 0)::int "owedCents",
+			coalesce(sum(l.amount) filter (where l.amount > 0), 0)::int "owedSalesCents",
+			(-coalesce(sum(l.amount) filter (where l.amount < 0), 0))::int "owedRefundsCents",
+			min(case when pu.payout_id is null then pu.created_at else pu.refunded_at end) "oldest"
+		from (${lines()}) l join purchases pu on pu.id = l.id
+		where l.author_id = $1 and l.amount is not null`, [userId]);
+	const now = new Date();
+	const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+	const payouts = await getPayoutHistory(userId);
 	return {
 		owedCents: owed.owedCents,
 		owedSalesCents: owed.owedSalesCents,
@@ -308,11 +315,11 @@ const getEarnings = async userId => {
 			? new Date(Date.UTC(owed.oldest.getUTCFullYear(), owed.oldest.getUTCMonth(), 1))
 			: monthStart).toISOString(),
 		balanceTo: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).toISOString(),
-		payouts: payouts.map(p => ({ ...p, month: monthBefore(new Date(p.periodEnd)) }))
+		payouts
 	};
 }
 
 export {
 	sellsDecks, getPayoutDetails, savePayoutDetails, requestPayoutEmail, getPendingPayoutEmail, confirmPayoutEmail,
-	MINIMUM_CENTS, periodEndNow, monthBefore, getDue, preparePayouts, getPayouts, wiseBatchCsv, markPaid, cancelPayout, getEarnings
+	MINIMUM_CENTS, periodEndNow, monthBefore, getDue, preparePayouts, getPayouts, wiseBatchCsv, markPaid, cancelPayout, getEarnings, getPayoutHistory
 }

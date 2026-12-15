@@ -9,7 +9,7 @@ const marketplace = vi.hoisted(() => ({
 	requestChanges: vi.fn(), getDeckForChanges: vi.fn(), getChangeRequest: vi.fn(), getDeckCards: vi.fn(), getListingForDeck: vi.fn()
 }));
 vi.mock("$lib/server/marketplace.js", () => marketplace);
-const payouts = vi.hoisted(() => ({ sellsDecks: vi.fn(), getPayoutDetails: vi.fn(), getEarnings: vi.fn(), savePayoutDetails: vi.fn() }));
+const payouts = vi.hoisted(() => ({ sellsDecks: vi.fn(), getPayoutDetails: vi.fn(), getEarnings: vi.fn(), savePayoutDetails: vi.fn(), getPayoutHistory: vi.fn() }));
 vi.mock("$lib/server/payouts.js", () => payouts);
 vi.mock("$lib/server/decks.js", () => ({ getDeck: vi.fn() }));
 
@@ -21,6 +21,7 @@ const payoutsServer = await import("./payouts/+page.server.js");
 const layout = await import("./+layout.server.js");
 const salesServer = await import("./sales/+page.server.js");
 const salesExport = await import("./sales/export/+server.js");
+const payoutsExport = await import("./payouts/export/+server.js");
 const changes = await import("../my-flashcards/[id=uuid]/request-changes/+page.server.js");
 
 const DECK = "11111111-1111-4111-8111-111111111111";
@@ -450,5 +451,32 @@ describe("the author page's actions", () => {
 		expect((await request(asked)).data).toBe(undefined);
 		marketplace.requestChanges.mockRejectedValue(new TypeError("Cannot read properties of undefined (reading 'previewIds')"));
 		expect((await request(asked)).data).toBe(undefined);
+	});
+});
+
+describe("Author dashboard: Payout history as CSV", () => {
+	it("every payout, in dollars, refunds negative, one still processing; with the link only when there are payouts; logged out, nothing", async () => {
+		payouts.getPayoutHistory.mockResolvedValue([
+			{ id: "p2", paidAt: null, periodFrom: "2026-11-01", periodTo: "2026-11-30", salesCents: 5078, refundsCents: 1157, amountCents: 3921, monthKey: "2026-11" },
+			{ id: "p1", paidAt: "2026-11-02T10:20:00Z", periodFrom: "2026-08-01", periodTo: "2026-10-31", salesCents: 4384, refundsCents: 0, amountCents: 4384, monthKey: "2026-10" }
+		]);
+		const response = await payoutsExport.GET({ locals: { userId: "u" } });
+		expect(payouts.getPayoutHistory).toHaveBeenLastCalledWith("u");
+		expect(response.headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-payouts.csv"');
+		expect((await response.text()).replace(/^\uFEFF/, "").split("\r\n")).toEqual([
+			"Paid,Period from,Period to,Sales (USD),Refunds (USD),Net (USD)",
+			"Processing,2026-11-01,2026-11-30,50.78,-11.57,39.21",
+			"2026-11-02,2026-08-01,2026-10-31,43.84,0.00,43.84",
+			""
+		]);
+		const status = await payoutsExport.GET({ locals: {} }).then(() => 200, thrown => thrown.status);
+		expect(status).toBe(404);
+
+		const withPayouts = await mountPage(PayoutsPage, { payouts: { ...payout, payouts: await payouts.getPayoutHistory("u") } });
+		expect(withPayouts.target.querySelector("a.export").getAttribute("href")).toBe("/author/payouts/export");
+		withPayouts.close();
+		const none = await mountPage(PayoutsPage, { payouts: payout });
+		expect(none.target.querySelector("a.export")).toBe(null);
+		none.close();
 	});
 });

@@ -75,8 +75,13 @@
 		</table>
 	</div>
 
-	<h3 class="table-title">Payout history</h3>
 	<div class="history">
+	<div class="history-head">
+		<h3 class="table-title">Payout history</h3>
+		{#if payouts.payouts.length}
+			<a class="export" href="/author/payouts/export" download>Download CSV</a>
+		{/if}
+	</div>
 	<div class="table-box">
 		<table>
 			<thead>
@@ -286,6 +291,35 @@
 	.history {
 		width: fit-content;
 		max-width: 100%;
+	}
+	.history-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: end;
+		gap: 12px;
+		margin-bottom: 4px;
+	}
+	.history-head .table-title {
+		margin-bottom: 0;
+	}
+	/* as the Sales tab's */
+	.export {
+		box-sizing: border-box;
+		height: 26px;
+		display: inline-flex;
+		align-items: center;
+		padding: 0 10px;
+		border: 1px solid #a9a9a9;
+		font-size: 0.85rem;
+		color: #333;
+		text-decoration: none;
+		background-color: #efefef;
+	}
+	.export:hover {
+		background-color: #e2e2e2;
+	}
+	.export:active {
+		background-color: #d6d6d6;
 	}
 	.row-link {
 		padding: 0;

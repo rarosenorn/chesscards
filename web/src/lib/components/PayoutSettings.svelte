@@ -102,9 +102,9 @@
 				</form>
 			{:else}
 				<div class="details-box">
-					{#each [["Payout email", payouts.email], ["Account holder name", payouts.name], ["Your bank account's currency", payouts.currency]] as [label, value]}
+					{#each [["Payout email", payouts.email], ["Account holder name", payouts.name], ["Currency", payouts.currency]] as [label, value]}
 						<div class="field">
-							{label}
+							<span class="label">{label}</span>
 							<span class="value" class:unset={!value}>{value ?? "Not set"}</span>
 						</div>
 					{/each}
@@ -254,25 +254,35 @@
 		display: flex;
 		flex-direction: column;
 		align-items: start;
-		gap: 10px;
+		gap: 14px;
 		width: fit-content;
-		padding: 12px 14px;
+		padding: 14px 16px;
 		border: 1px solid #a9a9a9;
 		font-size: 0.875rem;
 	}
-	label,
-	.field {
+	label {
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
 	}
-	.value {
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
 		width: 260px;
-		padding: 7px 0;
-		color: #333;
+	}
+	.field .label {
+		font-size: 0.8rem;
+		color: rgba(0, 0, 0, 0.55);
+	}
+	.value {
+		font-size: 0.95rem;
+		color: #222;
+		overflow-wrap: anywhere;
 	}
 	.value.unset {
-		color: rgba(0, 0, 0, 0.45);
+		color: rgba(0, 0, 0, 0.4);
+		font-style: italic;
 	}
 	.missing {
 		margin: 0 0 8px 4px;

@@ -209,11 +209,15 @@
 		border-color: var(--accent);
 	}
 	/* how the two shares are worked out, on hover */
-	/* a border rather than a text underline: its dashes are fitted to the
-	   text's length, so they start and end at its edges */
+	/* the dashed underline drawn: 3px dashes, the pattern stretched a
+	   hair so a whole number of them spans the text, edge to edge (a text
+	   underline's dashes stop wherever its pattern runs out) */
 	.explained {
-		border-bottom: 1px dashed rgba(0, 0, 0, 0.45);
 		cursor: help;
+		background-image: linear-gradient(to right, transparent 1px, rgba(0, 0, 0, 0.35) 1px 4px, transparent 4px);
+		background-size: 5px 1px;
+		background-repeat: round no-repeat;
+		background-position: left bottom;
 	}
 	.deck-filter {
 		max-width: 260px;

@@ -28,23 +28,45 @@ const open = (Component, props) => {
 };
 
 describe("long lists, a page at a time", () => {
-	it("sales: fifty, Show more for the next fifty, totals of them all; another month starts at fifty again", async () => {
-		const props = $state({ data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(120) } });
+	it("sales: twenty-five a page, numbered, totals of them all; another month back on the first page", async () => {
+		const props = $state({ data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(60) } });
 		const view = open(SalesPage, props);
-		expect(view.rows("tr.sale")).toBe(50);
-		expect(squash(view.more())).toBe("Show more (50 of 120)");
-		expect(squash(view.target.querySelector("tr.total td:last-child"))).toBe("$854.40");
-		view.more().querySelector("button").click();
+		const pager = () => [...view.target.querySelector(".pager").children].map(squash).join(" ");
+		const press = async label => {
+			[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === label).click();
+			await tick();
+		};
+		const disabled = () => [...view.target.querySelectorAll(".pager button:disabled")].map(squash);
+		const current = () => squash(view.target.querySelector('.pager [aria-current="page"]'));
+		expect([view.rows("tr.sale"), pager(), current(), disabled()]).toEqual([25, "Previous 1 2 3 Next", "1", ["Previous"]]);
+		expect(squash(view.target.querySelector("tr.total td:last-child"))).toBe("$427.20");
+		await press("3");
+		expect([view.rows("tr.sale"), current(), disabled()]).toEqual([10, "3", ["Next"]]);
+		await press("Previous");
+		expect([view.rows("tr.sale"), current()]).toEqual([25, "2"]);
+		props.data = { ...props.data, period: month("2026-10", "October 2026"), sales: sales(30) };
 		await tick();
-		expect(view.rows("tr.sale")).toBe(100);
-		view.more().querySelector("button").click();
+		expect([view.rows("tr.sale"), pager(), current()]).toEqual([25, "Previous 1 2 Next", "1"]);
+		props.data = { ...props.data, sales: sales(20) };
 		await tick();
-		expect(view.rows("tr.sale")).toBe(120);
-		expect(view.more()).toBeNull();
-		props.data = { ...props.data, period: month("2026-10", "October 2026"), sales: sales(80) };
-		await tick();
-		expect(view.rows("tr.sale")).toBe(50);
-		expect(squash(view.more())).toBe("Show more (50 of 80)");
+		expect(view.target.querySelector(".pager")).toBeNull();
+		view.close();
+	});
+
+	it("sales: many pages, the first and last, two each side of this one and a gap between", async () => {
+		const view = open(SalesPage, { data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(300) } });
+		const pager = () => [...view.target.querySelector(".pager").children].map(squash).join(" ");
+		const press = async label => {
+			[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === label).click();
+			await tick();
+		};
+		expect(pager()).toBe("Previous 1 2 3 … 12 Next");
+		await press("3");
+		await press("5");
+		await press("6");
+		expect(pager()).toBe("Previous 1 … 4 5 6 7 8 … 12 Next");
+		await press("12");
+		expect(pager()).toBe("Previous 1 … 10 11 12 Next");
 		view.close();
 	});
 

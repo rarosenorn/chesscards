@@ -305,6 +305,9 @@
 		padding: 6px 8px;
 		width: 260px;
 	}
+	select {
+		width: 110px;
+	}
 	.form-row {
 		display: flex;
 		align-items: center;

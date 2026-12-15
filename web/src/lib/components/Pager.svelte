@@ -35,20 +35,10 @@
 	.pager {
 		display: flex;
 		justify-content: center;
-		gap: 4px;
+		gap: 8px;
 		margin: 6px 0 0 0;
 		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
-	}
-	.pager > :first-child {
-		margin-right: 4px;
-	}
-	.pager > :last-child {
-		margin-left: 4px;
-	}
-	.slot {
-		min-width: 2ch;
-		text-align: center;
 	}
 	button {
 		padding: 0;

@@ -45,11 +45,11 @@ describe("payouts tab", () => {
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);
 		expect(document.activeElement).toBe(view.input());
 		expect(view.target.querySelector(".details-head .row-link")).toBe(null);
-		await view.click(".form-row .row-link");
+		await view.click(".form-row .cancel");
 		expect(view.form()).toBe(null);
 		await view.click(".field:nth-child(2) .add");
 		expect(document.activeElement).toBe(view.name());
-		await view.click(".form-row .row-link");
+		await view.click(".form-row .cancel");
 		await view.click(".field:nth-child(3) .add");
 		expect(document.activeElement).toBe(view.currency());
 		view.close();
@@ -77,7 +77,7 @@ describe("payouts tab", () => {
 		expect(view.form()).toBe(null);
 		await view.click(".details-head .row-link");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["pay@example.com", "Ann Lee", "EUR"]);
-		await view.click(".form-row .row-link");
+		await view.click(".form-row .cancel");
 		expect(view.form()).toBe(null);
 		view.close();
 	});
@@ -98,7 +98,7 @@ describe("payouts tab", () => {
 		expect(view.text()).toContain("Check me@example.com for a link to confirm new@example.com");
 		expect(view.text()).toContain("That doesn't look like an email address");
 		expect(view.form()).toBeTruthy();
-		await view.click(".form-row .row-link");
+		await view.click(".form-row .cancel");
 		expect(view.form()).toBe(null);
 		expect(view.text()).not.toContain("That doesn't look like an email address");
 		expect(document.activeElement).toBe(view.target.querySelector(".details-head .row-link"));

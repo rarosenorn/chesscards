@@ -136,8 +136,8 @@
 						</select>
 					</label>
 					<div class="form-row">
-						<button class="std-btn">Save</button>
-						<button type="button" class="row-link" onclick={close}>Cancel</button>
+						<button class="btn primary">Save</button>
+						<button type="button" class="btn cancel" onclick={close}>Cancel</button>
 					</div>
 				</form>
 			{:else}
@@ -313,7 +313,9 @@
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 5px;
+		gap: 3px;
+		font-size: 0.8rem;
+		color: rgba(0, 0, 0, 0.55);
 	}
 	.field {
 		display: flex;
@@ -351,20 +353,57 @@
 		align-self: start;
 		font-size: 0.95rem;
 	}
+	/* square, one height and grey-edged, as the tables and the controls
+	   over them */
+	input, select, .btn {
+		box-sizing: border-box;
+		height: 28px;
+		border: 1px solid #a9a9a9;
+		border-radius: 0;
+		font: inherit;
+		font-size: 0.875rem;
+		color: #222;
+		box-shadow: none;
+	}
 	input, select {
-		border: 1px solid lightgrey;
-		border-bottom: 1px solid darkgrey;
-		border-radius: 4px;
-		padding: 6px 8px;
 		width: 260px;
+		padding: 0 7px;
+		background-color: white;
 	}
 	select {
 		width: 110px;
+		padding: 0 4px;
+	}
+	input:focus, select:focus {
+		outline: none;
+		border-color: var(--accent);
+		box-shadow: inset 0 0 0 1px var(--accent);
 	}
 	.form-row {
 		display: flex;
-		align-items: center;
-		gap: 14px;
+		gap: 8px;
+		margin-top: 2px;
+	}
+	.btn {
+		padding: 0 14px;
+		color: #333;
+		background-color: #efefef;
+		cursor: pointer;
+	}
+	.btn:hover {
+		background-color: #e2e2e2;
+	}
+	.btn:active {
+		background-color: #d6d6d6;
+	}
+	.btn.primary {
+		color: white;
+		background-color: var(--accent);
+		border-color: var(--accent);
+	}
+	.btn.primary:hover {
+		background-color: var(--accent-hover);
+		border-color: var(--accent-hover);
 	}
 	.error {
 		margin: 8px 0 0 4px;

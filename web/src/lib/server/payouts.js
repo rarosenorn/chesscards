@@ -268,10 +268,12 @@ const getEarnings = async userId => {
 	return {
 		owedCents: owed.owedCents,
 		minimumCents: MINIMUM_CENTS,
-		// from the 1st of this month, or the oldest sale or refund not yet
-		// paid out when a balance rolled over
-		balanceFrom: (owed.oldest && owed.oldest < monthStart ? owed.oldest : monthStart).toISOString(),
-		balanceTo: now.toISOString(),
+		// whole months: this one, and back to the oldest sale or refund not
+		// yet paid out when a balance rolled over
+		balanceFrom: (owed.oldest && owed.oldest < monthStart
+			? new Date(Date.UTC(owed.oldest.getUTCFullYear(), owed.oldest.getUTCMonth(), 1))
+			: monthStart).toISOString(),
+		balanceTo: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).toISOString(),
 		payouts: payouts.map(p => ({ ...p, month: monthBefore(new Date(p.periodEnd)) }))
 	};
 }

@@ -6,7 +6,7 @@ vi.mock("$app/forms", () => ({ enhance: () => {} }));
 const { default: PayoutSettings } = await import("./PayoutSettings.svelte");
 
 const base = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, minimumCents: 1000,
-	balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-15T13:00:00.000Z", payouts: [] };
+	balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-31T00:00:00.000Z", payouts: [] };
 const saved = { email: "pay@example.com", name: "Ann Lee", currency: "EUR" };
 
 const open = async (payouts, form = null) => {
@@ -33,7 +33,7 @@ const open = async (payouts, form = null) => {
 describe("payouts tab", () => {
 	it("no payout details: the form, the account email offered, earnings kept until one is added", async () => {
 		const view = await open({ owedCents: 1234 });
-		expect(view.summary()).toEqual(["$12.34", "Dec 1 - Dec 15, 2026"]);
+		expect(view.summary()).toEqual(["$12.34", "Dec 1 - Dec 31, 2026"]);
 		expect(view.history()).toEqual([["No payouts yet"]]);
 		expect(view.text()).toContain("Until you add your payout details, your earnings are kept for you.");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);
@@ -46,7 +46,7 @@ describe("payouts tab", () => {
 			{ id: "b", month: "November 2026", monthKey: "2026-11", amountCents: 1100, salesCents: 1700, refundsCents: 600, paidAt: null },
 			{ id: "a", month: "October 2026", monthKey: "2026-10", amountCents: 2500, salesCents: 2500, refundsCents: 0, paidAt: "2026-11-01T09:00:00Z" }
 		] });
-		expect(view.summary()).toEqual(["$12.34", "Dec 1 - Dec 15, 2026"]);
+		expect(view.summary()).toEqual(["$12.34", "Dec 1 - Dec 31, 2026"]);
 		expect(view.history()).toEqual([
 			["Processing", "November 2026", "$17.00", "-$6.00", "$11.00"],
 			["Nov 1, 2026", "October 2026", "$25.00", "$0.00", "$25.00"]
@@ -64,12 +64,12 @@ describe("payouts tab", () => {
 		view.close();
 	});
 
-	it("a rolled-over balance runs from its oldest sale, across a year; refunds can leave it below zero", async () => {
-		let view = await open({ ...saved, owedCents: 640, balanceFrom: "2026-10-03T14:00:00.000Z" });
-		expect(view.summary()).toEqual(["$6.40", "Oct 3 - Dec 15, 2026"]);
+	it("a rolled-over balance runs from the month of its oldest sale, across a year; refunds can leave it below zero", async () => {
+		let view = await open({ ...saved, owedCents: 640, balanceFrom: "2026-10-01T00:00:00.000Z" });
+		expect(view.summary()).toEqual(["$6.40", "Oct 1 - Dec 31, 2026"]);
 		view.close();
-		view = await open({ ...saved, owedCents: -600, balanceFrom: "2025-11-20T09:00:00.000Z", balanceTo: "2026-01-05T10:00:00.000Z" });
-		expect(view.summary()).toEqual(["-$6.00", "Nov 20, 2025 - Jan 5, 2026"]);
+		view = await open({ ...saved, owedCents: -600, balanceFrom: "2025-11-01T00:00:00.000Z", balanceTo: "2026-01-31T00:00:00.000Z" });
+		expect(view.summary()).toEqual(["-$6.00", "Nov 1, 2025 - Jan 31, 2026"]);
 		expect(view.target.querySelector("tr.summary td").className).toContain("negative");
 		view.close();
 	});

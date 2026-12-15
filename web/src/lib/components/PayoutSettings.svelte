@@ -6,12 +6,11 @@
 	let { payouts, accountEmail, form } = $props();
 
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-	let hasMethod = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
+	let hasDetails = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
 	let editing = $state(false);
-	let showForm = $derived(editing || !hasMethod || form?.failed === "payout");
-	let last = $derived(payouts.payouts[0]);
+	let showForm = $derived(editing || !hasDetails || form?.failed === "payout");
 	let nextNote = $derived(
-		!hasMethod ? null
+		!hasDetails ? null
 		: payouts.owedCents <= 0 ? "nothing due"
 		: payouts.owedCents < payouts.minimumCents ? `under ${formatCents(payouts.minimumCents)}, waits a month`
 		: `about ${formatCents(payouts.owedCents)}`
@@ -23,36 +22,19 @@
 </script>
 
 <section class="payouts">
-	<h3 class="table-title">How payouts work</h3>
-	<ul class="how">
-		<li>On the 1st of each month we send your share of the previous month's sales to your payout email with Wise.</li>
-		<li>Wise emails you a link where you create a free Wise account, if you don't have one, and collect the money into your bank account.</li>
-		<li>Under {formatCents(payouts.minimumCents)} waits for the next month. Until you add a payout method, your earnings are kept for you.</li>
-		<li>Wise sends USD only to US bank accounts; outside the US, choose your bank account's local currency.</li>
-		<li>Currency not listed? Email us and we'll pay you another way.</li>
-	</ul>
-
 	<h3 class="table-title">Earnings</h3>
 	<div class="table-box">
 		<table>
 			<thead>
 				<tr>
-					<th>Balance</th>
-					<th>Next payout</th>
-					<th>Last payout</th>
+					<th class="col-balance">Balance</th>
+					<th class="col-next">Next payout</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr class="summary">
 					<td><span class:earned={payouts.owedCents > 0}>{formatCents(payouts.owedCents)}</span></td>
 					<td>{date(payouts.nextPayoutAt)}{#if nextNote}<span class="quiet">{` (${nextNote})`}</span>{/if}</td>
-					<td>
-						{#if last}
-							{formatCents(last.amountCents)}<span class="quiet">{last.paidAt ? ` (paid ${date(last.paidAt)})` : " (being paid)"}</span>
-						{:else}
-							<span class="quiet">None yet</span>
-						{/if}
-					</td>
 				</tr>
 			</tbody>
 		</table>
@@ -64,7 +46,7 @@
 			<thead>
 				<tr>
 					<th class="col-date">Paid</th>
-					<th>Through</th>
+					<th class="col-month">Through</th>
 					<th class="col-money num">Sales</th>
 					<th class="col-money num">Refunds</th>
 					<th class="col-money num">Amount</th>
@@ -88,59 +70,73 @@
 		</table>
 	</div>
 
-	<h3 class="table-title">Payout method</h3>
-	{#if showForm}
-		<form method="POST" action="?/payoutDetails" use:enhance={save}>
-			<label>
-				Payout email
-				<input type="email" name="payout-email" required autocomplete="email" value={payouts.email ?? accountEmail} />
-			</label>
-			<label>
-				Name on your bank account
-				<input name="payout-name" required maxlength="100" autocomplete="name" value={payouts.name ?? ""} />
-			</label>
-			<label>
-				Your bank account's currency
-				<select name="payout-currency" required value={payouts.currency ?? ""}>
-					<option value="" disabled>Choose</option>
-					{#each PAYOUT_CURRENCIES as currency}
-						<option value={currency}>{currency}</option>
-					{/each}
-				</select>
-			</label>
-			<div class="form-row">
-				<button class="std-btn">Save</button>
-				{#if hasMethod}<button type="button" class="row-link" onclick={() => editing = false}>Cancel</button>{/if}
-			</div>
-		</form>
-	{:else}
-		<div class="table-box">
-			<table>
-				<thead>
-					<tr>
-						<th>Payout email</th>
-						<th>Name on bank account</th>
-						<th class="col-currency">Currency</th>
-						<th class="col-edit"></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr class="method">
-						<td>{payouts.email}</td>
-						<td>{payouts.name}</td>
-						<td>{payouts.currency}</td>
-						<td class="edit-cell"><button type="button" class="row-link" onclick={() => editing = true}>Edit</button></td>
-					</tr>
-				</tbody>
-			</table>
+	<div class="details-row">
+		<div>
+			<h3 class="table-title">Payout details</h3>
+			{#if showForm}
+			<form method="POST" action="?/payoutDetails" use:enhance={save}>
+				<label>
+					Payout email
+					<input type="email" name="payout-email" required autocomplete="email" value={payouts.email ?? accountEmail} />
+				</label>
+				<label>
+					Name on your bank account
+					<input name="payout-name" required maxlength="100" autocomplete="name" value={payouts.name ?? ""} />
+				</label>
+				<label>
+					Your bank account's currency
+					<select name="payout-currency" required value={payouts.currency ?? ""}>
+						<option value="" disabled>Choose</option>
+						{#each PAYOUT_CURRENCIES as currency}
+							<option value={currency}>{currency}</option>
+						{/each}
+					</select>
+				</label>
+				<div class="form-row">
+					<button class="std-btn">Save</button>
+					{#if hasDetails}<button type="button" class="row-link" onclick={() => editing = false}>Cancel</button>{/if}
+				</div>
+			</form>
+			{:else}
+				<div class="table-box">
+					<table>
+						<thead>
+							<tr>
+								<th class="col-email">Payout email</th>
+								<th class="col-name">Name on bank account</th>
+								<th class="col-currency">Currency</th>
+								<th class="col-edit"></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr class="details">
+								<td>{payouts.email}</td>
+								<td>{payouts.name}</td>
+								<td>{payouts.currency}</td>
+								<td class="edit-cell"><button type="button" class="row-link" onclick={() => editing = true}>Edit</button></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			{/if}
+			{#if payouts.pendingEmail}
+				<p class="note pending">Check {accountEmail} for a link to confirm {payouts.pendingEmail}.</p>
+			{/if}
+			{#if form?.failed === "payout"}
+				<p class="error">{form.errors[0]}</p>
+			{/if}
 		</div>
-	{/if}
-	{#if payouts.pendingEmail}
-		<p class="note pending">Check {accountEmail} for a link to confirm {payouts.pendingEmail}.</p>
-	{/if}
-	{#if form?.failed === "payout"}
-		<p class="error">{form.errors[0]}</p>
-	{/if}
+		<div class="how-box">
+			<h3 class="table-title">How payouts work</h3>
+			<ul class="how">
+				<li>On the 1st of each month we send your share of the previous month's sales to your payout email with Wise.</li>
+				<li>Wise emails you a link where you create a free Wise account, if you don't have one, and collect the money into your bank account.</li>
+				<li>Under {formatCents(payouts.minimumCents)} waits for the next month. Until you add your payout details, your earnings are kept for you.</li>
+				<li>Wise sends USD only to US bank accounts; outside the US, choose your bank account's local currency.</li>
+				<li>Currency not listed? Email us and we'll pay you another way.</li>
+			</ul>
+		</div>
+	</div>
 </section>
 
 <style>
@@ -154,12 +150,12 @@
 		margin-top: 32px;
 	}
 	.table-box {
+		width: fit-content;
+		max-width: 100%;
 		border: 1px solid #a9a9a9;
 		overflow: hidden;
 	}
 	table {
-		table-layout: fixed;
-		width: 100%;
 		border-collapse: collapse;
 		font-variant-numeric: tabular-nums;
 	}
@@ -193,20 +189,47 @@
 	.num {
 		text-align: right;
 	}
+	.col-balance {
+		width: 140px;
+	}
+	.col-next {
+		width: 230px;
+	}
 	.col-date {
-		width: 120px;
+		width: 110px;
+	}
+	.col-month {
+		width: 150px;
 	}
 	.col-money {
-		width: 100px;
-	}
-	.col-status {
-		width: 100px;
-	}
-	.col-currency {
 		width: 90px;
 	}
+	.col-status {
+		width: 90px;
+	}
+	.col-email {
+		width: 240px;
+	}
+	.col-name {
+		width: 200px;
+	}
+	.col-currency {
+		width: 80px;
+	}
 	.col-edit {
-		width: 70px;
+		width: 60px;
+	}
+	.details-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 48px;
+		margin-top: 32px;
+	}
+	.how-box {
+		flex: 1;
+		min-width: 300px;
+		max-width: 520px;
 	}
 	tbody tr.payout:nth-child(even) td {
 		background-color: #f4f4f4;
@@ -234,7 +257,7 @@
 	}
 	.how {
 		margin: 0;
-		padding-left: 24px;
+		padding-left: 20px;
 		font-size: 0.875rem;
 		line-height: 1.6;
 		color: #333;
@@ -265,6 +288,7 @@
 		flex-direction: column;
 		align-items: start;
 		gap: 10px;
+		width: fit-content;
 		padding: 12px 14px;
 		border: 1px solid #a9a9a9;
 		font-size: 0.875rem;

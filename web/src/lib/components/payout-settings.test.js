@@ -7,7 +7,7 @@ const { default: PayoutSettings } = await import("./PayoutSettings.svelte");
 
 const base = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, minimumCents: 1000,
 	nextPayoutAt: "2027-01-01T00:00:00.000Z", payouts: [] };
-const method = { email: "pay@example.com", name: "Ann Lee", currency: "EUR" };
+const saved = { email: "pay@example.com", name: "Ann Lee", currency: "EUR" };
 
 const open = async (payouts, form = null) => {
 	payouts = { ...base, ...payouts };
@@ -21,7 +21,7 @@ const open = async (payouts, form = null) => {
 		text: () => squash(target),
 		summary: () => [...target.querySelectorAll("tr.summary td")].map(squash),
 		history: () => [...target.querySelectorAll("tr.payout, tr.empty")].map(row => [...row.children].map(squash)),
-		method: () => [...target.querySelectorAll("tr.method td")].map(squash),
+		details: () => [...target.querySelectorAll("tr.details td")].map(squash),
 		form: () => target.querySelector("form"),
 		input: () => target.querySelector("input[name=payout-email]"),
 		name: () => target.querySelector("input[name=payout-name]"),
@@ -31,30 +31,30 @@ const open = async (payouts, form = null) => {
 };
 
 describe("payouts tab", () => {
-	it("no payout method: the form, the account email offered, earnings kept until one is added", async () => {
+	it("no payout details: the form, the account email offered, earnings kept until one is added", async () => {
 		const view = await open({ owedCents: 1234 });
-		expect(view.summary()).toEqual(["$12.34", "Jan 1, 2027", "None yet"]);
+		expect(view.summary()).toEqual(["$12.34", "Jan 1, 2027"]);
 		expect(view.history()).toEqual([["No payouts yet"]]);
-		expect(view.text()).toContain("Until you add a payout method, your earnings are kept for you.");
+		expect(view.text()).toContain("Until you add your payout details, your earnings are kept for you.");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);
 		expect(view.target.querySelector(".form-row .row-link")).toBe(null);
 		view.close();
 	});
 
-	it("a saved method: what is owed, the payouts made, the method in a row with Edit", async () => {
-		const view = await open({ ...method, owedCents: 1234, payouts: [
+	it("saved details: what is owed, the payouts made, the details in a row with Edit", async () => {
+		const view = await open({ ...saved, owedCents: 1234, payouts: [
 			{ id: "b", month: "November 2026", monthKey: "2026-11", amountCents: 1100, salesCents: 1700, refundsCents: 600, paidAt: null },
 			{ id: "a", month: "October 2026", monthKey: "2026-10", amountCents: 2500, salesCents: 2500, refundsCents: 0, paidAt: "2026-11-01T09:00:00Z" }
 		] });
-		expect(view.summary()).toEqual(["$12.34", "Jan 1, 2027 (about $12.34)", "$11.00 (being paid)"]);
+		expect(view.summary()).toEqual(["$12.34", "Jan 1, 2027 (about $12.34)"]);
 		expect(view.history()).toEqual([
 			["—", "November 2026", "$17.00", "−$6.00", "$11.00", "Being paid"],
 			["Nov 1, 2026", "October 2026", "$25.00", "$0.00", "$25.00", "Paid"]
 		]);
 		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?month=2026-11");
-		expect(view.method()).toEqual(["pay@example.com", "Ann Lee", "EUR", "Edit"]);
+		expect(view.details()).toEqual(["pay@example.com", "Ann Lee", "EUR", "Edit"]);
 		expect(view.form()).toBe(null);
-		view.target.querySelector("tr.method button").click();
+		view.target.querySelector("tr.details button").click();
 		await tick();
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["pay@example.com", "Ann Lee", "EUR"]);
 		view.target.querySelector(".form-row .row-link").click();
@@ -64,16 +64,16 @@ describe("payouts tab", () => {
 	});
 
 	it("under the minimum it waits; refunds beyond the earnings leave nothing due", async () => {
-		let view = await open({ ...method, owedCents: 640 });
+		let view = await open({ ...saved, owedCents: 640 });
 		expect(view.summary()[1]).toBe("Jan 1, 2027 (under $10.00, waits a month)");
 		view.close();
-		view = await open({ ...method, owedCents: -600 });
+		view = await open({ ...saved, owedCents: -600 });
 		expect(view.summary().slice(0, 2)).toEqual(["−$6.00", "Jan 1, 2027 (nothing due)"]);
 		view.close();
 	});
 
 	it("a new email waiting for its link, and a refused change with the form open", async () => {
-		const view = await open({ ...method, pendingEmail: "new@example.com" },
+		const view = await open({ ...saved, pendingEmail: "new@example.com" },
 			{ failed: "payout", errors: ["That doesn't look like an email address"] });
 		expect(view.text()).toContain("Check me@example.com for a link to confirm new@example.com");
 		expect(view.text()).toContain("That doesn't look like an email address");

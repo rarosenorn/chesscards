@@ -314,7 +314,7 @@
 		align-items: baseline;
 	}
 	.details-head .table-title {
-		margin-bottom: 0;
+		margin-bottom: 1px;
 	}
 	.details-head .row-link {
 		margin-right: 4px;

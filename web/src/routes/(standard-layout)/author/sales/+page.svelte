@@ -337,7 +337,7 @@
 		width: 70px;
 	}
 	.all-time .col-date {
-		width: 100px;
+		width: 110px;
 	}
 	/* just wide enough for its heading; it holds two letters */
 	.col-country {

@@ -9,7 +9,7 @@ export const load = async ({ params, locals, url }) => {
 	if (!found) error(404);
 	const { rows } = await pool.query(`
 		select md.id, md.slug, md.name, md.theme, md.description, md.price, coalesce(u.name, md.author_name) author, count(mc.id) "cardCount",
-			md.on_sale "onSale", md.taken_down_reason "takenDownReason",
+			md.on_sale "onSale", md.taken_down_reason "takenDownReason", md.removed_at is not null removed,
 			${marketplace.FOR_SALE} "forSale",
 			coalesce(md.user_id = $2::uuid, false) "isAuthor",
 			${marketplace.REVIEW_COUNTS}
@@ -39,6 +39,7 @@ export const load = async ({ params, locals, url }) => {
 		previewCards: await marketplace.getDeckPreviewCards(found.id),
 		reviews: await marketplace.getReviews(found.id, locals.userId),
 		isAdmin: locals.isAdmin,
+		unrefunded: locals.isAdmin && mpDeck.removed ? await marketplace.getUnrefunded(found.id) : [],
 		// the page is the deck's: its name is the title
 		pageTitle: mpDeck.name
 	}
@@ -111,7 +112,7 @@ export const actions = {
 		if (!reason) return fail(400, { errors: ["Write why the deck is taken down; the author is sent it"] });
 		const found = await deckOf(params);
 		const deck = await marketplace.setTakenDown(found.id, reason);
-		if (!deck) error(404);
+		if (!deck) return fail(400, { errors: ["The deck was removed for everyone"] });
 		await tellAuthor(deck, `We have taken "${deck.name}" off the Chesscards marketplace: ${reason}\n\nThose who have the deck keep it. If you think this is wrong, reply to this email.`);
 		redirect(303, deckPage(found));
 	},
@@ -120,8 +121,26 @@ export const actions = {
 		if (!locals.isAdmin) error(404);
 		const found = await deckOf(params);
 		const deck = await marketplace.setTakenDown(found.id, null);
-		if (!deck) error(404);
+		if (!deck) return fail(400, { errors: ["The deck was removed for everyone"] });
 		await tellAuthor(deck, `"${deck.name}" is back on the Chesscards marketplace.`);
+		redirect(303, deckPage(found));
+	},
+
+	// for stolen work and the like: refunds everyone and takes the deck from
+	// every library. Posted again for a removed deck, it retries the refunds
+	// that failed.
+	removeForEveryone: async ({ request, params, locals }) => {
+		if (!locals.isAdmin) error(404);
+		const reason = text((await request.formData()).get("reason"));
+		const found = await deckOf(params);
+		if (!reason && !(await marketplace.getDeckForSale(found.id))?.removed) {
+			return fail(400, { errors: ["Write why the deck is removed; the author and everyone who has it are sent it"] });
+		}
+		const removal = await payments.removeForEveryone(found.id, reason);
+		if (!removal) error(404);
+		if (removal.first) {
+			await tellAuthor(removal, `We have removed "${removal.name}" from Chesscards for everyone who had it: ${removal.reason}\n\nThose who bought it are refunded, and your share of those sales is taken back from your payouts. The deck in your own flashcards stays. If you think this is wrong, reply to this email.`);
+		}
 		redirect(303, deckPage(found));
 	},
 

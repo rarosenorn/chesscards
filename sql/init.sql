@@ -180,6 +180,9 @@ create table marketplace_decks (
 	on_sale boolean not null default true,
 	-- set when an admin takes the deck down, and sent to the author
 	taken_down_reason text,
+	-- set when an admin removes it for everyone (stolen work, say): its
+	-- payments are refunded and it leaves every library, for good
+	removed_at timestamptz,
 	name text not null,
 	-- the name in its URL (lib/slug.js); two decks can't share one
 	slug text not null unique,

@@ -97,6 +97,14 @@ describe("Author dashboard: Decks", () => {
 		view.close();
 	});
 
+	it("removed for everyone: said so in place of the button, and why under the row", async () => {
+		const view = await openDecks({ decks: [deck({ takenDownReason: "copied from a book", removed: true })] });
+		expect(view.cells(true)[0].at(-1)).toBe("Removed");
+		expect(view.buttons()).toEqual([]);
+		expect(view.notes()).toEqual(["Removed for everyone by Chesscards: copied from a book"]);
+		view.close();
+	});
+
 	it("changes waiting for review, or rejected with the reason, under the row", async () => {
 		const waiting = await openDecks({ decks: [deck({ changes: { status: "pending", parts: ["name", "thumbnail", "sample cards"] } })] });
 		expect(waiting.notes()).toEqual(["Changes to the name, thumbnail and sample cards are waiting for review."]);

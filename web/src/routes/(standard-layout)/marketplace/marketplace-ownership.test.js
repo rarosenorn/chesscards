@@ -5,18 +5,20 @@ const page = vi.hoisted(() => ({ url: new URL("http://localhost/marketplace/deck
 vi.mock("$app/state", () => ({ page }));
 vi.mock("$app/forms", () => ({ deserialize: JSON.parse }));
 vi.mock("$app/navigation", () => ({ invalidateAll: async () => {}, goto: async () => {} }));
+const modals = vi.hoisted(() => ({ confirmModal: vi.fn() }));
+vi.mock("$lib/modals.svelte.js", () => modals);
 
 const { default: DeckPage } = await import("./[slug]/+page@.svelte");
 
 let form = null;
 
-const mpDeck = (price, isAuthor = false, onSale = true, takenDownReason = null) => ({ id: "d", slug: "deck", name: "Deck", description: [], author: "A", theme: "openings", cardCount: 3, price, isAuthor, onSale, takenDownReason, reviewCount: 0, recommendCount: 0 });
+const mpDeck = (price, isAuthor = false, onSale = true, takenDownReason = null, removed = false) => ({ id: "d", slug: "deck", name: "Deck", description: [], author: "A", theme: "openings", cardCount: 3, price, isAuthor, onSale, takenDownReason, removed, reviewCount: 0, recommendCount: 0 });
 
-const open = async (ownership, price = "10.00", isAuthor = false, onSale = true, { takenDownReason = null, isAdmin = false } = {}) => {
+const open = async (ownership, price = "10.00", isAuthor = false, onSale = true, { takenDownReason = null, isAdmin = false, removed = false, unrefunded = [] } = {}) => {
 	const target = document.createElement("div");
 	document.body.append(target);
 	const user = isAdmin ? { isAdmin: true } : undefined;
-	const data = { mpDeck: mpDeck(price, isAuthor, onSale, takenDownReason), ownership, user, contents: [], reviews: [], previewCards: [{ id: "c1", front: [], back: [], card_type: "basic" }], isAdmin };
+	const data = { mpDeck: mpDeck(price, isAuthor, onSale, takenDownReason, removed), ownership, user, contents: [], reviews: [], previewCards: [{ id: "c1", front: [], back: [], card_type: "basic" }], isAdmin, unrefunded };
 	const app = mount(DeckPage, { target, props: { data, form } });
 	await tick();
 	const buttons = [...target.querySelectorAll(".buy-row button")];
@@ -26,6 +28,7 @@ const open = async (ownership, price = "10.00", isAuthor = false, onSale = true,
 		badge: !!target.querySelector(".buy-row .owned"),
 		guarantee: !!target.querySelector(".buy-row .guarantee"),
 		note: target.querySelector(".buy-row .taken-down")?.textContent.trim() ?? null,
+		notes: [...target.querySelectorAll(".buy-row .taken-down")].map(note => note.textContent.trim()),
 		reason: target.querySelector(".buy-row input[name=reason]"),
 		close: () => { unmount(app); target.remove(); }
 	};
@@ -68,17 +71,57 @@ describe("the marketplace deck's buy button", () => {
 
 	it("taken down: the admin sees why and restores it; the author's page says why, not this one", async () => {
 		const admin = await open({ owned: false, inLibrary: false }, "10.00", false, true, { takenDownReason: "copied from a book", isAdmin: true });
-		expect([admin.buttons, admin.note]).toEqual([[["Buy for $10.00", false], ["Restore", false]], "Taken down by Chesscards: copied from a book"]);
+		expect([admin.buttons, admin.note]).toEqual([[["Buy for $10.00", false], ["Restore", false], ["Remove for everyone", false]], "Taken down by Chesscards: copied from a book"]);
 		admin.close();
 	});
 
-	it("an admin can take a deck down, with a reason", async () => {
+	it("an admin can take a deck down or remove it for everyone, with a reason", async () => {
 		const admin = await open({ owned: false, inLibrary: false }, "10.00", false, true, { isAdmin: true });
-		expect([admin.buttons.at(-1), admin.reason?.required]).toEqual([["Take down", false], true]);
+		expect([admin.buttons.slice(-2), admin.reason?.required]).toEqual([[["Take down", false], ["Remove for everyone", false]], true]);
 		admin.close();
 		const buyer = await open({ owned: false, inLibrary: false });
 		expect(buyer.reason).toBe(null);
 		buyer.close();
+	});
+
+	it("Remove for everyone asks first, and only once there is a reason", async () => {
+		const admin = await open({ owned: false, inLibrary: false }, "10.00", false, true, { isAdmin: true });
+		const remove = [...admin.target.querySelectorAll(".buy-row button")].find(b => b.textContent.trim() === "Remove for everyone");
+		const submit = vi.spyOn(remove.form, "requestSubmit").mockImplementation(() => {});
+		remove.click();
+		await tick();
+		expect([modals.confirmModal.mock.calls.length, submit.mock.calls.length]).toEqual([0, 0]);
+
+		admin.reason.value = "copied from a book";
+		modals.confirmModal.mockResolvedValueOnce(false);
+		remove.click();
+		await tick();
+		expect(modals.confirmModal).toHaveBeenCalledWith(expect.objectContaining({ title: "Remove for everyone", confirmLabel: "Remove", danger: true }));
+		expect(submit).not.toHaveBeenCalled();
+
+		modals.confirmModal.mockResolvedValueOnce(true);
+		remove.click();
+		await tick();
+		await tick();
+		expect(submit).toHaveBeenCalledWith(remove);
+		expect(remove.getAttribute("formaction")).toBe("/marketplace/deck?/removeForEveryone");
+		admin.close();
+	});
+
+	it("removed: the admin sees why and whose refunds failed, to try again; no restoring it", async () => {
+		const admin = await open({ owned: false, inLibrary: false }, "10.00", false, false, {
+			takenDownReason: "copied from a book", removed: true, isAdmin: true,
+			unrefunded: [{ id: "p1", email: "b@x", priceCents: 1000 }, { id: "p2", email: null, priceCents: 1000 }]
+		});
+		expect([admin.buttons, admin.notes, admin.reason]).toEqual([
+			[["Buy for $10.00", false], ["Try the refunds again", false]],
+			["Removed for everyone by Chesscards: copied from a book", "Not refunded: b@x ($10.00), deleted account ($10.00)"],
+			null
+		]);
+		admin.close();
+		const done = await open({ owned: false, inLibrary: false }, "10.00", false, false, { takenDownReason: "copied from a book", removed: true, isAdmin: true });
+		expect([done.buttons, done.notes]).toEqual([[["Buy for $10.00", false]], ["Removed for everyone by Chesscards: copied from a book"]]);
+		done.close();
 	});
 });
 

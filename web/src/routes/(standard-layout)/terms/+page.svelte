@@ -27,6 +27,12 @@
 		and your review of it is removed.
 	</p>
 
+	<h2>Removed decks</h2>
+	<p>
+		If a deck turns out to copy someone else's work or to be otherwise unlawful, we may remove it
+		from Chesscards. It then leaves your library, and we refund what you paid for it.
+	</p>
+
 	<h2>Right of withdrawal</h2>
 	<p>
 		EU law lets you cancel an online purchase within 14 days. Our 30-day guarantee covers this:

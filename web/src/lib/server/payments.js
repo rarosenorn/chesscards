@@ -6,8 +6,8 @@ import { removeTaken } from "./decks.js"
 import { sendMail, supportEmail } from "./mail.js"
 import { formatCents, AUTHOR_SHARE } from "../money.js"
 
-const TERMS_VERSION = "2026-11-05";
-const AUTHOR_TERMS_VERSION = "2026-11-05";
+const TERMS_VERSION = "2026-12-15";
+const AUTHOR_TERMS_VERSION = "2026-12-15";
 // on-demand online course, written material
 const TAX_CODE = "txcd_20060358";
 
@@ -170,6 +170,51 @@ const refundPurchase = async paymentIntentId => {
 	return true;
 }
 
+const refundLine = (purchase, refunded) => !purchase ? "It is no longer in your flashcards."
+	: refunded ? `It is no longer in your flashcards, and we have refunded the ${formatCents(purchase.priceCents)} you paid for it.`
+	: `It is no longer in your flashcards. We will refund the ${formatCents(purchase.priceCents)} you paid for it.`;
+
+// An admin removes a deck for everyone, as one made of stolen work: no one
+// can have it any more, every payment for it is refunded, and it leaves every
+// library. Done again, it tries the refunds that failed once more; only the
+// first time tells those who had it. Null for no such deck.
+const removeForEveryone = async (marketplaceDeckId, reason) => {
+	const removal = await marketplace.markRemoved(marketplaceDeckId, reason);
+	if (!removal) return null;
+	const { deck, owed, holders } = removal;
+	const refunded = new Set();
+	// no idempotency key: Stripe keeps a key's failure for a day, which would
+	// fail the retry the same way, and it refuses a second full refund anyway;
+	// one refunded already (by hand in Stripe, say) counts as done
+	for (const purchase of owed) {
+		try {
+			if (!purchase.paymentIntentId) throw new Error("no Stripe payment");
+			await stripe().refunds.create({ payment_intent: purchase.paymentIntentId, metadata: { reason: "deck removed" } })
+				.catch(err => { if (err.code !== "charge_already_refunded") throw err; });
+			await refundPurchase(purchase.paymentIntentId);
+			refunded.add(purchase.id);
+		} catch (err) {
+			console.error(`refund of purchase ${purchase.id} for a removed deck failed:`, err.message);
+		}
+	}
+	for (const instance of await marketplace.getDeckInstances(deck.id)) await removeTaken(instance.userId, instance.id);
+	if (deck.first) {
+		const support = supportEmail();
+		for (const holder of holders.filter(holder => holder.email)) {
+			const purchase = owed.find(owing => owing.userId === holder.id);
+			const lines = [`We have removed "${deck.name}" from Chesscards: ${deck.reason}`, refundLine(purchase, purchase && refunded.has(purchase.id)), `Questions? Reply to this email.`];
+			await sendMail({
+				to: holder.email,
+				replyTo: support,
+				subject: `Removed from Chesscards: ${deck.name}`,
+				text: lines.join("\n\n"),
+				html: lines.map(line => `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("")
+			}).catch(err => console.error("removal email failed", err));
+		}
+	}
+	return { ...deck, refunded: refunded.size, failed: owed.length - refunded.size };
+}
+
 const constructEvent = (body, signature) =>
 	stripe().webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET);
 
@@ -191,4 +236,4 @@ const handleEvent = async event => {
 	}
 }
 
-export { TERMS_VERSION, AUTHOR_TERMS_VERSION, createCheckout, fillMissingFees, fulfillCheckout, refundPurchase, constructEvent, handleEvent, authorShare }
+export { TERMS_VERSION, AUTHOR_TERMS_VERSION, createCheckout, fillMissingFees, fulfillCheckout, refundPurchase, removeForEveryone, constructEvent, handleEvent, authorShare }

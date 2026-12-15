@@ -8,7 +8,8 @@
 	import DeckContents from "$lib/components/DeckContents.svelte"
 	import DeckReviews from "$lib/components/DeckReviews.svelte"
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
-	import { isFree, formatPrice } from "$lib/money.js"
+	import { isFree, formatPrice, formatCents } from "$lib/money.js"
+	import { confirmModal } from "$lib/modals.svelte.js"
 
 	let { data, form } = $props();
 
@@ -20,6 +21,20 @@
 	const priceLabel = $derived(isFree(data.mpDeck.price) ? "Get for free" : `Buy for ${formatPrice(data.mpDeck.price)}`);
 
 	let view = $state(page.url.searchParams.get("view") === "sample-cards" ? "sample-cards" : "overview");
+
+	// refunds everyone and can't be undone: asked about first
+	const removeForEveryone = async event => {
+		event.preventDefault();
+		const button = event.currentTarget;
+		if (!button.form.reportValidity()) return;
+		const confirmed = await confirmModal({
+			title: "Remove for everyone",
+			message: `"${data.mpDeck.name}" leaves every library for good, everyone who bought it is refunded, and the author's share of those sales is taken back.`,
+			confirmLabel: "Remove",
+			danger: true
+		});
+		if (confirmed) button.form.requestSubmit(button);
+	}
 </script>
 
 <!-- the way back to the marketplace, in the bar My flashcards' deck pages
@@ -65,15 +80,27 @@
 					{/if}
 				{/if}
 				{#if data.user?.isAdmin}
-					{#if data.mpDeck.takenDownReason}
-						<p class="taken-down">Taken down by Chesscards: {data.mpDeck.takenDownReason}</p>
-						<form method="POST" action="/marketplace/{data.mpDeck.slug}?/restore">
-							<button class="std-btn">Restore</button>
-						</form>
+					{#if data.mpDeck.removed}
+						<p class="taken-down">Removed for everyone by Chesscards: {data.mpDeck.takenDownReason}</p>
+						{#if data.unrefunded.length}
+							<p class="taken-down">Not refunded: {data.unrefunded.map(purchase => `${purchase.email ?? "deleted account"} (${formatCents(purchase.priceCents)})`).join(", ")}</p>
+							<form method="POST" action="/marketplace/{data.mpDeck.slug}?/removeForEveryone">
+								<button class="std-btn">Try the refunds again</button>
+							</form>
+						{/if}
 					{:else}
+						{#if data.mpDeck.takenDownReason}
+							<p class="taken-down">Taken down by Chesscards: {data.mpDeck.takenDownReason}</p>
+							<form method="POST" action="/marketplace/{data.mpDeck.slug}?/restore">
+								<button class="std-btn">Restore</button>
+							</form>
+						{/if}
 						<form class="take-down" method="POST" action="/marketplace/{data.mpDeck.slug}?/takeDown">
 							<input name="reason" required placeholder="Reason, sent to the author">
-							<button class="std-btn">Take down</button>
+							{#if !data.mpDeck.takenDownReason}
+								<button class="std-btn">Take down</button>
+							{/if}
+							<button class="std-btn" formaction="/marketplace/{data.mpDeck.slug}?/removeForEveryone" onclick={removeForEveryone}>Remove for everyone</button>
 						</form>
 					{/if}
 				{/if}

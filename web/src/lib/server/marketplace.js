@@ -548,6 +548,7 @@ const SALE = `p.user_id is distinct from md.user_id`;
 const getAuthorDecks = async userId => {
 	const { rows: listed } = await pool.query(`
 		select md.id, md.slug, md.name, md.price, md.on_sale "onSale", md.taken_down_reason "takenDownReason",
+			md.removed_at is not null removed,
 			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE})::int sales,
 			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE} and p.refunded_at is not null)::int refunds,
 			${REVIEW_COUNTS}
@@ -596,8 +597,10 @@ const getAuthorSales = async (userId, from, to, marketplaceDeckId = null) => {
 
 const FOR_SALE = "(md.on_sale and md.taken_down_reason is null)";
 
+// a deck removed for everyone is no one's, free or not
 const OWNS = (user, deck) => `exists (select 1 from purchases p
-	where p.user_id = ${user} and p.marketplace_deck_id = ${deck} and p.refunded_at is null)`;
+	join marketplace_decks owned on owned.id = p.marketplace_deck_id
+	where p.user_id = ${user} and p.marketplace_deck_id = ${deck} and p.refunded_at is null and owned.removed_at is null)`;
 
 const getOwnership = async (userId, marketplaceDeckId) => {
 	const { rows: [row] } = await pool.query(`
@@ -613,7 +616,7 @@ const getOwnership = async (userId, marketplaceDeckId) => {
 // the marketplace deck published from a deck of the author's own
 const getListingForDeck = async (userId, deckId) => {
 	const { rows: [listing] } = await pool.query(
-		'select id, name, on_sale "onSale", taken_down_reason "takenDownReason" from marketplace_decks where user_id = $1 and deck_id = $2',
+		'select id, name, on_sale "onSale", taken_down_reason "takenDownReason", removed_at is not null removed from marketplace_decks where user_id = $1 and deck_id = $2',
 		[userId, deckId]
 	);
 	return listing;
@@ -628,18 +631,62 @@ const setOnSale = async (userId, marketplaceDeckId, onSale) => {
 }
 
 // an admin's takedown, with the reason the author is sent; null restores it
+// null for a deck removed for everyone, which stays down
 const setTakenDown = async (marketplaceDeckId, reason) => {
 	const { rows: [deck] } = await pool.query(`
-		update marketplace_decks md set taken_down_reason = $2 where md.id = $1
+		update marketplace_decks md set taken_down_reason = $2 where md.id = $1 and md.removed_at is null
 		returning md.name, (select email from "user" u where u.id = md.user_id) "authorEmail"`,
 		[marketplaceDeckId, reason]
 	);
 	return deck;
 }
 
+// The deck removed for everyone, for good, with its reviews: the payments
+// still to refund (a buyer's account may be gone) and who has it, as it was
+// before. first: it was not removed already; done again, the reason stays.
+const markRemoved = (marketplaceDeckId, reason) => inTransaction(async client => {
+	const { rows: [deck] } = await client.query(`
+		select md.id, md.name, md.user_id, md.removed_at is null first, (select email from "user" u where u.id = md.user_id) "authorEmail"
+		from marketplace_decks md where md.id = $1 for update`,
+		[marketplaceDeckId]
+	);
+	if (!deck) return null;
+	if (deck.first) {
+		await client.query("update marketplace_decks set removed_at = now(), taken_down_reason = $2 where id = $1", [deck.id, reason]);
+	}
+	const { rows: [{ taken_down_reason: removedFor }] } = await client.query("select taken_down_reason from marketplace_decks where id = $1", [deck.id]);
+	const { rows: owed } = await client.query(`
+		select id, user_id "userId", price_cents "priceCents", stripe_payment_intent_id "paymentIntentId"
+		from purchases where marketplace_deck_id = $1 and refunded_at is null and price_cents > 0 and user_id is distinct from $2
+		order by created_at`,
+		[deck.id, deck.user_id]
+	);
+	const { rows: holders } = await client.query(`
+		select u.id, u.email from "user" u
+		where u.id is distinct from $2 and (
+			exists (select 1 from marketplace_deck_instances i where i.user_id = u.id and i.marketplace_deck_id = $1)
+			or exists (select 1 from purchases p where p.user_id = u.id and p.marketplace_deck_id = $1 and p.refunded_at is null))`,
+		[deck.id, deck.user_id]
+	);
+	await client.query("delete from marketplace_reviews where marketplace_deck_id = $1", [deck.id]);
+	return { deck: { ...deck, reason: removedFor }, owed, holders };
+});
+
+const getDeckInstances = async marketplaceDeckId => (await pool.query(
+	'select id, user_id "userId" from marketplace_deck_instances where marketplace_deck_id = $1', [marketplaceDeckId])).rows;
+
+// a removed deck's payments whose refund failed, for an admin to try again
+const getUnrefunded = async marketplaceDeckId => (await pool.query(`
+	select p.id, u.email, p.price_cents "priceCents" from purchases p
+	join marketplace_decks md on md.id = p.marketplace_deck_id
+	left join "user" u on u.id = p.user_id
+	where md.id = $1 and md.removed_at is not null and p.refunded_at is null and p.price_cents > 0 and ${SALE}
+	order by p.created_at`,
+	[marketplaceDeckId])).rows;
+
 const getDeckForSale = async marketplaceDeckId => {
 	const { rows: [deck] } = await pool.query(
-		`select id, name, slug, user_id, ${FOR_SALE} for_sale, round(price * 100)::int price_cents from marketplace_decks md where id = $1`,
+		`select id, name, slug, user_id, ${FOR_SALE} for_sale, removed_at is not null removed, round(price * 100)::int price_cents from marketplace_decks md where id = $1`,
 		[marketplaceDeckId]
 	);
 	return deck;
@@ -994,4 +1041,4 @@ const setReviewResponse = async (userId, marketplaceDeckId, reviewId, response) 
 	return rowCount === 1;
 }
 
-export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, getDeckForSale, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }
+export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }

@@ -8,7 +8,7 @@
 
 	const listed = parts => parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 	const notes = deck => [
-		...(deck.takenDownReason ? [`Taken down by Chesscards: ${deck.takenDownReason}`] : []),
+		...(deck.takenDownReason ? [`${deck.removed ? "Removed for everyone" : "Taken down"} by Chesscards: ${deck.takenDownReason}`] : []),
 		...(deck.changes?.status === "pending" ? [`Changes to the ${listed(deck.changes.parts)} are waiting for review.`] : []),
 		...(deck.changes?.status === "rejected" ? [`Changes to the ${listed(deck.changes.parts)} were rejected: "${deck.changes.rejectionReason}"`] : [])
 	];
@@ -50,7 +50,7 @@
 						<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="" /></td>
 						<td class="sale-cell">
 							{#if deck.takenDownReason}
-								Taken down
+								{deck.removed ? "Removed" : "Taken down"}
 							{:else}
 								<form method="POST" action="?/onSale" use:enhance>
 									<input type="hidden" name="deckId" value={deck.id}>

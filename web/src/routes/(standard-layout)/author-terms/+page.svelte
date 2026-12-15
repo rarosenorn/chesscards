@@ -41,7 +41,9 @@
 	<p>
 		You can unpublish your deck and publish it again at any time. We may take a deck down if it
 		breaks this agreement or the law, and we tell you why. Either way, those who have the deck
-		keep it.
+		keep it. A deck that copies someone else's work or is otherwise unlawful, we may instead remove
+		for everyone: it leaves every library, those who bought it are refunded, and your share of
+		those sales is taken back.
 	</p>
 
 	<h2>Deleting your account</h2>

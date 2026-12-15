@@ -84,7 +84,7 @@
 		{:else if data.listing}
 			{#if data.listing.takenDownReason}
 				<p class="section-note">
-					"{data.listing.name}" was taken down by Chesscards: {data.listing.takenDownReason}
+					"{data.listing.name}" was {data.listing.removed ? "removed for everyone" : "taken down"} by Chesscards: {data.listing.takenDownReason}
 				</p>
 			{:else if data.listing.onSale}
 				<p class="status status-approved">

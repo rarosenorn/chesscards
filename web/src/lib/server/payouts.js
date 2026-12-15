@@ -273,6 +273,9 @@ const getEarnings = async userId => {
 			min(case when pu.payout_id is null then pu.created_at else pu.refunded_at end) "oldest"
 		from (${lines()}) l join purchases pu on pu.id = l.id
 		where l.author_id = $1 and l.amount is not null`, [userId]);
+	const { rows: [{ hasSales }] } = await pool.query(`
+		select exists (select 1 from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
+			where ${AUTHOR} = $1 and p.price_cents > 0 and p.refunded_at is null) "hasSales"`, [userId]);
 	const now = new Date();
 	const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 	const { rows: payouts } = await pool.query(`
@@ -289,6 +292,7 @@ const getEarnings = async userId => {
 			(p.period_end - 1)::text "periodTo"
 		from payouts p where p.author_id = $1 order by p.period_end desc`, [userId]);
 	return {
+		hasSales,
 		owedCents: owed.owedCents,
 		owedSalesCents: owed.owedSalesCents,
 		owedRefundsCents: owed.owedRefundsCents,

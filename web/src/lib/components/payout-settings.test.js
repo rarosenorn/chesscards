@@ -6,7 +6,7 @@ vi.mock("$app/forms", () => ({ enhance: () => {} }));
 const { default: PayoutSettings } = await import("./PayoutSettings.svelte");
 
 const base = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, owedSalesCents: 0, owedRefundsCents: 0, minimumCents: 1000,
-	balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-31T00:00:00.000Z", payouts: [] };
+	balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-31T00:00:00.000Z", hasSales: false, payouts: [] };
 const saved = { email: "pay@example.com", name: "Ann Lee", currency: "EUR" };
 
 const open = async (payouts, form = null) => {
@@ -21,7 +21,9 @@ const open = async (payouts, form = null) => {
 		text: () => squash(target),
 		summary: () => [...target.querySelectorAll("tr.summary td")].map(squash),
 		history: () => [...target.querySelectorAll("tr.payout, tr.empty")].map(row => [...row.children].map(squash)),
-		details: () => [...target.querySelectorAll("tr.details td")].map(squash),
+		details: () => [...target.querySelectorAll(".field .value")].map(squash),
+		missing: () => target.querySelector(".missing")?.textContent ?? null,
+		click: async selector => { target.querySelector(selector).click(); await tick(); },
 		form: () => target.querySelector("form"),
 		input: () => target.querySelector("input[name=payout-email]"),
 		name: () => target.querySelector("input[name=payout-name]"),
@@ -31,18 +33,33 @@ const open = async (payouts, form = null) => {
 };
 
 describe("payouts tab", () => {
-	it("no payout details: the form, the account email offered, earnings kept until one is added", async () => {
-		const view = await open({ owedCents: 1234, owedSalesCents: 1234 });
+	it("no payout details: Not set behind Edit, the account email offered, the red note only once there is a sale", async () => {
+		let view = await open({});
+		expect(view.details()).toEqual(["Not set", "Not set", "Not set"]);
+		expect(view.form()).toBe(null);
+		expect(view.missing()).toBe(null);
+		view.close();
+		view = await open({ hasSales: true, owedCents: 1234, owedSalesCents: 1234 });
 		expect(view.summary()).toEqual(["Dec 1 - Dec 31, 2026", "$12.34", "$0.00", "$12.34"]);
 		expect(view.history()).toEqual([["No payouts yet"]]);
 		expect(view.text()).toContain("Until you add your payout details, your earnings are kept for you.");
+		expect(view.missing()).toBe("Add your payout details to get paid.");
+		await view.click(".details-box .std-btn");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);
-		expect(view.target.querySelector(".form-row .row-link")).toBe(null);
+		await view.click(".form-row .row-link");
+		expect(view.form()).toBe(null);
 		view.close();
 	});
 
-	it("saved details: what is owed, the payouts made, the details in a row with Edit", async () => {
-		const view = await open({ ...saved, owedCents: 1234, owedSalesCents: 1834, owedRefundsCents: 600, payouts: [
+	it("details partly saved: the missing ones Not set, and the red note", async () => {
+		const view = await open({ hasSales: true, name: "Ann Lee", currency: "EUR", pendingEmail: "new@example.com" });
+		expect(view.details()).toEqual(["Not set", "Ann Lee", "EUR"]);
+		expect(view.missing()).toBe("Add your payout details to get paid.");
+		view.close();
+	});
+
+	it("saved details: what is owed, the payouts made, the details behind Edit", async () => {
+		const view = await open({ ...saved, hasSales: true, owedCents: 1234, owedSalesCents: 1834, owedRefundsCents: 600, payouts: [
 			{ id: "b", month: "November 2026", monthKey: "2026-11", periodFrom: "2026-10-01", periodTo: "2026-11-30", amountCents: 1100, salesCents: 1700, refundsCents: 600, paidAt: null },
 			{ id: "a", month: "October 2026", monthKey: "2026-10", periodFrom: "2026-10-01", periodTo: "2026-10-31", amountCents: 2500, salesCents: 2500, refundsCents: 0, paidAt: "2026-11-01T09:00:00Z" }
 		] });
@@ -53,13 +70,12 @@ describe("payouts tab", () => {
 		]);
 		expect([...view.target.querySelectorAll("tr.payout td.negative")].map(cell => cell.textContent)).toEqual(["-$6.00"]);
 		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?period=2026-11");
-		expect(view.details()).toEqual(["pay@example.com", "Ann Lee", "EUR", "Edit"]);
+		expect(view.details()).toEqual(["pay@example.com", "Ann Lee", "EUR"]);
+		expect(view.missing()).toBe(null);
 		expect(view.form()).toBe(null);
-		view.target.querySelector("tr.details button").click();
-		await tick();
+		await view.click(".details-box .std-btn");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["pay@example.com", "Ann Lee", "EUR"]);
-		view.target.querySelector(".form-row .row-link").click();
-		await tick();
+		await view.click(".form-row .row-link");
 		expect(view.form()).toBe(null);
 		view.close();
 	});

@@ -8,7 +8,7 @@
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 	let hasDetails = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
 	let editing = $state(false);
-	let showForm = $derived(editing || !hasDetails || form?.failed === "payout");
+	let showForm = $derived(editing || form?.failed === "payout");
 	const day = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 	const range = (from, to) => new Date(from).getUTCFullYear() === new Date(to).getUTCFullYear()
 		? `${day(from)} - ${date(to)}`
@@ -73,50 +73,44 @@
 	<div class="details-row">
 		<div>
 			<h3 class="table-title">Payout details</h3>
+			{#if !hasDetails && payouts.hasSales}
+				<p class="missing">Add your payout details to get paid.</p>
+			{/if}
 			{#if showForm}
-			<form method="POST" action="?/payoutDetails" use:enhance={save}>
-				<label>
-					Payout email
-					<input type="email" name="payout-email" required autocomplete="email" value={payouts.email ?? accountEmail} />
-				</label>
-				<label>
-					Account holder name
-					<input name="payout-name" required maxlength="100" autocomplete="name" value={payouts.name ?? ""} />
-				</label>
-				<label>
-					Your bank account's currency
-					<select name="payout-currency" required value={payouts.currency ?? ""}>
-						<option value="" disabled>Choose</option>
-						{#each PAYOUT_CURRENCIES as currency}
-							<option value={currency}>{currency}</option>
-						{/each}
-					</select>
-				</label>
-				<div class="form-row">
-					<button class="std-btn">Save</button>
-					{#if hasDetails}<button type="button" class="row-link" onclick={() => editing = false}>Cancel</button>{/if}
-				</div>
-			</form>
+				<form class="details-box" method="POST" action="?/payoutDetails" use:enhance={save}>
+					<label>
+						Payout email
+						<input type="email" name="payout-email" required autocomplete="email" value={payouts.email ?? accountEmail} />
+					</label>
+					<label>
+						Account holder name
+						<input name="payout-name" required maxlength="100" autocomplete="name" value={payouts.name ?? ""} />
+					</label>
+					<label>
+						Your bank account's currency
+						<select name="payout-currency" required value={payouts.currency ?? ""}>
+							<option value="" disabled>Choose</option>
+							{#each PAYOUT_CURRENCIES as currency}
+								<option value={currency}>{currency}</option>
+							{/each}
+						</select>
+					</label>
+					<div class="form-row">
+						<button class="std-btn">Save</button>
+						<button type="button" class="row-link" onclick={() => editing = false}>Cancel</button>
+					</div>
+				</form>
 			{:else}
-				<div class="table-box">
-					<table>
-						<thead>
-							<tr>
-								<th class="col-email">Payout email</th>
-								<th class="col-name">Account holder name</th>
-								<th class="col-currency">Currency</th>
-								<th class="col-edit"></th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr class="details">
-								<td>{payouts.email}</td>
-								<td>{payouts.name}</td>
-								<td>{payouts.currency}</td>
-								<td class="edit-cell"><button type="button" class="row-link" onclick={() => editing = true}>Edit</button></td>
-							</tr>
-						</tbody>
-					</table>
+				<div class="details-box">
+					{#each [["Payout email", payouts.email], ["Account holder name", payouts.name], ["Your bank account's currency", payouts.currency]] as [label, value]}
+						<div class="field">
+							{label}
+							<span class="value" class:unset={!value}>{value ?? "Not set"}</span>
+						</div>
+					{/each}
+					<div class="form-row">
+						<button type="button" class="std-btn" onclick={() => editing = true}>Edit</button>
+					</div>
 				</div>
 			{/if}
 			{#if payouts.pendingEmail}
@@ -198,18 +192,6 @@
 	.col-money {
 		width: 90px;
 	}
-	.col-email {
-		width: 240px;
-	}
-	.col-name {
-		width: 200px;
-	}
-	.col-currency {
-		width: 80px;
-	}
-	.col-edit {
-		width: 60px;
-	}
 	.details-row {
 		display: flex;
 		flex-wrap: wrap;
@@ -255,9 +237,6 @@
 		font-size: 0.85rem;
 		color: rgba(0, 0, 0, 0.6);
 	}
-	.edit-cell {
-		text-align: center;
-	}
 	.row-link {
 		padding: 0;
 		border: none;
@@ -271,7 +250,7 @@
 	.row-link:hover {
 		text-decoration-thickness: 2px;
 	}
-	form {
+	.details-box {
 		display: flex;
 		flex-direction: column;
 		align-items: start;
@@ -281,10 +260,24 @@
 		border: 1px solid #a9a9a9;
 		font-size: 0.875rem;
 	}
-	label {
+	label,
+	.field {
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
+	}
+	.value {
+		width: 260px;
+		padding: 7px 0;
+		color: #333;
+	}
+	.value.unset {
+		color: rgba(0, 0, 0, 0.45);
+	}
+	.missing {
+		margin: 0 0 8px 4px;
+		font-size: 0.875rem;
+		color: #c62828;
 	}
 	input, select {
 		border: 1px solid lightgrey;

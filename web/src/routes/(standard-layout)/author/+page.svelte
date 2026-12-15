@@ -42,7 +42,7 @@
 						<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
 						{#if paid}
 							<td class="num">{formatPrice(deck.price)}</td>
-							<td class="num"><a class="sales-link" href="/author/sales?period=all&deck={deck.id}">{deck.sales}</a></td>
+							<td class="num">{deck.sales}</td>
 							<td class="num">{deck.refunds}</td>
 						{:else}
 							<td class="num">{deck.sales}</td>
@@ -188,15 +188,6 @@
 	}
 	.deck-name:hover {
 		text-decoration: underline;
-	}
-	/* a deck's sales, all time, on the Sales tab */
-	.sales-link {
-		color: inherit;
-		text-decoration: underline;
-		text-decoration-color: rgba(0, 0, 0, 0.3);
-	}
-	.sales-link:hover {
-		text-decoration-color: currentColor;
 	}
 	/* a reason or a wait, said in full under its deck's row */
 	tr.note td {

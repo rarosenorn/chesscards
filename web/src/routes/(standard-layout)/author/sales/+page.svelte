@@ -3,7 +3,6 @@
 	import { formatCents, AUTHOR_SHARE } from "$lib/money.js"
 	import { saleRows } from "$lib/author-sales.js"
 	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
-	import Info from "$lib/icons/Info.svelte"
 	import ChevronRight from "$lib/icons/ChevronRight.svelte"
 	import Totals from "./Totals.svelte"
 
@@ -67,9 +66,7 @@
 				<th class="col-vat num">VAT</th>
 				<th class="col-fee num">Fee</th>
 				<th class="col-money num">Chesscards</th>
-				<th class="col-share num">
-					Author share <span class="info" title="{AUTHOR_SHARE * 100}% of (Price − VAT − Fee)"><Info /></span>
-				</th>
+				<th class="col-share num"><span class="explained" title="{AUTHOR_SHARE * 100}% of (Price − VAT − Fee)">Author share</span></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -174,11 +171,10 @@
 		text-decoration: none;
 	}
 	/* how the author's share is worked out, on hover */
-	.info {
-		display: inline-flex;
-		vertical-align: -2px;
+	.explained {
+		text-decoration: underline dashed rgba(0, 0, 0, 0.35);
+		text-underline-offset: 3px;
 		cursor: help;
-		color: rgba(0, 0, 0, 0.55);
 	}
 	.deck-filter {
 		max-width: 260px;
@@ -245,7 +241,7 @@
 		width: 70px;
 	}
 	.col-price {
-		width: 75px;
+		width: 85px;
 	}
 	.col-rate {
 		width: 65px;
@@ -257,7 +253,7 @@
 		width: 65px;
 	}
 	.col-share {
-		width: 115px;
+		width: 105px;
 	}
 	.col-money {
 		width: 95px;

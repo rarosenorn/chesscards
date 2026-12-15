@@ -74,7 +74,6 @@ describe("Author dashboard: Decks", () => {
 	it("a paid deck on sale: a row of its numbers in the paid table, and Unpublish", async () => {
 		const view = await openDecks({ decks: [deck()] });
 		expect(view.cells(true)).toEqual([["Alpha", "$10.00", "4", "1", "1 (50%)", "Unpublish"]]);
-		expect(view.target.querySelector("a.sales-link").getAttribute("href")).toBe(`/author/sales?period=all&deck=${DECK}`);
 		expect(view.cells(false)).toEqual([]);
 		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
 		expect(view.buttons()).toEqual([{ text: "Unpublish", onSale: "false", deckId: DECK }]);
@@ -147,7 +146,7 @@ describe("Author dashboard: Sales", () => {
 		const view = await openSales();
 		expect([...view.target.querySelectorAll("th")].map(squash))
 			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Fee", "Chesscards", "Author share"]);
-		expect(view.target.querySelector("th .info").getAttribute("title")).toBe("75% of (Price − VAT − Fee)");
+		expect(view.target.querySelector("th .explained").getAttribute("title")).toBe("75% of (Price − VAT − Fee)");
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Author share: $0.00");

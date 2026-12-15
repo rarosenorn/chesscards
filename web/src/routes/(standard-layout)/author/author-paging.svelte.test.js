@@ -22,29 +22,29 @@ const open = (Component, props) => {
 	return {
 		target,
 		rows: selector => target.querySelectorAll(selector).length,
-		more: () => target.querySelector("tr.more"),
+		more: () => target.querySelector(".more"),
 		close: () => { unmount(app); target.remove(); }
 	};
 };
 
 describe("long lists, a page at a time", () => {
-	it("sales: a hundred, Show more for the next hundred, totals of them all; another month starts at a hundred again", async () => {
-		const props = $state({ data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(230) } });
+	it("sales: fifty, Show more for the next fifty, totals of them all; another month starts at fifty again", async () => {
+		const props = $state({ data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(120) } });
 		const view = open(SalesPage, props);
+		expect(view.rows("tr.sale")).toBe(50);
+		expect(squash(view.more())).toBe("Show more");
+		expect(squash(view.target.querySelector("tr.total td:last-child"))).toBe("$854.40");
+		view.more().querySelector("button").click();
+		await tick();
 		expect(view.rows("tr.sale")).toBe(100);
-		expect(squash(view.more())).toBe("Show more (100 of 230)");
-		expect(squash(view.target.querySelector("tr.total td:last-child"))).toBe("$1637.60");
 		view.more().querySelector("button").click();
 		await tick();
-		expect(view.rows("tr.sale")).toBe(200);
-		view.more().querySelector("button").click();
-		await tick();
-		expect(view.rows("tr.sale")).toBe(230);
+		expect(view.rows("tr.sale")).toBe(120);
 		expect(view.more()).toBeNull();
-		props.data = { ...props.data, period: month("2026-10", "October 2026"), sales: sales(150) };
+		props.data = { ...props.data, period: month("2026-10", "October 2026"), sales: sales(80) };
 		await tick();
-		expect(view.rows("tr.sale")).toBe(100);
-		expect(squash(view.more())).toBe("Show more (100 of 150)");
+		expect(view.rows("tr.sale")).toBe(50);
+		expect(squash(view.more())).toBe("Show more");
 		view.close();
 	});
 

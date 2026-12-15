@@ -31,8 +31,8 @@
 		}
 		return sort.descending ? latest : -latest;
 	}));
-	// a hundred rows at a time, from the top again for another period or deck
-	const PAGE = 100;
+	// fifty rows at a time, from the top again for another period or deck
+	const PAGE = 50;
 	let limit = $derived.by(() => (data.period.key, data.deck, PAGE));
 	// what the rows come to, the ones still without a fee left out of its columns
 	const total = key => rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
@@ -115,14 +115,12 @@
 			{:else}
 				<tr class="empty"><td colspan="9">No sales</td></tr>
 			{/each}
-			{#if shown.length > limit}
-				<tr class="more">
-					<td colspan="9"><button type="button" class="row-link" onclick={() => limit += PAGE}>Show more</button><span class="quiet">{` (${limit} of ${shown.length})`}</span></td>
-				</tr>
-			{/if}
 		</tbody>
 	</table>
 </div>
+{#if shown.length > limit}
+	<div class="more"><button type="button" class="row-link" onclick={() => limit += PAGE}>Show more</button></div>
+{/if}
 <!-- the amounts added up, a little under the rows, in their columns -->
 <div class="table-box total-box">
 	<table class:all-time={allTime}>
@@ -315,14 +313,19 @@
 		background-color: #e6e6e6;
 		border-right-color: #c4c4c4;
 	}
-	.table-box tr.empty td,
-	.table-box tr.more td {
+	.table-box tr.empty td {
 		background-color: white;
 		text-align: center;
 		color: rgba(0, 0, 0, 0.5);
 	}
+	.more {
+		display: flex;
+		justify-content: flex-end;
+		margin: 6px 4px 0 0;
+	}
 	.row-link {
 		padding: 0;
+		font-size: 0.875rem;
 		border: none;
 		background: none;
 		font: inherit;

@@ -90,12 +90,12 @@
 				{:else}
 					<tr class="empty"><td colspan="5">No payouts yet</td></tr>
 				{/each}
-				{#if payouts.payouts.length > historyLimit}
-					<tr class="more"><td colspan="5"><button type="button" class="row-link" onclick={() => historyLimit += 12}>Show older payouts</button></td></tr>
-				{/if}
 			</tbody>
 		</table>
 	</div>
+	{#if payouts.payouts.length > historyLimit}
+		<div class="more"><button type="button" class="row-link" onclick={() => historyLimit += 12}>Show older payouts</button></div>
+	{/if}
 
 	<div class="details-row">
 		<div class="details">
@@ -240,8 +240,7 @@
 	tbody tr.payout:hover td {
 		background-color: #ececec;
 	}
-	.table-box tr.empty td,
-	.table-box tr.more td {
+	.table-box tr.empty td {
 		background-color: white;
 		text-align: center;
 		color: rgba(0, 0, 0, 0.5);
@@ -267,6 +266,11 @@
 		margin: 8px 0 0 4px;
 		font-size: 0.85rem;
 		color: rgba(0, 0, 0, 0.6);
+	}
+	.more {
+		display: flex;
+		justify-content: flex-end;
+		margin: 8px 4px 0 0;
 	}
 	.row-link {
 		padding: 0;

@@ -75,7 +75,7 @@ describe("Author dashboard: Decks", () => {
 		const view = await openDecks({ decks: [deck()] });
 		expect(view.cells(true)).toEqual([["Alpha", "$10.00", "4", "1", "1 (50%)", "Unpublish"]]);
 		expect(view.cells(false)).toEqual([]);
-		expect(view.target.querySelector("tr.deck a").getAttribute("href")).toBe("/marketplace/alpha");
+		expect(view.target.querySelector("tr.deck a")).toBeNull();
 		expect(view.buttons()).toEqual([{ text: "Unpublish", onSale: "false", deckId: DECK }]);
 		view.close();
 	});
@@ -145,7 +145,7 @@ describe("Author dashboard: Sales", () => {
 	it("no sales in the month: the table, empty, under totals of nothing", async () => {
 		const view = await openSales();
 		expect([...view.target.querySelectorAll("th")].map(squash))
-			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Fee", "Chesscards", "Author share"]);
+			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Fee", "Chesscards share", "Author share"]);
 		expect(view.target.querySelector("th .explained").getAttribute("title")).toBe("75% of (Price − VAT − Fee)");
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
@@ -289,7 +289,7 @@ describe("Author dashboard: Sales as CSV", () => {
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		expect([...bytes.slice(0, 3)]).toEqual([0xEF, 0xBB, 0xBF]);
 		expect(new TextDecoder().decode(bytes).split("\r\n")).toEqual([
-			"Date,Type,Deck,Price (USD),Country,VAT %,VAT (USD),Payment fee (USD),Chesscards (USD),Author share (USD)",
+			"Date,Type,Deck,Price (USD),Country,VAT %,VAT (USD),Payment fee (USD),Chesscards share (USD),Author share (USD)",
 			"2026-11-30,Refund,Alpha,-20.00,DE,19,-3.19,0.00,-4.63,-12.18",
 			"2026-11-29,Sale,Alpha,5.00,FR,5.5,0.26,0.35,1.10,3.29",
 			`2026-11-02,Sale,"'=HYPERLINK(""x""), ""quoted""",10.00,,,0.00,,,`,

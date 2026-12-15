@@ -39,7 +39,7 @@
 			{#each decks as deck, i (deck.id)}
 				<tbody class:even={i % 2 === 1}>
 					<tr class="deck">
-						<td><a class="deck-name" href="/marketplace/{deck.slug}">{deck.name}</a></td>
+						<td>{deck.name}</td>
 						{#if paid}
 							<td class="num">{formatPrice(deck.price)}</td>
 							<td class="num">{deck.sales}</td>
@@ -181,13 +181,6 @@
 	}
 	tbody:hover td {
 		background-color: #ececec;
-	}
-	.deck-name {
-		color: inherit;
-		text-decoration: none;
-	}
-	.deck-name:hover {
-		text-decoration: underline;
 	}
 	/* a reason or a wait, said in full under its deck's row */
 	tr.note td {

@@ -65,7 +65,7 @@
 				<th class="col-rate num">VAT %</th>
 				<th class="col-vat num">VAT</th>
 				<th class="col-fee num">Fee</th>
-				<th class="col-money num">Chesscards</th>
+				<th class="col-cut num">Chesscards share</th>
 				<th class="col-share num"><span class="explained" title="{AUTHOR_SHARE * 100}% of (Price − VAT − Fee)">Author share</span></th>
 			</tr>
 		</thead>
@@ -74,10 +74,10 @@
 				<tr class="sale" class:refund={sale.kind === "refund"}>
 					<td>{date(sale.at)}</td>
 					<td>
-						<a class="deck-name" href="/marketplace/{sale.slug}">{sale.deckName}</a>{#if sale.kind === "refund"}<span class="quiet">{" (refund)"}</span>{/if}
+						{sale.deckName}{#if sale.kind === "refund"}<span class="quiet">{" (refund)"}</span>{/if}
 					</td>
 					<td class="num">{formatCents(sale.price)}</td>
-					<td>{sale.country ?? "—"}</td>
+					<td class="country">{sale.country ?? "—"}</td>
 					<td class="num">{rate(sale)}</td>
 					<td class="num">{formatCents(sale.tax)}</td>
 					{#if sale.share == null}
@@ -237,8 +237,17 @@
 	.all-time .col-date {
 		width: 100px;
 	}
+	/* just wide enough for its heading; it holds two letters */
 	.col-country {
-		width: 70px;
+		width: 63px;
+	}
+	.col-country,
+	.country {
+		padding-left: 6px;
+		padding-right: 6px;
+	}
+	.col-cut {
+		width: 130px;
 	}
 	.col-price {
 		width: 85px;
@@ -255,21 +264,11 @@
 	.col-share {
 		width: 105px;
 	}
-	.col-money {
-		width: 95px;
-	}
 	tbody tr:nth-child(even) td {
 		background-color: #f4f4f4;
 	}
 	tbody tr:hover td {
 		background-color: #ececec;
-	}
-	.deck-name {
-		color: inherit;
-		text-decoration: none;
-	}
-	.deck-name:hover {
-		text-decoration: underline;
 	}
 	.quiet {
 		color: rgba(0, 0, 0, 0.55);

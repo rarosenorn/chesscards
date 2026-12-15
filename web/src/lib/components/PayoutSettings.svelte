@@ -80,7 +80,7 @@
 					<input type="email" name="payout-email" required autocomplete="email" value={payouts.email ?? accountEmail} />
 				</label>
 				<label>
-					Name on your bank account
+					Full name
 					<input name="payout-name" required maxlength="100" autocomplete="name" value={payouts.name ?? ""} />
 				</label>
 				<label>
@@ -103,7 +103,7 @@
 						<thead>
 							<tr>
 								<th class="col-email">Payout email</th>
-								<th class="col-name">Name on bank account</th>
+								<th class="col-name">Full name</th>
 								<th class="col-currency">Currency</th>
 								<th class="col-edit"></th>
 							</tr>

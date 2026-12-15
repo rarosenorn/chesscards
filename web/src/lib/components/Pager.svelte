@@ -1,13 +1,13 @@
 <script>
 	let { page, pageCount, onpage, element = $bindable() } = $props();
 
-	// the first and last pages and two each side of this one, always nine
+	// the first and last pages and one each side of this one, always seven
 	// places, so the row keeps its width from page to page
 	let pageList = $derived.by(() => {
 		const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
-		if (pageCount <= 9) return range(1, pageCount);
-		const from = Math.max(Math.min(page - 2, pageCount - 6), 3);
-		const to = Math.min(Math.max(page + 2, 7), pageCount - 2);
+		if (pageCount <= 7) return range(1, pageCount);
+		const from = Math.max(Math.min(page - 1, pageCount - 4), 3);
+		const to = Math.min(Math.max(page + 1, 5), pageCount - 2);
 		return [1, from > 3 ? "gap" : 2, ...range(from, to), to < pageCount - 2 ? "gap" : pageCount - 1, pageCount];
 	});
 </script>

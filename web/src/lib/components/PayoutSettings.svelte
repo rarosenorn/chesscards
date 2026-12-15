@@ -24,12 +24,13 @@
 
 <section class="payouts">
 	<h3 class="table-title">How payouts work</h3>
-	<p class="how">
-		On the 1st of each month we send your share of the previous month's sales to your payout email
-		with Wise. Wise emails you a link where you create a free Wise account, if you don't have one,
-		and collect the money into your bank account. Under {formatCents(payouts.minimumCents)} waits for
-		the next month, and until you add a payout method your earnings are kept for you.
-	</p>
+	<ul class="how">
+		<li>On the 1st of each month we send your share of the previous month's sales to your payout email with Wise.</li>
+		<li>Wise emails you a link where you create a free Wise account, if you don't have one, and collect the money into your bank account.</li>
+		<li>Under {formatCents(payouts.minimumCents)} waits for the next month. Until you add a payout method, your earnings are kept for you.</li>
+		<li>Wise sends USD only to US bank accounts; outside the US, choose your bank account's local currency.</li>
+		<li>Currency not listed? Email us and we'll pay you another way.</li>
+	</ul>
 
 	<h3 class="table-title">Earnings</h3>
 	<div class="table-box">
@@ -107,7 +108,6 @@
 					{/each}
 				</select>
 			</label>
-			<p class="hint">USD only for a bank account in the US. Currency not listed? Email us.</p>
 			<div class="form-row">
 				<button class="std-btn">Save</button>
 				{#if hasMethod}<button type="button" class="row-link" onclick={() => editing = false}>Cancel</button>{/if}
@@ -233,10 +233,10 @@
 		text-decoration: underline;
 	}
 	.how {
-		margin: 0 0 0 4px;
-		max-width: 75ch;
+		margin: 0;
+		padding-left: 24px;
 		font-size: 0.875rem;
-		line-height: 1.5;
+		line-height: 1.6;
 		color: #333;
 	}
 	.note {
@@ -280,12 +280,6 @@
 		border-radius: 4px;
 		padding: 6px 8px;
 		width: 260px;
-	}
-	.hint {
-		margin: 0;
-		max-width: 60ch;
-		font-size: 0.8rem;
-		color: rgba(0, 0, 0, 0.55);
 	}
 	.form-row {
 		display: flex;

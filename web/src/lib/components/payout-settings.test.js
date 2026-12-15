@@ -35,7 +35,7 @@ describe("payouts tab", () => {
 		const view = await open({ owedCents: 1234 });
 		expect(view.summary()).toEqual(["$12.34", "Jan 1, 2027", "None yet"]);
 		expect(view.history()).toEqual([["No payouts yet"]]);
-		expect(view.text()).toContain("until you add a payout method your earnings are kept for you");
+		expect(view.text()).toContain("Until you add a payout method, your earnings are kept for you.");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);
 		expect(view.target.querySelector(".form-row .row-link")).toBe(null);
 		view.close();

@@ -23,6 +23,14 @@
 </script>
 
 <section class="payouts">
+	<h3 class="table-title">How payouts work</h3>
+	<p class="how">
+		On the 1st of each month we send your share of the previous month's sales to your payout email
+		with Wise. Wise emails you a link where you create a free Wise account, if you don't have one,
+		and collect the money into your bank account. Under {formatCents(payouts.minimumCents)} waits for
+		the next month, and until you add a payout method your earnings are kept for you.
+	</p>
+
 	<h3 class="table-title">Earnings</h3>
 	<div class="table-box">
 		<table>
@@ -48,7 +56,6 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="note">Paid on the 1st by Wise, for the months before. Under {formatCents(payouts.minimumCents)} waits for the next month.</p>
 
 	<h3 class="table-title">Payout history</h3>
 	<div class="table-box">
@@ -100,15 +107,12 @@
 					{/each}
 				</select>
 			</label>
-			<p class="hint">Wise emails this address to collect the money into your bank account. USD only for a bank account in the US. Currency not listed? Email us.</p>
+			<p class="hint">USD only for a bank account in the US. Currency not listed? Email us.</p>
 			<div class="form-row">
 				<button class="std-btn">Save</button>
 				{#if hasMethod}<button type="button" class="row-link" onclick={() => editing = false}>Cancel</button>{/if}
 			</div>
 		</form>
-		{#if !hasMethod}
-			<p class="note">Your earnings are kept until you add one.</p>
-		{/if}
 	{:else}
 		<div class="table-box">
 			<table>
@@ -227,6 +231,13 @@
 	}
 	.month:hover {
 		text-decoration: underline;
+	}
+	.how {
+		margin: 0 0 0 4px;
+		max-width: 75ch;
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: #333;
 	}
 	.note {
 		margin: 8px 0 0 4px;

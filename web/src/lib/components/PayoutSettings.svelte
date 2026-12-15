@@ -291,16 +291,20 @@
 	.history {
 		width: fit-content;
 		max-width: 100%;
+		margin-top: 32px;
 	}
+	/* the title where the others are, the button beside it reaching up */
 	.history-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: end;
-		gap: 12px;
+		position: relative;
 		margin-bottom: 4px;
 	}
 	.history-head .table-title {
 		margin-bottom: 0;
+	}
+	.history-head .export {
+		position: absolute;
+		right: 0;
+		bottom: 0;
 	}
 	/* as the Sales tab's */
 	.export {

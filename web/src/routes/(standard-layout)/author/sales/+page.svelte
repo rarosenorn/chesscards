@@ -128,7 +128,7 @@
 				<td class="col-vat num" class:negative={total("tax") < 0}>{formatCents(total("tax"))}</td>
 				<td class="col-fee num" class:negative={total("fee") < 0}>{formatCents(total("fee"))}</td>
 				<td class="col-cut num" class:negative={total("cut") < 0}>{formatCents(total("cut"))}</td>
-				<td class="col-share num earned" class:negative={total("share") < 0}>{formatCents(total("share"))}</td>
+				<td class="col-share num" class:negative={total("share") < 0}>{formatCents(total("share"))}</td>
 			</tr>
 		</tbody>
 	</table>
@@ -301,9 +301,6 @@
 		color: black;
 		background-color: #e6e6e6;
 		border-right-color: #c4c4c4;
-	}
-	tr.total .earned {
-		color: #5a8a2a;
 	}
 	.table-box tr.empty td {
 		background-color: white;

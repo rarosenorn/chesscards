@@ -204,9 +204,6 @@
 	.sales-link:hover {
 		text-decoration-color: currentColor;
 	}
-	.quiet {
-		color: rgba(0, 0, 0, 0.55);
-	}
 	/* a reason or a wait, said in full under its deck's row */
 	tr.note td {
 		white-space: normal;

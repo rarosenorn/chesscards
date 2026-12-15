@@ -3,7 +3,7 @@ import * as marketplace from "$lib/server/marketplace.js"
 import { isFree } from "$lib/money.js"
 import { periodOf, saleRows } from "$lib/author-sales.js"
 
-const HEADER = ["Date", "Type", "Deck", "Price (USD)", "Country", "VAT %", "VAT (USD)", "Payment fee (USD)", "Chesscards share (USD)", "Author share (USD)"];
+const HEADER = ["Date", "Type", "Deck", "Price (USD)", "Country", "VAT %", "VAT (USD)", "Processing fee (USD)", "Chesscards share (USD)", "Author share (USD)"];
 
 const amount = cents => cents == null ? "" : (cents / 100).toFixed(2);
 // words a spreadsheet would read as a formula stay words

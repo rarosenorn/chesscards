@@ -89,7 +89,7 @@
 				<th class="col-rate num">VAT %</th>
 				<th class="col-vat num">VAT</th>
 				<th class="col-fee num">Fee</th>
-				<th class="col-cut num">Chesscards share</th>
+				<th class="col-cut num"><span class="explained" title="{Math.round((1 - AUTHOR_SHARE) * 100)}% of (Price − VAT − Fee)">Chesscards share</span></th>
 				<th class="col-share num"><span class="explained" title="{AUTHOR_SHARE * 100}% of (Price − VAT − Fee)">Author share</span></th>
 			</tr>
 		</thead>
@@ -208,7 +208,7 @@
 		background-color: var(--accent);
 		border-color: var(--accent);
 	}
-	/* how the author's share is worked out, on hover */
+	/* how the two shares are worked out, on hover */
 	.explained {
 		text-decoration: underline dashed rgba(0, 0, 0, 0.35);
 		text-underline-offset: 3px;

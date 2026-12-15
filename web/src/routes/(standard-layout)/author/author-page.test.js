@@ -146,7 +146,9 @@ describe("Author dashboard: Sales", () => {
 		const view = await openSales();
 		expect([...view.target.querySelectorAll("th")].map(squash))
 			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Fee", "Chesscards share", "Author share"]);
-		expect(view.target.querySelector("th .explained").getAttribute("title")).toBe("75% of (Price − VAT − Fee)");
+		expect([...view.target.querySelectorAll("th .explained")].map(label => [squash(label), label.getAttribute("title")])).toEqual([
+			["Chesscards share", "25% of (Price − VAT − Fee)"], ["Author share", "75% of (Price − VAT − Fee)"]
+		]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		expect(view.target.querySelector(".totals")).toBeNull();

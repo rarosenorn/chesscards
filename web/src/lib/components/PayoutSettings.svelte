@@ -8,6 +8,8 @@
 
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 	let hasDetails = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
+	// the latest year of payouts, then a year more at a time
+	let historyLimit = $state(12);
 	let editing = $state(false);
 	let detailsForm = $state();
 	let editLink = $state();
@@ -77,7 +79,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each payouts.payouts as payout (payout.id)}
+				{#each payouts.payouts.slice(0, historyLimit) as payout (payout.id)}
 					<tr class="payout">
 						<td>{payout.paidAt ? date(payout.paidAt) : "Processing"}</td>
 						<td><a class="month" href="/author/sales?period={payout.monthKey}">{range(payout.periodFrom, payout.periodTo)}</a></td>
@@ -88,6 +90,9 @@
 				{:else}
 					<tr class="empty"><td colspan="5">No payouts yet</td></tr>
 				{/each}
+				{#if payouts.payouts.length > historyLimit}
+					<tr class="more"><td colspan="5"><button type="button" class="row-link" onclick={() => historyLimit += 12}>Show older payouts</button></td></tr>
+				{/if}
 			</tbody>
 		</table>
 	</div>
@@ -235,7 +240,8 @@
 	tbody tr.payout:hover td {
 		background-color: #ececec;
 	}
-	.table-box tr.empty td {
+	.table-box tr.empty td,
+	.table-box tr.more td {
 		background-color: white;
 		text-align: center;
 		color: rgba(0, 0, 0, 0.5);

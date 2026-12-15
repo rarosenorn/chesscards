@@ -31,6 +31,9 @@
 		}
 		return sort.descending ? latest : -latest;
 	}));
+	// a hundred rows at a time, from the top again for another period or deck
+	const PAGE = 100;
+	let limit = $derived.by(() => (data.period.key, data.deck, PAGE));
 	// what the rows come to, the ones still without a fee left out of its columns
 	const total = key => rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
 </script>
@@ -94,7 +97,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each shown as sale (`${sale.kind}-${sale.id}`)}
+			{#each shown.slice(0, limit) as sale (`${sale.kind}-${sale.id}`)}
 				<tr class="sale" class:refund={sale.kind === "refund"}>
 					<td>{date(sale.at)}</td>
 					<td>
@@ -112,6 +115,11 @@
 			{:else}
 				<tr class="empty"><td colspan="9">No sales</td></tr>
 			{/each}
+			{#if shown.length > limit}
+				<tr class="more">
+					<td colspan="9"><button type="button" class="row-link" onclick={() => limit += PAGE}>Show more</button><span class="quiet">{` (${limit} of ${shown.length})`}</span></td>
+				</tr>
+			{/if}
 		</tbody>
 	</table>
 </div>
@@ -307,10 +315,23 @@
 		background-color: #e6e6e6;
 		border-right-color: #c4c4c4;
 	}
-	.table-box tr.empty td {
+	.table-box tr.empty td,
+	.table-box tr.more td {
 		background-color: white;
 		text-align: center;
 		color: rgba(0, 0, 0, 0.5);
+	}
+	.row-link {
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		color: black;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	.row-link:hover {
+		text-decoration-thickness: 2px;
 	}
 	.col-date {
 		width: 70px;

@@ -11,7 +11,7 @@
 	let showForm = $derived(editing || !hasMethod || form?.failed === "payout");
 	let last = $derived(payouts.payouts[0]);
 	let nextNote = $derived(
-		!hasMethod ? "add a payout method"
+		!hasMethod ? null
 		: payouts.owedCents <= 0 ? "nothing due"
 		: payouts.owedCents < payouts.minimumCents ? `under ${formatCents(payouts.minimumCents)}, waits a month`
 		: `about ${formatCents(payouts.owedCents)}`
@@ -44,7 +44,7 @@
 			<tbody>
 				<tr class="summary">
 					<td><span class:earned={payouts.owedCents > 0}>{formatCents(payouts.owedCents)}</span></td>
-					<td>{date(payouts.nextPayoutAt)}<span class="quiet">{` (${nextNote})`}</span></td>
+					<td>{date(payouts.nextPayoutAt)}{#if nextNote}<span class="quiet">{` (${nextNote})`}</span>{/if}</td>
 					<td>
 						{#if last}
 							{formatCents(last.amountCents)}<span class="quiet">{last.paidAt ? ` (paid ${date(last.paidAt)})` : " (being paid)"}</span>

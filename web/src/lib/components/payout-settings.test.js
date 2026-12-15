@@ -33,7 +33,7 @@ const open = async (payouts, form = null) => {
 describe("payouts tab", () => {
 	it("no payout method: the form, the account email offered, earnings kept until one is added", async () => {
 		const view = await open({ owedCents: 1234 });
-		expect(view.summary()).toEqual(["$12.34", "Jan 1, 2027 (add a payout method)", "None yet"]);
+		expect(view.summary()).toEqual(["$12.34", "Jan 1, 2027", "None yet"]);
 		expect(view.history()).toEqual([["No payouts yet"]]);
 		expect(view.text()).toContain("until you add a payout method your earnings are kept for you");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);

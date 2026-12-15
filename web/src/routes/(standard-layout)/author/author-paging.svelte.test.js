@@ -32,7 +32,7 @@ describe("long lists, a page at a time", () => {
 		const props = $state({ data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(120) } });
 		const view = open(SalesPage, props);
 		expect(view.rows("tr.sale")).toBe(50);
-		expect(squash(view.more())).toBe("Show more");
+		expect(squash(view.more())).toBe("Show more (50 of 120)");
 		expect(squash(view.target.querySelector("tr.total td:last-child"))).toBe("$854.40");
 		view.more().querySelector("button").click();
 		await tick();
@@ -44,7 +44,7 @@ describe("long lists, a page at a time", () => {
 		props.data = { ...props.data, period: month("2026-10", "October 2026"), sales: sales(80) };
 		await tick();
 		expect(view.rows("tr.sale")).toBe(50);
-		expect(squash(view.more())).toBe("Show more");
+		expect(squash(view.more())).toBe("Show more (50 of 80)");
 		view.close();
 	});
 

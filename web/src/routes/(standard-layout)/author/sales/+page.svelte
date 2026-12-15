@@ -119,7 +119,7 @@
 	</table>
 </div>
 {#if shown.length > limit}
-	<div class="more"><button type="button" class="row-link" onclick={() => limit += PAGE}>Show more</button></div>
+	<div class="more"><button type="button" class="row-link" onclick={() => limit += PAGE}>Show more</button><span class="quiet">{` (${limit} of ${shown.length})`}</span></div>
 {/if}
 <!-- the amounts added up, a little under the rows, in their columns -->
 <div class="table-box total-box">
@@ -322,10 +322,11 @@
 		display: flex;
 		justify-content: flex-end;
 		margin: 6px 4px 0 0;
+		font-size: 0.875rem;
+		white-space: pre;
 	}
 	.row-link {
 		padding: 0;
-		font-size: 0.875rem;
 		border: none;
 		background: none;
 		font: inherit;

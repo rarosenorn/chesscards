@@ -35,6 +35,7 @@
 	// as many rows a page as put the Total near the bottom of the window,
 	// back to the first page for another period, deck or order
 	let pageSize = $state(25);
+	let rowHeight = $state(28);
 	let page = $derived.by(() => (data.period.key, data.deck, sort, 1));
 	let pageCount = $derived(Math.ceil(shown.length / pageSize));
 	let rowsEl = $state();
@@ -43,8 +44,9 @@
 	const BELOW = 40;
 	const outerHeight = el => el.getBoundingClientRect().height + parseFloat(getComputedStyle(el).marginTop);
 	const fit = () => {
-		const rowHeight = rowsEl?.querySelector("tr.sale")?.getBoundingClientRect().height;
-		if (!rowHeight) return;
+		const measured = rowsEl?.querySelector("tr.sale")?.getBoundingClientRect().height;
+		if (!measured) return;
+		rowHeight = measured;
 		const room = window.innerHeight - BELOW - (rowsEl.getBoundingClientRect().top + window.scrollY) - outerHeight(totalEl);
 		const pagerHeight = pagerEl ? outerHeight(pagerEl) : rowHeight + 6;
 		const size = Math.max(5, shown.length <= Math.floor(room / rowHeight)
@@ -146,14 +148,12 @@
 			{:else}
 				<tr class="empty"><td colspan="9">No sales</td></tr>
 			{/each}
-			<!-- a short last page filled out, so the pages and the Total stay put -->
-			{#if pageCount > 1}
-				{#each { length: page * pageSize - Math.min(shown.length, page * pageSize) }}
-					<tr class="filler" aria-hidden="true">{#each { length: 9 }}<td>{"\u00a0"}</td>{/each}</tr>
-				{/each}
-			{/if}
 		</tbody>
 	</table>
+	<!-- a short last page as tall as the others, so the pages and the Total stay put -->
+	{#if pageCount > 1 && page * pageSize > shown.length}
+		<div class="filler" style:height="{(page * pageSize - shown.length) * rowHeight}px"></div>
+	{/if}
 </div>
 {#if pageCount > 1}
 	<nav class="pager" aria-label="Pages" bind:this={pagerEl}>
@@ -359,9 +359,6 @@
 		color: black;
 		background-color: #e6e6e6;
 		border-right-color: #c4c4c4;
-	}
-	.table-box tr.filler td {
-		background-color: white;
 	}
 	.table-box tr.empty td {
 		background-color: white;

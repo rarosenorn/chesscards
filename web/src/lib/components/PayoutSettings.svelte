@@ -10,9 +10,9 @@
 	let editing = $state(false);
 	let showForm = $derived(editing || !hasDetails || form?.failed === "payout");
 	const day = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-	let period = $derived(new Date(payouts.balanceFrom).getUTCFullYear() === new Date(payouts.balanceTo).getUTCFullYear()
-		? `${day(payouts.balanceFrom)} - ${date(payouts.balanceTo)}`
-		: `${date(payouts.balanceFrom)} - ${date(payouts.balanceTo)}`);
+	const range = (from, to) => new Date(from).getUTCFullYear() === new Date(to).getUTCFullYear()
+		? `${day(from)} - ${date(to)}`
+		: `${date(from)} - ${date(to)}`;
 	const save = () => async ({ result, update }) => {
 		await update({ reset: false });
 		if (result.type === "success") editing = false;
@@ -32,7 +32,7 @@
 			<tbody>
 				<tr class="summary">
 					<td class:earned={payouts.owedCents > 0} class:negative={payouts.owedCents < 0}>{formatCents(payouts.owedCents)}</td>
-					<td>{period}</td>
+					<td>{range(payouts.balanceFrom, payouts.balanceTo)}</td>
 				</tr>
 			</tbody>
 		</table>
@@ -44,7 +44,7 @@
 			<thead>
 				<tr>
 					<th class="col-date">Paid</th>
-					<th class="col-month">Through</th>
+					<th class="col-period">Period</th>
 					<th class="col-money num">Sales</th>
 					<th class="col-money num">Refunds</th>
 					<th class="col-money num">Net</th>
@@ -54,7 +54,7 @@
 				{#each payouts.payouts as payout (payout.id)}
 					<tr class="payout">
 						<td>{payout.paidAt ? date(payout.paidAt) : "Processing"}</td>
-						<td><a class="month" href="/author/sales?period={payout.monthKey}">{payout.month}</a></td>
+						<td><a class="month" href="/author/sales?period={payout.monthKey}">{range(payout.periodFrom, payout.periodTo)}</a></td>
 						<td class="num">{formatCents(payout.salesCents)}</td>
 						<td class="num" class:negative={payout.refundsCents > 0}>{formatCents(-payout.refundsCents)}</td>
 						<td class="num">{formatCents(payout.amountCents)}</td>
@@ -193,9 +193,6 @@
 	}
 	.col-date {
 		width: 110px;
-	}
-	.col-month {
-		width: 150px;
 	}
 	.col-money {
 		width: 90px;

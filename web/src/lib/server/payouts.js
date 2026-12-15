@@ -263,7 +263,14 @@ const getEarnings = async userId => {
 		select ${PAYOUT_FIELDS},
 			(select coalesce(sum(author_share_cents), 0) from purchases where payout_id = p.id)::int "salesCents",
 			(select coalesce(sum(author_share_cents), 0) from purchases where clawback_payout_id = p.id)::int "refundsCents",
-			to_char(p.period_end - interval '1 month', 'YYYY-MM') "monthKey"
+			to_char(p.period_end - interval '1 month', 'YYYY-MM') "monthKey",
+			-- whole months: back to the month of its oldest sale or refund, as
+			-- a rolled-over balance reaches further back than the month before
+			coalesce(date_trunc('month', least(
+				(select min(created_at) from purchases where payout_id = p.id),
+				(select min(refunded_at) from purchases where clawback_payout_id = p.id)
+			) at time zone 'UTC')::date, (p.period_end - interval '1 month')::date)::text "periodFrom",
+			(p.period_end - 1)::text "periodTo"
 		from payouts p where p.author_id = $1 order by p.period_end desc`, [userId]);
 	return {
 		owedCents: owed.owedCents,

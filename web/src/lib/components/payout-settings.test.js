@@ -43,13 +43,13 @@ describe("payouts tab", () => {
 
 	it("saved details: what is owed, the payouts made, the details in a row with Edit", async () => {
 		const view = await open({ ...saved, owedCents: 1234, payouts: [
-			{ id: "b", month: "November 2026", monthKey: "2026-11", amountCents: 1100, salesCents: 1700, refundsCents: 600, paidAt: null },
-			{ id: "a", month: "October 2026", monthKey: "2026-10", amountCents: 2500, salesCents: 2500, refundsCents: 0, paidAt: "2026-11-01T09:00:00Z" }
+			{ id: "b", month: "November 2026", monthKey: "2026-11", periodFrom: "2026-10-01", periodTo: "2026-11-30", amountCents: 1100, salesCents: 1700, refundsCents: 600, paidAt: null },
+			{ id: "a", month: "October 2026", monthKey: "2026-10", periodFrom: "2026-10-01", periodTo: "2026-10-31", amountCents: 2500, salesCents: 2500, refundsCents: 0, paidAt: "2026-11-01T09:00:00Z" }
 		] });
 		expect(view.summary()).toEqual(["$12.34", "Dec 1 - Dec 31, 2026"]);
 		expect(view.history()).toEqual([
-			["Processing", "November 2026", "$17.00", "-$6.00", "$11.00"],
-			["Nov 1, 2026", "October 2026", "$25.00", "$0.00", "$25.00"]
+			["Processing", "Oct 1 - Nov 30, 2026", "$17.00", "-$6.00", "$11.00"],
+			["Nov 1, 2026", "Oct 1 - Oct 31, 2026", "$25.00", "$0.00", "$25.00"]
 		]);
 		expect([...view.target.querySelectorAll("tr.payout td.negative")].map(cell => cell.textContent)).toEqual(["-$6.00"]);
 		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?period=2026-11");

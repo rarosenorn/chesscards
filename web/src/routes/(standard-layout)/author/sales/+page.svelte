@@ -16,10 +16,12 @@
 	// a period and a deck to show, the deck kept unless another is given
 	const href = (period, deck = data.deck) => `?period=${period}${deck ? `&deck=${deck}` : ""}`;
 	const PERIODS = [["month", "Month"], ["year", "Year"], ["all", "All time"]];
-	const rate = sale => sale.taxRate == null ? "—" : `${Number(sale.taxRate.toFixed(2))}%`;
+	const rate = sale => sale.taxRate == null ? "-" : `${Number(sale.taxRate.toFixed(2))}%`;
 	let rows = $derived(saleRows(data.sales));
 	let sales = $derived(rows.filter(row => row.kind === "sale"));
 	let refunds = $derived(rows.filter(row => row.kind === "refund"));
+	// what the rows come to, the ones still without a fee left out of its columns
+	const total = key => rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
 </script>
 
 <div class="filters">
@@ -52,7 +54,7 @@
 			<option value={deck.id}>{deck.name}</option>
 		{/each}
 	</select>
-	<a class="std-btn export" href="/author/sales/export{href(data.period.key)}" download>Download CSV</a>
+	<a class="export" href="/author/sales/export{href(data.period.key)}" download>Download CSV</a>
 </div>
 <div class="table-box">
 	<table class:all-time={allTime}>
@@ -77,25 +79,33 @@
 						{sale.deckName}{#if sale.kind === "refund"}<span class="quiet">{" (refund)"}</span>{/if}
 					</td>
 					<td class="num">{formatCents(sale.price)}</td>
-					<td class="country">{sale.country ?? "—"}</td>
+					<td class="country">{sale.country ?? "-"}</td>
 					<td class="num">{rate(sale)}</td>
 					<td class="num">{formatCents(sale.tax)}</td>
 					<!-- a dash until Stripe gives the fee -->
 					{#each [sale.fee, sale.cut, sale.share] as cents}
-						<td class="num" class:quiet={cents == null}>{cents == null ? "—" : formatCents(cents)}</td>
+						<td class="num" class:quiet={cents == null}>{cents == null ? "-" : formatCents(cents)}</td>
 					{/each}
 				</tr>
 			{:else}
 				<tr class="empty"><td colspan="9">No sales</td></tr>
 			{/each}
 		</tbody>
+		<tfoot>
+			<tr class="total">
+				<td colspan="2">Total</td>
+				<td class="num">{formatCents(total("price"))}</td>
+				<td class="country"></td>
+				<td></td>
+				<td class="num">{formatCents(total("tax"))}</td>
+				<td class="num">{formatCents(total("fee"))}</td>
+				<td class="num">{formatCents(total("cut"))}</td>
+				<td class="num earned">{formatCents(total("share"))}</td>
+			</tr>
+		</tfoot>
 	</table>
 </div>
-<Totals
-	sales={sales.length}
-	refundsMade={refunds.length}
-	earned={formatCents(rows.reduce((sum, row) => sum + (row.share ?? 0), 0))}
-/>
+<Totals sales={sales.length} refundsMade={refunds.length} />
 
 <style>
 	/* over the table: the period shown, between the ways to the one before
@@ -135,37 +145,42 @@
 	.periods {
 		display: flex;
 	}
-	.periods a {
-		padding: 3px 10px;
+	/* the controls over the table: square, grey-faced and one height, as
+	   the table's heading */
+	.periods a,
+	.export,
+	.deck-filter {
+		box-sizing: border-box;
+		height: 26px;
+		display: inline-flex;
+		align-items: center;
+		padding: 0 10px;
 		border: 1px solid #a9a9a9;
+		border-radius: 0;
+		font: inherit;
 		font-size: 0.85rem;
 		color: #333;
 		text-decoration: none;
-		background-color: white;
+		background-color: #efefef;
+		box-shadow: none;
+		transform: none;
 	}
 	.periods a + a {
 		margin-left: -1px;
 	}
-	.periods a:first-child {
-		border-radius: 4px 0 0 4px;
+	.periods a:hover,
+	.export:hover {
+		background-color: #e2e2e2;
 	}
-	.periods a:last-child {
-		border-radius: 0 4px 4px 0;
-	}
-	.periods a:hover {
-		background-color: #f0f0f0;
+	.periods a:active,
+	.export:active {
+		background-color: #d6d6d6;
 	}
 	.periods a[aria-current] {
 		position: relative;
 		color: var(--accent-text);
 		background-color: var(--accent);
 		border-color: var(--accent);
-	}
-	.export {
-		padding: 3px 10px;
-		font-size: 0.85rem;
-		color: #333;
-		text-decoration: none;
 	}
 	/* how the author's share is worked out, on hover */
 	.explained {
@@ -175,11 +190,7 @@
 	}
 	.deck-filter {
 		max-width: 260px;
-		padding: 3px 6px;
-		border: 1px solid #a9a9a9;
-		border-radius: 4px;
-		font: inherit;
-		font-size: 0.85rem;
+		padding: 0 4px;
 		background-color: white;
 	}
 	.table-box {
@@ -222,6 +233,17 @@
 	}
 	.num {
 		text-align: right;
+	}
+	/* the amounts added up, under the rows as the heading is over them */
+	tr.total td {
+		font-weight: 600;
+		color: black;
+		background-color: #e6e6e6;
+		border-top: 1px solid #a9a9a9;
+		border-right-color: #c4c4c4;
+	}
+	tr.total .earned {
+		color: #5a8a2a;
 	}
 	.table-box tr.empty td {
 		background-color: white;

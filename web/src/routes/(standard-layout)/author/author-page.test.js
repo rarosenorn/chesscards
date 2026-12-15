@@ -149,7 +149,8 @@ describe("Author dashboard: Sales", () => {
 		expect(view.target.querySelector("th .explained").getAttribute("title")).toBe("75% of (Price − VAT − Fee)");
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
-		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0 Author share: $0.00");
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 0");
+		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "$0.00", "", "", "$0.00", "$0.00", "$0.00", "$0.00"]);
 		view.close();
 	});
 
@@ -172,11 +173,13 @@ describe("Author dashboard: Sales", () => {
 			["Nov 29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"],
 			["Nov 3", "Alpha", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
 			["Nov 3", "Alpha (refund)", "−$10.00", "DE", "19%", "−$1.60", "$0.00", "−$2.40", "−$6.00"],
-			["Nov 2", "Alpha", "$10.00", "—", "—", "$0.00", "—", "—", "—"],
-			["Nov 1", "Alpha", "$10.00", "DK", "25%", "$2.00", "—", "—", "—"]
+			["Nov 2", "Alpha", "$10.00", "-", "-", "$0.00", "-", "-", "-"],
+			["Nov 1", "Alpha", "$10.00", "DK", "25%", "$2.00", "-", "-", "-"]
 		]);
 		expect(view.target.querySelectorAll("tr.sale.refund").length).toBe(2);
-		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 5 Refunds: 2 Author share: −$1.83");
+		expect(squash(view.target.querySelector(".totals"))).toBe("Total sales: 5 Refunds: 2");
+		// the amounts added up; the sales still without a fee only in Price and VAT
+		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "$15.00", "", "", "−$0.93", "$1.35", "−$1.59", "−$1.83"]);
 		view.close();
 	});
 

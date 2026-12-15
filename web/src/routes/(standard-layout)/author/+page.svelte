@@ -21,10 +21,10 @@
 	{@const columns = paid ? 6 : 4}
 	<h3 class="table-title">{title}</h3>
 	<div class="table-box">
-		<table>
+		<table class:paid>
 			<thead>
 				<tr>
-					<th>Deck</th>
+					<th class="col-deck">Deck</th>
 					{#if paid}
 						<th class="col-price num">Price</th>
 						<th class="col-sales num">Sales</th>
@@ -102,11 +102,6 @@
 </section>
 
 <style>
-	/* narrower than the page, which is wide for Sales: six columns need no
-	   more */
-	section {
-		max-width: 900px;
-	}
 	section.free {
 		margin-top: 29px;
 	}
@@ -118,12 +113,17 @@
 		color: rgba(0, 0, 0, 0.8);
 	}
 	.table-box {
+		width: fit-content;
+		max-width: 100%;
 		border: 1px solid #a9a9a9;
 		overflow: hidden;
 	}
+	/* a fixed layout needs the table's width: the Deck column and the others
+	   added up */
 	table {
 		table-layout: fixed;
-		width: 100%;
+		width: 755px;
+		max-width: 100%;
 		border-collapse: collapse;
 		font-variant-numeric: tabular-nums;
 	}
@@ -162,6 +162,12 @@
 		background-color: white;
 		text-align: center;
 		color: rgba(0, 0, 0, 0.5);
+	}
+	table.paid {
+		width: 885px;
+	}
+	.col-deck {
+		width: 440px;
 	}
 	.col-price {
 		width: 80px;

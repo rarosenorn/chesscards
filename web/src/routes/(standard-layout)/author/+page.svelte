@@ -102,6 +102,11 @@
 </section>
 
 <style>
+	/* as wide as the page was before Sales widened it: six columns need no
+	   more */
+	section {
+		max-width: 950px;
+	}
 	section.free {
 		margin-top: 32px;
 	}

@@ -160,7 +160,7 @@
 
 <style>
 	.table-title {
-		margin: 0 0 8px 4px;
+		margin: 0 0 4px 4px;
 		font-size: 0.95rem;
 		font-weight: 600;
 		color: rgba(0, 0, 0, 0.8);

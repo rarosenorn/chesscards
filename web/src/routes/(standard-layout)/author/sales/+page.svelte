@@ -81,7 +81,7 @@
 					<td class="num">{rate(sale)}</td>
 					<td class="num">{formatCents(sale.tax)}</td>
 					{#if sale.share == null}
-						<td class="num quiet" colspan="3">{sale.pending ? "being worked out" : "—"}</td>
+						<td class="num quiet" colspan="3">{sale.pending ? "Processing" : "—"}</td>
 					{:else}
 						<td class="num">{formatCents(sale.fee)}</td>
 						<td class="num">{formatCents(sale.cut)}</td>

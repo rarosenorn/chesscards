@@ -253,8 +253,12 @@ const cancelPayout = async id => {
 // they have been paid
 const getEarnings = async userId => {
 	const { rows: [owed] } = await pool.query(`
-		select coalesce(sum(amount), 0)::int "owedCents" from (${lines()}) l
+		select coalesce(sum(l.amount), 0)::int "owedCents",
+			min(case when pu.payout_id is null then pu.created_at else pu.refunded_at end) "oldest"
+		from (${lines()}) l join purchases pu on pu.id = l.id
 		where l.author_id = $1 and l.amount is not null`, [userId]);
+	const now = new Date();
+	const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 	const { rows: payouts } = await pool.query(`
 		select ${PAYOUT_FIELDS},
 			(select coalesce(sum(author_share_cents), 0) from purchases where payout_id = p.id)::int "salesCents",
@@ -264,7 +268,10 @@ const getEarnings = async userId => {
 	return {
 		owedCents: owed.owedCents,
 		minimumCents: MINIMUM_CENTS,
-		nextPayoutAt: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString(),
+		// from the 1st of this month, or the oldest sale or refund not yet
+		// paid out when a balance rolled over
+		balanceFrom: (owed.oldest && owed.oldest < monthStart ? owed.oldest : monthStart).toISOString(),
+		balanceTo: now.toISOString(),
 		payouts: payouts.map(p => ({ ...p, month: monthBefore(new Date(p.periodEnd)) }))
 	};
 }

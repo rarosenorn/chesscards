@@ -9,12 +9,10 @@
 	let hasDetails = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
 	let editing = $state(false);
 	let showForm = $derived(editing || !hasDetails || form?.failed === "payout");
-	let nextNote = $derived(
-		!hasDetails ? null
-		: payouts.owedCents <= 0 ? "nothing due"
-		: payouts.owedCents < payouts.minimumCents ? `under ${formatCents(payouts.minimumCents)}, waits a month`
-		: `about ${formatCents(payouts.owedCents)}`
-	);
+	const day = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+	let period = $derived(new Date(payouts.balanceFrom).getUTCFullYear() === new Date(payouts.balanceTo).getUTCFullYear()
+		? `${day(payouts.balanceFrom)} – ${date(payouts.balanceTo)}`
+		: `${date(payouts.balanceFrom)} – ${date(payouts.balanceTo)}`);
 	const save = () => async ({ result, update }) => {
 		await update({ reset: false });
 		if (result.type === "success") editing = false;
@@ -22,19 +20,19 @@
 </script>
 
 <section class="payouts">
-	<h3 class="table-title">Earnings</h3>
+	<h3 class="table-title">Current balance</h3>
 	<div class="table-box">
 		<table>
 			<thead>
 				<tr>
-					<th class="col-balance">Balance</th>
-					<th class="col-next">Next payout</th>
+					<th class="col-period">Period</th>
+					<th class="col-balance num">Amount</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr class="summary">
-					<td><span class:earned={payouts.owedCents > 0}>{formatCents(payouts.owedCents)}</span></td>
-					<td>{date(payouts.nextPayoutAt)}{#if nextNote}<span class="quiet">{` (${nextNote})`}</span>{/if}</td>
+					<td>{period}</td>
+					<td class="num"><span class:earned={payouts.owedCents > 0}>{formatCents(payouts.owedCents)}</span></td>
 				</tr>
 			</tbody>
 		</table>
@@ -189,11 +187,11 @@
 	.num {
 		text-align: right;
 	}
-	.col-balance {
-		width: 140px;
-	}
-	.col-next {
+	.col-period {
 		width: 230px;
+	}
+	.col-balance {
+		width: 120px;
 	}
 	.col-date {
 		width: 110px;
@@ -244,9 +242,6 @@
 	}
 	.earned {
 		color: #5a8a2a;
-	}
-	.quiet {
-		color: rgba(0, 0, 0, 0.55);
 	}
 	.month {
 		color: inherit;

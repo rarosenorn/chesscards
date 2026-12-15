@@ -25,14 +25,14 @@
 		<table>
 			<thead>
 				<tr>
+					<th class="col-balance">Amount</th>
 					<th class="col-period">Period</th>
-					<th class="col-balance num">Amount</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr class="summary">
+					<td class:earned={payouts.owedCents > 0} class:negative={payouts.owedCents < 0}>{formatCents(payouts.owedCents)}</td>
 					<td>{period}</td>
-					<td class="num"><span class:earned={payouts.owedCents > 0}>{formatCents(payouts.owedCents)}</span></td>
 				</tr>
 			</tbody>
 		</table>
@@ -57,7 +57,7 @@
 						<td>{payout.paidAt ? date(payout.paidAt) : "-"}</td>
 						<td><a class="month" href="/author/sales?period={payout.monthKey}">{payout.month}</a></td>
 						<td class="num">{formatCents(payout.salesCents)}</td>
-						<td class="num">{formatCents(-payout.refundsCents)}</td>
+						<td class="num" class:negative={payout.refundsCents > 0}>{formatCents(-payout.refundsCents)}</td>
 						<td class="num">{formatCents(payout.amountCents)}</td>
 						<td>{payout.paidAt ? "Paid" : "Being paid"}</td>
 					</tr>
@@ -242,6 +242,9 @@
 	}
 	.earned {
 		color: #5a8a2a;
+	}
+	.negative {
+		color: #c62828;
 	}
 	.month {
 		color: inherit;

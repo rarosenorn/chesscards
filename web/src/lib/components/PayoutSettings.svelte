@@ -14,10 +14,10 @@
 	// a refused save keeps the form open until Cancel closes it
 	let closedRefusal = $state.raw(null);
 	let refusal = $derived(form?.failed === "payout" && closedRefusal !== form ? form.errors[0] : null);
-	const edit = async () => {
+	const edit = async field => {
 		editing = true;
 		await tick();
-		detailsForm?.elements.namedItem("payout-email")?.focus();
+		detailsForm?.elements.namedItem(field ?? "payout-email")?.focus();
 	};
 	const close = async () => {
 		editing = false;
@@ -25,7 +25,11 @@
 		await tick();
 		editLink?.focus();
 	};
-	const DETAILS = [["Payout email", "email"], ["Account holder name", "name"], ["Currency", "currency"]];
+	const DETAILS = [
+		["Payout email", "email", "payout-email", "Add payout email"],
+		["Account holder name", "name", "payout-name", "Add account holder name"],
+		["Currency", "currency", "payout-currency", "Choose currency"]
+	];
 	let showForm = $derived(editing || refusal != null);
 	const day = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 	const range = (from, to) => new Date(from).getUTCFullYear() === new Date(to).getUTCFullYear()
@@ -92,7 +96,7 @@
 		<div class="details">
 			<div class="details-head">
 				<h3 class="table-title">Payout details</h3>
-				{#if !showForm}<button type="button" class="row-link" onclick={edit} bind:this={editLink}>Edit</button>{/if}
+				{#if !showForm}<button type="button" class="row-link" onclick={() => edit()} bind:this={editLink}>Edit</button>{/if}
 			</div>
 			{#if showForm}
 				<form class="details-box" method="POST" action="?/payoutDetails" use:enhance={save} bind:this={detailsForm}>
@@ -120,7 +124,7 @@
 				</form>
 			{:else}
 				<div class="details-box">
-					{#each DETAILS as [label, key]}
+					{#each DETAILS as [label, key, field, add]}
 						<div class="field">
 							<span class="label">{label}</span>
 							{#if payouts[key]}
@@ -128,7 +132,7 @@
 							{:else if key === "email" && payouts.pendingEmail}
 								<span class="value">{payouts.pendingEmail}<span class="quiet">{" (not confirmed yet)"}</span></span>
 							{:else}
-								<span class="value quiet">Not set</span>
+								<button type="button" class="row-link add" onclick={() => edit(field)}>{add}</button>
 							{/if}
 						</div>
 					{/each}
@@ -314,6 +318,10 @@
 	}
 	.quiet {
 		color: rgba(0, 0, 0, 0.5);
+	}
+	.row-link.add {
+		align-self: start;
+		font-size: 0.95rem;
 	}
 	input, select {
 		border: 1px solid lightgrey;

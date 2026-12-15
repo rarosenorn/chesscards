@@ -300,6 +300,9 @@
 	table > :last-child > tr:last-child > * {
 		border-bottom: none;
 	}
+	.table-box:has(> .filler) table > :last-child > tr:last-child > * {
+		border-bottom: 1px solid #d4d4d4;
+	}
 	.num {
 		text-align: right;
 	}

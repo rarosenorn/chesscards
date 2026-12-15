@@ -1,14 +1,19 @@
 <script>
 	let { page, pageCount, onpage, element = $bindable() } = $props();
 
-	// the first and last pages and one each side of this one, always seven
-	// places, so the row keeps its width from page to page
+	// four page numbers: four in a row around this one, the first and last
+	// of them giving way to the first and last pages when those are further
 	let pageList = $derived.by(() => {
-		const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
-		if (pageCount <= 7) return range(1, pageCount);
-		const from = Math.max(Math.min(page - 1, pageCount - 4), 3);
-		const to = Math.min(Math.max(page + 1, 5), pageCount - 2);
-		return [1, from > 3 ? "gap" : 2, ...range(from, to), to < pageCount - 2 ? "gap" : pageCount - 1, pageCount];
+		const shown = Math.min(4, pageCount);
+		const first = Math.min(Math.max(page - Math.floor(shown / 2), 1), pageCount - shown + 1);
+		const pages = Array.from({ length: shown }, (_, i) => first + i);
+		const toFirst = first > 1 && page > 2;
+		const toLast = pages[shown - 1] < pageCount && page < pageCount - 1;
+		return [
+			...(toFirst ? [1, "gap"] : []),
+			...pages.slice(toFirst ? 1 : 0, toLast ? -1 : undefined),
+			...(toLast ? ["gap", pageCount] : [])
+		];
 	});
 </script>
 
@@ -62,12 +67,12 @@
 		text-decoration: none;
 		cursor: default;
 	}
+	.gap {
+		color: rgba(0, 0, 0, 0.55);
+	}
 	button:disabled {
 		color: rgba(0, 0, 0, 0.35);
 		text-decoration: none;
 		cursor: default;
-	}
-	.gap {
-		color: rgba(0, 0, 0, 0.55);
 	}
 </style>

@@ -102,11 +102,11 @@
 				{/each}
 			</tbody>
 		</table>
+		<!-- a short last page as tall as the others, so the pages stay put -->
+		{#if historyPages > 1 && historyPage * HISTORY_PAGE > payouts.payouts.length}
+			<div class="filler" style:height="{(historyPage * HISTORY_PAGE - payouts.payouts.length) * rowHeight}px"></div>
+		{/if}
 	</div>
-	<!-- a short last page as tall as the others, so the pages stay put -->
-	{#if historyPages > 1 && historyPage * HISTORY_PAGE > payouts.payouts.length}
-		<div style:height="{(historyPage * HISTORY_PAGE - payouts.payouts.length) * rowHeight}px"></div>
-	{/if}
 	<Pager page={historyPage} pageCount={historyPages} onpage={n => historyPage = n} />
 	</div>
 
@@ -222,6 +222,9 @@
 	}
 	table > :last-child > tr:last-child > * {
 		border-bottom: none;
+	}
+	.table-box:has(> .filler) table > :last-child > tr:last-child > * {
+		border-bottom: 1px solid #d4d4d4;
 	}
 	.num {
 		text-align: right;

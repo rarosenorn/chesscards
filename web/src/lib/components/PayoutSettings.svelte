@@ -1,4 +1,5 @@
 <script>
+	import { tick } from "svelte"
 	import { enhance } from "$app/forms"
 	import { formatCents } from "$lib/money.js"
 	import { PAYOUT_CURRENCIES } from "$lib/payout-currencies.js"
@@ -8,6 +9,17 @@
 	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 	let hasDetails = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
 	let editing = $state(false);
+	let detailsForm = $state();
+	const edit = async field => {
+		editing = true;
+		await tick();
+		detailsForm?.elements.namedItem(field ?? "payout-email")?.focus();
+	};
+	const DETAILS = [
+		["Payout email", "email", "payout-email", "Add payout email"],
+		["Account holder name", "name", "payout-name", "Add account holder name"],
+		["Currency", "currency", "payout-currency", "Choose currency"]
+	];
 	let showForm = $derived(editing || form?.failed === "payout");
 	const day = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 	const range = (from, to) => new Date(from).getUTCFullYear() === new Date(to).getUTCFullYear()
@@ -71,13 +83,16 @@
 	</div>
 
 	<div class="details-row">
-		<div>
-			<h3 class="table-title">Payout details</h3>
+		<div class="details">
+			<div class="details-head">
+				<h3 class="table-title">Payout details</h3>
+				{#if !showForm}<button type="button" class="row-link" onclick={() => edit()}>Edit</button>{/if}
+			</div>
 			{#if !hasDetails && payouts.hasSales}
 				<p class="missing">Add your payout details to get paid.</p>
 			{/if}
 			{#if showForm}
-				<form class="details-box" method="POST" action="?/payoutDetails" use:enhance={save}>
+				<form class="details-box" method="POST" action="?/payoutDetails" use:enhance={save} bind:this={detailsForm}>
 					<label>
 						Payout email
 						<input type="email" name="payout-email" required autocomplete="email" value={payouts.email ?? accountEmail} />
@@ -102,15 +117,16 @@
 				</form>
 			{:else}
 				<div class="details-box">
-					{#each [["Payout email", payouts.email], ["Account holder name", payouts.name], ["Currency", payouts.currency]] as [label, value]}
+					{#each DETAILS as [label, key, field, add]}
 						<div class="field">
 							<span class="label">{label}</span>
-							<span class="value" class:unset={!value}>{value ?? "Not set"}</span>
+							{#if payouts[key]}
+								<span class="value">{payouts[key]}</span>
+							{:else}
+								<button type="button" class="row-link add" onclick={() => edit(field)}>{add}</button>
+							{/if}
 						</div>
 					{/each}
-					<div class="form-row">
-						<button type="button" class="std-btn" onclick={() => editing = true}>Edit</button>
-					</div>
 				</div>
 			{/if}
 			{#if payouts.pendingEmail}
@@ -280,9 +296,20 @@
 		color: #222;
 		overflow-wrap: anywhere;
 	}
-	.value.unset {
-		color: rgba(0, 0, 0, 0.4);
-		font-style: italic;
+	.details {
+		width: fit-content;
+	}
+	.details-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+	}
+	.details-head .row-link {
+		margin-right: 4px;
+	}
+	.row-link.add {
+		align-self: start;
+		font-size: 0.95rem;
 	}
 	.missing {
 		margin: 0 0 8px 4px;

@@ -21,7 +21,7 @@ const open = async (payouts, form = null) => {
 		text: () => squash(target),
 		summary: () => [...target.querySelectorAll("tr.summary td")].map(squash),
 		history: () => [...target.querySelectorAll("tr.payout, tr.empty")].map(row => [...row.children].map(squash)),
-		details: () => [...target.querySelectorAll(".field .value")].map(squash),
+		details: () => [...target.querySelectorAll(".field")].map(field => squash(field.lastElementChild)),
 		missing: () => target.querySelector(".missing")?.textContent ?? null,
 		click: async selector => { target.querySelector(selector).click(); await tick(); },
 		form: () => target.querySelector("form"),
@@ -33,9 +33,9 @@ const open = async (payouts, form = null) => {
 };
 
 describe("payouts tab", () => {
-	it("no payout details: Not set behind Edit, the account email offered, the red note only once there is a sale", async () => {
+	it("no payout details: an Add link for each, Edit beside the title, the account email offered, the red note only once there is a sale", async () => {
 		let view = await open({});
-		expect(view.details()).toEqual(["Not set", "Not set", "Not set"]);
+		expect(view.details()).toEqual(["Add payout email", "Add account holder name", "Choose currency"]);
 		expect(view.form()).toBe(null);
 		expect(view.missing()).toBe(null);
 		view.close();
@@ -44,16 +44,23 @@ describe("payouts tab", () => {
 		expect(view.history()).toEqual([["No payouts yet"]]);
 		expect(view.text()).toContain("Until you add your payout details, your earnings are kept for you.");
 		expect(view.missing()).toBe("Add your payout details to get paid.");
-		await view.click(".details-box .std-btn");
+		await view.click(".details-head .row-link");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);
+		expect(document.activeElement).toBe(view.input());
+		expect(view.target.querySelector(".details-head .row-link")).toBe(null);
 		await view.click(".form-row .row-link");
 		expect(view.form()).toBe(null);
+		await view.click(".field:nth-child(2) .add");
+		expect(document.activeElement).toBe(view.name());
+		await view.click(".form-row .row-link");
+		await view.click(".field:nth-child(3) .add");
+		expect(document.activeElement).toBe(view.currency());
 		view.close();
 	});
 
-	it("details partly saved: the missing ones Not set, and the red note", async () => {
+	it("details partly saved: an Add link for the missing one, and the red note", async () => {
 		const view = await open({ hasSales: true, name: "Ann Lee", currency: "EUR", pendingEmail: "new@example.com" });
-		expect(view.details()).toEqual(["Not set", "Ann Lee", "EUR"]);
+		expect(view.details()).toEqual(["Add payout email", "Ann Lee", "EUR"]);
 		expect(view.missing()).toBe("Add your payout details to get paid.");
 		view.close();
 	});
@@ -73,7 +80,7 @@ describe("payouts tab", () => {
 		expect(view.details()).toEqual(["pay@example.com", "Ann Lee", "EUR"]);
 		expect(view.missing()).toBe(null);
 		expect(view.form()).toBe(null);
-		await view.click(".details-box .std-btn");
+		await view.click(".details-head .row-link");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["pay@example.com", "Ann Lee", "EUR"]);
 		await view.click(".form-row .row-link");
 		expect(view.form()).toBe(null);

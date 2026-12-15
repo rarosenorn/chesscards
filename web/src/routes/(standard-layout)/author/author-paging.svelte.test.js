@@ -31,7 +31,7 @@ describe("long lists, a page at a time", () => {
 	it("sales: twenty-five a page, numbered, totals of them all; another month back on the first page", async () => {
 		const props = $state({ data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(60) } });
 		const view = open(SalesPage, props);
-		const pager = () => [...view.target.querySelector(".pager").children].map(squash).join(" ");
+		const pager = () => [...view.target.querySelectorAll(".pager button, .pager .gap")].map(squash).join(" ");
 		const press = async label => {
 			[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === label).click();
 			await tick();
@@ -55,7 +55,7 @@ describe("long lists, a page at a time", () => {
 
 	it("sales: many pages, always four numbers, the first and last pages among them", async () => {
 		const view = open(SalesPage, { data: { period: month("2026-11", "November 2026"), deck: null, paidDecks: [], sales: sales(300) } });
-		const pager = () => [...view.target.querySelector(".pager").children].map(squash).join(" ");
+		const pager = () => [...view.target.querySelectorAll(".pager button, .pager .gap")].map(squash).join(" ");
 		const press = async label => {
 			[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === label).click();
 			await tick();
@@ -81,7 +81,7 @@ describe("long lists, a page at a time", () => {
 			email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, owedSalesCents: 0, owedRefundsCents: 0,
 			minimumCents: 1000, balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-31T00:00:00.000Z", payouts
 		} });
-		const pager = () => [...view.target.querySelector(".pager").children].map(squash).join(" ");
+		const pager = () => [...view.target.querySelectorAll(".pager button, .pager .gap")].map(squash).join(" ");
 		const filler = () => view.target.querySelector(".filler")?.style.height ?? "";
 		expect([view.rows("tr.payout"), pager(), filler()]).toEqual([12, "Previous 1 2 Next", ""]);
 		[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === "2").click();

@@ -20,13 +20,15 @@
 {#if pageCount > 1}
 	<nav class="pager" aria-label="Pages" bind:this={element}>
 		<button type="button" disabled={page === 1} onclick={() => onpage(page - 1)}>Previous</button>
-		{#each pageList as n, i (n === "gap" ? `gap-${i}` : n)}
-			{#if n === "gap"}
-				<span class="slot gap">…</span>
-			{:else}
-				<button type="button" class="slot" aria-current={n === page ? "page" : undefined} onclick={() => onpage(n)}>{n}</button>
-			{/if}
-		{/each}
+		<span class="pages">
+			{#each pageList as n, i (n === "gap" ? `gap-${i}` : n)}
+				{#if n === "gap"}
+					<span class="gap">…</span>
+				{:else}
+					<button type="button" aria-current={n === page ? "page" : undefined} onclick={() => onpage(n)}>{n}</button>
+				{/if}
+			{/each}
+		</span>
 		<button type="button" disabled={page === pageCount} onclick={() => onpage(page + 1)}>Next</button>
 	</nav>
 {/if}
@@ -39,6 +41,12 @@
 		margin: 6px 0 0 0;
 		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
+	}
+	.pages {
+		display: flex;
+		justify-content: center;
+		gap: 8px;
+		min-width: 9em;
 	}
 	button {
 		padding: 0;

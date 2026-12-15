@@ -409,7 +409,7 @@
 		background-color: white;
 	}
 	select {
-		width: 110px;
+		width: 90px;
 		padding: 0 4px;
 	}
 	input:focus, select:focus {

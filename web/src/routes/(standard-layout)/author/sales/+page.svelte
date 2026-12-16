@@ -152,7 +152,8 @@
 		</colgroup>
 		<tbody>
 			<tr class="total">
-				<td colspan="2">{pageCount > 1 ? "Total, all pages" : "Total"}</td>
+				<td>Total</td>
+				<td>-</td>
 				<td>-</td>
 				<td class="num" class:negative={total("price") < 0}>{formatCents(total("price"))}</td>
 				<td class="country">-</td>

@@ -5,4 +5,4 @@
 	let { data } = $props();
 </script>
 
-<Study fsrsParameters={data.fsrsParameters} refitted={data.refitted} desiredRetention={data.desiredRetention} shuffleSeed={data.shuffleSeed} />
+<Study fsrsParameters={data.fsrsParameters} refitted={data.refitted} desiredRetention={data.desiredRetention} />

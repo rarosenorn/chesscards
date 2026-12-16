@@ -5,7 +5,7 @@ import { DEFAULT_RETENTION } from "$lib/retention.js"
 // and study switches when it lands
 const load = async event => {
 	const { parameters, refitted } = await parametersFor(event.locals.userId, dayOf(event));
-	return { fsrsParameters: parameters, refitted, desiredRetention: event.locals.user?.desiredRetention ?? DEFAULT_RETENTION, shuffleSeed: Math.floor(Math.random() * 2 ** 32) };
+	return { fsrsParameters: parameters, refitted, desiredRetention: event.locals.user?.desiredRetention ?? DEFAULT_RETENTION };
 };
 
 export { load }

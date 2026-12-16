@@ -38,17 +38,17 @@
 	let rowsEl = $state();
 	let pagerEl = $state();
 	let totalEl = $state();
-	const BELOW = 30;
+	const GREY = 5, PADDING = 25, AROUND_PAGES = 12;
 	const outerHeight = el => el.getBoundingClientRect().height + parseFloat(getComputedStyle(el).marginTop);
 	const fit = () => {
 		const measured = rowsEl?.querySelector("tr.sale")?.getBoundingClientRect().height;
 		if (!measured) return;
 		rowHeight = measured;
-		const room = window.innerHeight - BELOW - (rowsEl.getBoundingClientRect().top + window.scrollY) - outerHeight(totalEl);
-		const pagerHeight = pagerEl ? outerHeight(pagerEl) : rowHeight + 12;
-		const size = Math.max(5, shown.length <= Math.floor(room / rowHeight)
-			? Math.floor(room / rowHeight)
-			: Math.floor((room - pagerHeight) / rowHeight));
+		const room = window.innerHeight - GREY - (rowsEl.getBoundingClientRect().top + window.scrollY) - outerHeight(totalEl);
+		const pagerHeight = pagerEl ? outerHeight(pagerEl) : rowHeight + AROUND_PAGES;
+		const size = Math.max(5, shown.length <= Math.floor((room - PADDING) / rowHeight)
+			? Math.floor((room - PADDING) / rowHeight)
+			: Math.floor((room - pagerHeight - AROUND_PAGES) / rowHeight));
 		// the first row shown stays on the page shown
 		const first = (page - 1) * pageSize;
 		pageSize = size;
@@ -182,11 +182,16 @@
 		</tbody>
 	</table>
 </div>
-<div class="pages-below">
-	<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
-</div>
+{#if pageCount > 1}
+	<div class="pages-below">
+		<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
+	</div>
+{/if}
 <style>
-	/* the page numbers further from the Total than from the panel's edge would put them */
+	/* the page numbers halfway between the Total and the panel's edge */
+	.pages-below {
+		margin-bottom: -13px;
+	}
 	.pages-below :global(.pager) {
 		margin-top: 12px;
 	}

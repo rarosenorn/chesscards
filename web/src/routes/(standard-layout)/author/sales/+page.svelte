@@ -66,7 +66,7 @@
 <div class="filters">
 	<DateRangePicker
 		range={data.range}
-		earliest={data.firstSaleDay}
+		earliest={data.since}
 		onpick={range => goto(href(range), { noScroll: true, keepFocus: true })}
 	/>
 	<select

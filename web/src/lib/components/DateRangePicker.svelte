@@ -5,8 +5,8 @@
 	import ChevronRight from "$lib/icons/ChevronRight.svelte"
 
 	// range: { preset, fromDay, toDay, today } as rangeOf gives it; earliest:
-	// the first day there is anything to see, or null; onpick gets the query
-	// of the range picked
+	// the first day a sale could be made, or null; onpick gets the query of
+	// the range picked
 	let { range, earliest = null, onpick } = $props();
 
 	const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -48,7 +48,7 @@
 	const pickDays = (a, b) => pick(rangeQuery(a <= b ? { fromDay: a, toDay: b } : { fromDay: b, toDay: a }));
 
 	let labels = $derived([
-		...Object.keys(PRESETS).map(preset => rangeOf(new URLSearchParams({ range: preset }), new Date(`${range.today}T00:00:00Z`))),
+		...Object.keys(PRESETS).map(preset => rangeOf(new URLSearchParams({ range: preset }), new Date(`${range.today}T00:00:00Z`), earliest)),
 		...(range.preset ? [] : [range])
 	]);
 

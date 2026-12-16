@@ -50,7 +50,7 @@ describe("the Sales date range picker", () => {
 		expect(view.trigger().querySelector(".label:not(.unseen)").textContent.replace(/\s+/g, " ").trim()).toBe("Month to date Dec 1 - Dec 14, 2026");
 		expect(view.popover()).toBe(null);
 		expect([...view.trigger().querySelectorAll(".label.unseen")].map(el => el.textContent.replace(/\s+/g, " ").trim())).toEqual([
-			"Month to date Dec 1 - Dec 14, 2026", "Last month Nov 1 - Nov 30, 2026", "Year to date Jan 1 - Dec 14, 2026", "Last year Jan 1 - Dec 31, 2025", "All time"
+			"Month to date Dec 1 - Dec 14, 2026", "Last month Nov 1 - Nov 30, 2026", "Year to date Jan 1 - Dec 14, 2026", "Last year Jan 1 - Dec 31, 2025", "All time Oct 20 - Dec 14, 2026"
 		]);
 		await view.toggle();
 		expect(view.trigger().getAttribute("aria-expanded")).toBe("true");

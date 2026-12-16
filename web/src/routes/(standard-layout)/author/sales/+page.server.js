@@ -7,12 +7,11 @@ export const load = async ({ locals, url, parent }) => {
 	const { decks } = await parent();
 	// the paid decks, the only ones with sales; any other deck asked for is
 	// all of them
-	const paidDecks = decks.filter(deck => !isFree(deck.price)).map(({ id, name }) => ({ id, name }));
-	const deck = paidDecks.find(paid => paid.id === url.searchParams.get("deck"))?.id ?? null;
-	const { from, to, ...range } = rangeOf(url.searchParams, new Date());
-	const [sales, firstSaleDay] = await Promise.all([
-		marketplace.getAuthorSales(locals.userId, from, to, deck),
-		marketplace.getAuthorFirstSaleDay(locals.userId)
-	]);
-	return { sales, range, firstSaleDay, deck, paidDecks };
+	const paid = decks.filter(deck => !isFree(deck.price));
+	const deck = paid.find(one => one.id === url.searchParams.get("deck"))?.id ?? null;
+	// the first day a sale could be made, of the deck or of any
+	const since = paid.filter(one => !deck || one.id === deck).map(one => one.listedDay).sort()[0] ?? null;
+	const { from, to, ...range } = rangeOf(url.searchParams, new Date(), since);
+	const sales = await marketplace.getAuthorSales(locals.userId, from, to, deck);
+	return { sales, range, since, deck, paidDecks: paid.map(({ id, name }) => ({ id, name })) };
 }

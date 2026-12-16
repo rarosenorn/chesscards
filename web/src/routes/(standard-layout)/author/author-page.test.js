@@ -5,7 +5,7 @@ vi.mock("$app/forms", () => ({ enhance: () => {} }));
 const nav = vi.hoisted(() => ({ goto: null }));
 vi.mock("$app/navigation", () => ({ goto: (...args) => nav.goto(...args) }));
 const marketplace = vi.hoisted(() => ({
-	getAuthorDecks: vi.fn(), getAuthorSales: vi.fn(), getAuthorFirstSaleDay: vi.fn(async () => null), setOnSale: vi.fn(),
+	getAuthorDecks: vi.fn(), getAuthorSales: vi.fn(), setOnSale: vi.fn(),
 	requestChanges: vi.fn(), getDeckForChanges: vi.fn(), getChangeRequest: vi.fn(), getDeckCards: vi.fn(), getListingForDeck: vi.fn()
 }));
 vi.mock("$lib/server/marketplace.js", () => marketplace);
@@ -131,7 +131,7 @@ describe("Author dashboard: Decks", () => {
 
 const NOVEMBER = {
 	range: { preset: "last-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14", key: "last-month" },
-	firstSaleDay: "2025-03-04",
+	since: "2025-03-04",
 	deck: null,
 	paidDecks: [{ id: DECK, name: "Alpha" }, { id: "33333333-3333-4333-8333-333333333333", name: "Gamma" }]
 };
@@ -230,10 +230,14 @@ describe("Author dashboard: Sales", () => {
 				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
 		expect([own.trigger(), squash(own.target.querySelector("tr.sale td"))]).toEqual(["Dec 20, 2025 - Jan 5, 2026", "Dec 24, 2025"]);
 		own.close();
-		const all = await openSales({ range: { preset: "all-time", fromDay: null, toDay: null, today: "2026-12-14", key: "all-time" },
+		const all = await openSales({ range: { preset: "all-time", fromDay: "2025-03-01", toDay: "2026-12-14", today: "2026-12-14", key: "all-time" },
 			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
 				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
-		expect([all.trigger(), squash(all.target.querySelector("tr.sale td"))]).toEqual(["All time", "Mar 4, 2025"]);
+		expect([all.trigger(), squash(all.target.querySelector("tr.sale td"))]).toEqual(["All time Mar 1, 2025 - Dec 14, 2026", "Mar 4, 2025"]);
+		all.close();
+		const none = await openSales({ range: { preset: "all-time", fromDay: null, toDay: null, today: "2026-12-14", key: "all-time" }, since: null });
+		expect(none.trigger()).toBe("All time");
+		none.close();
 		all.close();
 	});
 
@@ -251,10 +255,10 @@ describe("Author dashboard: Sales", () => {
 		view.close();
 	});
 
-	it("loads a preset or days of one's own, in UTC days; Month to date for anything else; days to come stop at today", async () => {
+	it("loads a preset or days of one's own, in UTC days; Month to date for anything else; days to come stop at today; All time from the first paid deck's listing", async () => {
 		vi.useFakeTimers({ now: new Date("2026-12-14T12:00:00Z"), toFake: ["Date"] });
 		marketplace.getAuthorSales.mockResolvedValue([]);
-		const decks = [deck(), deck({ id: "33333333-3333-4333-8333-333333333333", name: "Gamma" }), free()];
+		let decks = [deck({ listedDay: "2025-06-10" }), deck({ id: "33333333-3333-4333-8333-333333333333", name: "Gamma", listedDay: "2025-02-01" }), free({ listedDay: "2024-01-01" })];
 		const load = query => salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales${query}`) });
 		const utc = text => new Date(`${text}T00:00:00Z`);
 		const loaded = async (query, from, to) => {
@@ -271,15 +275,19 @@ describe("Author dashboard: Sales", () => {
 		expect(await loaded("?range=last-month", "2026-11-01", "2026-12-01")).toEqual({ preset: "last-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14", key: "last-month" });
 		expect(await loaded("?range=year-to-date", "2026-01-01", "2026-12-15")).toEqual({ preset: "year-to-date", fromDay: "2026-01-01", toDay: "2026-12-14", today: "2026-12-14", key: "year-to-date" });
 		expect(await loaded("?range=last-year", "2025-01-01", "2026-01-01")).toEqual({ preset: "last-year", fromDay: "2025-01-01", toDay: "2025-12-31", today: "2026-12-14", key: "last-year" });
-		expect(await loaded("?range=all-time", null, null)).toEqual({ preset: "all-time", fromDay: null, toDay: null, today: "2026-12-14", key: "all-time" });
+		expect(await loaded("?range=all-time", null, null)).toEqual({ preset: "all-time", fromDay: "2025-02-01", toDay: "2026-12-14", today: "2026-12-14", key: "all-time" });
 		expect(await loaded("?from=2026-03-05&to=2026-04-06", "2026-03-05", "2026-04-07")).toEqual({ preset: null, fromDay: "2026-03-05", toDay: "2026-04-06", today: "2026-12-14", key: "2026-03-05_2026-04-06" });
 		expect((await loaded("?from=2026-04-06&to=2026-03-05", "2026-03-05", "2026-04-07")).key).toBe("2026-03-05_2026-04-06");
 		expect((await loaded("?from=2026-12-10&to=2027-02-01", "2026-12-10", "2026-12-15")).key).toBe("2026-12-10_2026-12-14");
 		expect((await loaded("?from=2026-12-14&to=2026-12-14", "2026-12-14", "2026-12-15")).key).toBe("2026-12-14_2026-12-14");
 
-		expect((await load("")).firstSaleDay).toBe(null);
-		marketplace.getAuthorFirstSaleDay.mockResolvedValueOnce("2024-05-06");
-		expect((await load("")).firstSaleDay).toBe("2024-05-06");
+		expect((await load("")).since).toBe("2025-02-01");
+		const alpha = await load(`?range=all-time&deck=${DECK}`);
+		expect([alpha.since, alpha.range.fromDay]).toEqual(["2025-06-10", "2025-06-10"]);
+		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, DECK);
+		decks = [free({ listedDay: "2024-01-01" })];
+		const none = await load("?range=all-time");
+		expect([none.since, none.range.fromDay, none.range.toDay]).toEqual([null, null, null]);
 		vi.useRealTimers();
 	});
 

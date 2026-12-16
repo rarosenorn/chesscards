@@ -178,6 +178,9 @@ create table marketplace_decks (
 	-- still owed to them
 	former_author_id uuid,
 	on_sale boolean not null default true,
+	-- when it went on the marketplace; its price is set for good then, so
+	-- for a paid deck it is the day its sales could start
+	listed_at timestamptz not null default now(),
 	-- set when an admin takes the deck down, and sent to the author
 	taken_down_reason text,
 	-- set when an admin removes it for everyone (stolen work, say): its

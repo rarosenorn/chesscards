@@ -20,8 +20,10 @@ const PRESETS = {
 };
 
 // ?range=<preset>, or ?from=&to= (both days included, either order, cut at
-// today); Month to date for anything else. to is the day after toDay.
-const rangeOf = (params, now) => {
+// today); Month to date for anything else. to is the day after toDay. All
+// time shows its days from since, the day sales could start, and asks for
+// every sale.
+const rangeOf = (params, now, since = null) => {
 	const today = utc(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 	const year = today.getUTCFullYear(), month = today.getUTCMonth();
 	const spans = {
@@ -29,7 +31,7 @@ const rangeOf = (params, now) => {
 		"last-month": [utc(year, month - 1, 1), utc(year, month, 0)],
 		"year-to-date": [utc(year, 0, 1), today],
 		"last-year": [utc(year - 1, 0, 1), utc(year - 1, 11, 31)],
-		"all-time": [null, null]
+		"all-time": [dayOf(since), dayOf(since) && today]
 	};
 	const ends = [dayOf(params.get("from")), dayOf(params.get("to"))].sort((a, b) => a - b);
 	const own = !params.has("range") && ends[0] && ends[1] && ends[0] <= today;
@@ -41,8 +43,8 @@ const rangeOf = (params, now) => {
 		toDay: last && dayKey(last),
 		today: dayKey(today),
 		key: preset ?? `${dayKey(first)}_${dayKey(last)}`,
-		from: first,
-		to: last && utc(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate() + 1)
+		from: preset === "all-time" ? null : first,
+		to: preset === "all-time" ? null : utc(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate() + 1)
 	};
 }
 

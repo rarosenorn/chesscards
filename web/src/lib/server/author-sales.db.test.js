@@ -36,6 +36,7 @@ describe.skipIf(!reachable)("an author's sales by period and deck", () => {
 				($1, $4, 'Alpha', 'alpha', '[]', 10, 'openings', '\\x00', 'image/png'),
 				($2, $4, 'Gamma', 'gamma', '[]', 5, 'openings', '\\x00', 'image/png'),
 				($3, $5, 'Others', 'others', '[]', 5, 'openings', '\\x00', 'image/png')`, [ALPHA, GAMMA, OTHERS, A, B]);
+		await pool.query("update marketplace_decks set listed_at = '2025-06-09T22:30:00-02:00' where id = $1", [ALPHA]);
 		// user, deck, price, made, refunded
 		const purchase = (user, deck, price, at, refunded = null) => pool.query(
 			"insert into purchases(user_id, marketplace_deck_id, price_cents, created_at, refunded_at) values ($1, $2, $3, $4, $5)",
@@ -64,6 +65,11 @@ describe.skipIf(!reachable)("an author's sales by period and deck", () => {
 	it("a year and all time", async () => {
 		expect(await sales(utc("2025-01-01"), utc("2026-01-01"))).toEqual(["sale Alpha 2025-06-10"]);
 		expect(await sales(null, null)).toEqual(["sale Gamma 2026-12-03", "refund Alpha 2026-12-01", "sale Alpha 2026-11-30", "sale Alpha 2025-06-10"]);
+	});
+
+	it("the day each deck went on the marketplace, in UTC; today for one just listed", async () => {
+		const { decks } = await m.getAuthorDecks(A);
+		expect(decks.map(deck => [deck.name, deck.listedDay])).toEqual([["Alpha", "2025-06-10"], ["Gamma", new Date().toISOString().slice(0, 10)]]);
 	});
 
 	it("one deck", async () => {

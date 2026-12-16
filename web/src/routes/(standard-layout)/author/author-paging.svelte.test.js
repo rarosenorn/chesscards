@@ -29,7 +29,7 @@ const open = (Component, props) => {
 
 describe("long lists, a page at a time", () => {
 	it("sales: twenty-five a page, numbered, totals of them all; another month back on the first page", async () => {
-		const props = $state({ data: { range: month("2026-11"), firstSaleDay: null, deck: null, paidDecks: [], sales: sales(60) } });
+		const props = $state({ data: { range: month("2026-11"), since: null, deck: null, paidDecks: [], sales: sales(60) } });
 		const view = open(SalesPage, props);
 		const pager = () => [...view.target.querySelectorAll(".pager button, .pager .gap")].map(squash).join(" ");
 		const press = async label => {
@@ -54,7 +54,7 @@ describe("long lists, a page at a time", () => {
 	});
 
 	it("sales: many pages, always four numbers, the first and last pages among them", async () => {
-		const view = open(SalesPage, { data: { range: month("2026-11"), firstSaleDay: null, deck: null, paidDecks: [], sales: sales(300) } });
+		const view = open(SalesPage, { data: { range: month("2026-11"), since: null, deck: null, paidDecks: [], sales: sales(300) } });
 		const pager = () => [...view.target.querySelectorAll(".pager button, .pager .gap")].map(squash).join(" ");
 		const press = async label => {
 			[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === label).click();

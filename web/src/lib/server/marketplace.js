@@ -548,7 +548,7 @@ const SALE = `p.user_id is distinct from md.user_id`;
 const getAuthorDecks = async userId => {
 	const { rows: listed } = await pool.query(`
 		select md.id, md.slug, md.name, md.price, md.on_sale "onSale", md.taken_down_reason "takenDownReason",
-			md.removed_at is not null removed,
+			md.removed_at is not null removed, to_char(md.listed_at at time zone 'UTC', 'YYYY-MM-DD') "listedDay",
 			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE})::int sales,
 			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE} and p.refunded_at is not null)::int refunds,
 			${REVIEW_COUNTS}
@@ -593,17 +593,6 @@ const getAuthorSales = async (userId, from, to, marketplaceDeckId = null) => {
 		[userId, from, to, marketplaceDeckId]
 	);
 	return rows;
-}
-
-// the day (UTC, YYYY-MM-DD) of the author's first paid sale, null before any
-const getAuthorFirstSaleDay = async userId => {
-	const { rows: [row] } = await pool.query(`
-		select to_char(min(p.created_at) at time zone 'UTC', 'YYYY-MM-DD') "day"
-		from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
-		where md.user_id = $1 and ${SALE} and p.price_cents > 0`,
-		[userId]
-	);
-	return row?.day ?? null;
 }
 
 const FOR_SALE = "(md.on_sale and md.taken_down_reason is null)";
@@ -1067,4 +1056,4 @@ const setReviewResponse = async (userId, marketplaceDeckId, reviewId, response) 
 	return rowCount === 1;
 }
 
-export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, getAuthorFirstSaleDay, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }
+export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }

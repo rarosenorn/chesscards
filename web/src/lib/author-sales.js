@@ -8,32 +8,32 @@ const monthKey = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth() +
 
 // A month ("2026-11"), a year ("2026") or all time ("all"); this month for
 // anything else, and a month or year to come is this one. from and to bound
-// it (none for all time); month and year are where Month and Year go from it.
+// it (none for all time); year and month are the ones chosen (null for all
+// time, and month null for a whole year); thisMonth is where months stop.
 const periodOf = (asked, now) => {
 	const thisMonth = monthStart(now.getUTCFullYear(), now.getUTCMonth());
 	const thisYear = now.getUTCFullYear();
-	if (asked === "all") {
-		return { kind: "all", key: "all", name: "All time", from: null, to: null, previous: null, next: null,
-			month: monthKey(thisMonth), year: String(thisYear) };
-	}
+	const today = { thisMonth: monthKey(thisMonth) };
+	if (asked === "all") return { kind: "all", key: "all", from: null, to: null, year: null, month: null, ...today };
 	const match = PERIOD.exec(asked ?? "");
 	if (match && !match[2]) {
 		const year = Math.min(Number(match[1]), thisYear);
-		return { kind: "year", key: String(year), name: String(year),
-			from: monthStart(year, 0), to: monthStart(year + 1, 0),
-			previous: String(year - 1), next: year < thisYear ? String(year + 1) : null,
-			// the year's last month, or this month in this year
-			month: year < thisYear ? `${year}-12` : monthKey(thisMonth), year: String(year) };
+		return { kind: "year", key: String(year), from: monthStart(year, 0), to: monthStart(year + 1, 0),
+			year: String(year), month: null, ...today };
 	}
 	const askedStart = match && monthStart(Number(match[1]), Number(match[2]) - 1);
 	const from = askedStart && askedStart < thisMonth ? askedStart : thisMonth;
 	const to = monthStart(from.getUTCFullYear(), from.getUTCMonth() + 1);
-	return { kind: "month", key: monthKey(from),
-		name: from.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }),
-		from, to,
-		previous: monthKey(monthStart(from.getUTCFullYear(), from.getUTCMonth() - 1)),
-		next: from < thisMonth ? monthKey(to) : null,
-		month: monthKey(from), year: String(from.getUTCFullYear()) };
+	return { kind: "month", key: monthKey(from), from, to,
+		year: String(from.getUTCFullYear()), month: monthKey(from), ...today };
+}
+
+// the years to choose from: the first with a sale, or the one asked for if
+// earlier, up to this one
+const yearsOf = (period, firstSaleYear) => {
+	const last = Number(period.thisMonth.slice(0, 4));
+	const first = Math.min(firstSaleYear ?? last, Number(period.year ?? last), last);
+	return Array.from({ length: last - first + 1 }, (_, i) => String(first + i));
 }
 
 // Each sale and refund as the table shows it, in cents: a refund takes back
@@ -53,4 +53,4 @@ const saleRows = sales => sales.map(sale => {
 	};
 });
 
-export { periodOf, saleRows }
+export { periodOf, yearsOf, saleRows }

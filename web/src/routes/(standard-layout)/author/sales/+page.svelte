@@ -3,8 +3,6 @@
 	import { goto } from "$app/navigation"
 	import { formatCents, AUTHOR_SHARE } from "$lib/money.js"
 	import { saleRows } from "$lib/author-sales.js"
-	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
-	import ChevronRight from "$lib/icons/ChevronRight.svelte"
 	import Pager from "$lib/components/Pager.svelte"
 
 	let { data } = $props();
@@ -16,7 +14,10 @@
 		{ month: "short", day: "numeric", ...(allTime ? { year: "numeric" } : {}), timeZone: "UTC" });
 	// a period and a deck to show, the deck kept unless another is given
 	const href = (period, deck = data.deck) => `?period=${period}${deck ? `&deck=${deck}` : ""}`;
-	const PERIODS = [["month", "Month"], ["year", "Year"], ["all", "All time"]];
+	// a year and, under it, a month; the one chosen pressed again lets go
+	// of it, back to the whole year or all time
+	const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+	const monthKey = i => `${data.period.year}-${String(i + 1).padStart(2, "0")}`;
 	const rate = sale => sale.taxRate == null ? "-" : `${Number(sale.taxRate.toFixed(2))}%`;
 	let rows = $derived(saleRows(data.sales));
 	// latest first, or by deck name (latest first within a deck); a second
@@ -69,22 +70,14 @@
 <svelte:window onresize={fit} />
 
 <div class="filters">
-	<nav class="months">
-		{#if data.period.previous}
-			<a href={href(data.period.previous)} aria-label="Previous {data.period.kind}" data-sveltekit-noscroll><ChevronLeft /></a>
-		{/if}
-		<h3 class="month">{data.period.name}</h3>
-		{#if data.period.next}
-			<a href={href(data.period.next)} aria-label="Next {data.period.kind}" data-sveltekit-noscroll><ChevronRight /></a>
-		{/if}
-	</nav>
-	<nav class="periods" aria-label="Period">
-		{#each PERIODS as [kind, label]}
+	<nav class="periods" aria-label="Year">
+		<a href={href("all")} aria-current={allTime ? "true" : undefined} data-sveltekit-noscroll>All time</a>
+		{#each data.years as year (year)}
 			<a
-				href={href(kind === "all" ? "all" : data.period[kind])}
-				aria-current={data.period.kind === kind ? "true" : undefined}
+				href={href(year === data.period.year ? "all" : year)}
+				aria-current={year === data.period.year ? "true" : undefined}
 				data-sveltekit-noscroll
-			>{label}</a>
+			>{year}</a>
 		{/each}
 	</nav>
 	<select
@@ -100,6 +93,23 @@
 	</select>
 	<a class="export" href="/author/sales/export{href(data.period.key)}" download>Download CSV</a>
 </div>
+{#if data.period.year}
+	<nav class="periods months" aria-label="Month">
+		<a href={href(data.period.year)} aria-current={data.period.month == null ? "true" : undefined} data-sveltekit-noscroll>Whole year</a>
+		{#each MONTHS as name, i (name)}
+			{@const key = monthKey(i)}
+			{#if key > data.period.thisMonth}
+				<span class="later">{name}</span>
+			{:else}
+				<a
+					href={href(key === data.period.month ? data.period.year : key)}
+					aria-current={key === data.period.month ? "true" : undefined}
+					data-sveltekit-noscroll
+				>{name}</a>
+			{/if}
+		{/each}
+	</nav>
+{/if}
 <div class="table-box">
 	<table class:all-time={allTime}>
 		<thead>
@@ -172,46 +182,22 @@
 	</table>
 </div>
 <style>
-	/* over the table: the period shown, between the ways to the one before
-	   and after, then at the right which kind of period and which deck */
 	.filters {
 		display: flex;
 		align-items: center;
 		gap: 12px;
 		margin: 0 0 8px 0;
 	}
-	.months {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		margin-right: auto;
-	}
-	.month {
-		min-width: 9em;
-		margin: 0;
-		text-align: center;
-		font-size: 0.95rem;
-		font-weight: 600;
-		color: rgba(0, 0, 0, 0.8);
-	}
-	.months a {
-		display: inline-flex;
-		padding: 3px;
-		border-radius: 4px;
-		font-size: 1.2rem;
-		color: rgba(0, 0, 0, 0.6);
-	}
-	.months a:hover {
-		color: black;
-		background-color: rgba(0, 0, 0, 0.06);
-	}
-	/* month, year or all time: one choice in a row of three */
 	.periods {
 		display: flex;
+		flex-wrap: wrap;
+		margin-right: auto;
 	}
-	/* the controls over the table: square, grey-faced and one height, as
-	   the table's heading */
+	.months {
+		margin-bottom: 8px;
+	}
 	.periods a,
+	.periods .later,
 	.export,
 	.deck-filter {
 		box-sizing: border-box;
@@ -229,8 +215,13 @@
 		box-shadow: none;
 		transform: none;
 	}
-	.periods a + a {
+	.periods > * + * {
 		margin-left: -1px;
+	}
+	.periods .later {
+		color: rgba(0, 0, 0, 0.35);
+		background-color: #f6f6f6;
+		cursor: default;
 	}
 	.periods a:hover,
 	.export:hover {

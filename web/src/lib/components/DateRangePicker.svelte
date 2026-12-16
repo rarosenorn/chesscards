@@ -1,6 +1,6 @@
 <script>
 	import { tick } from "svelte"
-	import { PRESETS, dayOf, rangeQuery, rangeDays } from "$lib/author-sales.js"
+	import { PRESETS, dayOf, rangeOf, rangeQuery, rangeDays } from "$lib/author-sales.js"
 	import ChevronLeft from "$lib/icons/ChevronLeft.svelte"
 	import ChevronRight from "$lib/icons/ChevronRight.svelte"
 
@@ -46,6 +46,11 @@
 		onpick(query);
 	}
 	const pickDays = (a, b) => pick(rangeQuery(a <= b ? { fromDay: a, toDay: b } : { fromDay: b, toDay: a }));
+
+	let labels = $derived([
+		...Object.keys(PRESETS).map(preset => rangeOf(new URLSearchParams({ range: preset }), new Date(`${range.today}T00:00:00Z`))),
+		...(range.preset ? [] : [range])
+	]);
 
 	let firstMonth = $derived(monthOf(earliest && earliest < range.today ? earliest : range.today));
 	let lastMonth = $derived(monthOf(range.today));
@@ -110,6 +115,11 @@
 	}
 </script>
 
+{#snippet label(shown)}
+	{#if shown.preset}<span class="name">{PRESETS[shown.preset]}</span>{/if}
+	{#if shown.fromDay}<span class:quiet={shown.preset}>{rangeDays(shown)}</span>{/if}
+{/snippet}
+
 <svelte:window onpointerdown={onWindowPointer} onkeydown={onKeydown} />
 
 <div class="range-picker" bind:this={root}>
@@ -120,8 +130,12 @@
 		aria-expanded={open}
 		onclick={() => open ? close() : show()}
 	>
-		{#if range.preset}<span class="name">{PRESETS[range.preset]}</span>{/if}
-		{#if range.fromDay}<span class:quiet={range.preset}>{rangeDays(range)}</span>{/if}
+		<span class="labels">
+			{#each labels as other, i (i)}
+				<span class="label unseen" aria-hidden="true">{@render label(other)}</span>
+			{/each}
+			<span class="label">{@render label(range)}</span>
+		</span>
 		<span class="caret"></span>
 	</button>
 	{#if open}
@@ -211,6 +225,18 @@
 	}
 	.trigger:hover {
 		background-color: #f4f4f4;
+	}
+	.labels {
+		display: grid;
+	}
+	.label {
+		grid-area: 1 / 1;
+		display: flex;
+		gap: 8px;
+		white-space: nowrap;
+	}
+	.unseen {
+		visibility: hidden;
 	}
 	.name {
 		font-weight: 600;

@@ -47,8 +47,11 @@ const open = async (range = LAST_MONTH, earliest = "2026-10-20") => {
 describe("the Sales date range picker", () => {
 	it("names the range; opens on its month with its days shaded, the presets beside, the days to come greyed", async () => {
 		const view = await open({ ...LAST_MONTH, toDay: "2026-12-14", fromDay: "2026-12-01", preset: "month-to-date" });
-		expect(view.trigger().textContent.replace(/\s+/g, " ").trim()).toBe("Month to date Dec 1 - Dec 14, 2026");
+		expect(view.trigger().querySelector(".label:not(.unseen)").textContent.replace(/\s+/g, " ").trim()).toBe("Month to date Dec 1 - Dec 14, 2026");
 		expect(view.popover()).toBe(null);
+		expect([...view.trigger().querySelectorAll(".label.unseen")].map(el => el.textContent.replace(/\s+/g, " ").trim())).toEqual([
+			"Month to date Dec 1 - Dec 14, 2026", "Last month Nov 1 - Nov 30, 2026", "Year to date Jan 1 - Dec 14, 2026", "Last year Jan 1 - Dec 31, 2025", "All time"
+		]);
 		await view.toggle();
 		expect(view.trigger().getAttribute("aria-expanded")).toBe("true");
 		expect(view.presets()).toEqual(["Month to date (current)", "Last month", "Year to date", "Last year", "All time", "Custom"]);
@@ -149,7 +152,8 @@ describe("the Sales date range picker", () => {
 
 	it("Custom: marked for days of one's own, and puts the cursor in From", async () => {
 		const view = await open({ preset: null, fromDay: "2026-11-03", toDay: "2026-11-17", today: "2026-12-14" });
-		expect(view.trigger().textContent.replace(/\s+/g, " ").trim()).toBe("Nov 3 - Nov 17, 2026");
+		expect(view.trigger().querySelector(".label:not(.unseen)").textContent.replace(/\s+/g, " ").trim()).toBe("Nov 3 - Nov 17, 2026");
+		expect(view.trigger().querySelectorAll(".label.unseen")).toHaveLength(6);
 		await view.toggle();
 		expect(view.presets().at(-1)).toBe("Custom (current)");
 		await view.press(view.preset("Custom"));

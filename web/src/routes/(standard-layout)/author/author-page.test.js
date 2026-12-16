@@ -140,7 +140,7 @@ const openSales = async data => {
 	const view = await mountPage(SalesPage, { ...NOVEMBER, sales: [], ...data });
 	return {
 		...view,
-		trigger: () => squash(view.target.querySelector(".range-picker .trigger")),
+		trigger: () => squash(view.target.querySelector(".range-picker .label:not(.unseen)")),
 		select: () => view.target.querySelector("select.deck-filter")
 	};
 };

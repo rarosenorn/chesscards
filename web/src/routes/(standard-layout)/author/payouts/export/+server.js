@@ -2,7 +2,7 @@ import { error } from "@sveltejs/kit"
 import * as payouts from "$lib/server/payouts.js"
 import { amount, csvResponse } from "$lib/server/csv.js"
 
-const HEADER = ["Paid", "Period from", "Period to", "Sales (USD)", "Refunds (USD)", "Net (USD)"];
+const HEADER = ["Paid", "Period from", "Period to", "Author share (USD)", "Refunds (USD)", "Net (USD)"];
 
 // The Payouts tab's history as a CSV, every payout
 export const GET = async ({ locals }) => {

@@ -55,15 +55,15 @@
 		<table>
 			<thead>
 				<tr>
-					<th class="col-period">Period</th>
-					<th class="col-money num">Sales</th>
+					<th class="col-balance">Period</th>
+					<th class="col-money num">Author share</th>
 					<th class="col-money num">Refunds</th>
 					<th class="col-money num">Net</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr class="summary">
-					<td>{range(payouts.balanceFrom, payouts.balanceTo)}</td>
+					<td><a class="month" href="/author/sales?from={date(payouts.balanceFrom)}&to={date(payouts.balanceTo)}">{range(payouts.balanceFrom, payouts.balanceTo)}</a></td>
 					<td class="num">{formatCents(payouts.owedSalesCents)}</td>
 					<td class="num" class:negative={payouts.owedRefundsCents > 0}>{formatCents(-payouts.owedRefundsCents)}</td>
 					<td class="num" class:negative={payouts.owedCents < 0}>{formatCents(payouts.owedCents)}</td>
@@ -85,7 +85,7 @@
 				<tr>
 					<th class="col-date">Paid</th>
 					<th class="col-period">Period</th>
-					<th class="col-money num">Sales</th>
+					<th class="col-money num">Author share</th>
 					<th class="col-money num">Refunds</th>
 					<th class="col-money num">Net</th>
 				</tr>
@@ -231,14 +231,21 @@
 	.num {
 		text-align: right;
 	}
-	.col-period {
-		width: 230px;
+	.payouts {
+		--date: 110px;
+		--period: 216px;
 	}
 	.col-date {
-		width: 110px;
+		width: var(--date);
+	}
+	.col-period {
+		width: var(--period);
+	}
+	.col-balance {
+		width: calc(var(--date) + var(--period));
 	}
 	.col-money {
-		width: 90px;
+		width: 100px;
 	}
 	.details-row {
 		display: flex;

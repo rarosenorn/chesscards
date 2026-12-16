@@ -511,7 +511,7 @@ describe("Author dashboard: Payout history as CSV", () => {
 		expect(payouts.getPayoutHistory).toHaveBeenLastCalledWith("u");
 		expect(response.headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-payouts.csv"');
 		expect((await response.text()).replace(/^\uFEFF/, "").split("\r\n")).toEqual([
-			"Paid,Period from,Period to,Sales (USD),Refunds (USD),Net (USD)",
+			"Paid,Period from,Period to,Author share (USD),Refunds (USD),Net (USD)",
 			"Processing,2026-11-01,2026-11-30,50.78,-11.57,39.21",
 			"2026-11-02,2026-08-01,2026-10-31,43.84,0.00,43.84",
 			""

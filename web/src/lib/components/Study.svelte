@@ -29,7 +29,7 @@
 	// defaults, and a refit under way, which takes over when it lands
 	// (lib/server/fsrs-optimizer.js); the recall it schedules for, the user's
 	// choice in Settings (lib/retention.js)
-	let { fsrsParameters = null, refitted = null, desiredRetention = DEFAULT_RETENTION } = $props();
+	let { fsrsParameters = null, refitted = null, desiredRetention = DEFAULT_RETENTION, shuffleSeed = null } = $props();
 	const rolloverHour = getContext("rolloverHour") ?? (() => DEFAULT_ROLLOVER_HOUR);
 
 	// a marketplace deck's cards can only be viewed, not edited: said of the
@@ -130,9 +130,14 @@
 	// in give them (in order or mixed: newCardRanks). A tactic
 	// has no FSRS state: unseen it queues as new, seen-but-unfinished it
 	// queues with the reviews.
+	const seeded = id => {
+		let h = 2166136261;
+		for (const ch of `${shuffleSeed}:${id}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+		return (h >>> 0) / 2 ** 32;
+	}
 	const shuffleKeys = new Map();
 	const shuffleKey = id => {
-		if (!shuffleKeys.has(id)) shuffleKeys.set(id, Math.random());
+		if (!shuffleKeys.has(id)) shuffleKeys.set(id, shuffleSeed == null ? Math.random() : seeded(id));
 		return shuffleKeys.get(id);
 	}
 	const isReviewState = card => card.card_type === "tactic"

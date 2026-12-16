@@ -65,24 +65,26 @@
 <svelte:window onresize={fit} />
 
 <div class="filters">
-	<DateRangePicker
-		disabled={none}
-		range={data.range}
-		earliest={data.since}
-		onpick={range => goto(href(range), { noScroll: true, keepFocus: true })}
-	/>
-	<select
-		class="deck-filter"
-		aria-label="Deck"
-		disabled={none}
-		value={data.deck ?? ""}
-		onchange={e => goto(href(rangeQuery(data.range), e.currentTarget.value || null), { noScroll: true, keepFocus: true })}
-	>
-		<option value="">All decks</option>
-		{#each data.paidDecks as deck (deck.id)}
-			<option value={deck.id}>{deck.name}</option>
-		{/each}
-	</select>
+	<div class="pair">
+		<DateRangePicker
+			disabled={none}
+			range={data.range}
+			earliest={data.since}
+			onpick={range => goto(href(range), { noScroll: true, keepFocus: true })}
+		/>
+		<select
+			class="deck-filter"
+			aria-label="Deck"
+			disabled={none}
+			value={data.deck ?? ""}
+			onchange={e => goto(href(rangeQuery(data.range), e.currentTarget.value || null), { noScroll: true, keepFocus: true })}
+		>
+			<option value="">All decks</option>
+			{#each data.paidDecks as deck (deck.id)}
+				<option value={deck.id}>{deck.name}</option>
+			{/each}
+		</select>
+	</div>
 	{#if none}
 		<span class="export off" aria-disabled="true">Download CSV</span>
 	{:else}
@@ -166,6 +168,16 @@
 		align-items: center;
 		gap: 12px;
 		margin: 0 0 8px 0;
+	}
+	/* the deck filter as wide as the dates beside it, whatever its decks' names */
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+	}
+	.deck-filter {
+		width: 100%;
+		contain: inline-size;
 	}
 	.export {
 		margin-left: auto;

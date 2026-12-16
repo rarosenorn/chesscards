@@ -178,13 +178,13 @@ describe("Author dashboard: Sales", () => {
 		] });
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
-			["Nov 30", "Alpha (refund)", "-$20.00", "DE", "19%", "-$3.19", "$0.00", "-$4.63", "-$12.18"],
-			["Nov 30", "Alpha", "$10.00", "US", "0%", "$0.00", "$0.58", "$2.36", "$7.06"],
-			["Nov 29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"],
-			["Nov 3", "Alpha (refund)", "-$10.00", "DE", "19%", "-$1.60", "$0.00", "-$2.40", "-$6.00"],
-			["Nov 3", "Alpha", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
-			["Nov 2", "Alpha", "$10.00", "-", "-", "$0.00", "-", "-", "-"],
-			["Nov 1", "Alpha", "$10.00", "DK", "25%", "$2.00", "-", "-", "-"]
+			["2026-11-30", "Alpha (refund)", "-$20.00", "DE", "19%", "-$3.19", "$0.00", "-$4.63", "-$12.18"],
+			["2026-11-30", "Alpha", "$10.00", "US", "0%", "$0.00", "$0.58", "$2.36", "$7.06"],
+			["2026-11-29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"],
+			["2026-11-03", "Alpha (refund)", "-$10.00", "DE", "19%", "-$1.60", "$0.00", "-$2.40", "-$6.00"],
+			["2026-11-03", "Alpha", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
+			["2026-11-02", "Alpha", "$10.00", "-", "-", "$0.00", "-", "-", "-"],
+			["2026-11-01", "Alpha", "$10.00", "DK", "25%", "$2.00", "-", "-", "-"]
 		]);
 		expect(view.target.querySelectorAll("tr.sale.refund").length).toBe(2);
 		// money going back in red, its minus kept
@@ -208,21 +208,23 @@ describe("Author dashboard: Sales", () => {
 			await tick();
 		};
 		const sorted = () => [...view.target.querySelectorAll("th[aria-sort]")].map(th => th.getAttribute("aria-sort"));
-		expect([order(), sorted()]).toEqual([["Nov 20 Beta", "Nov 10 Alpha", "Nov 1 Beta"], ["descending", "none"]]);
+		expect([order(), sorted()]).toEqual([["2026-11-20 Beta", "2026-11-10 Alpha", "2026-11-01 Beta"], ["descending", "none"]]);
 		await press("Deck");
-		expect([order(), sorted()]).toEqual([["Nov 10 Alpha", "Nov 20 Beta", "Nov 1 Beta"], ["none", "ascending"]]);
+		expect([order(), sorted()]).toEqual([["2026-11-10 Alpha", "2026-11-20 Beta", "2026-11-01 Beta"], ["none", "ascending"]]);
 		await press("Deck");
-		expect(order()).toEqual(["Nov 20 Beta", "Nov 1 Beta", "Nov 10 Alpha"]);
+		expect(order()).toEqual(["2026-11-20 Beta", "2026-11-01 Beta", "2026-11-10 Alpha"]);
 		await press("Date");
-		expect(order()).toEqual(["Nov 20 Beta", "Nov 10 Alpha", "Nov 1 Beta"]);
+		expect(order()).toEqual(["2026-11-20 Beta", "2026-11-10 Alpha", "2026-11-01 Beta"]);
 		await press("Date");
-		expect([order(), sorted()]).toEqual([["Nov 1 Beta", "Nov 10 Alpha", "Nov 20 Beta"], ["ascending", "none"]]);
+		expect([order(), sorted()]).toEqual([["2026-11-01 Beta", "2026-11-10 Alpha", "2026-11-20 Beta"], ["ascending", "none"]]);
 		view.close();
 	});
 
-	it("no paid deck on the marketplace: a line saying sales show once there is one, no dates or table; nothing asked of the database", async () => {
+	it("no paid deck on the marketplace: the empty table under the dates, deck and Download CSV greyed; nothing asked of the database", async () => {
 		const view = await openSales({ paidDecks: [] });
-		expect(squash(view.target)).toBe("Sales show here once you have a paid deck on the marketplace.");
+		expect([view.target.querySelector(".range-picker .trigger").disabled, view.select().disabled]).toEqual([true, true]);
+		expect([view.target.querySelector("a.export"), view.target.querySelector(".export").getAttribute("aria-disabled")]).toEqual([null, "true"]);
+		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		view.close();
 		marketplace.getAuthorSales.mockClear();
 		const loaded = await salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks: [free()] }), url: new URL("http://localhost/author/sales") });
@@ -230,20 +232,20 @@ describe("Author dashboard: Sales", () => {
 		expect(marketplace.getAuthorSales).not.toHaveBeenCalled();
 	});
 
-	it("the range named on its button, a preset with its days; a range over two years, or all time, dates each sale with its year", async () => {
+	it("the range's days on its button; each sale dated YYYY-MM-DD", async () => {
 		const view = await openSales({ sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
 			country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
-		expect([view.trigger(), squash(view.target.querySelector("tr.sale td"))]).toEqual(["2026-11-01 to 2026-11-30", "Mar 4"]);
+		expect([view.trigger(), squash(view.target.querySelector("tr.sale td"))]).toEqual(["2026-11-01 - 2026-11-30", "2025-03-04"]);
 		view.close();
 		const own = await openSales({ range: { preset: null, fromDay: "2025-12-20", toDay: "2026-01-05", today: "2026-12-14", key: "2025-12-20_2026-01-05" },
 			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-12-24T10:00:00Z",
 				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
-		expect([own.trigger(), squash(own.target.querySelector("tr.sale td"))]).toEqual(["2025-12-20 to 2026-01-05", "Dec 24, 2025"]);
+		expect([own.trigger(), squash(own.target.querySelector("tr.sale td"))]).toEqual(["2025-12-20 - 2026-01-05", "2025-12-24"]);
 		own.close();
 		const all = await openSales({ range: { preset: "all-time", fromDay: "2025-03-01", toDay: "2026-12-14", today: "2026-12-14", key: "all-time" },
 			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
 				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
-		expect([all.trigger(), squash(all.target.querySelector("tr.sale td"))]).toEqual(["2025-03-01 to 2026-12-14", "Mar 4, 2025"]);
+		expect([all.trigger(), squash(all.target.querySelector("tr.sale td"))]).toEqual(["2025-03-01 - 2026-12-14", "2025-03-04"]);
 		all.close();
 		const none = await openSales({ range: { preset: "all-time", fromDay: null, toDay: null, today: "2026-12-14", key: "all-time" }, since: null });
 		expect(none.trigger()).toBe("All time");

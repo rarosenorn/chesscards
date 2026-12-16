@@ -8,9 +8,8 @@
 
 	let { data } = $props();
 
-	let withYear = $derived(!data.range.fromDay || data.range.fromDay.slice(0, 4) !== data.range.toDay.slice(0, 4));
-	const date = value => new Date(value).toLocaleDateString("en-US",
-		{ month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
+	const date = value => new Date(value).toISOString().slice(0, 10);
+	let none = $derived(!data.paidDecks.length);
 	const href = (range, deck = data.deck) => `?${range}${deck ? `&deck=${deck}` : ""}`;
 	const rate = sale => sale.taxRate == null ? "-" : `${Number(sale.taxRate.toFixed(2))}%`;
 	let rows = $derived(saleRows(data.sales));
@@ -63,9 +62,9 @@
 
 <svelte:window onresize={fit} />
 
-{#if data.paidDecks.length}
 <div class="filters">
 	<DateRangePicker
+		disabled={none}
 		range={data.range}
 		earliest={data.since}
 		onpick={range => goto(href(range), { noScroll: true, keepFocus: true })}
@@ -73,6 +72,7 @@
 	<select
 		class="deck-filter"
 		aria-label="Deck"
+		disabled={none}
 		value={data.deck ?? ""}
 		onchange={e => goto(href(rangeQuery(data.range), e.currentTarget.value || null), { noScroll: true, keepFocus: true })}
 	>
@@ -81,10 +81,14 @@
 			<option value={deck.id}>{deck.name}</option>
 		{/each}
 	</select>
-	<a class="export" href="/author/sales/export{href(rangeQuery(data.range))}" download>Download CSV</a>
+	{#if none}
+		<span class="export off" aria-disabled="true">Download CSV</span>
+	{:else}
+		<a class="export" href="/author/sales/export{href(rangeQuery(data.range))}" download>Download CSV</a>
+	{/if}
 </div>
 <div class="table-box">
-	<table class:with-year={withYear}>
+	<table>
 		<thead>
 			<tr>
 				{#each [["date", "Date", "col-date"], ["deck", "Deck", ""]] as [column, label, cls]}
@@ -138,7 +142,7 @@
 <Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
 <!-- the amounts added up, a little under the rows, in their columns -->
 <div class="table-box total-box" bind:this={totalEl}>
-	<table class:with-year={withYear}>
+	<table>
 		<tbody>
 			<tr class="total">
 				<td class="col-date">Total</td>
@@ -154,14 +158,7 @@
 		</tbody>
 	</table>
 </div>
-{:else}
-	<p class="empty">Sales show here once you have a paid deck on the marketplace.</p>
-{/if}
 <style>
-	.empty {
-		margin: 0;
-		color: rgba(0, 0, 0, 0.75);
-	}
 	.filters {
 		display: flex;
 		align-items: center;
@@ -188,11 +185,17 @@
 		box-shadow: none;
 		transform: none;
 	}
-	.export:hover {
+	a.export:hover {
 		background-color: #e2e2e2;
 	}
-	.export:active {
+	a.export:active {
 		background-color: #d6d6d6;
+	}
+	.export.off,
+	.deck-filter:disabled {
+		color: rgba(0, 0, 0, 0.35);
+		background-color: #f6f6f6;
+		cursor: default;
 	}
 	/* how the two shares are worked out, on hover */
 	/* the dashed underline drawn: 3px dashes, the pattern stretched a
@@ -302,10 +305,7 @@
 		color: rgba(0, 0, 0, 0.5);
 	}
 	.col-date {
-		width: 70px;
-	}
-	.with-year .col-date {
-		width: 110px;
+		width: 100px;
 	}
 	/* just wide enough for its heading; it holds two letters */
 	.col-country {

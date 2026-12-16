@@ -7,7 +7,7 @@
 	// range: { preset, fromDay, toDay, today } as rangeOf gives it; earliest:
 	// the first day a sale could be made, or null; onpick gets the query of
 	// the range picked
-	let { range, earliest = null, onpick } = $props();
+	let { range, earliest = null, onpick, disabled = false } = $props();
 
 	const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 	const monthOf = day => day.slice(0, 7);
@@ -136,6 +136,7 @@
 		bind:this={trigger}
 		aria-haspopup="dialog"
 		aria-expanded={open}
+		{disabled}
 		onclick={() => open ? close() : show()}
 	>
 		<span class="labels">
@@ -231,7 +232,15 @@
 		background-color: white;
 		cursor: pointer;
 	}
-	.trigger:hover {
+	.trigger:disabled {
+		color: rgba(0, 0, 0, 0.35);
+		background-color: #f6f6f6;
+		cursor: default;
+	}
+	.trigger:disabled .caret {
+		background-color: rgba(0, 0, 0, 0.3);
+	}
+	.trigger:not(:disabled):hover {
 		background-color: #f4f4f4;
 	}
 	.labels {

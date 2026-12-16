@@ -1,5 +1,5 @@
 <script>
-	import { tick, untrack } from "svelte"
+	import { tick, untrack, onMount } from "svelte"
 	import { goto } from "$app/navigation"
 	import { formatCents, AUTHOR_SHARE } from "$lib/money.js"
 	import { saleRows, rangeQuery } from "$lib/author-sales.js"
@@ -72,6 +72,9 @@
 	$effect(() => {
 		rows;
 		tick().then(() => untrack(measureTotals));
+	});
+	onMount(() => {
+		document.fonts?.ready.then(measureTotals);
 	});
 </script>
 

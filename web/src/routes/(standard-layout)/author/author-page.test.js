@@ -150,6 +150,24 @@ describe("Author dashboard: Sales", () => {
 		nav.goto = vi.fn(async () => {});
 	});
 
+	it("a money column as wide as its total, measured again once the fonts are in", async () => {
+		let fontsIn;
+		Object.defineProperty(document, "fonts", { configurable: true, value: { ready: new Promise(resolve => fontsIn = resolve) } });
+		const view = await openSales();
+		await tick();
+		await tick();
+		expect(view.target.querySelector(".total-box table").getAttribute("style")).toMatch(/--price: \d{1,2}px/);
+		const wide = vi.spyOn(HTMLSpanElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 150 });
+		fontsIn();
+		await tick();
+		await tick();
+		const price = () => Number(view.target.querySelector(".total-box table").getAttribute("style").match(/--price: (\d+)px/)[1]);
+		expect(price()).toBeGreaterThan(150);
+		wide.mockRestore();
+		delete document.fonts;
+		view.close();
+	});
+
 	it("no sales in the month: the table, empty, under totals of nothing", async () => {
 		const view = await openSales();
 		expect([...view.target.querySelectorAll("th")].map(squash))

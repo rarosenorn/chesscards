@@ -132,6 +132,7 @@ describe("the Sales date range picker", () => {
 		await view.type(from, "2026-10-28");
 		expect(view.month()).toBe("October 2026");
 		await view.type(to, "2027-01-03");
+		expect([view.month(), document.querySelector(".grid").getAttribute("role")]).toEqual(["December 2026", "group"]);
 		await view.enter(to);
 		expect(view.onpick).toHaveBeenLastCalledWith("from=2026-10-28&to=2026-12-14");
 

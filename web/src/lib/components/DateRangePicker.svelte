@@ -93,7 +93,7 @@
 	const typed = text => {
 		own = true;
 		const day = dayOf(text.trim());
-		if (day) view = monthOf(text.trim());
+		if (day) view = monthOf(text.trim()) < lastMonth ? monthOf(text.trim()) : lastMonth;
 	}
 	const applyTyped = () => {
 		const from = dayOf(typedFrom.trim()) && typedFrom.trim();
@@ -188,7 +188,7 @@
 					<span class="month-name">{monthName}</span>
 					<button class="step" class:hidden={view >= lastMonth} aria-label="Next month" onclick={() => view = shiftMonth(view, 1)}><ChevronRight /></button>
 				</div>
-				<div class="grid" role="grid" aria-label={monthName}>
+				<div class="grid" role="group" aria-label={monthName}>
 					{#each WEEKDAYS as weekday (weekday)}
 						<span class="weekday">{weekday}</span>
 					{/each}

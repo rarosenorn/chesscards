@@ -160,7 +160,7 @@ describe("Author dashboard: Sales", () => {
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		expect(view.target.querySelector(".totals")).toBeNull();
-		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "-", "$0.00", "-", "-", "$0.00", "$0.00", "$0.00", "$0.00"]);
+		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "$0.00", "-", "-", "$0.00", "$0.00", "$0.00", "$0.00"]);
 		view.close();
 	});
 
@@ -192,7 +192,7 @@ describe("Author dashboard: Sales", () => {
 			.toEqual(["-$20.00", "-$3.19", "-$4.63", "-$12.18"]);
 		expect([...view.target.querySelectorAll("tr.total td.negative")].map(squash)).toEqual(["-$0.93", "-$1.59", "-$1.83"]);
 		// the amounts added up; the sales still without a fee only in Price and VAT
-		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "-", "$15.00", "-", "-", "-$0.93", "$1.35", "-$1.59", "-$1.83"]);
+		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "$15.00", "-", "-", "-$0.93", "$1.35", "-$1.59", "-$1.83"]);
 		view.close();
 	});
 

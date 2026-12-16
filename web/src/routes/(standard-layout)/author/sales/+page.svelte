@@ -142,26 +142,30 @@
 		<div class="filler" style:height="{(page * pageSize - shown.length) * rowHeight}px"></div>
 	{/if}
 </div>
-<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
 <!-- the amounts added up, a little under the rows, in their columns -->
 <div class="table-box total-box" bind:this={totalEl}>
 	<table>
+		<colgroup>
+			{#each ["col-date", "col-type", "", "col-price", "col-country", "col-rate", "col-vat", "col-fee", "col-cut", "col-share"] as width, i (i)}
+				<col class={width}>
+			{/each}
+		</colgroup>
 		<tbody>
 			<tr class="total">
-				<td class="col-date">Total</td>
-				<td class="col-type">-</td>
+				<td colspan="2">{pageCount > 1 ? "Total, all pages" : "Total"}</td>
 				<td>-</td>
-				<td class="col-price num" class:negative={total("price") < 0}>{formatCents(total("price"))}</td>
-				<td class="col-country country">-</td>
-				<td class="col-rate num">-</td>
-				<td class="col-vat num" class:negative={total("tax") < 0}>{formatCents(total("tax"))}</td>
-				<td class="col-fee num" class:negative={total("fee") < 0}>{formatCents(total("fee"))}</td>
-				<td class="col-cut num" class:negative={total("cut") < 0}>{formatCents(total("cut"))}</td>
-				<td class="col-share num" class:negative={total("share") < 0}>{formatCents(total("share"))}</td>
+				<td class="num" class:negative={total("price") < 0}>{formatCents(total("price"))}</td>
+				<td class="country">-</td>
+				<td class="num">-</td>
+				<td class="num" class:negative={total("tax") < 0}>{formatCents(total("tax"))}</td>
+				<td class="num" class:negative={total("fee") < 0}>{formatCents(total("fee"))}</td>
+				<td class="num" class:negative={total("cut") < 0}>{formatCents(total("cut"))}</td>
+				<td class="num" class:negative={total("share") < 0}>{formatCents(total("share"))}</td>
 			</tr>
 		</tbody>
 	</table>
 </div>
+<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
 <style>
 	.filters {
 		display: flex;

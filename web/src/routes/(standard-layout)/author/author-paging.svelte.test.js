@@ -28,7 +28,7 @@ const open = (Component, props) => {
 };
 
 describe("long lists, a page at a time", () => {
-	it("sales: twenty-five a page, numbered, totals of them all; another month back on the first page", async () => {
+	it("sales: twenty-five a page, numbered under the totals of them all; another month back on the first page", async () => {
 		const props = $state({ data: { range: month("2026-11"), since: null, deck: null, paidDecks: [{ id: "d", name: "Alpha" }], sales: sales(60) } });
 		const view = open(SalesPage, props);
 		const pager = () => [...view.target.querySelectorAll(".pager button, .pager .gap")].map(squash).join(" ");
@@ -40,6 +40,8 @@ describe("long lists, a page at a time", () => {
 		const current = () => squash(view.target.querySelector('.pager [aria-current="page"]'));
 		expect([view.rows("tr.sale"), pager(), current(), disabled()]).toEqual([25, "Previous 1 2 3 Next", "1", ["Previous"]]);
 		expect(squash(view.target.querySelector("tr.total td:last-child"))).toBe("$427.20");
+		expect(squash(view.target.querySelector("tr.total td"))).toBe("Total, all pages");
+		expect(view.target.querySelector(".total-box").compareDocumentPosition(view.target.querySelector(".pager")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		await press("3");
 		expect([view.rows("tr.sale"), view.target.querySelector(".filler")?.style.height, current(), disabled()]).toEqual([10, "420px", "3", ["Next"]]);
 		await press("Previous");
@@ -49,7 +51,7 @@ describe("long lists, a page at a time", () => {
 		expect([view.rows("tr.sale"), pager(), current()]).toEqual([25, "Previous 1 2 Next", "1"]);
 		props.data = { ...props.data, sales: sales(20) };
 		await tick();
-		expect([view.target.querySelector(".pager"), view.rows(".filler")]).toEqual([null, 0]);
+		expect([view.target.querySelector(".pager"), view.rows(".filler"), squash(view.target.querySelector("tr.total td"))]).toEqual([null, 0, "Total"]);
 		view.close();
 	});
 

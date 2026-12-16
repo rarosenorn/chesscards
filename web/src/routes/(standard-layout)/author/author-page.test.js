@@ -5,7 +5,7 @@ vi.mock("$app/forms", () => ({ enhance: () => {} }));
 const nav = vi.hoisted(() => ({ goto: null }));
 vi.mock("$app/navigation", () => ({ goto: (...args) => nav.goto(...args) }));
 const marketplace = vi.hoisted(() => ({
-	getAuthorDecks: vi.fn(), getAuthorSales: vi.fn(), getAuthorFirstSaleYear: vi.fn(async () => null), setOnSale: vi.fn(),
+	getAuthorDecks: vi.fn(), getAuthorSales: vi.fn(), getAuthorFirstSaleDay: vi.fn(async () => null), setOnSale: vi.fn(),
 	requestChanges: vi.fn(), getDeckForChanges: vi.fn(), getChangeRequest: vi.fn(), getDeckCards: vi.fn(), getListingForDeck: vi.fn()
 }));
 vi.mock("$lib/server/marketplace.js", () => marketplace);
@@ -130,8 +130,8 @@ describe("Author dashboard: Decks", () => {
 });
 
 const NOVEMBER = {
-	period: { kind: "month", key: "2026-11", year: "2026", month: "2026-11", thisMonth: "2026-12" },
-	years: ["2025", "2026"],
+	range: { preset: "last-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14", key: "last-month" },
+	firstSaleDay: "2025-03-04",
 	deck: null,
 	paidDecks: [{ id: DECK, name: "Alpha" }, { id: "33333333-3333-4333-8333-333333333333", name: "Gamma" }]
 };
@@ -140,8 +140,7 @@ const openSales = async data => {
 	const view = await mountPage(SalesPage, { ...NOVEMBER, sales: [], ...data });
 	return {
 		...view,
-		row: label => [...view.target.querySelectorAll(`nav[aria-label="${label}"] > *`)].map(el =>
-			el.tagName === "A" ? [squash(el), el.getAttribute("href"), el.getAttribute("aria-current") === "true"] : [squash(el), null, false]),
+		trigger: () => squash(view.target.querySelector(".range-picker .trigger")),
 		select: () => view.target.querySelector("select.deck-filter")
 	};
 };
@@ -221,34 +220,20 @@ describe("Author dashboard: Sales", () => {
 		view.close();
 	});
 
-	it("a month: its year and it pressed, the months to come not links; pressed again, each lets go", async () => {
-		const view = await openSales();
-		expect(view.row("Year")).toEqual([["2025", "?period=2025", false], ["2026", "?period=all", true]]);
-		expect(view.row("Month")).toEqual([
-			...["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"].map((name, i) => [name, `?period=2026-${String(i + 1).padStart(2, "0")}`, false]),
-			["Nov", "?period=2026", true],
-			["Dec", "?period=2026-12", false]
-		]);
+	it("the range named on its button, a preset with its days; a range over two years, or all time, dates each sale with its year", async () => {
+		const view = await openSales({ sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
+			country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
+		expect([view.trigger(), squash(view.target.querySelector("tr.sale td"))]).toEqual(["Last month Nov 1 - Nov 30, 2026", "Mar 4"]);
 		view.close();
-		const later = await openSales({ period: { ...NOVEMBER.period, thisMonth: "2026-11" } });
-		expect(later.row("Month").slice(-2)).toEqual([["Nov", "?period=2026", true], ["Dec", null, false]]);
-		later.close();
-	});
-
-	it("a year: it pressed, no month; all time: nothing pressed, every month greyed, and the year in each date", async () => {
-		const year = await openSales({ period: { kind: "year", key: "2025", year: "2025", month: null, thisMonth: "2026-12" } });
-		expect(year.row("Year")).toEqual([["2025", "?period=all", true], ["2026", "?period=2026", false]]);
-		expect(year.row("Month").length).toBe(12);
-		expect(year.row("Month").every(([, href, current]) => href && !current)).toBe(true);
-		year.close();
-		const all = await openSales({
-			period: { kind: "all", key: "all", year: null, month: null, thisMonth: "2026-12" },
+		const own = await openSales({ range: { preset: null, fromDay: "2025-12-20", toDay: "2026-01-05", today: "2026-12-14", key: "2025-12-20_2026-01-05" },
+			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-12-24T10:00:00Z",
+				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
+		expect([own.trigger(), squash(own.target.querySelector("tr.sale td"))]).toEqual(["Dec 20, 2025 - Jan 5, 2026", "Dec 24, 2025"]);
+		own.close();
+		const all = await openSales({ range: { preset: "all-time", fromDay: null, toDay: null, today: "2026-12-14", key: "all-time" },
 			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
-				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }]
-		});
-		expect(all.row("Year")).toEqual([["2025", "?period=2025", false], ["2026", "?period=2026", false]]);
-		expect(all.row("Month")).toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map(name => [name, null, false]));
-		expect(squash(all.target.querySelector("tr.sale td"))).toBe("Mar 4, 2025");
+				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
+		expect([all.trigger(), squash(all.target.querySelector("tr.sale td"))]).toEqual(["All time", "Mar 4, 2025"]);
 		all.close();
 	});
 
@@ -256,51 +241,52 @@ describe("Author dashboard: Sales", () => {
 		const view = await openSales({ deck: DECK });
 		expect(view.select().value).toBe(DECK);
 		expect([...view.select().options].map(option => option.textContent)).toEqual(["All decks", "Alpha", "Gamma"]);
-		expect(view.row("Year").map(([, href]) => href)).toEqual([`?period=2025&deck=${DECK}`, `?period=all&deck=${DECK}`]);
-		expect(view.row("Month")[10]).toEqual(["Nov", `?period=2026&deck=${DECK}`, true]);
-		expect(view.target.querySelector("a.export").getAttribute("href")).toBe(`/author/sales/export?period=2026-11&deck=${DECK}`);
+		expect(view.target.querySelector("a.export").getAttribute("href")).toBe(`/author/sales/export?range=last-month&deck=${DECK}`);
 		view.select().value = "33333333-3333-4333-8333-333333333333";
 		view.select().dispatchEvent(new Event("change", { bubbles: true }));
-		expect(nav.goto).toHaveBeenLastCalledWith("?period=2026-11&deck=33333333-3333-4333-8333-333333333333", { noScroll: true, keepFocus: true });
+		expect(nav.goto).toHaveBeenLastCalledWith("?range=last-month&deck=33333333-3333-4333-8333-333333333333", { noScroll: true, keepFocus: true });
 		view.select().value = "";
 		view.select().dispatchEvent(new Event("change", { bubbles: true }));
-		expect(nav.goto).toHaveBeenLastCalledWith("?period=2026-11", { noScroll: true, keepFocus: true });
+		expect(nav.goto).toHaveBeenLastCalledWith("?range=last-month", { noScroll: true, keepFocus: true });
 		view.close();
 	});
 
-	it("loads a month, a year or all time in UTC, this month for anything else; a month or year to come is this one", async () => {
+	it("loads a preset or days of one's own, in UTC days; Month to date for anything else; days to come stop at today", async () => {
 		vi.useFakeTimers({ now: new Date("2026-12-14T12:00:00Z"), toFake: ["Date"] });
 		marketplace.getAuthorSales.mockResolvedValue([]);
 		const decks = [deck(), deck({ id: "33333333-3333-4333-8333-333333333333", name: "Gamma" }), free()];
 		const load = query => salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales${query}`) });
 		const utc = text => new Date(`${text}T00:00:00Z`);
+		const loaded = async (query, from, to) => {
+			const { range } = await load(query);
+			expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", from && utc(from), to && utc(to), null);
+			return range;
+		};
 
-		expect((await load("?period=2026-02")).period).toEqual({ kind: "month", key: "2026-02", year: "2026", month: "2026-02", thisMonth: "2026-12" });
-		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", utc("2026-02-01"), utc("2026-03-01"), null);
-		for (const query of ["", "?period=2026-13", "?period=1999-05", "?period=x", "?period=2027-01", "?period=2026-12", "?month=2026-02"]) {
-			expect((await load(query)).period).toEqual({ kind: "month", key: "2026-12", year: "2026", month: "2026-12", thisMonth: "2026-12" });
+		const monthToDate = { preset: "month-to-date", fromDay: "2026-12-01", toDay: "2026-12-14", today: "2026-12-14", key: "month-to-date" };
+		for (const query of ["", "?range=month-to-date", "?range=junk", "?period=2026-11", "?from=2026-11-01", "?from=2026-11-31&to=2026-12-02",
+			"?from=2027-01-01&to=2027-01-05", "?from=x&to=2026-12-01", "?range=junk&from=2026-11-01&to=2026-11-02"]) {
+			expect(await loaded(query, "2026-12-01", "2026-12-15")).toEqual(monthToDate);
 		}
+		expect(await loaded("?range=last-month", "2026-11-01", "2026-12-01")).toEqual({ preset: "last-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14", key: "last-month" });
+		expect(await loaded("?range=year-to-date", "2026-01-01", "2026-12-15")).toEqual({ preset: "year-to-date", fromDay: "2026-01-01", toDay: "2026-12-14", today: "2026-12-14", key: "year-to-date" });
+		expect(await loaded("?range=last-year", "2025-01-01", "2026-01-01")).toEqual({ preset: "last-year", fromDay: "2025-01-01", toDay: "2025-12-31", today: "2026-12-14", key: "last-year" });
+		expect(await loaded("?range=all-time", null, null)).toEqual({ preset: "all-time", fromDay: null, toDay: null, today: "2026-12-14", key: "all-time" });
+		expect(await loaded("?from=2026-03-05&to=2026-04-06", "2026-03-05", "2026-04-07")).toEqual({ preset: null, fromDay: "2026-03-05", toDay: "2026-04-06", today: "2026-12-14", key: "2026-03-05_2026-04-06" });
+		expect((await loaded("?from=2026-04-06&to=2026-03-05", "2026-03-05", "2026-04-07")).key).toBe("2026-03-05_2026-04-06");
+		expect((await loaded("?from=2026-12-10&to=2027-02-01", "2026-12-10", "2026-12-15")).key).toBe("2026-12-10_2026-12-14");
+		expect((await loaded("?from=2026-12-14&to=2026-12-14", "2026-12-14", "2026-12-15")).key).toBe("2026-12-14_2026-12-14");
 
-		expect((await load("?period=2025")).period).toEqual({ kind: "year", key: "2025", year: "2025", month: null, thisMonth: "2026-12" });
-		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", utc("2025-01-01"), utc("2026-01-01"), null);
-		for (const query of ["?period=2026", "?period=2031"]) {
-			expect((await load(query)).period).toEqual({ kind: "year", key: "2026", year: "2026", month: null, thisMonth: "2026-12" });
-		}
-
-		expect((await load("?period=all")).period).toEqual({ kind: "all", key: "all", year: null, month: null, thisMonth: "2026-12" });
-		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, null);
-		expect((await load("?period=all")).years).toEqual(["2026"]);
-		marketplace.getAuthorFirstSaleYear.mockResolvedValueOnce(2024);
-		expect((await load("?period=all")).years).toEqual(["2024", "2025", "2026"]);
-		marketplace.getAuthorFirstSaleYear.mockResolvedValueOnce(2025);
-		expect((await load("?period=2023-05")).years).toEqual(["2023", "2024", "2025", "2026"]);
+		expect((await load("")).firstSaleDay).toBe(null);
+		marketplace.getAuthorFirstSaleDay.mockResolvedValueOnce("2024-05-06");
+		expect((await load("")).firstSaleDay).toBe("2024-05-06");
 		vi.useRealTimers();
 	});
 
 	it("a deck asked for: only one of the author's paid decks; the deck list is those", async () => {
 		marketplace.getAuthorSales.mockResolvedValue([]);
 		const decks = [deck(), free()];
-		const load = query => salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales?period=all${query}`) });
+		const load = query => salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales?range=all-time${query}`) });
 		const mine = await load(`&deck=${DECK}`);
 		expect([mine.deck, mine.paidDecks]).toEqual([DECK, [{ id: DECK, name: "Alpha" }]]);
 		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, DECK);
@@ -332,10 +318,10 @@ describe("Author dashboard: Sales as CSV", () => {
 			sale({ id: "s4", at: "2026-11-29T09:00:00Z", country: "FR", priceCents: 500, taxCents: 26, taxRate: 5.5, feeCents: 35, shareCents: 329 }),
 			sale({ id: "s2", at: "2026-11-02T10:00:00Z", deckName: '=HYPERLINK("x"), "quoted"', country: null, priceCents: 1000, taxCents: 0, taxRate: null, feeCents: null, shareCents: null })
 		]);
-		const response = await get(`?period=2026-11&deck=${DECK}`);
+		const response = await get(`?range=last-month&deck=${DECK}`);
 		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", new Date("2026-11-01T00:00:00Z"), new Date("2026-12-01T00:00:00Z"), DECK);
 		expect(response.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
-		expect(response.headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-sales-2026-11-alpha.csv"');
+		expect(response.headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-sales-2026-11-01-to-2026-11-30-alpha.csv"');
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		expect([...bytes.slice(0, 3)]).toEqual([0xEF, 0xBB, 0xBF]);
 		expect(new TextDecoder().decode(bytes).split("\r\n")).toEqual([
@@ -345,19 +331,21 @@ describe("Author dashboard: Sales as CSV", () => {
 			`2026-11-02,Sale,"'=HYPERLINK(""x""), ""quoted""",10.00,,,0.00,,,`,
 			""
 		]);
-		expect((await get("?period=all")).headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-sales-all-time.csv"');
+		expect((await get("?range=all-time")).headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-sales-all-time.csv"');
 		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, null);
+		expect((await get("?from=2026-03-05&to=2026-04-06")).headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-sales-2026-03-05-to-2026-04-06.csv"');
+		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", new Date("2026-03-05T00:00:00Z"), new Date("2026-04-07T00:00:00Z"), null);
 		vi.useRealTimers();
 	});
 
 	it("only the author's own paid deck narrows it; logged out, nothing", async () => {
 		marketplace.getAuthorSales.mockResolvedValue([]);
 		for (const other of [`&deck=${FREE}`, "&deck=44444444-4444-4444-8444-444444444444", "&deck=junk"]) {
-			await get(`?period=2026${other}`);
+			await get(`?range=year-to-date${other}`);
 			expect(marketplace.getAuthorSales.mock.lastCall[3]).toBe(null);
 		}
 		marketplace.getAuthorSales.mockClear();
-		expect((await get("?period=all", {})).status).toBe(404);
+		expect((await get("?range=all-time", {})).status).toBe(404);
 		expect(marketplace.getAuthorSales).not.toHaveBeenCalled();
 	});
 });

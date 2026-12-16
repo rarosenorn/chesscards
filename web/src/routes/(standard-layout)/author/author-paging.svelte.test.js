@@ -7,7 +7,7 @@ vi.mock("$app/navigation", () => ({ goto: async () => {} }));
 const { default: SalesPage } = await import("./sales/+page.svelte");
 const { default: PayoutSettings } = await import("$lib/components/PayoutSettings.svelte");
 
-const month = key => ({ kind: "month", key, year: key.slice(0, 4), month: key, thisMonth: "2026-12" });
+const month = key => ({ preset: null, fromDay: `${key}-01`, toDay: `${key}-28`, today: "2026-12-14", key });
 const sales = count => Array.from({ length: count }, (_, i) => ({
 	kind: "sale", id: `s${i}`, deckName: "Alpha", slug: "alpha", refunded: false, country: "US",
 	at: new Date(Date.UTC(2026, 10, 1, 0, count - i)).toISOString(),
@@ -29,7 +29,7 @@ const open = (Component, props) => {
 
 describe("long lists, a page at a time", () => {
 	it("sales: twenty-five a page, numbered, totals of them all; another month back on the first page", async () => {
-		const props = $state({ data: { period: month("2026-11"), years: ["2026"], deck: null, paidDecks: [], sales: sales(60) } });
+		const props = $state({ data: { range: month("2026-11"), firstSaleDay: null, deck: null, paidDecks: [], sales: sales(60) } });
 		const view = open(SalesPage, props);
 		const pager = () => [...view.target.querySelectorAll(".pager button, .pager .gap")].map(squash).join(" ");
 		const press = async label => {
@@ -44,7 +44,7 @@ describe("long lists, a page at a time", () => {
 		expect([view.rows("tr.sale"), view.target.querySelector(".filler")?.style.height, current(), disabled()]).toEqual([10, "420px", "3", ["Next"]]);
 		await press("Previous");
 		expect([view.rows("tr.sale"), view.rows(".filler"), current()]).toEqual([25, 0, "2"]);
-		props.data = { ...props.data, period: month("2026-10"), sales: sales(30) };
+		props.data = { ...props.data, range: month("2026-10"), sales: sales(30) };
 		await tick();
 		expect([view.rows("tr.sale"), pager(), current()]).toEqual([25, "Previous 1 2 Next", "1"]);
 		props.data = { ...props.data, sales: sales(20) };
@@ -54,7 +54,7 @@ describe("long lists, a page at a time", () => {
 	});
 
 	it("sales: many pages, always four numbers, the first and last pages among them", async () => {
-		const view = open(SalesPage, { data: { period: month("2026-11"), years: ["2026"], deck: null, paidDecks: [], sales: sales(300) } });
+		const view = open(SalesPage, { data: { range: month("2026-11"), firstSaleDay: null, deck: null, paidDecks: [], sales: sales(300) } });
 		const pager = () => [...view.target.querySelectorAll(".pager button, .pager .gap")].map(squash).join(" ");
 		const press = async label => {
 			[...view.target.querySelectorAll(".pager button")].find(button => squash(button) === label).click();

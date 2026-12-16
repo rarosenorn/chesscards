@@ -97,7 +97,7 @@
 				{#each payouts.payouts.slice((historyPage - 1) * HISTORY_PAGE, historyPage * HISTORY_PAGE) as payout (payout.id)}
 					<tr class="payout">
 						<td>{payout.paidAt ? date(payout.paidAt) : "Processing"}</td>
-						<td><a class="month" href="/author/sales?period={payout.monthKey}">{range(payout.periodFrom, payout.periodTo)}</a></td>
+						<td><a class="month" href="/author/sales?from={payout.periodFrom}&to={payout.periodTo}">{range(payout.periodFrom, payout.periodTo)}</a></td>
 						<td class="num">{formatCents(payout.salesCents)}</td>
 						<td class="num" class:negative={payout.refundsCents > 0}>{formatCents(-payout.refundsCents)}</td>
 						<td class="num">{formatCents(payout.amountCents)}</td>

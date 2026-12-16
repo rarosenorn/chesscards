@@ -595,15 +595,15 @@ const getAuthorSales = async (userId, from, to, marketplaceDeckId = null) => {
 	return rows;
 }
 
-// the year (UTC) of the author's first paid sale, null before any
-const getAuthorFirstSaleYear = async userId => {
+// the day (UTC, YYYY-MM-DD) of the author's first paid sale, null before any
+const getAuthorFirstSaleDay = async userId => {
 	const { rows: [row] } = await pool.query(`
-		select extract(year from min(p.created_at) at time zone 'UTC')::int "year"
+		select to_char(min(p.created_at) at time zone 'UTC', 'YYYY-MM-DD') "day"
 		from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
 		where md.user_id = $1 and ${SALE} and p.price_cents > 0`,
 		[userId]
 	);
-	return row?.year ?? null;
+	return row?.day ?? null;
 }
 
 const FOR_SALE = "(md.on_sale and md.taken_down_reason is null)";
@@ -1067,4 +1067,4 @@ const setReviewResponse = async (userId, marketplaceDeckId, reviewId, response) 
 	return rowCount === 1;
 }
 
-export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, getAuthorFirstSaleYear, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }
+export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, getAuthorFirstSaleDay, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }

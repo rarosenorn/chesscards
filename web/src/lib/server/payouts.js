@@ -279,7 +279,6 @@ const getPayoutHistory = async userId => {
 		select ${PAYOUT_FIELDS},
 			(select coalesce(sum(author_share_cents), 0) from purchases where payout_id = p.id)::int "salesCents",
 			(select coalesce(sum(author_share_cents), 0) from purchases where clawback_payout_id = p.id)::int "refundsCents",
-			to_char(p.period_end - interval '1 month', 'YYYY-MM') "monthKey",
 			-- whole months: back to the month of its oldest sale or refund, as
 			-- a rolled-over balance reaches further back than the month before
 			coalesce(date_trunc('month', least(

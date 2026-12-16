@@ -2,22 +2,16 @@
 	import { tick, untrack } from "svelte"
 	import { goto } from "$app/navigation"
 	import { formatCents, AUTHOR_SHARE } from "$lib/money.js"
-	import { saleRows } from "$lib/author-sales.js"
+	import { saleRows, rangeQuery } from "$lib/author-sales.js"
+	import DateRangePicker from "$lib/components/DateRangePicker.svelte"
 	import Pager from "$lib/components/Pager.svelte"
 
 	let { data } = $props();
 
-	// dated in UTC, as the month is, so every sale shown falls in it; the
-	// year only where the heading doesn't say it
-	let allTime = $derived(data.period.kind === "all");
+	let withYear = $derived(!data.range.fromDay || data.range.fromDay.slice(0, 4) !== data.range.toDay.slice(0, 4));
 	const date = value => new Date(value).toLocaleDateString("en-US",
-		{ month: "short", day: "numeric", ...(allTime ? { year: "numeric" } : {}), timeZone: "UTC" });
-	// a period and a deck to show, the deck kept unless another is given
-	const href = (period, deck = data.deck) => `?period=${period}${deck ? `&deck=${deck}` : ""}`;
-	// a year and, under it, a month of it (greyed with no year); the one
-	// chosen pressed again lets go of it, back to the whole year or all time
-	const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-	const monthKey = i => `${data.period.year}-${String(i + 1).padStart(2, "0")}`;
+		{ month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
+	const href = (range, deck = data.deck) => `?${range}${deck ? `&deck=${deck}` : ""}`;
 	const rate = sale => sale.taxRate == null ? "-" : `${Number(sale.taxRate.toFixed(2))}%`;
 	let rows = $derived(saleRows(data.sales));
 	// latest first, or by deck name (latest first within a deck); a second
@@ -38,7 +32,7 @@
 	// back to the first page for another period, deck or order
 	let pageSize = $state(25);
 	let rowHeight = $state(28);
-	let page = $derived.by(() => (data.period.key, data.deck, sort, 1));
+	let page = $derived.by(() => (data.range.key, data.deck, sort, 1));
 	let pageCount = $derived(Math.ceil(shown.length / pageSize));
 	let rowsEl = $state();
 	let pagerEl = $state();
@@ -69,45 +63,27 @@
 
 <svelte:window onresize={fit} />
 
-<nav class="periods years" aria-label="Year">
-	{#each data.years as year (year)}
-		<a
-			href={href(year === data.period.year ? "all" : year)}
-			aria-current={year === data.period.year ? "true" : undefined}
-			data-sveltekit-noscroll
-		>{year}</a>
-	{/each}
-</nav>
 <div class="filters">
-	<nav class="periods" aria-label="Month">
-		{#each MONTHS as name, i (name)}
-			{@const key = data.period.year && monthKey(i)}
-			{#if !key || key > data.period.thisMonth}
-				<span class="off">{name}</span>
-			{:else}
-				<a
-					href={href(key === data.period.month ? data.period.year : key)}
-					aria-current={key === data.period.month ? "true" : undefined}
-					data-sveltekit-noscroll
-				>{name}</a>
-			{/if}
-		{/each}
-	</nav>
+	<DateRangePicker
+		range={data.range}
+		earliest={data.firstSaleDay}
+		onpick={range => goto(href(range), { noScroll: true, keepFocus: true })}
+	/>
 	<select
 		class="deck-filter"
 		aria-label="Deck"
 		value={data.deck ?? ""}
-		onchange={e => goto(href(data.period.key, e.currentTarget.value || null), { noScroll: true, keepFocus: true })}
+		onchange={e => goto(href(rangeQuery(data.range), e.currentTarget.value || null), { noScroll: true, keepFocus: true })}
 	>
 		<option value="">All decks</option>
 		{#each data.paidDecks as deck (deck.id)}
 			<option value={deck.id}>{deck.name}</option>
 		{/each}
 	</select>
-	<a class="export" href="/author/sales/export{href(data.period.key)}" download>Download CSV</a>
+	<a class="export" href="/author/sales/export{href(rangeQuery(data.range))}" download>Download CSV</a>
 </div>
 <div class="table-box">
-	<table class:all-time={allTime}>
+	<table class:with-year={withYear}>
 		<thead>
 			<tr>
 				{#each [["date", "Date", "col-date"], ["deck", "Deck", ""]] as [column, label, cls]}
@@ -161,7 +137,7 @@
 <Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
 <!-- the amounts added up, a little under the rows, in their columns -->
 <div class="table-box total-box" bind:this={totalEl}>
-	<table class:all-time={allTime}>
+	<table class:with-year={withYear}>
 		<tbody>
 			<tr class="total">
 				<td class="col-date">Total</td>
@@ -184,16 +160,9 @@
 		gap: 12px;
 		margin: 0 0 8px 0;
 	}
-	.periods {
-		display: flex;
-		flex-wrap: wrap;
-		margin-right: auto;
+	.export {
+		margin-left: auto;
 	}
-	.years {
-		margin-bottom: 8px;
-	}
-	.periods a,
-	.periods .off,
 	.export,
 	.deck-filter {
 		box-sizing: border-box;
@@ -211,31 +180,11 @@
 		box-shadow: none;
 		transform: none;
 	}
-	.periods > * + * {
-		margin-left: -1px;
-	}
-	.periods .off {
-		color: rgba(0, 0, 0, 0.35);
-		background-color: #f6f6f6;
-		cursor: default;
-	}
-	.periods a:hover,
 	.export:hover {
 		background-color: #e2e2e2;
 	}
-	.periods a:active,
 	.export:active {
 		background-color: #d6d6d6;
-	}
-	.periods a[aria-current] {
-		position: relative;
-		color: var(--accent-text);
-		background-color: var(--accent);
-		border-color: var(--accent);
-	}
-	.periods a[aria-current]:hover {
-		background-color: var(--accent-hover);
-		border-color: var(--accent-hover);
 	}
 	/* how the two shares are worked out, on hover */
 	/* the dashed underline drawn: 3px dashes, the pattern stretched a
@@ -347,7 +296,7 @@
 	.col-date {
 		width: 70px;
 	}
-	.all-time .col-date {
+	.with-year .col-date {
 		width: 110px;
 	}
 	/* just wide enough for its heading; it holds two letters */

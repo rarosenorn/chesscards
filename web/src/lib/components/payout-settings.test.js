@@ -72,7 +72,7 @@ describe("payouts tab", () => {
 			["Nov 1, 2026", "Oct 1 - Oct 31, 2026", "$25.00", "$0.00", "$25.00"]
 		]);
 		expect([...view.target.querySelectorAll("tr.payout td.negative")].map(cell => cell.textContent)).toEqual(["-$6.00"]);
-		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?period=2026-11");
+		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?from=2026-10-01&to=2026-11-30");
 		expect(view.details()).toEqual(["pay@example.com", "Ann Lee", "EUR"]);
 		expect(view.form()).toBe(null);
 		await view.click(".details-head .row-link");

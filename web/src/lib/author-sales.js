@@ -1,40 +1,58 @@
-// The author's Sales tab and its CSV: which period, and what each sale and
+// The author's Sales tab and its CSV: which days, and what each sale and
 // refund comes to.
 
-// months and years as the payouts count them, UTC
-const PERIOD = /^(20\d\d)(?:-(0[1-9]|1[0-2]))?$/;
-const monthStart = (year, month) => new Date(Date.UTC(year, month, 1));
-const monthKey = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
-
-// A month ("2026-11"), a year ("2026") or all time ("all"); this month for
-// anything else, and a month or year to come is this one. from and to bound
-// it (none for all time); year and month are the ones chosen (null for all
-// time, and month null for a whole year); thisMonth is where months stop.
-const periodOf = (asked, now) => {
-	const thisMonth = monthStart(now.getUTCFullYear(), now.getUTCMonth());
-	const thisYear = now.getUTCFullYear();
-	const today = { thisMonth: monthKey(thisMonth) };
-	if (asked === "all") return { kind: "all", key: "all", from: null, to: null, year: null, month: null, ...today };
-	const match = PERIOD.exec(asked ?? "");
-	if (match && !match[2]) {
-		const year = Math.min(Number(match[1]), thisYear);
-		return { kind: "year", key: String(year), from: monthStart(year, 0), to: monthStart(year + 1, 0),
-			year: String(year), month: null, ...today };
-	}
-	const askedStart = match && monthStart(Number(match[1]), Number(match[2]) - 1);
-	const from = askedStart && askedStart < thisMonth ? askedStart : thisMonth;
-	const to = monthStart(from.getUTCFullYear(), from.getUTCMonth() + 1);
-	return { kind: "month", key: monthKey(from), from, to,
-		year: String(from.getUTCFullYear()), month: monthKey(from), ...today };
+// days as the payouts count them, UTC
+const DAY = /^20\d\d-\d\d-\d\d$/;
+const dayKey = date => date.toISOString().slice(0, 10);
+const utc = (year, month, day) => new Date(Date.UTC(year, month, day));
+const dayOf = text => {
+	if (!DAY.test(text ?? "")) return null;
+	const date = new Date(`${text}T00:00:00Z`);
+	return dayKey(date) === text ? date : null;
 }
 
-// the years to choose from: the first with a sale, or the one asked for if
-// earlier, up to this one
-const yearsOf = (period, firstSaleYear) => {
-	const last = Number(period.thisMonth.slice(0, 4));
-	const first = Math.min(firstSaleYear ?? last, Number(period.year ?? last), last);
-	return Array.from({ length: last - first + 1 }, (_, i) => String(first + i));
+const PRESETS = {
+	"month-to-date": "Month to date",
+	"last-month": "Last month",
+	"year-to-date": "Year to date",
+	"last-year": "Last year",
+	"all-time": "All time"
+};
+
+// ?range=<preset>, or ?from=&to= (both days included, either order, cut at
+// today); Month to date for anything else. to is the day after toDay.
+const rangeOf = (params, now) => {
+	const today = utc(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+	const year = today.getUTCFullYear(), month = today.getUTCMonth();
+	const spans = {
+		"month-to-date": [utc(year, month, 1), today],
+		"last-month": [utc(year, month - 1, 1), utc(year, month, 0)],
+		"year-to-date": [utc(year, 0, 1), today],
+		"last-year": [utc(year - 1, 0, 1), utc(year - 1, 11, 31)],
+		"all-time": [null, null]
+	};
+	const ends = [dayOf(params.get("from")), dayOf(params.get("to"))].sort((a, b) => a - b);
+	const own = !params.has("range") && ends[0] && ends[1] && ends[0] <= today;
+	const preset = own ? null : Object.hasOwn(spans, params.get("range")) ? params.get("range") : "month-to-date";
+	const [first, last] = own ? [ends[0], ends[1] < today ? ends[1] : today] : spans[preset];
+	return {
+		preset,
+		fromDay: first && dayKey(first),
+		toDay: last && dayKey(last),
+		today: dayKey(today),
+		key: preset ?? `${dayKey(first)}_${dayKey(last)}`,
+		from: first,
+		to: last && utc(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate() + 1)
+	};
 }
+
+const rangeQuery = ({ preset, fromDay, toDay }) => preset ? `range=${preset}` : `from=${fromDay}&to=${toDay}`;
+
+const shortDay = (day, withYear) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US",
+	{ month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
+const rangeDays = ({ fromDay, toDay }) => !fromDay ? ""
+	: fromDay === toDay ? shortDay(fromDay, true)
+	: `${shortDay(fromDay, fromDay.slice(0, 4) !== toDay.slice(0, 4))} - ${shortDay(toDay, true)}`;
 
 // Each sale and refund as the table shows it, in cents: a refund takes back
 // the price, the VAT and the share; Stripe keeps its fee. The fee, the cut and
@@ -53,4 +71,4 @@ const saleRows = sales => sales.map(sale => {
 	};
 });
 
-export { periodOf, yearsOf, saleRows }
+export { PRESETS, dayOf, rangeOf, rangeQuery, rangeDays, saleRows }

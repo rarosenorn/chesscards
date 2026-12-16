@@ -60,6 +60,19 @@
 	});
 	// what the rows come to, the ones still without a fee left out of its columns
 	const total = key => rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
+	// a money column widened to its total when the total is wider, the room taken from Deck
+	let totalWidths = $state("");
+	const measureTotals = () => {
+		totalWidths = [...(totalEl?.querySelectorAll("td[data-sum]") ?? [])].map(cell => {
+			const style = getComputedStyle(cell);
+			const width = cell.firstElementChild.getBoundingClientRect().width;
+			return `--${cell.dataset.sum}: ${Math.ceil(width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + 1)}px`;
+		}).join("; ");
+	};
+	$effect(() => {
+		rows;
+		tick().then(() => untrack(measureTotals));
+	});
 </script>
 
 <svelte:window onresize={fit} />
@@ -92,7 +105,7 @@
 	{/if}
 </div>
 <div class="table-box">
-	<table>
+	<table style={totalWidths}>
 		<thead>
 			<tr>
 				{#each [["date", "Date", "col-date"], ["type", "Type", "col-type"], ["deck", "Deck", ""]] as [column, label, cls]}
@@ -144,7 +157,7 @@
 </div>
 <!-- the amounts added up, a little under the rows, in their columns -->
 <div class="table-box total-box" bind:this={totalEl}>
-	<table>
+	<table style={totalWidths}>
 		<colgroup>
 			{#each ["col-date", "col-type", "", "col-price", "col-country", "col-rate", "col-vat", "col-fee", "col-cut", "col-share"] as width, i (i)}
 				<col class={width}>
@@ -155,13 +168,13 @@
 				<td>Total</td>
 				<td>-</td>
 				<td>-</td>
-				<td class="num" class:negative={total("price") < 0}>{formatCents(total("price"))}</td>
+				<td class="num" data-sum="price" class:negative={total("price") < 0}><span class="sum">{formatCents(total("price"))}</span></td>
 				<td class="country">-</td>
 				<td class="num">-</td>
-				<td class="num" class:negative={total("tax") < 0}>{formatCents(total("tax"))}</td>
-				<td class="num" class:negative={total("fee") < 0}>{formatCents(total("fee"))}</td>
-				<td class="num" class:negative={total("cut") < 0}>{formatCents(total("cut"))}</td>
-				<td class="num" class:negative={total("share") < 0}>{formatCents(total("share"))}</td>
+				<td class="num" data-sum="vat" class:negative={total("tax") < 0}><span class="sum">{formatCents(total("tax"))}</span></td>
+				<td class="num" data-sum="fee" class:negative={total("fee") < 0}><span class="sum">{formatCents(total("fee"))}</span></td>
+				<td class="num" data-sum="cut" class:negative={total("cut") < 0}><span class="sum">{formatCents(total("cut"))}</span></td>
+				<td class="num" data-sum="share" class:negative={total("share") < 0}><span class="sum">{formatCents(total("share"))}</span></td>
 			</tr>
 		</tbody>
 	</table>
@@ -312,6 +325,10 @@
 	.total-box {
 		margin-top: 6px;
 	}
+	/* whole, so it can be measured */
+	.sum {
+		display: inline-block;
+	}
 	tr.total td {
 		font-weight: 600;
 		color: black;
@@ -339,22 +356,22 @@
 		padding-right: 6px;
 	}
 	.col-cut {
-		width: 130px;
+		width: max(130px, var(--cut, 0px));
 	}
 	.col-price {
-		width: 85px;
+		width: max(85px, var(--price, 0px));
 	}
 	.col-rate {
 		width: 60px;
 	}
 	.col-vat {
-		width: 80px;
+		width: max(80px, var(--vat, 0px));
 	}
 	.col-fee {
-		width: 115px;
+		width: max(115px, var(--fee, 0px));
 	}
 	.col-share {
-		width: 105px;
+		width: max(105px, var(--share, 0px));
 	}
 	tbody tr:nth-child(even) td {
 		background-color: #f4f4f4;

@@ -13,17 +13,19 @@
 	const href = (range, deck = data.deck) => `?${range}${deck ? `&deck=${deck}` : ""}`;
 	const rate = sale => sale.taxRate == null ? "-" : `${Number(sale.taxRate.toFixed(2))}%`;
 	let rows = $derived(saleRows(data.sales));
-	// latest first, or by deck name (latest first within a deck); a second
-	// press turns it round
+	// latest first, or by type or deck name (latest first within each); a
+	// second press turns it round
+	const type = sale => sale.kind === "refund" ? "Refund" : "Sale";
+	const SORTS = { type, deck: sale => sale.deckName };
 	let sort = $state({ column: "date", descending: true });
 	const toggleSort = column => {
 		sort = sort.column === column ? { column, descending: !sort.descending } : { column, descending: column === "date" };
 	}
 	let shown = $derived([...rows].sort((a, b) => {
 		const latest = Date.parse(b.at) - Date.parse(a.at);
-		if (sort.column === "deck") {
-			const byName = a.deckName.localeCompare(b.deckName);
-			return (sort.descending ? -byName : byName) || latest;
+		if (SORTS[sort.column]) {
+			const by = SORTS[sort.column](a).localeCompare(SORTS[sort.column](b));
+			return (sort.descending ? -by : by) || latest;
 		}
 		return sort.descending ? latest : -latest;
 	}));
@@ -91,7 +93,7 @@
 	<table>
 		<thead>
 			<tr>
-				{#each [["date", "Date", "col-date"], ["deck", "Deck", ""]] as [column, label, cls]}
+				{#each [["date", "Date", "col-date"], ["type", "Type", "col-type"], ["deck", "Deck", ""]] as [column, label, cls]}
 					<th
 						class="sortable {cls}"
 						aria-sort={sort.column !== column ? "none" : sort.descending ? "descending" : "ascending"}
@@ -117,9 +119,8 @@
 			{#each shown.slice((page - 1) * pageSize, page * pageSize) as sale (`${sale.kind}-${sale.id}`)}
 				<tr class="sale" class:refund={sale.kind === "refund"}>
 					<td>{date(sale.at)}</td>
-					<td>
-						{sale.deckName}{#if sale.kind === "refund"}<span class="quiet">{" (refund)"}</span>{/if}
-					</td>
+					<td>{type(sale)}</td>
+					<td>{sale.deckName}</td>
 					<td class="num" class:negative={sale.price < 0}>{formatCents(sale.price)}</td>
 					<td class="country">{sale.country ?? "-"}</td>
 					<td class="num">{rate(sale)}</td>
@@ -130,7 +131,7 @@
 					{/each}
 				</tr>
 			{:else}
-				<tr class="empty"><td colspan="9">No sales</td></tr>
+				<tr class="empty"><td colspan="10">No sales</td></tr>
 			{/each}
 		</tbody>
 	</table>
@@ -146,6 +147,7 @@
 		<tbody>
 			<tr class="total">
 				<td class="col-date">Total</td>
+				<td class="col-type">-</td>
 				<td>-</td>
 				<td class="col-price num" class:negative={total("price") < 0}>{formatCents(total("price"))}</td>
 				<td class="col-country country">-</td>
@@ -306,6 +308,9 @@
 	}
 	.col-date {
 		width: 100px;
+	}
+	.col-type {
+		width: 76px;
 	}
 	/* just wide enough for its heading; it holds two letters */
 	.col-country {

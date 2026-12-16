@@ -153,14 +153,14 @@ describe("Author dashboard: Sales", () => {
 	it("no sales in the month: the table, empty, under totals of nothing", async () => {
 		const view = await openSales();
 		expect([...view.target.querySelectorAll("th")].map(squash))
-			.toEqual(["Date", "Deck", "Price", "Country", "VAT %", "VAT", "Processing fee", "Chesscards share", "Author share"]);
+			.toEqual(["Date", "Type", "Deck", "Price", "Country", "VAT %", "VAT", "Processing fee", "Chesscards share", "Author share"]);
 		expect([...view.target.querySelectorAll("th .explained")].map(label => [squash(label), label.getAttribute("title")])).toEqual([
 			["Chesscards share", "25% of (Price - VAT - Processing fee)"], ["Author share", "75% of (Price - VAT - Processing fee)"]
 		]);
 		expect(view.target.querySelectorAll("tr.sale").length).toBe(0);
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		expect(view.target.querySelector(".totals")).toBeNull();
-		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "$0.00", "-", "-", "$0.00", "$0.00", "$0.00", "$0.00"]);
+		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "-", "$0.00", "-", "-", "$0.00", "$0.00", "$0.00", "$0.00"]);
 		view.close();
 	});
 
@@ -178,13 +178,13 @@ describe("Author dashboard: Sales", () => {
 		] });
 		const rows = [...view.target.querySelectorAll("tr.sale")].map(row => [...row.children].map(squash));
 		expect(rows).toEqual([
-			["2026-11-30", "Alpha (refund)", "-$20.00", "DE", "19%", "-$3.19", "$0.00", "-$4.63", "-$12.18"],
-			["2026-11-30", "Alpha", "$10.00", "US", "0%", "$0.00", "$0.58", "$2.36", "$7.06"],
-			["2026-11-29", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"],
-			["2026-11-03", "Alpha (refund)", "-$10.00", "DE", "19%", "-$1.60", "$0.00", "-$2.40", "-$6.00"],
-			["2026-11-03", "Alpha", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
-			["2026-11-02", "Alpha", "$10.00", "-", "-", "$0.00", "-", "-", "-"],
-			["2026-11-01", "Alpha", "$10.00", "DK", "25%", "$2.00", "-", "-", "-"]
+			["2026-11-30", "Refund", "Alpha", "-$20.00", "DE", "19%", "-$3.19", "$0.00", "-$4.63", "-$12.18"],
+			["2026-11-30", "Sale", "Alpha", "$10.00", "US", "0%", "$0.00", "$0.58", "$2.36", "$7.06"],
+			["2026-11-29", "Sale", "Alpha", "$5.00", "FR", "5.5%", "$0.26", "$0.35", "$1.10", "$3.29"],
+			["2026-11-03", "Refund", "Alpha", "-$10.00", "DE", "19%", "-$1.60", "$0.00", "-$2.40", "-$6.00"],
+			["2026-11-03", "Sale", "Alpha", "$10.00", "DE", "19%", "$1.60", "$0.42", "$1.98", "$6.00"],
+			["2026-11-02", "Sale", "Alpha", "$10.00", "-", "-", "$0.00", "-", "-", "-"],
+			["2026-11-01", "Sale", "Alpha", "$10.00", "DK", "25%", "$2.00", "-", "-", "-"]
 		]);
 		expect(view.target.querySelectorAll("tr.sale.refund").length).toBe(2);
 		// money going back in red, its minus kept
@@ -192,32 +192,45 @@ describe("Author dashboard: Sales", () => {
 			.toEqual(["-$20.00", "-$3.19", "-$4.63", "-$12.18"]);
 		expect([...view.target.querySelectorAll("tr.total td.negative")].map(squash)).toEqual(["-$0.93", "-$1.59", "-$1.83"]);
 		// the amounts added up; the sales still without a fee only in Price and VAT
-		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "$15.00", "-", "-", "-$0.93", "$1.35", "-$1.59", "-$1.83"]);
+		expect([...view.target.querySelectorAll("tr.total td")].map(squash)).toEqual(["Total", "-", "-", "$15.00", "-", "-", "-$0.93", "$1.35", "-$1.59", "-$1.83"]);
 		view.close();
 	});
 
-	it("sorts by date, latest first, or by deck name; pressing again turns it round", async () => {
-		const sale = (id, deckName, at) => ({ kind: "sale", id, deckName, slug: "x", refunded: false, at, country: "US",
+	it("sorts by date, latest first, by type, refunds first, or by deck name; pressing again turns it round", async () => {
+		const sale = (id, deckName, at, kind = "sale") => ({ kind, id, deckName, slug: "x", refunded: kind === "refund", at, country: "US",
 			priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 50, shareCents: 712 });
 		const view = await openSales({ sales: [
 			sale("s3", "Beta", "2026-11-20T10:00:00Z"), sale("s2", "Alpha", "2026-11-10T10:00:00Z"), sale("s1", "Beta", "2026-11-01T10:00:00Z")
 		] });
-		const order = () => [...view.target.querySelectorAll("tr.sale")].map(row => squash(row.children[0]) + " " + squash(row.children[1]));
+		const order = () => [...view.target.querySelectorAll("tr.sale")].map(row => squash(row.children[0]) + " " + squash(row.children[2]));
 		const press = async label => {
 			[...view.target.querySelectorAll(".sort-btn")].find(button => squash(button) === label).click();
 			await tick();
 		};
 		const sorted = () => [...view.target.querySelectorAll("th[aria-sort]")].map(th => th.getAttribute("aria-sort"));
-		expect([order(), sorted()]).toEqual([["2026-11-20 Beta", "2026-11-10 Alpha", "2026-11-01 Beta"], ["descending", "none"]]);
+		expect([order(), sorted()]).toEqual([["2026-11-20 Beta", "2026-11-10 Alpha", "2026-11-01 Beta"], ["descending", "none", "none"]]);
 		await press("Deck");
-		expect([order(), sorted()]).toEqual([["2026-11-10 Alpha", "2026-11-20 Beta", "2026-11-01 Beta"], ["none", "ascending"]]);
+		expect([order(), sorted()]).toEqual([["2026-11-10 Alpha", "2026-11-20 Beta", "2026-11-01 Beta"], ["none", "none", "ascending"]]);
 		await press("Deck");
 		expect(order()).toEqual(["2026-11-20 Beta", "2026-11-01 Beta", "2026-11-10 Alpha"]);
 		await press("Date");
 		expect(order()).toEqual(["2026-11-20 Beta", "2026-11-10 Alpha", "2026-11-01 Beta"]);
 		await press("Date");
-		expect([order(), sorted()]).toEqual([["2026-11-01 Beta", "2026-11-10 Alpha", "2026-11-20 Beta"], ["ascending", "none"]]);
+		expect([order(), sorted()]).toEqual([["2026-11-01 Beta", "2026-11-10 Alpha", "2026-11-20 Beta"], ["ascending", "none", "none"]]);
 		view.close();
+
+		const mixed = await openSales({ sales: [
+			sale("s3", "Beta", "2026-11-20T10:00:00Z"), sale("s2", "Alpha", "2026-11-12T10:00:00Z", "refund"), sale("s2", "Alpha", "2026-11-10T10:00:00Z"),
+			sale("s1", "Beta", "2026-11-05T10:00:00Z", "refund"), sale("s1", "Beta", "2026-11-01T10:00:00Z")
+		] });
+		const types = () => [...mixed.target.querySelectorAll("tr.sale")].map(row => squash(row.children[0]) + " " + squash(row.children[1]));
+		[...mixed.target.querySelectorAll(".sort-btn")].find(button => squash(button) === "Type").click();
+		await tick();
+		expect(types()).toEqual(["2026-11-12 Refund", "2026-11-05 Refund", "2026-11-20 Sale", "2026-11-10 Sale", "2026-11-01 Sale"]);
+		[...mixed.target.querySelectorAll(".sort-btn")].find(button => squash(button) === "Type").click();
+		await tick();
+		expect(types()).toEqual(["2026-11-20 Sale", "2026-11-10 Sale", "2026-11-01 Sale", "2026-11-12 Refund", "2026-11-05 Refund"]);
+		mixed.close();
 	});
 
 	it("no paid deck on the marketplace: the empty table under the dates, deck and Download CSV greyed; nothing asked of the database", async () => {

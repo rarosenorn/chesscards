@@ -399,22 +399,18 @@
 <div class="type-row">
 	<span id="card-type-label">Type</span>
 	<CardTypeSegments value={cardType} onchoose={chooseCardType} labelledby="card-type-label" />
-	<!-- where the cards go: a choice when the deck has decks inside, else
-	     the deck itself, said rather than offered -->
-	<div class="subdeck-picker">
-		{#if choices.length > 1}
-			<label>
-				Deck
-				<select value={validTargetId} onchange={e => chooseTarget(e.currentTarget.value)}>
-					{#each choices as choice (choice.id)}
-						<option value={choice.id} disabled={choice.disabled}>{choice.label}</option>
-					{/each}
-				</select>
-			</label>
-		{:else}
-			<span class="deck-only">Deck <span class="deck-name">{deck.name}</span></span>
-		{/if}
-	</div>
+	<!-- where the cards go, when the deck has decks inside; the breadcrumb
+	     names the deck otherwise -->
+	{#if choices.length > 1}
+		<label class="subdeck-picker">
+			Deck
+			<select value={validTargetId} onchange={e => chooseTarget(e.currentTarget.value)}>
+				{#each choices as choice (choice.id)}
+					<option value={choice.id} disabled={choice.disabled}>{choice.label}</option>
+				{/each}
+			</select>
+		</label>
+	{/if}
 	<!-- one switch, two places: the board editor's Front|Back look -->
 	<div class="mode-segments" role="radiogroup" aria-label="Preview or editor" title="Shortcut key: ctrl+e">
 		<button type="button" role="radio" aria-checked={!!previewCard} class:selected={!!previewCard} onclick={() => { if (!previewCard) togglePreview() }}>Preview</button>
@@ -685,25 +681,18 @@
 	}
 	/* the deck the cards file into, trailing the type it pairs with */
 	.subdeck-picker {
-		margin-left: 4px;
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		margin-left: 12px;
-	}
-	.subdeck-picker label,
-	.deck-only {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-	}
-	.deck-name {
-		color: rgba(0, 0, 0, 0.85);
+		margin-left: 12px;
 	}
 	/* One box that grows: closed it is the +, open it holds the field and
 	   its Add. It wears the select's border so the two read as one control,
 	   and stretches to the select's height whatever that works out to. */
+	/* one width whatever the decks' names, so the row doesn't shift */
 	.subdeck-picker select {
+		width: 240px;
+		text-overflow: ellipsis;
 		font-size: 0.85rem;
 		padding: 3px 6px;
 		border: 1px solid rgba(0, 0, 0, 0.25);

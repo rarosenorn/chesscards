@@ -93,13 +93,18 @@ describe("Preview on the add-cards page", () => {
 		unmount(app);
 		target.remove();
 	});
-	it("names the deck the cards go into when it has no decks inside", async () => {
+	it("no Deck choice when the deck has no decks inside; with some, a choice of where the cards go", async () => {
 		const target = document.createElement("div");
 		document.body.append(target);
-		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
+		let app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
 		await settle();
-		expect(target.querySelector(".subdeck-picker select")).toBeNull();
-		expect(target.querySelector(".subdeck-picker").textContent.trim()).toBe("Deck The deck");
+		expect(target.querySelector(".subdeck-picker")).toBeNull();
+		unmount(app);
+		const withSub = { ...deck, decks: [...deck.decks, { id: "sub", name: "Sub", position: 1, parent_id: "deck" }] };
+		app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(withSub)]]) });
+		await settle();
+		const select = target.querySelector(".subdeck-picker select");
+		expect([select.value, [...select.options].map(option => option.textContent.trim())]).toEqual(["deck", ["The deck", "Sub"]]);
 		unmount(app);
 		target.remove();
 	});

@@ -45,7 +45,7 @@
 		if (!measured) return;
 		rowHeight = measured;
 		const room = window.innerHeight - BELOW - (rowsEl.getBoundingClientRect().top + window.scrollY) - outerHeight(totalEl);
-		const pagerHeight = pagerEl ? outerHeight(pagerEl) : rowHeight + 6;
+		const pagerHeight = pagerEl ? outerHeight(pagerEl) : rowHeight + 12;
 		const size = Math.max(5, shown.length <= Math.floor(room / rowHeight)
 			? Math.floor(room / rowHeight)
 			: Math.floor((room - pagerHeight) / rowHeight));
@@ -182,8 +182,14 @@
 		</tbody>
 	</table>
 </div>
-<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
+<div class="pages-below">
+	<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
+</div>
 <style>
+	/* the page numbers further from the Total than from the panel's edge would put them */
+	.pages-below :global(.pager) {
+		margin-top: 12px;
+	}
 	.filters {
 		display: flex;
 		align-items: center;

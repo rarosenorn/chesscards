@@ -220,20 +220,30 @@ describe("Author dashboard: Sales", () => {
 		view.close();
 	});
 
+	it("no paid deck on the marketplace: a line saying sales show once there is one, no dates or table; nothing asked of the database", async () => {
+		const view = await openSales({ paidDecks: [] });
+		expect(squash(view.target)).toBe("Sales show here once you have a paid deck on the marketplace.");
+		view.close();
+		marketplace.getAuthorSales.mockClear();
+		const loaded = await salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks: [free()] }), url: new URL("http://localhost/author/sales") });
+		expect([loaded.sales, loaded.paidDecks, loaded.since]).toEqual([[], [], null]);
+		expect(marketplace.getAuthorSales).not.toHaveBeenCalled();
+	});
+
 	it("the range named on its button, a preset with its days; a range over two years, or all time, dates each sale with its year", async () => {
 		const view = await openSales({ sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
 			country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
-		expect([view.trigger(), squash(view.target.querySelector("tr.sale td"))]).toEqual(["2026-11-01 - 2026-11-30", "Mar 4"]);
+		expect([view.trigger(), squash(view.target.querySelector("tr.sale td"))]).toEqual(["2026-11-01 to 2026-11-30", "Mar 4"]);
 		view.close();
 		const own = await openSales({ range: { preset: null, fromDay: "2025-12-20", toDay: "2026-01-05", today: "2026-12-14", key: "2025-12-20_2026-01-05" },
 			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-12-24T10:00:00Z",
 				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
-		expect([own.trigger(), squash(own.target.querySelector("tr.sale td"))]).toEqual(["2025-12-20 - 2026-01-05", "Dec 24, 2025"]);
+		expect([own.trigger(), squash(own.target.querySelector("tr.sale td"))]).toEqual(["2025-12-20 to 2026-01-05", "Dec 24, 2025"]);
 		own.close();
 		const all = await openSales({ range: { preset: "all-time", fromDay: "2025-03-01", toDay: "2026-12-14", today: "2026-12-14", key: "all-time" },
 			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
 				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
-		expect([all.trigger(), squash(all.target.querySelector("tr.sale td"))]).toEqual(["2025-03-01 - 2026-12-14", "Mar 4, 2025"]);
+		expect([all.trigger(), squash(all.target.querySelector("tr.sale td"))]).toEqual(["2025-03-01 to 2026-12-14", "Mar 4, 2025"]);
 		all.close();
 		const none = await openSales({ range: { preset: "all-time", fromDay: null, toDay: null, today: "2026-12-14", key: "all-time" }, since: null });
 		expect(none.trigger()).toBe("All time");

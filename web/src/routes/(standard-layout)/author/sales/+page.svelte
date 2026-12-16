@@ -63,6 +63,7 @@
 
 <svelte:window onresize={fit} />
 
+{#if data.paidDecks.length}
 <div class="filters">
 	<DateRangePicker
 		range={data.range}
@@ -153,7 +154,14 @@
 		</tbody>
 	</table>
 </div>
+{:else}
+	<p class="empty">Sales show here once you have a paid deck on the marketplace.</p>
+{/if}
 <style>
+	.empty {
+		margin: 0;
+		color: rgba(0, 0, 0, 0.75);
+	}
 	.filters {
 		display: flex;
 		align-items: center;

@@ -12,6 +12,6 @@ export const load = async ({ locals, url, parent }) => {
 	// the first day a sale could be made, of the deck or of any
 	const since = paid.filter(one => !deck || one.id === deck).map(one => one.listedDay).sort()[0] ?? null;
 	const { from, to, ...range } = rangeOf(url.searchParams, new Date(), since);
-	const sales = await marketplace.getAuthorSales(locals.userId, from, to, deck);
+	const sales = paid.length ? await marketplace.getAuthorSales(locals.userId, from, to, deck) : [];
 	return { sales, range, since, deck, paidDecks: paid.map(({ id, name }) => ({ id, name })) };
 }

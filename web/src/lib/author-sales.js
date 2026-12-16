@@ -50,7 +50,7 @@ const rangeOf = (params, now, since = null) => {
 
 const rangeQuery = ({ preset, fromDay, toDay }) => preset ? `range=${preset}` : `from=${fromDay}&to=${toDay}`;
 
-const rangeDays = ({ fromDay, toDay }) => !fromDay ? "" : fromDay === toDay ? fromDay : `${fromDay} - ${toDay}`;
+const rangeDays = ({ fromDay, toDay }) => !fromDay ? "" : fromDay === toDay ? fromDay : `${fromDay} to ${toDay}`;
 
 // Each sale and refund as the table shows it, in cents: a refund takes back
 // the price, the VAT and the share; Stripe keeps its fee. The fee, the cut and

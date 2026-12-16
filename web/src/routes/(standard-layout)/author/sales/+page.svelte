@@ -182,16 +182,8 @@
 		</tbody>
 	</table>
 </div>
-{#if pageCount > 1}
-	<div class="pager-end">
-		<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
-	</div>
-{/if}
+<Pager {page} {pageCount} onpage={n => page = n} bind:element={pagerEl} />
 <style>
-	/* the pages' numbers a little nearer the panel's edge than a table would be */
-	.pager-end {
-		margin-bottom: -10px;
-	}
 	.filters {
 		display: flex;
 		align-items: center;

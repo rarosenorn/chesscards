@@ -322,7 +322,7 @@
 		width: 112px;
 	}
 	.col-type {
-		width: 76px;
+		width: 66px;
 	}
 	/* just wide enough for its heading; it holds two letters */
 	.col-country {
@@ -340,7 +340,7 @@
 		width: 85px;
 	}
 	.col-rate {
-		width: 65px;
+		width: 60px;
 	}
 	.col-vat {
 		width: 80px;

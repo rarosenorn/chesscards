@@ -7,7 +7,7 @@
 
 	let { payouts, accountEmail, form } = $props();
 
-	const date = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+	const date = value => new Date(value).toISOString().slice(0, 10);
 	let hasDetails = $derived(Boolean(payouts.email && payouts.name && payouts.currency));
 	// a year of payouts a page
 	const HISTORY_PAGE = 12;
@@ -42,10 +42,7 @@
 		["Currency", "currency", "payout-currency", "Choose currency"]
 	];
 	let showForm = $derived(editing || refusal != null);
-	const day = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-	const range = (from, to) => new Date(from).getUTCFullYear() === new Date(to).getUTCFullYear()
-		? `${day(from)} - ${date(to)}`
-		: `${date(from)} - ${date(to)}`;
+	const range = (from, to) => `${date(from)} - ${date(to)}`;
 	const save = () => async ({ result, update }) => {
 		await update({ reset: false });
 		if (result.type === "success") await close();

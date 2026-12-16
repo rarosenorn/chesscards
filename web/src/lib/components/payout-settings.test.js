@@ -38,7 +38,7 @@ describe("payouts tab", () => {
 		expect(view.form()).toBe(null);
 		view.close();
 		view = await open({ owedCents: 1234, owedSalesCents: 1234 });
-		expect(view.summary()).toEqual(["Dec 1 - Dec 31, 2026", "$12.34", "$0.00", "$12.34"]);
+		expect(view.summary()).toEqual(["2026-12-01 - 2026-12-31", "$12.34", "$0.00", "$12.34"]);
 		expect(view.history()).toEqual([["No payouts yet"]]);
 		expect(view.text()).toContain("Until you add your payout details, your earnings are kept for you.");
 		await view.click(".details-head .row-link");
@@ -66,10 +66,10 @@ describe("payouts tab", () => {
 			{ id: "b", month: "November 2026", monthKey: "2026-11", periodFrom: "2026-10-01", periodTo: "2026-11-30", amountCents: 1100, salesCents: 1700, refundsCents: 600, paidAt: null },
 			{ id: "a", month: "October 2026", monthKey: "2026-10", periodFrom: "2026-10-01", periodTo: "2026-10-31", amountCents: 2500, salesCents: 2500, refundsCents: 0, paidAt: "2026-11-01T09:00:00Z" }
 		] });
-		expect(view.summary()).toEqual(["Dec 1 - Dec 31, 2026", "$18.34", "-$6.00", "$12.34"]);
+		expect(view.summary()).toEqual(["2026-12-01 - 2026-12-31", "$18.34", "-$6.00", "$12.34"]);
 		expect(view.history()).toEqual([
-			["Processing", "Oct 1 - Nov 30, 2026", "$17.00", "-$6.00", "$11.00"],
-			["Nov 1, 2026", "Oct 1 - Oct 31, 2026", "$25.00", "$0.00", "$25.00"]
+			["Processing", "2026-10-01 - 2026-11-30", "$17.00", "-$6.00", "$11.00"],
+			["2026-11-01", "2026-10-01 - 2026-10-31", "$25.00", "$0.00", "$25.00"]
 		]);
 		expect([...view.target.querySelectorAll("tr.payout td.negative")].map(cell => cell.textContent)).toEqual(["-$6.00"]);
 		expect(view.target.querySelector("a.month").getAttribute("href")).toBe("/author/sales?from=2026-10-01&to=2026-11-30");
@@ -84,10 +84,10 @@ describe("payouts tab", () => {
 
 	it("a rolled-over balance runs from the month of its oldest sale, across a year; refunds can leave it below zero", async () => {
 		let view = await open({ ...saved, owedCents: 640, owedSalesCents: 640, balanceFrom: "2026-10-01T00:00:00.000Z" });
-		expect(view.summary()).toEqual(["Oct 1 - Dec 31, 2026", "$6.40", "$0.00", "$6.40"]);
+		expect(view.summary()).toEqual(["2026-10-01 - 2026-12-31", "$6.40", "$0.00", "$6.40"]);
 		view.close();
 		view = await open({ ...saved, owedCents: -600, owedRefundsCents: 600, balanceFrom: "2025-11-01T00:00:00.000Z", balanceTo: "2026-01-31T00:00:00.000Z" });
-		expect(view.summary()).toEqual(["Nov 1, 2025 - Jan 31, 2026", "$0.00", "-$6.00", "-$6.00"]);
+		expect(view.summary()).toEqual(["2025-11-01 - 2026-01-31", "$0.00", "-$6.00", "-$6.00"]);
 		expect([...view.target.querySelectorAll("tr.summary td.negative")].length).toBe(2);
 		view.close();
 	});

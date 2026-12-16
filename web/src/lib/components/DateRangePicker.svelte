@@ -27,9 +27,11 @@
 	let typedFrom = $state("");
 	let typedTo = $state("");
 	let invalid = $state({ from: false, to: false });
+	let own = $state(false);
 
 	const show = () => {
 		view = monthOf(range.toDay ?? range.today);
+		own = false;
 		anchor = null;
 		hover = null;
 		typedFrom = range.fromDay ?? "";
@@ -73,11 +75,13 @@
 			const other = hover ?? anchor;
 			return anchor <= other ? [anchor, other] : [other, anchor];
 		}
-		return range.fromDay ? [range.fromDay, range.toDay] : null;
+		return !own && range.fromDay ? [range.fromDay, range.toDay] : null;
 	});
+	let chosen = $derived(own || !range.preset ? "custom" : range.preset);
 
 	const clickDay = day => {
 		if (!anchor) {
+			own = true;
 			anchor = day;
 			typedFrom = day;
 			typedTo = "";
@@ -87,6 +91,7 @@
 	}
 
 	const typed = text => {
+		own = true;
 		const day = dayOf(text.trim());
 		if (day) view = monthOf(text.trim());
 	}
@@ -98,7 +103,11 @@
 		pickDays(from, to > range.today ? range.today : to);
 	}
 	const chooseOwn = async () => {
+		own = true;
 		anchor = null;
+		typedFrom = "";
+		typedTo = "";
+		invalid = { from: false, to: false };
 		await tick();
 		fromField?.focus();
 		fromField?.select();
@@ -143,11 +152,11 @@
 			<div class="presets">
 				{#each Object.entries(PRESETS) as [preset, name] (preset)}
 					<button
-						aria-current={range.preset === preset ? "true" : undefined}
+						aria-current={chosen === preset ? "true" : undefined}
 						onclick={() => pick(rangeQuery({ preset }))}
 					>{name}</button>
 				{/each}
-				<button aria-current={range.preset == null ? "true" : undefined} onclick={chooseOwn}>Custom</button>
+				<button aria-current={chosen === "custom" ? "true" : undefined} onclick={chooseOwn}>Custom</button>
 			</div>
 			<div class="custom">
 				<div class="typed">
@@ -269,6 +278,7 @@
 		border-right: 1px solid #d4d4d4;
 	}
 	.presets button {
+		flex: 1;
 		padding: 5px 16px 5px 12px;
 		border: none;
 		background: none;

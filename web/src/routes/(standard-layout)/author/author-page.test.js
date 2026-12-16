@@ -130,7 +130,7 @@ describe("Author dashboard: Decks", () => {
 });
 
 const NOVEMBER = {
-	range: { preset: "last-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14", key: "last-month" },
+	range: { preset: "previous-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14", key: "previous-month" },
 	since: "2025-03-04",
 	deck: null,
 	paidDecks: [{ id: DECK, name: "Alpha" }, { id: "33333333-3333-4333-8333-333333333333", name: "Gamma" }]
@@ -223,7 +223,7 @@ describe("Author dashboard: Sales", () => {
 	it("the range named on its button, a preset with its days; a range over two years, or all time, dates each sale with its year", async () => {
 		const view = await openSales({ sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
 			country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }] });
-		expect([view.trigger(), squash(view.target.querySelector("tr.sale td"))]).toEqual(["Last month Nov 1 - Nov 30, 2026", "Mar 4"]);
+		expect([view.trigger(), squash(view.target.querySelector("tr.sale td"))]).toEqual(["Previous month Nov 1 - Nov 30, 2026", "Mar 4"]);
 		view.close();
 		const own = await openSales({ range: { preset: null, fromDay: "2025-12-20", toDay: "2026-01-05", today: "2026-12-14", key: "2025-12-20_2026-01-05" },
 			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-12-24T10:00:00Z",
@@ -245,13 +245,13 @@ describe("Author dashboard: Sales", () => {
 		const view = await openSales({ deck: DECK });
 		expect(view.select().value).toBe(DECK);
 		expect([...view.select().options].map(option => option.textContent)).toEqual(["All decks", "Alpha", "Gamma"]);
-		expect(view.target.querySelector("a.export").getAttribute("href")).toBe(`/author/sales/export?range=last-month&deck=${DECK}`);
+		expect(view.target.querySelector("a.export").getAttribute("href")).toBe(`/author/sales/export?range=previous-month&deck=${DECK}`);
 		view.select().value = "33333333-3333-4333-8333-333333333333";
 		view.select().dispatchEvent(new Event("change", { bubbles: true }));
-		expect(nav.goto).toHaveBeenLastCalledWith("?range=last-month&deck=33333333-3333-4333-8333-333333333333", { noScroll: true, keepFocus: true });
+		expect(nav.goto).toHaveBeenLastCalledWith("?range=previous-month&deck=33333333-3333-4333-8333-333333333333", { noScroll: true, keepFocus: true });
 		view.select().value = "";
 		view.select().dispatchEvent(new Event("change", { bubbles: true }));
-		expect(nav.goto).toHaveBeenLastCalledWith("?range=last-month", { noScroll: true, keepFocus: true });
+		expect(nav.goto).toHaveBeenLastCalledWith("?range=previous-month", { noScroll: true, keepFocus: true });
 		view.close();
 	});
 
@@ -272,9 +272,9 @@ describe("Author dashboard: Sales", () => {
 			"?from=2027-01-01&to=2027-01-05", "?from=x&to=2026-12-01", "?range=junk&from=2026-11-01&to=2026-11-02"]) {
 			expect(await loaded(query, "2026-12-01", "2026-12-15")).toEqual(monthToDate);
 		}
-		expect(await loaded("?range=last-month", "2026-11-01", "2026-12-01")).toEqual({ preset: "last-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14", key: "last-month" });
+		expect(await loaded("?range=previous-month", "2026-11-01", "2026-12-01")).toEqual({ preset: "previous-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14", key: "previous-month" });
 		expect(await loaded("?range=year-to-date", "2026-01-01", "2026-12-15")).toEqual({ preset: "year-to-date", fromDay: "2026-01-01", toDay: "2026-12-14", today: "2026-12-14", key: "year-to-date" });
-		expect(await loaded("?range=last-year", "2025-01-01", "2026-01-01")).toEqual({ preset: "last-year", fromDay: "2025-01-01", toDay: "2025-12-31", today: "2026-12-14", key: "last-year" });
+		expect(await loaded("?range=previous-year", "2025-01-01", "2026-01-01")).toEqual({ preset: "previous-year", fromDay: "2025-01-01", toDay: "2025-12-31", today: "2026-12-14", key: "previous-year" });
 		expect(await loaded("?range=all-time", null, null)).toEqual({ preset: "all-time", fromDay: "2025-02-01", toDay: "2026-12-14", today: "2026-12-14", key: "all-time" });
 		expect(await loaded("?from=2026-03-05&to=2026-04-06", "2026-03-05", "2026-04-07")).toEqual({ preset: null, fromDay: "2026-03-05", toDay: "2026-04-06", today: "2026-12-14", key: "2026-03-05_2026-04-06" });
 		expect((await loaded("?from=2026-04-06&to=2026-03-05", "2026-03-05", "2026-04-07")).key).toBe("2026-03-05_2026-04-06");
@@ -326,7 +326,7 @@ describe("Author dashboard: Sales as CSV", () => {
 			sale({ id: "s4", at: "2026-11-29T09:00:00Z", country: "FR", priceCents: 500, taxCents: 26, taxRate: 5.5, feeCents: 35, shareCents: 329 }),
 			sale({ id: "s2", at: "2026-11-02T10:00:00Z", deckName: '=HYPERLINK("x"), "quoted"', country: null, priceCents: 1000, taxCents: 0, taxRate: null, feeCents: null, shareCents: null })
 		]);
-		const response = await get(`?range=last-month&deck=${DECK}`);
+		const response = await get(`?range=previous-month&deck=${DECK}`);
 		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", new Date("2026-11-01T00:00:00Z"), new Date("2026-12-01T00:00:00Z"), DECK);
 		expect(response.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
 		expect(response.headers.get("Content-Disposition")).toBe('attachment; filename="chesscards-sales-2026-11-01-to-2026-11-30-alpha.csv"');

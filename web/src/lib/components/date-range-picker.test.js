@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { mount, unmount, tick } from "svelte"
 import DateRangePicker from "./DateRangePicker.svelte"
 
-const LAST_MONTH = { preset: "last-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14" };
+const LAST_MONTH = { preset: "previous-month", fromDay: "2026-11-01", toDay: "2026-11-30", today: "2026-12-14" };
 
 const open = async (range = LAST_MONTH, earliest = "2026-10-20") => {
 	const target = document.createElement("div");
@@ -50,11 +50,11 @@ describe("the Sales date range picker", () => {
 		expect(view.trigger().querySelector(".label:not(.unseen)").textContent.replace(/\s+/g, " ").trim()).toBe("Month to date Dec 1 - Dec 14, 2026");
 		expect(view.popover()).toBe(null);
 		expect([...view.trigger().querySelectorAll(".label.unseen")].map(el => el.textContent.replace(/\s+/g, " ").trim())).toEqual([
-			"Month to date Dec 1 - Dec 14, 2026", "Last month Nov 1 - Nov 30, 2026", "Year to date Jan 1 - Dec 14, 2026", "Last year Jan 1 - Dec 31, 2025", "All time Oct 20 - Dec 14, 2026"
+			"Month to date Dec 1 - Dec 14, 2026", "Previous month Nov 1 - Nov 30, 2026", "Year to date Jan 1 - Dec 14, 2026", "Previous year Jan 1 - Dec 31, 2025", "All time Oct 20 - Dec 14, 2026"
 		]);
 		await view.toggle();
 		expect(view.trigger().getAttribute("aria-expanded")).toBe("true");
-		expect(view.presets()).toEqual(["Month to date (current)", "Last month", "Year to date", "Last year", "All time", "Custom"]);
+		expect(view.presets()).toEqual(["Month to date (current)", "Previous month", "Year to date", "Previous year", "All time", "Custom"]);
 		expect([view.month(), view.steps()]).toEqual(["December 2026", ["Previous month", "-"]]);
 		expect(view.shaded()).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
 		expect(view.ends()).toEqual([1, 14]);
@@ -77,8 +77,8 @@ describe("the Sales date range picker", () => {
 	it("a preset picks at once and closes", async () => {
 		const view = await open();
 		await view.toggle();
-		await view.press(view.preset("Last year"));
-		expect(view.onpick).toHaveBeenLastCalledWith("range=last-year");
+		await view.press(view.preset("Previous year"));
+		expect(view.onpick).toHaveBeenLastCalledWith("range=previous-year");
 		expect(view.popover()).toBe(null);
 		view.close();
 	});
@@ -87,8 +87,10 @@ describe("the Sales date range picker", () => {
 		const view = await open();
 		await view.toggle();
 		expect(view.month()).toBe("November 2026");
+		expect(view.presets()[1]).toBe("Previous month (current)");
 		await view.press(view.day(20));
 		expect(view.fields().map(field => field.value)).toEqual(["2026-11-20", ""]);
+		expect([view.presets()[1], view.presets().at(-1)]).toEqual(["Previous month", "Custom (current)"]);
 		expect(view.onpick).not.toHaveBeenCalled();
 		await view.hover(17);
 		expect(view.shaded()).toEqual([17, 18, 19, 20]);
@@ -150,16 +152,29 @@ describe("the Sales date range picker", () => {
 		view.close();
 	});
 
-	it("Custom: marked for days of one's own, and puts the cursor in From", async () => {
+	it("Custom: marked for days of one's own; pressed, it clears the days and puts the cursor in From", async () => {
 		const view = await open({ preset: null, fromDay: "2026-11-03", toDay: "2026-11-17", today: "2026-12-14" });
 		expect(view.trigger().querySelector(".label:not(.unseen)").textContent.replace(/\s+/g, " ").trim()).toBe("Nov 3 - Nov 17, 2026");
 		expect(view.trigger().querySelectorAll(".label.unseen")).toHaveLength(6);
 		await view.toggle();
 		expect(view.presets().at(-1)).toBe("Custom (current)");
+		expect(view.shaded()).toHaveLength(15);
 		await view.press(view.preset("Custom"));
 		expect(document.activeElement).toBe(view.fields()[0]);
-		expect(view.popover()).not.toBe(null);
+		expect([view.shaded(), view.fields().map(field => field.value), view.popover() != null]).toEqual([[], ["", ""], true]);
 		view.close();
+
+		const preset = await open();
+		await preset.toggle();
+		await preset.press(preset.preset("Custom"));
+		expect(preset.presets()).toEqual(["Month to date", "Previous month", "Year to date", "Previous year", "All time", "Custom (current)"]);
+		expect([preset.shaded(), preset.fields().map(field => field.value)]).toEqual([[], ["", ""]]);
+		await preset.press(preset.day(4));
+		await preset.press(preset.day(6));
+		expect(preset.onpick).toHaveBeenLastCalledWith("from=2026-11-04&to=2026-11-06");
+		await preset.toggle();
+		expect([preset.presets()[1], preset.shaded()]).toEqual(["Previous month (current)", Array.from({ length: 30 }, (_, i) => i + 1)]);
+		preset.close();
 	});
 
 	it("Escape closes, back on the button; a press outside closes, one inside does not", async () => {

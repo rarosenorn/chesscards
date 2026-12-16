@@ -13,9 +13,9 @@ const dayOf = text => {
 
 const PRESETS = {
 	"month-to-date": "Month to date",
-	"last-month": "Last month",
+	"previous-month": "Previous month",
 	"year-to-date": "Year to date",
-	"last-year": "Last year",
+	"previous-year": "Previous year",
 	"all-time": "All time"
 };
 
@@ -28,9 +28,9 @@ const rangeOf = (params, now, since = null) => {
 	const year = today.getUTCFullYear(), month = today.getUTCMonth();
 	const spans = {
 		"month-to-date": [utc(year, month, 1), today],
-		"last-month": [utc(year, month - 1, 1), utc(year, month, 0)],
+		"previous-month": [utc(year, month - 1, 1), utc(year, month, 0)],
 		"year-to-date": [utc(year, 0, 1), today],
-		"last-year": [utc(year - 1, 0, 1), utc(year - 1, 11, 31)],
+		"previous-year": [utc(year - 1, 0, 1), utc(year - 1, 11, 31)],
 		"all-time": [dayOf(since), dayOf(since) && today]
 	};
 	const ends = [dayOf(params.get("from")), dayOf(params.get("to"))].sort((a, b) => a - b);

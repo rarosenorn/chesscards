@@ -485,7 +485,7 @@
 			cmBoard.removeMarkers(PIECE_MARKER.frameDanger);
 			// only if it is still the same card's board being looked at
 			if (asked === board) cmBoard.setPosition(displayFen, true);
-		}, 350);
+		}, 600);
 	}
 	// set by a castle made by putting the king on its rook, for the length of
 	// the event that made it

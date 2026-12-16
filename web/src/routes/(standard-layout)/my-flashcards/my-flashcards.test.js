@@ -115,6 +115,20 @@ describe("My flashcards", () => {
 		page.close();
 	})
 
+	it("the popup's × closes it, nothing made; its field is labelled Name", async () => {
+		const page = await open();
+		await page.wheel("Course");
+		await page.press("Create subdeck");
+		const input = page.dialog().querySelector("input");
+		expect(page.dialog().querySelector(`label[for="${input.id}"]`).textContent).toBe("Name");
+		const close = page.dialog().querySelector("button[aria-label=Close]");
+		close.click();
+		await page.settle();
+		expect(page.dialog().open).toBe(false);
+		expect(remote.createDeck).not.toHaveBeenCalled();
+		page.close();
+	})
+
 	it("asks the name again when the server refuses it, saying why", async () => {
 		remote.renameDeck.mockRejectedValueOnce({ body: { message: "There is already a deck with this name there" } });
 		const page = await open();

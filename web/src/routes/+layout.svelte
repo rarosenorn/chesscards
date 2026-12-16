@@ -70,7 +70,7 @@
 		</div>
 		<div class="right-nav">
 			{#if data.user?.email}
-				<AccountMenu name={data.user.displayName} email={data.user.email} />
+				<AccountMenu email={data.user.email} />
 			{:else}
 				<a class="nav-link" href="/login">Log in</a>
 				<a class="primary-btn" href="/register">Register</a>

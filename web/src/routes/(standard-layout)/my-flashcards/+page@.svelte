@@ -1,4 +1,5 @@
 <script>
+	import MenuIcon from "$lib/components/MenuIcon.svelte"
 	import { SvelteSet } from "svelte/reactivity"
 	import { confirmModal, settleModal } from "$lib/modals.svelte.js"
 	import Heatmap from "$lib/components/Heatmap.svelte"
@@ -328,7 +329,7 @@
 
 {#if menu}
 	<div
-		class="context-menu"
+		class="context-menu menu-panel"
 		role="menu"
 		tabindex="-1"
 		style="left: {menu.x}px; top: {menu.y}px"
@@ -336,13 +337,13 @@
 	>
 		{#each menuItems(menu.row) as item}
 			{#if item === "create"}
-				<button onclick={() => fromMenu(createInside)}>Create subdeck</button>
+				<button onclick={() => fromMenu(createInside)}><MenuIcon name="create" />Create subdeck</button>
 			{:else if item === "rename"}
-				<button onclick={() => fromMenu(rename)}>Rename</button>
+				<button onclick={() => fromMenu(rename)}><MenuIcon name="edit" />Rename</button>
 			{:else if item === "flatten"}
-				<button onclick={() => fromMenu(flatten)}>Flatten</button>
+				<button onclick={() => fromMenu(flatten)}><MenuIcon name="flatten" />Flatten</button>
 			{:else if item === "move"}
-				<button onclick={() => fromMenu(moveTo)}>Move to</button>
+				<button onclick={() => fromMenu(moveTo)}><MenuIcon name="move" />Move to</button>
 			{/if}
 		{/each}
 	</div>
@@ -352,13 +353,14 @@
      the field confirms -->
 {#snippet nameField()}
 	<div class="name-prompt">
+		<label for="deck-name-field">Name</label>
 		<!-- svelte-ignore a11y_autofocus -- the modal is there to ask for this -->
 		<input
+			id="deck-name-field"
 			bind:value={naming.value}
 			autofocus
 			maxlength="100"
 			autocomplete="off"
-			placeholder="Name"
 			onkeydown={e => {
 				if (e.key !== "Enter") return;
 				e.preventDefault();
@@ -642,6 +644,11 @@
 		flex-direction: column;
 		gap: 6px;
 	}
+	.name-prompt label {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: rgba(0, 0, 0, 0.7);
+	}
 	.name-prompt input {
 		border: 1px solid rgba(0, 0, 0, 0.25);
 		border-radius: 6px;
@@ -727,23 +734,6 @@
 	.context-menu {
 		position: fixed;
 		z-index: 10;
-		background-color: white;
-		border: 1px solid #ccc;
-		border-radius: 4px;
-		box-shadow: rgba(0, 0, 0, 0.15) 0 2px 8px;
-		padding: 4px;
-	}
-	.context-menu button {
-		display: block;
-		width: 100%;
-		text-align: left;
-		padding: 4px 12px;
-		border: none;
-		background: none;
-		cursor: pointer;
-	}
-	.context-menu button:hover {
-		background-color: #f0f0f0;
 	}
 	/* Move to's choices: the tree as it reads, the one chosen lit */
 	.destinations {

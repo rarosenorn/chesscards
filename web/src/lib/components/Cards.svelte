@@ -1,4 +1,5 @@
 <script>
+	import MenuIcon from "$lib/components/MenuIcon.svelte"
 	// TODO paneforge for reziing with slit
 	// TODO align paragraph depending on lines
 	// if single line: center 
@@ -782,7 +783,7 @@
 
 {#if contextMenu}
 	<div
-		class="context-menu"
+		class="context-menu menu-panel"
 		role="menu"
 		tabindex="-1"
 		style="left: {contextMenu.x}px; top: {contextMenu.y}px"
@@ -795,7 +796,7 @@
 					if (!isEditingSelected) startEditing();
 				}}
 			>
-				Edit card
+				<MenuIcon name="edit" />Edit card
 			</button>
 		{/if}
 		<!-- the lists stay folded away until asked for: a long list of decks
@@ -807,7 +808,7 @@
 				aria-expanded={openList === key}
 				onclick={() => openList = openList === key ? null : key}
 			>
-				{label}
+				<MenuIcon name={key === "move-deck" ? "move" : "copy"} />{label}
 				<span class="submenu-arrow" class:open={openList === key}></span>
 			</button>
 			{#if openList === key}
@@ -815,7 +816,7 @@
 					<!-- the decks read as their outline, stepped in by depth -->
 					<button
 						class="submenu-item"
-						style:padding-left="{26 + item.level * 14}px"
+						style:padding-left="{36 + item.level * 14}px"
 						onclick={() => {
 							contextMenu = null;
 							pick(item.id);
@@ -833,6 +834,7 @@
 			{@render list("move-deck", `Move ${cardsNoun} to deck`, deckNames, moveSelected)}
 			{@render list("copy-deck", `Copy ${cardsNoun} to deck`, deckNames, copySelected)}
 		{/if}
+		<div class="menu-separator" role="separator"></div>
 		<button
 			class="danger"
 			onclick={() => {
@@ -840,7 +842,7 @@
 				deleteCardsByIds(selectedIds());
 			}}
 		>
-			{multiSelected.size > 1 ? `Delete ${multiSelected.size} cards` : "Delete card"}
+			<MenuIcon name="delete" />{multiSelected.size > 1 ? `Delete ${multiSelected.size} cards` : "Delete card"}
 		</button>
 	</div>
 {/if}
@@ -1599,13 +1601,12 @@
 	}
 	/* the disclosure that holds the subdeck list, and the list itself */
 	.context-menu button.submenu-toggle {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
+		gap: 10px;
 	}
 	.submenu-arrow {
 		flex: none;
+		margin-left: auto;
+		padding-left: 6px;
 		width: 0;
 		height: 0;
 		border-top: 4px solid transparent;
@@ -1618,14 +1619,13 @@
 		transform: rotate(90deg);
 	}
 	.context-menu button.submenu-item {
-		padding-left: 26px;
 		color: #404040;
 	}
 	/* a subdeck that holds subdecks, in a list of places for cards: named,
 	   not offered */
 	.submenu-heading {
 		display: block;
-		padding: 4px 12px 2px 26px;
+		padding: 4px 12px 2px 36px;
 		font-size: 0.75rem;
 		font-weight: 600;
 		color: rgba(0, 0, 0, 0.5);
@@ -1634,25 +1634,5 @@
 	.context-menu {
 		position: fixed;
 		z-index: 10;
-		background-color: white;
-		border: 1px solid #ccc;
-		border-radius: 4px;
-		box-shadow: rgba(0, 0, 0, 0.15) 0 2px 8px;
-		padding: 4px;
-	}
-	.context-menu button {
-		display: block;
-		width: 100%;
-		text-align: left;
-		padding: 4px 12px;
-		border: none;
-		background: none;
-		cursor: pointer;
-	}
-	.context-menu button.danger {
-		color: #c00;
-	}
-	.context-menu button:hover {
-		background-color: #f0f0f0;
 	}
 </style>

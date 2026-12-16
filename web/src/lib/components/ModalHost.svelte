@@ -33,19 +33,26 @@
 <dialog bind:this={dialogElement} onclose={handleClose} onclick={handleBackdropClick}>
 	{#if modal}
 		<div class="modal-content">
-			<h2>{modal.title}</h2>
-			{#if modal.message}
-				<p class="message">{modal.message}</p>
-			{/if}
-			{#if modal.body}
-				{@render modal.body()}
-			{/if}
-			{#if modal.kind === "typed"}
-				<label class="typed-label">
-					<span>Type <strong>{modal.requiredText}</strong> to confirm</span>
-					<!-- svelte-ignore a11y_autofocus -->
-					<input bind:value={typed} autofocus autocomplete="off" spellcheck="false" />
-				</label>
+			<div class="head">
+				<h2>{modal.title}</h2>
+				<button class="close" aria-label="Close" onclick={() => settleModal(false)}>×</button>
+			</div>
+			{#if modal.message || modal.body || modal.kind === "typed"}
+				<div class="body">
+					{#if modal.message}
+						<p class="message">{modal.message}</p>
+					{/if}
+					{#if modal.body}
+						{@render modal.body()}
+					{/if}
+					{#if modal.kind === "typed"}
+						<label class="typed-label">
+							<span>Type <strong>{modal.requiredText}</strong> to confirm</span>
+							<!-- svelte-ignore a11y_autofocus -->
+							<input bind:value={typed} autofocus autocomplete="off" spellcheck="false" />
+						</label>
+					{/if}
+				</div>
 			{/if}
 			<div class="actions">
 				<button class="std-btn" onclick={() => settleModal(false)}>{modal.cancelLabel}</button>
@@ -77,14 +84,45 @@
 		background-color: rgba(0, 0, 0, 0.4);
 	}
 	.modal-content {
-		padding: 22px 24px;
 		display: flex;
 		flex-direction: column;
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		gap: 12px;
+		padding: 14px 16px 14px 20px;
+		border-bottom: 1px solid #e6e6e6;
 	}
 	h2 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: 1.1rem;
+	}
+	.close {
+		flex: none;
+		width: 28px;
+		height: 28px;
+		display: grid;
+		place-items: center;
+		padding: 0;
+		border: none;
+		border-radius: 4px;
+		background: none;
+		font-size: 1.4rem;
+		line-height: 1;
+		color: rgba(0, 0, 0, 0.45);
+		cursor: pointer;
+	}
+	.close:hover {
+		color: rgba(0, 0, 0, 0.8);
+		background-color: #f0f0f0;
+	}
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 18px 20px;
 	}
 	.message {
 		margin: 0;
@@ -113,7 +151,10 @@
 		display: flex;
 		justify-content: end;
 		gap: 8px;
-		margin-top: 6px;
+		padding: 12px 20px;
+		background-color: #f6f6f6;
+		border-top: 1px solid #e6e6e6;
+		border-radius: 0 0 10px 10px;
 	}
 	.confirm-btn {
 		border: 1px solid var(--accent);

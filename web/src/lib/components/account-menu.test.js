@@ -7,7 +7,7 @@ const auth = vi.hoisted(() => ({ signOut: null }));
 vi.mock("$lib/auth-client.js", () => ({ authClient: { signOut: (...args) => auth.signOut(...args) } }));
 const { default: AccountMenu } = await import("./AccountMenu.svelte");
 
-const open = (props = { name: "Ann Lee", email: "ann@example.com" }) => {
+const open = (props = { email: "ann@example.com" }) => {
 	const target = document.createElement("div");
 	document.body.append(target);
 	const app = mount(AccountMenu, { target, props });
@@ -28,24 +28,16 @@ describe("the account menu", () => {
 	it("opens on Account with Settings, Author dashboard and Log out", () => {
 		const view = open();
 		expect(view.menu()).toBeNull();
-		expect([view.toggle().textContent, view.toggle().getAttribute("aria-label")]).toEqual(["A", "Account"]);
+		expect(view.toggle().getAttribute("aria-label")).toBe("Account");
 		view.click(view.toggle());
 		expect(view.toggle().getAttribute("aria-expanded")).toBe("true");
-		expect([...view.menu().querySelectorAll(".who span")].map(span => span.textContent)).toEqual(["Ann Lee", "ann@example.com"]);
+		expect(view.menu().querySelector(".who").textContent).toBe("ann@example.com");
 		const items = [...view.menu().querySelectorAll("[role=menuitem]")];
 		expect(items.map(item => item.textContent)).toEqual(["Settings", "Author dashboard", "Log out"]);
 		expect(items[0].getAttribute("href")).toBe("/profile");
 		expect(items[1].getAttribute("href")).toBe("/author");
 		view.click(view.toggle());
 		expect(view.menu()).toBeNull();
-		view.close();
-	});
-
-	it("no name: the email's first letter, and the email alone at the top", () => {
-		const view = open({ name: "", email: "øjvind@example.com" });
-		expect(view.toggle().textContent).toBe("Ø");
-		view.click(view.toggle());
-		expect([...view.menu().querySelectorAll(".who span")].map(span => span.textContent)).toEqual(["øjvind@example.com"]);
 		view.close();
 	});
 

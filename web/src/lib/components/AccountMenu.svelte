@@ -1,10 +1,9 @@
 <script>
 	import { goto, afterNavigate } from "$app/navigation"
 	import { authClient } from "$lib/auth-client.js"
+	import MenuIcon from "$lib/components/MenuIcon.svelte"
 
-	let { name = "", email = "" } = $props();
-
-	let initial = $derived((Array.from((name || email).trim())[0] ?? "?").toUpperCase());
+	let { email = "" } = $props();
 
 	let open = $state(false);
 	let toggle;
@@ -43,17 +42,23 @@
 		aria-haspopup="menu"
 		aria-expanded={open}
 		onclick={() => open = !open}
-	><span class="initial" aria-hidden="true">{initial}</span></button>
+	>
+		<svg class="person" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+			<circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+			<circle cx="12" cy="9.6" r="3.6" fill="currentColor" />
+			<path d="M5.4 18.6c1.4-2.4 3.9-3.8 6.6-3.8s5.2 1.4 6.6 3.8A9.3 9.3 0 0 1 12 21.3a9.3 9.3 0 0 1-6.6-2.7z" fill="currentColor" />
+		</svg>
+		<svg class="chevron" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M2.5 4.5 6 8l3.5-3.5" />
+		</svg>
+	</button>
 	{#if open}
-		<div class="menu" role="menu">
-			<div class="who">
-				{#if name}<span class="name">{name}</span>{/if}
-				<span class="email">{email}</span>
-			</div>
-			<a role="menuitem" href="/profile" onclick={close}>Settings</a>
-			<a role="menuitem" href="/author" onclick={close}>Author dashboard</a>
-			<div class="divider" role="separator"></div>
-			<button role="menuitem" onclick={logout}>Log out</button>
+		<div class="menu menu-panel" role="menu">
+			<div class="who">{email}</div>
+			<a role="menuitem" href="/profile" onclick={close}><MenuIcon name="settings" />Settings</a>
+			<a role="menuitem" href="/author" onclick={close}><MenuIcon name="dashboard" />Author dashboard</a>
+			<div class="menu-separator" role="separator"></div>
+			<button role="menuitem" onclick={logout}><MenuIcon name="logout" />Log out</button>
 		</div>
 	{/if}
 </div>
@@ -63,91 +68,41 @@
 		position: relative;
 	}
 	.account-toggle {
-		width: 32px;
-		height: 32px;
-		display: grid;
-		place-items: center;
-		padding: 0;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 4px 6px;
 		border: none;
-		border-radius: 50%;
+		border-radius: 999px;
+		background: none;
 		cursor: pointer;
-		font: inherit;
-		font-family: var(--menu-font, inherit);
-		font-size: 0.95rem;
-		font-weight: 600;
-		line-height: 1;
-		color: var(--accent-text);
-		background-color: color-mix(in srgb, var(--accent-text) 20%, transparent);
+		color: color-mix(in srgb, var(--accent-text) 85%, transparent);
 	}
 	.account-toggle:hover,
 	.account-toggle.open {
-		background-color: color-mix(in srgb, var(--accent-text) 30%, transparent);
+		color: var(--accent-text);
 	}
 	.menu {
 		position: absolute;
 		top: calc(100% + 4px);
 		right: 0;
 		z-index: 30;
-		min-width: 200px;
+		min-width: 220px;
 		max-width: 300px;
-		display: flex;
-		flex-direction: column;
-		background-color: white;
-		border: 1px solid #ccc;
-		border-radius: 4px;
-		box-shadow: rgba(0, 0, 0, 0.15) 0 2px 8px;
-		padding: 4px;
-	}
-	.menu a,
-	.menu button {
-		display: block;
-		padding: 6px 12px;
-		border: none;
-		background: none;
-		font: inherit;
-		text-align: left;
-		white-space: nowrap;
-		color: #404040;
-		text-decoration: none;
-		cursor: pointer;
-	}
-	.menu a:hover,
-	.menu button:hover {
-		background-color: #f0f0f0;
 	}
 	.who {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		padding: 6px 12px 10px 12px;
-		margin-bottom: 4px;
-		border-bottom: 1px solid #e6e6e6;
-	}
-	.name,
-	.email {
+		padding: 6px 10px 8px 10px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.name {
-		font-weight: 600;
-		color: #333;
-	}
-	.email {
-		font-size: 0.85rem;
+		font-size: 0.8rem;
 		color: rgba(0, 0, 0, 0.55);
 	}
-	.divider {
-		margin: 4px 0;
-		border-top: 1px solid #e6e6e6;
-	}
 	:global(html[data-banner="white"]) .account-toggle {
-		color: rgba(0, 0, 0, 0.75);
-		background-color: #e6e6e6;
+		color: rgba(0, 0, 0, 0.6);
 	}
 	:global(html[data-banner="white"]) .account-toggle:hover,
 	:global(html[data-banner="white"]) .account-toggle.open {
-		color: black;
-		background-color: #d6d6d6;
+		color: rgba(0, 0, 0, 0.85);
 	}
 </style>

@@ -233,6 +233,10 @@
 		background-color: var(--accent);
 		border-color: var(--accent);
 	}
+	.periods a[aria-current]:hover {
+		background-color: var(--accent-hover);
+		border-color: var(--accent-hover);
+	}
 	/* how the two shares are worked out, on hover */
 	/* the dashed underline drawn: 3px dashes, the pattern stretched a
 	   hair so a whole number of them spans the text, edge to edge (a text

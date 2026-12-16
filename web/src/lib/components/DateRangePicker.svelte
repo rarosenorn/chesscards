@@ -125,8 +125,7 @@
 </script>
 
 {#snippet label(shown)}
-	{#if shown.preset}<span class="name">{PRESETS[shown.preset]}</span>{/if}
-	{#if shown.fromDay}<span class:quiet={shown.preset}>{rangeDays(shown)}</span>{/if}
+	{shown.fromDay ? rangeDays(shown) : PRESETS[shown.preset]}
 {/snippet}
 
 <svelte:window onpointerdown={onWindowPointer} onkeydown={onKeydown} />
@@ -237,21 +236,15 @@
 	}
 	.labels {
 		display: grid;
+		justify-items: start;
 	}
 	.label {
 		grid-area: 1 / 1;
-		display: flex;
-		gap: 8px;
 		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 	.unseen {
 		visibility: hidden;
-	}
-	.name {
-		font-weight: 600;
-	}
-	.quiet {
-		color: rgba(0, 0, 0, 0.55);
 	}
 	.caret {
 		width: 8px;
@@ -278,7 +271,6 @@
 		border-right: 1px solid #d4d4d4;
 	}
 	.presets button {
-		flex: 1;
 		padding: 5px 16px 5px 12px;
 		border: none;
 		background: none;
@@ -314,7 +306,7 @@
 	}
 	.typed input {
 		box-sizing: border-box;
-		width: 96px;
+		width: calc(10ch + 16px);
 		height: 26px;
 		padding: 0 6px;
 		border: 1px solid #a9a9a9;

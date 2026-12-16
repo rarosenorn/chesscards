@@ -50,11 +50,7 @@ const rangeOf = (params, now, since = null) => {
 
 const rangeQuery = ({ preset, fromDay, toDay }) => preset ? `range=${preset}` : `from=${fromDay}&to=${toDay}`;
 
-const shortDay = (day, withYear) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US",
-	{ month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
-const rangeDays = ({ fromDay, toDay }) => !fromDay ? ""
-	: fromDay === toDay ? shortDay(fromDay, true)
-	: `${shortDay(fromDay, fromDay.slice(0, 4) !== toDay.slice(0, 4))} - ${shortDay(toDay, true)}`;
+const rangeDays = ({ fromDay, toDay }) => !fromDay ? "" : fromDay === toDay ? fromDay : `${fromDay} - ${toDay}`;
 
 // Each sale and refund as the table shows it, in cents: a refund takes back
 // the price, the VAT and the share; Stripe keeps its fee. The fee, the cut and

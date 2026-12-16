@@ -38,7 +38,7 @@
 	let rowsEl = $state();
 	let pagerEl = $state();
 	let totalEl = $state();
-	const BELOW = 40;
+	const BELOW = 30;
 	const outerHeight = el => el.getBoundingClientRect().height + parseFloat(getComputedStyle(el).marginTop);
 	const fit = () => {
 		const measured = rowsEl?.querySelector("tr.sale")?.getBoundingClientRect().height;

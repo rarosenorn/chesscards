@@ -34,7 +34,7 @@ beforeAll(() => {
 const settle = async () => { for (let i = 0; i < 6; i++) { await tick(); await new Promise(resolve => setTimeout(resolve)); } };
 
 describe("Preview on the add-cards page", () => {
-	it("shows the card as study does, its lines of moves playing, and Edit brings the editors back as they were; adding the card leaves it", async () => {
+	it("shows the card as study does, its lines of moves playing, and Editor brings the editors back as they were; adding the card leaves it", async () => {
 		const target = document.createElement("div");
 		document.body.append(target);
 		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
@@ -78,7 +78,7 @@ describe("Preview on the add-cards page", () => {
 		await settle();
 		expect(target.querySelector(".flashcard").textContent).toContain("The back");
 
-		button("Edit").click();
+		button("Editor").click();
 		await settle();
 		expect(target.querySelector(".flashcard")).toBeNull();
 		expect(target.querySelector(".container").classList.contains("previewing")).toBe(false);

@@ -221,11 +221,10 @@ describe("Author dashboard: Sales", () => {
 		view.close();
 	});
 
-	it("a month: its year and it pressed, the whole year, the months to come not links; pressed again, each lets go", async () => {
+	it("a month: its year and it pressed, the months to come not links; pressed again, each lets go", async () => {
 		const view = await openSales();
-		expect(view.row("Year")).toEqual([["All time", "?period=all", false], ["2025", "?period=2025", false], ["2026", "?period=all", true]]);
+		expect(view.row("Year")).toEqual([["2025", "?period=2025", false], ["2026", "?period=all", true]]);
 		expect(view.row("Month")).toEqual([
-			["Whole year", "?period=2026", false],
 			...["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"].map((name, i) => [name, `?period=2026-${String(i + 1).padStart(2, "0")}`, false]),
 			["Nov", "?period=2026", true],
 			["Dec", "?period=2026-12", false]
@@ -236,19 +235,19 @@ describe("Author dashboard: Sales", () => {
 		later.close();
 	});
 
-	it("a year: it pressed and the whole year; all time: no month row and the year in each date", async () => {
+	it("a year: it pressed, no month; all time: nothing pressed, every month greyed, and the year in each date", async () => {
 		const year = await openSales({ period: { kind: "year", key: "2025", year: "2025", month: null, thisMonth: "2026-12" } });
-		expect(year.row("Year").map(([label, href, current]) => [label, href, current])).toEqual([["All time", "?period=all", false], ["2025", "?period=all", true], ["2026", "?period=2026", false]]);
-		expect(year.row("Month")[0]).toEqual(["Whole year", "?period=2025", true]);
-		expect(year.row("Month").slice(1).every(([, href, current]) => href && !current)).toBe(true);
+		expect(year.row("Year")).toEqual([["2025", "?period=all", true], ["2026", "?period=2026", false]]);
+		expect(year.row("Month").length).toBe(12);
+		expect(year.row("Month").every(([, href, current]) => href && !current)).toBe(true);
 		year.close();
 		const all = await openSales({
 			period: { kind: "all", key: "all", year: null, month: null, thisMonth: "2026-12" },
 			sales: [{ kind: "sale", id: "s1", deckName: "Alpha", slug: "alpha", refunded: false, at: "2025-03-04T10:00:00Z",
 				country: "US", priceCents: 1000, taxCents: 0, taxRate: 0, feeCents: 58, shareCents: 706 }]
 		});
-		expect(all.row("Year")).toEqual([["All time", "?period=all", true], ["2025", "?period=2025", false], ["2026", "?period=2026", false]]);
-		expect(all.row("Month")).toEqual([]);
+		expect(all.row("Year")).toEqual([["2025", "?period=2025", false], ["2026", "?period=2026", false]]);
+		expect(all.row("Month")).toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map(name => [name, null, false]));
 		expect(squash(all.target.querySelector("tr.sale td"))).toBe("Mar 4, 2025");
 		all.close();
 	});
@@ -257,8 +256,8 @@ describe("Author dashboard: Sales", () => {
 		const view = await openSales({ deck: DECK });
 		expect(view.select().value).toBe(DECK);
 		expect([...view.select().options].map(option => option.textContent)).toEqual(["All decks", "Alpha", "Gamma"]);
-		expect(view.row("Year").map(([, href]) => href)).toEqual([`?period=all&deck=${DECK}`, `?period=2025&deck=${DECK}`, `?period=all&deck=${DECK}`]);
-		expect(view.row("Month")[11]).toEqual(["Nov", `?period=2026&deck=${DECK}`, true]);
+		expect(view.row("Year").map(([, href]) => href)).toEqual([`?period=2025&deck=${DECK}`, `?period=all&deck=${DECK}`]);
+		expect(view.row("Month")[10]).toEqual(["Nov", `?period=2026&deck=${DECK}`, true]);
 		expect(view.target.querySelector("a.export").getAttribute("href")).toBe(`/author/sales/export?period=2026-11&deck=${DECK}`);
 		view.select().value = "33333333-3333-4333-8333-333333333333";
 		view.select().dispatchEvent(new Event("change", { bubbles: true }));

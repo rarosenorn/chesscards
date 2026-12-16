@@ -14,8 +14,8 @@
 		{ month: "short", day: "numeric", ...(allTime ? { year: "numeric" } : {}), timeZone: "UTC" });
 	// a period and a deck to show, the deck kept unless another is given
 	const href = (period, deck = data.deck) => `?period=${period}${deck ? `&deck=${deck}` : ""}`;
-	// a year and, under it, a month; the one chosen pressed again lets go
-	// of it, back to the whole year or all time
+	// a year and, under it, a month of it (greyed with no year); the one
+	// chosen pressed again lets go of it, back to the whole year or all time
 	const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 	const monthKey = i => `${data.period.year}-${String(i + 1).padStart(2, "0")}`;
 	const rate = sale => sale.taxRate == null ? "-" : `${Number(sale.taxRate.toFixed(2))}%`;
@@ -69,15 +69,28 @@
 
 <svelte:window onresize={fit} />
 
+<nav class="periods years" aria-label="Year">
+	{#each data.years as year (year)}
+		<a
+			href={href(year === data.period.year ? "all" : year)}
+			aria-current={year === data.period.year ? "true" : undefined}
+			data-sveltekit-noscroll
+		>{year}</a>
+	{/each}
+</nav>
 <div class="filters">
-	<nav class="periods" aria-label="Year">
-		<a href={href("all")} aria-current={allTime ? "true" : undefined} data-sveltekit-noscroll>All time</a>
-		{#each data.years as year (year)}
-			<a
-				href={href(year === data.period.year ? "all" : year)}
-				aria-current={year === data.period.year ? "true" : undefined}
-				data-sveltekit-noscroll
-			>{year}</a>
+	<nav class="periods" aria-label="Month">
+		{#each MONTHS as name, i (name)}
+			{@const key = data.period.year && monthKey(i)}
+			{#if !key || key > data.period.thisMonth}
+				<span class="off">{name}</span>
+			{:else}
+				<a
+					href={href(key === data.period.month ? data.period.year : key)}
+					aria-current={key === data.period.month ? "true" : undefined}
+					data-sveltekit-noscroll
+				>{name}</a>
+			{/if}
 		{/each}
 	</nav>
 	<select
@@ -93,23 +106,6 @@
 	</select>
 	<a class="export" href="/author/sales/export{href(data.period.key)}" download>Download CSV</a>
 </div>
-{#if data.period.year}
-	<nav class="periods months" aria-label="Month">
-		<a href={href(data.period.year)} aria-current={data.period.month == null ? "true" : undefined} data-sveltekit-noscroll>Whole year</a>
-		{#each MONTHS as name, i (name)}
-			{@const key = monthKey(i)}
-			{#if key > data.period.thisMonth}
-				<span class="later">{name}</span>
-			{:else}
-				<a
-					href={href(key === data.period.month ? data.period.year : key)}
-					aria-current={key === data.period.month ? "true" : undefined}
-					data-sveltekit-noscroll
-				>{name}</a>
-			{/if}
-		{/each}
-	</nav>
-{/if}
 <div class="table-box">
 	<table class:all-time={allTime}>
 		<thead>
@@ -193,11 +189,11 @@
 		flex-wrap: wrap;
 		margin-right: auto;
 	}
-	.months {
+	.years {
 		margin-bottom: 8px;
 	}
 	.periods a,
-	.periods .later,
+	.periods .off,
 	.export,
 	.deck-filter {
 		box-sizing: border-box;
@@ -218,7 +214,7 @@
 	.periods > * + * {
 		margin-left: -1px;
 	}
-	.periods .later {
+	.periods .off {
 		color: rgba(0, 0, 0, 0.35);
 		background-color: #f6f6f6;
 		cursor: default;

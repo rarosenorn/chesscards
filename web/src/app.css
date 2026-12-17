@@ -561,8 +561,8 @@ body.piece-grabbing * {
 	display: flex;
 	align-items: center;
 	width: 100%;
-	min-height: 28px;
-	padding: 4px 12px 4px 4px;
+	min-height: 32px;
+	padding: 6px 12px 6px 4px;
 	border: none;
 	border-radius: 0;
 	background: none;

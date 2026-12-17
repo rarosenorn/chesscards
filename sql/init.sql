@@ -96,7 +96,7 @@ create index "twoFactor_userId_idx" on "twoFactor" ("userId");
 create index "twoFactor_secret_idx" on "twoFactor" ("secret");
 create index "verification_identifier_idx" on "verification" ("identifier");
 
-create type deck_theme as enum ('openings', 'endgames', 'tactics', 'strategy', 'checkmates');
+create type deck_theme as enum ('openings', 'endgames', 'tactics', 'strategy');
 
 -- every user reference cascades so better-auth's account deletion can remove
 -- a user together with everything they own

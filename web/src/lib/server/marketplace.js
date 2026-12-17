@@ -3,7 +3,7 @@ import { deckOutline } from "../deck-tree.js"
 import { createEmptyCard } from "ts-fsrs"
 import { slugify, RESERVED_SLUGS } from "../slug.js"
 
-const themes = ["openings", "endgames", "tactics", "strategy", "checkmates"];
+const themes = ["openings", "endgames", "tactics", "strategy"];
 
 // how many reviews a deck has and how many of them recommend it: two columns
 // for any query that has marketplace_decks as md (ReviewCounts shows them)

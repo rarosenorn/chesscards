@@ -9,7 +9,7 @@
 
 	// each category's color in the list of them (a deck's theme, in the
 	// code and database); one not given one is grey, as All is
-	const THEME_COLORS = { openings: "blue", endgames: "yellow", tactics: "teal", strategy: "purple", checkmates: "green" };
+	const THEME_COLORS = { openings: "blue", endgames: "yellow", tactics: "teal", strategy: "purple" };
 	let themeItems = $derived([
 		{ href: "/marketplace", label: "All", color: "grey", current: !data.activeTheme },
 		...data.themes.map(theme => ({

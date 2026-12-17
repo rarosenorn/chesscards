@@ -4,6 +4,12 @@
 	// TODO add about bite sized, short discrete units means continuous dopamine (like the tok)
 	// TODO include "internalize" and "assimilate" to describe: "to understand and remember new information and make it part of your basic knowledge so that you can use it as your own"
 	import BarChart from "./BarChart.svelte"
+
+	// the colors of Karpicke & Blunt's (2011) bars, Chart 1's own source:
+	// Study red, Repeated Study yellow, Concept Mapping blue, Retrieval
+	// Practice green. The other charts take them by the same meaning: reading
+	// again yellow, what the page argues for green.
+	const PAPER = { red: "#ff2600", yellow: "#fffb00", blue: "#011ca1", green: "#008f00" };
 </script>
 
 <article>
@@ -62,7 +68,7 @@
 				title="Chart 1: Retetion from different study methods"
 				subtitle="20 students in each group. Equal amount of time spend on mindmap and free recall test methods:"
 				labels={["Read 1 time", "Read 4 times", "Mindmap", "Free recall test"]} 
-				colors={["red", "orangered", "orange", "green"]}
+				colors={[PAPER.red, PAPER.yellow, PAPER.blue, PAPER.green]}
 				data={[0.28, 0.52, 0.44, 0.65]} 
 				note='Data from "Read 1 time" and "Read 4 times" have been read approximately from chart in source.'
 				source="Karpicke & Blunt (2011). Retrieval Practice Produces More Learning than Elaborative Studying with Concept Mapping. Science."
@@ -73,7 +79,7 @@
 				subtitle={null}
 				data={[0.40, 0.61]}
 				labels={["Repeated reating", "Free recall testing"]}
-				colors={["orangered", "green"]}
+				colors={[PAPER.yellow, PAPER.green]}
 				note={null}
 				source="Roediger & Karpicke (2006). Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention. Psychological Science."
 			/>
@@ -86,7 +92,7 @@
 				subtitle={null}
 				data={[0.35, 0.55]}
 				labels={["Massed practice (cramming)", "Spaced pracitce"]}
-				colors={["orangered", "green"]}
+				colors={[PAPER.red, PAPER.green]}
 				note={null}
 				source="Cepeda et al. (2006). Distributed Practice in Verbal Recall Tasks: A Review and Quantitative Synthesis. Psychological Bulletin."
 			/>

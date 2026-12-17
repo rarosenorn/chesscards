@@ -18,8 +18,9 @@
 					data: data,
 					backgroundColor: colors,
 					hoverBackgroundColor: colors,
-					borderColor: "grey",
-					borderWidth: 2
+					// outlined in black, as the paper's bars are
+					borderColor: "black",
+					borderWidth: 1
 				}]
 			},
 			options: {

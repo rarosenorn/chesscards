@@ -816,7 +816,7 @@
 					<!-- the decks read as their outline, stepped in by depth -->
 					<button
 						class="submenu-item"
-						style:padding-left="{36 + item.level * 14}px"
+						style:padding-left="{38 + item.level * 14}px"
 						onclick={() => {
 							contextMenu = null;
 							pick(item.id);
@@ -1625,7 +1625,7 @@
 	   not offered */
 	.submenu-heading {
 		display: block;
-		padding: 4px 12px 2px 36px;
+		padding: 4px 12px 2px 38px;
 		font-size: 0.75rem;
 		font-weight: 600;
 		color: rgba(0, 0, 0, 0.5);

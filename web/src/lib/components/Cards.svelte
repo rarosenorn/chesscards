@@ -812,7 +812,7 @@
 				onclick={() => openList = openList === key ? null : key}
 			>
 				<MenuIcon name={key === "move-deck" ? "move" : "copy"} /><span class="submenu-label">{label}</span>
-				<span class="submenu-arrow" class:open={openList === key}></span>
+				<svg class="submenu-arrow" class:open={openList === key} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.884 2.219a.75.75 0 0 1 1.061 0l4.543 4.543c.331.331.513.77.513 1.237L11 8c0 .467-.182.907-.513 1.237L5.943 13.78a.75.75 0 1 1-1.06-1.061l4.543-4.543a.25.25 0 0 0 0-.354L4.884 3.28a.75.75 0 0 1 0-1.061" fill="currentColor" /></svg>
 			</button>
 			{#if openList === key}
 				{#each items as item (item.id)}
@@ -1604,15 +1604,10 @@
 	/* the disclosure that holds the subdeck list, and the list itself */
 	.submenu-label {
 		flex: 1;
-		padding-right: 16px;
+		padding-right: 8px;
 	}
 	.submenu-arrow {
 		flex: none;
-		width: 0;
-		height: 0;
-		border-top: 4px solid transparent;
-		border-bottom: 4px solid transparent;
-		border-left: 5px solid #000;
 		transition: transform 110ms ease;
 	}
 	/* points down once the list below it is showing */

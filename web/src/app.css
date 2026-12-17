@@ -545,29 +545,30 @@ body.piece-grabbing * {
 	pointer-events: none;
 }
 /* the app's menus: the gear and right-click menus, the account menu, after
-   the old Windows ones, softened: the side menus' grey line, a soft shadow,
-   dark grey words, a light tint under the pointer */
+   Firefox's own (toolkit/themes/shared/menu.css and popup.css) */
 .menu-panel {
 	display: flex;
 	flex-direction: column;
 	min-width: 200px;
-	padding: 3px;
-	background-color: #fbfbfb;
-	border: 1px solid #c8c8c8;
-	box-shadow: rgba(0, 0, 0, 0.12) 0 4px 14px;
+	padding: 4px;
+	background-color: white;
+	border: 1px solid rgb(240, 240, 244);
+	border-radius: 6px;
+	box-shadow: rgba(0, 0, 0, 0.2) 0 0 4px;
 	font-size: 0.875rem;
+	color: #1f1f1f;
 }
 .menu-panel > :is(a, button) {
 	display: flex;
 	align-items: center;
 	width: 100%;
 	min-height: 32px;
-	padding: 6px 12px 6px 4px;
+	padding: 4px 8px;
 	border: none;
-	border-radius: 0;
+	border-radius: 2px;
 	background: none;
 	font: inherit;
-	color: #333;
+	color: inherit;
 	text-align: left;
 	text-decoration: none;
 	white-space: nowrap;
@@ -575,14 +576,14 @@ body.piece-grabbing * {
 }
 .menu-panel > :is(a, button):hover,
 .menu-panel > :is(a, button):focus-visible {
-	background-color: var(--accent-subtle);
+	background-color: rgba(0, 0, 0, 0.07);
 	outline: none;
 }
 .menu-panel .menu-icon {
 	flex: none;
-	margin: 0 10px 0 2px;
+	margin-right: 8px;
 }
 .menu-separator {
-	margin: 3px 1px;
-	border-top: 1px solid #e4e4e4;
+	margin: 4px 0;
+	border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 }

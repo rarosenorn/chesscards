@@ -43,6 +43,12 @@
 		expanded.add(id);
 		keepExpanded();
 	}
+	// a deck and the decks it sits in, up to the top
+	const ancestry = id => {
+		const ids = [];
+		for (let at = byId.get(id); at; at = byId.get(at.parent_id)) ids.push(at.id);
+		return ids;
+	}
 
 	const REFRESH_MS = 10 * 60 * 1000;
 	$effect(() => {
@@ -154,13 +160,14 @@
 		}
 		return shown;
 	});
+	// closing the deck round the one chosen chooses it instead: what is lit
+	// is what Move does
 	const toggleDestination = id => {
 		if (!moving.open.delete(id)) moving.open.add(id);
+		else if (moving.to && moving.to !== id && ancestry(moving.to).includes(id)) moving.to = id;
 	}
 	const moveTo = async row => {
-		const above = [];
-		for (let at = byId.get(row.parent_id); at; at = byId.get(at.parent_id)) above.push(at.id);
-		moving = { row, to: undefined, open: new SvelteSet(above) };
+		moving = { row, to: undefined, open: new SvelteSet(ancestry(row.parent_id)) };
 		if (!await confirmModal({ title: `Move ${row.name}`, body: destinationField, width: 770, confirmLabel: "Move" })) return;
 		if (moving.to === undefined) return;
 		try {
@@ -169,7 +176,9 @@
 			await confirmModal({ title: "Could not move the deck", message: err?.body?.message ?? "That did not work. Try again.", confirmLabel: "OK" });
 			return;
 		}
-		if (moving.to) expand(moving.to);
+		// the list opens the whole way down to where the deck went
+		for (const id of moving.to ? ancestry(moving.to) : []) expanded.add(id);
+		keepExpanded();
 		await invalidateAll();
 	}
 

@@ -196,13 +196,45 @@ describe("My flashcards", () => {
 		await page.press("Part", page.dialog());
 		await page.press("Move", page.dialog());
 		expect(remote.moveDeck).toHaveBeenCalledWith({ id: "Sec", parentId: "Part", index: null });
-		// the list's own open decks are as they were
-		expect(page.shown()).toEqual(["Course", "Ch1", "Sec", "Ch2", "Other", "Taken"]);
+		// Course, closed in Move to, stays open in the list; Other opens there,
+		// down to where the deck went
+		expect(page.shown()).toEqual(["Course", "Ch1", "Sec", "Ch2", "Other", "Part", "Taken"]);
 		// the next Move to starts afresh: a top deck, nothing open
 		await page.wheel("Other");
 		await page.press("Move to");
 		expect(rows()).toEqual(["Top of the list", "Course", "Other"]);
 		await page.press("Cancel", page.dialog());
+		page.close();
+	})
+
+	it("Move to: closing the deck round the one chosen chooses it instead, and the list opens down to where the deck went", async () => {
+		const decks = [
+			row("Course", 0, null, { holdsDecks: true }),
+			row("Ch1", 1, "Course", { holdsDecks: true }),
+			row("Sec", 2, "Ch1"),
+			row("Other", 0, null)
+		];
+		const page = await open(decks);
+		const plus = name => [...page.dialog().querySelectorAll(".destination")].find(el => el.textContent.trim() === name).querySelector(".expander");
+		const chosen = () => page.dialog().querySelector(".destination.chosen")?.textContent.trim();
+		await page.wheel("Other");
+		await page.press("Move to");
+		plus("Course").click();
+		await tick();
+		plus("Ch1").click();
+		await tick();
+		await page.press("Sec", page.dialog());
+		plus("Ch1").click();
+		await tick();
+		expect(chosen()).toBe("Ch1");
+		// closing one that does not hold the choice leaves it be
+		plus("Ch1").click();
+		await tick();
+		await page.press("Sec", page.dialog());
+		await page.press("Move", page.dialog());
+		expect(remote.moveDeck).toHaveBeenLastCalledWith({ id: "Other", parentId: "Sec", index: null });
+		// the list was all closed: it opens the whole way down to Sec
+		expect(JSON.parse(localStorage.getItem("chesscards:expanded-decks")).sort()).toEqual(["Ch1", "Course", "Sec"]);
 		page.close();
 	})
 

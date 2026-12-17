@@ -20,9 +20,9 @@ const PRESETS = {
 };
 
 // ?range=<preset>, or ?from=&to= (both days included, either order, cut at
-// today); the remembered preset for anything else, Month to date if none. to is the day after toDay. All
-// time shows its days from since, the day sales could start, and asks for
-// every sale.
+// today); for anything else the remembered preset, Month to date if none.
+// to is the day after toDay. All time shows its days from since, the day
+// sales could start, and asks for every sale.
 const rangeOf = (params, now, since = null, remembered = null) => {
 	const today = utc(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 	const year = today.getUTCFullYear(), month = today.getUTCMonth();

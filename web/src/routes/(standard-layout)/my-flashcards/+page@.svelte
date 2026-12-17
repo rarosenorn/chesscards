@@ -134,14 +134,34 @@
 
 	// Move to: the same move as a drag, picked from the tree — for a long
 	// list, and for a phone, where dragging is awkward. Anywhere of the
-	// user's own but inside the deck itself.
-	let moving = $state({ row: null, to: null });
-	let destinations = $derived(moving.row
-		? rows.filter(row => !row.bought && !deckSubtree(rows, moving.row.id).has(row.id))
-		: []);
+	// user's own but inside the deck itself. The tree opens and closes as
+	// the list does, apart from it: closed, but for the way down to where
+	// the deck stands, which shows there dimmed, as a deck in hand does.
+	let moving = $state({ row: null, to: null, open: new SvelteSet() });
+	let destinations = $derived.by(() => {
+		if (!moving.row) return [];
+		const inside = deckSubtree(rows, moving.row.id);
+		return rows.filter(row => row.id === moving.row.id || (!row.bought && !inside.has(row.id)));
+	});
+	const holdsDestinations = row => row.id !== moving.row?.id && destinations.some(other => other.parent_id === row.id);
+	let shownDestinations = $derived.by(() => {
+		const shown = [];
+		let closedAt = null;
+		for (const row of destinations) {
+			if (closedAt !== null && row.level > closedAt) continue;
+			closedAt = holdsDestinations(row) && !moving.open.has(row.id) ? row.level : null;
+			shown.push(row);
+		}
+		return shown;
+	});
+	const toggleDestination = id => {
+		if (!moving.open.delete(id)) moving.open.add(id);
+	}
 	const moveTo = async row => {
-		moving = { row, to: undefined };
-		if (!await confirmModal({ title: `Move ${row.name}`, body: destinationField, confirmLabel: "Move" })) return;
+		const above = [];
+		for (let at = byId.get(row.parent_id); at; at = byId.get(at.parent_id)) above.push(at.id);
+		moving = { row, to: undefined, open: new SvelteSet(above) };
+		if (!await confirmModal({ title: `Move ${row.name}`, body: destinationField, width: 770, confirmLabel: "Move" })) return;
 		if (moving.to === undefined) return;
 		try {
 			await moveDeck({ id: row.id, parentId: moving.to, index: null });
@@ -295,16 +315,16 @@
 <!-- The plus that opens a row onto the decks inside it, a minus once it is
      open (as Anki has them). It is there only for a row that holds decks;
      the name keeps its place either way. -->
-{#snippet expander(row)}
+{#snippet expander(holds, open = false, toggle = () => {})}
 	<button
 		class="expander"
-		class:open={expanded.has(row.id)}
-		class:empty={!row.holdsDecks}
-		aria-label={`${expanded.has(row.id) ? "Hide" : "Show"} the decks inside`}
-		aria-expanded={expanded.has(row.id)}
-		tabindex={row.holdsDecks ? 0 : -1}
+		class:open
+		class:empty={!holds}
+		aria-label={`${open ? "Hide" : "Show"} the decks inside`}
+		aria-expanded={open}
+		tabindex={holds ? 0 : -1}
 		onmousedown={e => e.stopPropagation()}
-		onclick={() => toggleExpanded(row.id)}
+		onclick={toggle}
 	></button>
 {/snippet}
 
@@ -374,23 +394,26 @@
 {/snippet}
 
 <!-- where Move to can put the deck: the top of the list, or inside any deck
-     of the user's own but itself and what is inside it, as the tree reads -->
+     of the user's own but itself and what is inside it, as the tree reads;
+     a row is chosen anywhere but on its plus -->
 {#snippet destinationField()}
 	<div class="destinations" role="radiogroup">
-		<button class="destination" class:chosen={moving.to === null} role="radio" aria-checked={moving.to === null} onclick={() => moving.to = null}>
-			Top of the list
-		</button>
-		{#each destinations as row (row.id)}
-			<button
-				class="destination"
-				class:chosen={moving.to === row.id}
-				role="radio"
-				aria-checked={moving.to === row.id}
-				style:padding-left="{10 + (row.level + 1) * 16}px"
-				onclick={() => moving.to = row.id}
-			>
-				{row.name}
-			</button>
+		<div class="destination" class:chosen={moving.to === null}>
+			{@render expander(false)}
+			<button class="choice" role="radio" aria-checked={moving.to === null} onclick={() => moving.to = null}>Top of the list</button>
+		</div>
+		{#each shownDestinations as row (row.id)}
+			{#if row.id === moving.row.id}
+				<div class="destination here" style:padding-left="{10 + (row.level + 1) * 26}px">
+					{@render expander(false)}
+					<span class="choice">{row.name}</span>
+				</div>
+			{:else}
+				<div class="destination" class:chosen={moving.to === row.id} style:padding-left="{10 + (row.level + 1) * 26}px">
+					{@render expander(holdsDestinations(row), moving.open.has(row.id), () => toggleDestination(row.id))}
+					<button class="choice" role="radio" aria-checked={moving.to === row.id} onclick={() => moving.to = row.id}>{row.name}</button>
+				</div>
+			{/if}
 		{/each}
 	</div>
 {/snippet}
@@ -426,7 +449,7 @@
 					oncontextmenu={e => handleRowContextMenu(e, row)}
 				>
 					<td style:padding-left={row.level ? `${4 + row.level * 26}px` : undefined}>
-						{@render expander(row)}
+						{@render expander(row.holdsDecks, expanded.has(row.id), () => toggleExpanded(row.id))}
 						<a
 							href="my-flashcards/{row.id}/study"
 							draggable="false"
@@ -735,26 +758,48 @@
 		position: fixed;
 		z-index: 10;
 	}
-	/* Move to's choices: the tree as it reads, the one chosen lit */
+	/* Move to's choices: the tree as it reads, the one chosen lit, the deck
+	   moving dimmed where it stands */
 	.destinations {
 		display: flex;
 		flex-direction: column;
 	}
+	/* a long name wraps beside its plus, not under it */
 	.destination {
+		position: relative;
+		display: flex;
+		align-items: baseline;
 		padding: 5px 10px;
-		border: none;
 		border-radius: 4px;
+		color: #404040;
+	}
+	.destination:hover:not(.here) {
+		background-color: #f0f0f0;
+	}
+	.destination.chosen,
+	.destination.chosen:hover {
+		background-color: var(--accent-subtle-strong);
+	}
+	.destination.here {
+		opacity: 0.45;
+	}
+	.choice {
+		flex: 1;
+		padding: 0;
+		border: none;
 		background: none;
 		text-align: left;
 		font: inherit;
-		color: #404040;
+		color: inherit;
+	}
+	button.choice {
 		cursor: pointer;
 	}
-	.destination:hover {
-		background-color: #f0f0f0;
-	}
-	.destination.chosen {
-		background-color: var(--accent-subtle-strong);
+	/* the whole row chooses, but for its plus */
+	button.choice::after {
+		content: "";
+		position: absolute;
+		inset: 0;
 	}
 </style>
 

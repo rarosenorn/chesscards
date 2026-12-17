@@ -9,9 +9,10 @@ const open = options => new Promise(resolve => {
 
 // Yes/no question; resolves true on confirm, false on cancel/Esc/backdrop.
 // `body` is a snippet of the asker's own, drawn under the message: the
-// choices that go with a yes, bound to the asker's state.
-const confirmModal = ({ title, message, body, confirmLabel = "OK", cancelLabel = "Cancel", danger = false }) =>
-	open({ kind: "confirm", title, message, body, confirmLabel, cancelLabel, danger });
+// choices that go with a yes, bound to the asker's state. `width`, in px,
+// for a body that needs more room than the usual 420.
+const confirmModal = ({ title, message, body, width, confirmLabel = "OK", cancelLabel = "Cancel", danger = false }) =>
+	open({ kind: "confirm", title, message, body, width, confirmLabel, cancelLabel, danger });
 
 // Destructive confirmation: the confirm button unlocks only after the user
 // types requiredText exactly.

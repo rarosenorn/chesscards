@@ -30,7 +30,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -- backdrop dismissal; Esc already closes via the dialog itself -->
-<dialog bind:this={dialogElement} onclose={handleClose} onclick={handleBackdropClick}>
+<dialog bind:this={dialogElement} style:width={modal?.width ? `${modal.width}px` : undefined} onclose={handleClose} onclick={handleBackdropClick}>
 	{#if modal}
 		<div class="modal-content">
 			<div class="head">

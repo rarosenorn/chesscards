@@ -150,11 +150,59 @@ describe("My flashcards", () => {
 		const page = await open();
 		await page.wheel("Course");
 		await page.press("Move to");
-		const choices = [...page.dialog().querySelectorAll(".destination")].map(el => el.textContent.trim());
+		const choices = [...page.dialog().querySelectorAll("[role=radio]")].map(el => el.textContent.trim());
 		expect(choices).toEqual(["Top of the list", "Empty"]);
+		// the deck itself stands where it is, dimmed, not to be chosen
+		expect(page.dialog().querySelector(".destination.here").textContent.trim()).toBe("Course");
 		await page.press("Empty", page.dialog());
 		await page.press("Move", page.dialog());
 		expect(remote.moveDeck).toHaveBeenCalledWith({ id: "Course", parentId: "Empty", index: null });
+		page.close();
+	})
+
+	it("shows Move to's tree closed, wide, but for the way down to where the deck stands", async () => {
+		const decks = [
+			row("Course", 0, null, { holdsDecks: true }),
+			row("Ch1", 1, "Course", { holdsDecks: true }),
+			row("Sec", 2, "Ch1"),
+			row("Ch2", 1, "Course"),
+			row("Other", 0, null, { holdsDecks: true }),
+			row("Part", 1, "Other"),
+			row("Taken", 0, null, { bought: true, instance_id: "Taken" })
+		];
+		const page = await open(decks);
+		const rows = () => [...page.dialog().querySelectorAll(".destination")].map(el => el.textContent.trim());
+		const plus = name => [...page.dialog().querySelectorAll(".destination")].find(el => el.textContent.trim() === name).querySelector(".expander");
+		page.rowEl("Course").querySelector(".expander").click();
+		await tick();
+		page.rowEl("Ch1").querySelector(".expander").click();
+		await tick();
+		await page.wheel("Sec");
+		await page.press("Move to");
+		expect(page.dialog().style.width).toBe("770px");
+		expect(rows()).toEqual(["Top of the list", "Course", "Ch1", "Sec", "Ch2", "Other"]);
+		// a deck with nothing to move into inside has no plus; Sec's insides are not choices
+		expect(plus("Other").classList.contains("empty")).toBe(false);
+		expect(plus("Ch2").classList.contains("empty")).toBe(true);
+		expect(plus("Sec").classList.contains("empty")).toBe(true);
+		plus("Other").click();
+		await tick();
+		expect(rows()).toEqual(["Top of the list", "Course", "Ch1", "Sec", "Ch2", "Other", "Part"]);
+		plus("Course").click();
+		await tick();
+		expect(rows()).toEqual(["Top of the list", "Course", "Other", "Part"]);
+		// a press on the plus opens and closes, it does not choose
+		expect(page.dialog().querySelector(".destination.chosen")).toBeFalsy();
+		await page.press("Part", page.dialog());
+		await page.press("Move", page.dialog());
+		expect(remote.moveDeck).toHaveBeenCalledWith({ id: "Sec", parentId: "Part", index: null });
+		// the list's own open decks are as they were
+		expect(page.shown()).toEqual(["Course", "Ch1", "Sec", "Ch2", "Other", "Taken"]);
+		// the next Move to starts afresh: a top deck, nothing open
+		await page.wheel("Other");
+		await page.press("Move to");
+		expect(rows()).toEqual(["Top of the list", "Course", "Other"]);
+		await page.press("Cancel", page.dialog());
 		page.close();
 	})
 

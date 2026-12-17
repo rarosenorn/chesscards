@@ -549,8 +549,8 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 24px;
-		height: 24px;
+		width: 25px;
+		height: 25px;
 		padding: 0;
 		border: none;
 		border-radius: 4px;

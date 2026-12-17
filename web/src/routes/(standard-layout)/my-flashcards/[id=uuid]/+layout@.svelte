@@ -177,9 +177,9 @@
      the switcher. -->
 <DeckNavBar
 	crumbs={[
-		...deck.ancestors.slice(0, 1).map(top => ({ name: top.name, href: tabOf(top.id, top.bought), separator: "->" })),
-		...(deck.ancestors.length > 1 ? [{ name: "…", fold: true, separator: "›" }] : []),
-		{ name: deck.name, separator: deck.ancestors.length ? "›" : "->" }
+		...deck.ancestors.slice(0, 1).map(top => ({ name: top.name, href: tabOf(top.id, top.bought) })),
+		...(deck.ancestors.length > 1 ? [{ name: "…", fold: true }] : []),
+		{ name: deck.name }
 	]}
 	tabs={paths.map((path, index) => ({
 		name: names[index],

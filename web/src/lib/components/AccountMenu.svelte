@@ -43,10 +43,10 @@
 		aria-expanded={open}
 		onclick={() => open = !open}
 	>
-		<svg class="person" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-			<circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6" />
-			<circle cx="12" cy="9.6" r="3.6" fill="currentColor" />
-			<path d="M5.4 18.6c1.4-2.4 3.9-3.8 6.6-3.8s5.2 1.4 6.6 3.8A9.3 9.3 0 0 1 12 21.3a9.3 9.3 0 0 1-6.6-2.7z" fill="currentColor" />
+		<svg class="person" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+			<circle cx="12" cy="12" r="10.2" />
+			<circle cx="12" cy="9.8" r="3.6" />
+			<path d="M6 20.25a6 6 0 0 1 12 0" />
 		</svg>
 		<svg class="chevron" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 			<path d="M2.5 4.5 6 8l3.5-3.5" />

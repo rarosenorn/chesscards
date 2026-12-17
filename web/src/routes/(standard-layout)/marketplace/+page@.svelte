@@ -69,9 +69,10 @@
 		/* the list keeps off the window's edge */
 		padding-inline: 20px;
 	}
-	/* its top level with the top of the page's card (25px) */
+	/* the card's top (25px) and its heading strip (71px): level with the
+	   top of the decks' area */
 	.theme-nav {
-		margin-top: 25px;
+		margin-top: 96px;
 		align-self: start;
 		justify-self: end;
 	}

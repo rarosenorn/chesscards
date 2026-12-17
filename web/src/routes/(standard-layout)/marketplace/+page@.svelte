@@ -62,7 +62,7 @@
 	.marketplace-layout {
 		display: grid;
 		grid-template-columns: minmax(max-content, 1fr) minmax(0, 1000px) 1fr;
-		gap: 30px;
+		gap: 20px;
 		/* the list keeps off the window's edge */
 		padding-inline: 20px;
 	}

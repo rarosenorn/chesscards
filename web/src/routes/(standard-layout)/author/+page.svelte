@@ -55,7 +55,7 @@
 								<form method="POST" action="?/onSale" use:enhance>
 									<input type="hidden" name="deckId" value={deck.id}>
 									<input type="hidden" name="on-sale" value={!deck.onSale}>
-									<button class="row-link" class:publish={!deck.onSale}>{deck.onSale ? "Unpublish" : "Publish"}</button>
+									<button class="row-link">{deck.onSale ? "Unpublish" : "Publish"}</button>
 								</form>
 							{/if}
 						</td>
@@ -216,12 +216,9 @@
 		background: none;
 		font: inherit;
 		font-size: 0.875rem;
-		color: #c62828;
+		color: black;
 		text-decoration: underline;
 		cursor: pointer;
-	}
-	.row-link.publish {
-		color: black;
 	}
 	.row-link:hover {
 		text-decoration-thickness: 2px;

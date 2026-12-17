@@ -687,14 +687,15 @@
 		color: rgba(0, 0, 0, 0.7);
 	}
 	.name-prompt input {
-		border: 1px solid rgba(0, 0, 0, 0.25);
-		border-radius: 6px;
-		padding: 8px 10px;
+		border: 1px solid #7a7a7a;
+		border-radius: 0;
+		background-color: white;
+		padding: 6px 8px;
 		font-size: 1rem;
 	}
 	.name-prompt input:focus {
-		outline: 2px solid var(--accent);
-		outline-offset: -1px;
+		outline: 1px solid var(--accent);
+		outline-offset: 0;
 	}
 	.name-error {
 		margin: 0;

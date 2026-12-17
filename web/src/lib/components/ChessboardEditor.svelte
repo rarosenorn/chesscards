@@ -2,6 +2,7 @@
 	import { onMount, getContext, tick, untrack } from "svelte"
 	import { playMoveSound } from "$lib/sounds.js"
 	import TrashIcon from "$lib/icons/Trash.svelte"
+	import ScrollArea from "$lib/components/ScrollArea.svelte";
 	import GrabHandIcon from "$lib/icons/GrabHand.svelte"
 	import "cm-chessboard/assets/chessboard.css"
 	import "cm-chessboard/assets/extensions/arrows/arrows.css"
@@ -1025,7 +1026,8 @@
 				<button class="std-btn" onclick={() => setPlacement(emptyPlacement)}>Clear board</button>
 			</div>
 		{:else}
-			<div class="move-list" bind:this={moveListElement}>
+			<div class="move-list">
+				<ScrollArea bind:element={moveListElement} style="display: flex; flex-direction: column">
 				{#each moveRows as row}
 					{#if solutionFrom != null && (row.white?.index ?? row.black?.index) === solutionFrom}
 						{@render backDivider(false)}
@@ -1046,6 +1048,7 @@
 				{#if splitEditable && solutionFrom == null}
 					{@render backDivider(true)}
 				{/if}
+				</ScrollArea>
 			</div>
 			<!-- stepping through the recording, for the pointer: the arrow keys
 			     belong to the card's text while an editor is open -->
@@ -1471,7 +1474,6 @@
 		   the list fills, and from then on sits at the panel's bottom */
 		flex: 0 1 auto;
 		min-height: 0;
-		overflow-y: auto;
 	}
 	/* lichess-style rows: number gutter + two equal move columns filling the panel */
 	.move-row {

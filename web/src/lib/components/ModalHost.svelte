@@ -1,5 +1,6 @@
 <script>
 	import { modalState, settleModal } from "$lib/modals.svelte.js"
+	import ScrollArea from "$lib/components/ScrollArea.svelte";
 
 	let dialogElement = $state();
 	let typed = $state("");
@@ -32,78 +33,6 @@
 		if (e.target === dialogElement && pressedOnBackdrop) settleModal(false);
 	}
 
-	// A tall popup draws its own scrollbar: the system's may hide until
-	// scrolled (overlay scrollbars), and this one shows all the while there
-	// is more than fits. thumb: its { top, height } in px, or null.
-	const INSET = 4;
-	let bodyElement = $state();
-	let trackElement = $state();
-	let thumb = $state(null);
-
-	const measure = () => {
-		if (!bodyElement) return;
-		const { scrollTop, scrollHeight, clientHeight } = bodyElement;
-		const hidden = scrollHeight - clientHeight;
-		if (hidden < 1) {
-			thumb = null;
-			return;
-		}
-		const track = clientHeight - 2 * INSET;
-		const height = Math.max(32, track * clientHeight / scrollHeight);
-		thumb = { height, top: (track - height) * Math.min(1, scrollTop / hidden) };
-	}
-
-	// the list's length changes as it is used (a tree opening and closing),
-	// and the popup's height with the window
-	$effect(() => {
-		if (!bodyElement || !modal?.tall) return;
-		measure();
-		const resizes = new ResizeObserver(measure);
-		resizes.observe(bodyElement);
-		const changes = new MutationObserver(measure);
-		changes.observe(bodyElement, { childList: true, subtree: true, characterData: true });
-		return () => {
-			resizes.disconnect();
-			changes.disconnect();
-		};
-	});
-
-	const dragThumb = event => {
-		event.preventDefault();
-		const body = bodyElement;
-		const startY = event.clientY;
-		const startTop = body.scrollTop;
-		const room = Math.max(1, body.clientHeight - 2 * INSET - thumb.height);
-		const perPixel = (body.scrollHeight - body.clientHeight) / room;
-		const move = e => {
-			body.scrollTop = startTop + (e.clientY - startY) * perPixel;
-		};
-		const stop = () => {
-			window.removeEventListener("pointermove", move);
-			window.removeEventListener("pointerup", stop);
-			window.removeEventListener("pointercancel", stop);
-		};
-		window.addEventListener("pointermove", move);
-		window.addEventListener("pointerup", stop);
-		window.addEventListener("pointercancel", stop);
-	}
-
-	// a press on the track above or below the thumb pages that way
-	const pageTowards = event => {
-		if (event.target !== trackElement) return;
-		event.preventDefault();
-		const y = event.clientY - trackElement.getBoundingClientRect().top;
-		const page = bodyElement.clientHeight * 0.9;
-		if (y < thumb.top) bodyElement.scrollTop -= page;
-		else if (y > thumb.top + thumb.height) bodyElement.scrollTop += page;
-	}
-
-	// the wheel over the scrollbar scrolls the list under it
-	const wheelOnTrack = event => {
-		const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bodyElement.clientHeight : 1;
-		bodyElement.scrollTop += event.deltaY * unit;
-	}
-
 	const confirmDisabled = $derived(modal?.kind === "typed" && typed !== modal.requiredText);
 </script>
 
@@ -119,7 +48,8 @@
 			</div>
 			{#if modal.message || modal.body || modal.kind === "typed"}
 				<div class="pane">
-				<div class="body" bind:this={bodyElement} onscroll={modal.tall ? measure : undefined}>
+				<ScrollArea>
+				<div class="body">
 					{#if modal.message}
 						<p class="message">{modal.message}</p>
 					{/if}
@@ -134,13 +64,7 @@
 						</label>
 					{/if}
 				</div>
-				{#if modal.tall && thumb}
-					<!-- the list scrolls by wheel and keys as ever; this only shows and drags it -->
-					<div class="track" aria-hidden="true" bind:this={trackElement} onpointerdown={pageTowards} onwheel={wheelOnTrack}>
-						<!-- svelte-ignore a11y_no_static_element_interactions -- hidden from assistive tech, as the track is; the list scrolls by keys -->
-						<div class="thumb" style:top="{thumb.top}px" style:height="{thumb.height}px" onpointerdown={dragThumb}></div>
-					</div>
-				{/if}
+				</ScrollArea>
 				</div>
 			{/if}
 			<div class="actions">
@@ -185,45 +109,11 @@
 	dialog.tall .modal-content {
 		height: 100%;
 	}
-	.pane {
-		position: relative;
-	}
 	dialog.tall .pane {
 		flex: 1;
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
-	}
-	dialog.tall .body {
-		flex: 1;
-		min-height: 0;
-		overflow-y: auto;
-		scrollbar-width: none;
-	}
-	dialog.tall .body::-webkit-scrollbar {
-		display: none;
-	}
-	/* the popup's own scrollbar, in the padding at the list's right */
-	.track {
-		position: absolute;
-		top: 4px;
-		bottom: 4px;
-		right: 5px;
-		width: 7px;
-		border-radius: 4px;
-		background-color: #ececec;
-		user-select: none;
-		touch-action: none;
-	}
-	.thumb {
-		position: absolute;
-		left: 0;
-		right: 0;
-		border-radius: 4px;
-		background-color: #a8a8a8;
-	}
-	.thumb:hover {
-		background-color: #8c8c8c;
 	}
 	.head {
 		display: flex;

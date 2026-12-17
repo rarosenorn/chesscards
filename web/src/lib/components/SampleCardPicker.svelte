@@ -1,6 +1,7 @@
 <script>
 	import { tick } from "svelte"
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
+	import ScrollArea from "$lib/components/ScrollArea.svelte";
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
 	import { plainLines, frontLabel } from "$lib/move-lines.js"
 
@@ -91,6 +92,7 @@
 			bind:value={searchInput}
 		/>
 		<div class="table-container">
+			<ScrollArea>
 			<table>
 				<thead>
 					<tr>
@@ -115,9 +117,11 @@
 					{/each}
 				</tbody>
 			</table>
+			</ScrollArea>
 		</div>
 	</div>
 	<div class="preview-pane">
+		<ScrollArea style="padding: 0 24px">
 		{#each previewIds as id (id)}
 			<div class="stack-item" bind:this={cardElements[id]}>
 				<FlashcardBrowse card={cardById(id)} />
@@ -138,10 +142,12 @@
 					: "Pick another card from the list to add it"}
 			</p>
 		{/if}
+		</ScrollArea>
 	</div>
 	<div class="minimap">
 		<p class="minimap-title">Preview order</p>
 		<div class="minimap-chips">
+		<ScrollArea>
 		{#if previewIds.length === 0}
 			<p class="minimap-empty">No cards chosen yet</p>
 		{/if}
@@ -191,6 +197,7 @@
 				</button>
 			</div>
 		{/each}
+		</ScrollArea>
 		</div>
 		<div class="picker-footer">
 			{@render footer()}
@@ -231,8 +238,8 @@
 	.table-container {
 		flex-grow: 1;
 		min-height: 0;
-		overflow-x: hidden;
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
 	}
 	table {
 		table-layout: fixed;
@@ -295,8 +302,8 @@
 		flex-grow: 1;
 		min-width: 0;
 		height: 100%;
-		overflow-y: auto;
-		padding: 0 24px;
+		display: flex;
+		flex-direction: column;
 	}
 	/* the dashed frame is the card plus its own 12px of air, read off the
 	   card's width rather than repeated: at a fixed number the frame either
@@ -342,7 +349,8 @@
 	.minimap-chips {
 		flex-grow: 1;
 		min-height: 0;
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
 	}
 	.picker-footer {
 		border-top: 1px solid #dcdcdc;

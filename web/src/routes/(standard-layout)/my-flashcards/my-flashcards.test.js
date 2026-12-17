@@ -42,7 +42,6 @@ describe("My flashcards", () => {
 		for (const fn of Object.values(remote)) fn.mockClear();
 		HTMLDialogElement.prototype.showModal ??= function () { this.open = true };
 		HTMLDialogElement.prototype.close ??= function () { this.open = false; this.dispatchEvent(new Event("close")) };
-		vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
 	});
 
 	const open = async (decks = listing()) => {
@@ -167,7 +166,7 @@ describe("My flashcards", () => {
 		await page.wheel("Course");
 		await page.press("Move to");
 		const dialog = page.dialog();
-		const body = dialog.querySelector(".body");
+		const body = dialog.querySelector(".scroller");
 		const track = () => dialog.querySelector(".track");
 		const thumb = () => dialog.querySelector(".thumb");
 		const scrolled = () => { body.dispatchEvent(new Event("scroll")); flushSync(); };
@@ -205,7 +204,8 @@ describe("My flashcards", () => {
 		// the list grows short enough to show whole (a deck closed): no scrollbar
 		full = 408;
 		body.append(document.createElement("div"));
-		await page.settle();
+		await new Promise(resolve => setTimeout(resolve, 50));
+		flushSync();
 		expect(track()).toBeFalsy();
 		// a press and click on the backdrop itself still closes it
 		pointer("pointerdown", dialog, 900);

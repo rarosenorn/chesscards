@@ -2,6 +2,7 @@
 	// Readonly card browser: search + card table + selected card preview.
 	// Same interaction as the my-flashcards browse page, without editing.
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
+	import ScrollArea from "$lib/components/ScrollArea.svelte";
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
 	import { plainLines, frontLabel } from "$lib/move-lines.js"
 
@@ -54,6 +55,7 @@
 			onkeydown={e => { if (e.key === "Enter") applySearch(); }}
 		/>
 		<div class="table-container">
+			<ScrollArea>
 			<table role="grid" tabindex="0">
 				<thead>
 					<tr>
@@ -79,12 +81,15 @@
 					{/each}
 				</tbody>
 			</table>
+			</ScrollArea>
 		</div>
 	</div>
 	<div class="selected-card-container">
+		<ScrollArea style="padding: 0 24px">
 		{#if selectedCard}
 			<FlashcardBrowse card={selectedCard} />
 		{/if}
+		</ScrollArea>
 	</div>
 </div>
 
@@ -121,8 +126,8 @@
 	.table-container {
 		flex-grow: 1;
 		min-height: 0;
-		overflow-x: hidden;
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
 	}
 	table {
 		table-layout: fixed;
@@ -174,8 +179,8 @@
 	.selected-card-container {
 		flex-grow: 1;
 		min-width: 0;
-		padding: 0 24px;
 		height: 100%;
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
 	}
 </style>

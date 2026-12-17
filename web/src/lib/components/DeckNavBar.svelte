@@ -3,6 +3,7 @@
 	import { goto } from "$app/navigation"
 	import { zen, zenHidden, holdBars } from "$lib/zen-state.svelte.js"
 	import { modalState } from "$lib/modals.svelte.js"
+	import ScrollArea from "$lib/components/ScrollArea.svelte";
 
 	// The bar under the site's, on the pages of a deck: the way back to My
 	// flashcards and where you are, then the page's tabs.
@@ -67,9 +68,11 @@
 			node.style.maxHeight = Math.max(120, window.innerHeight - node.getBoundingClientRect().top - 16) + "px";
 		}
 		fit();
+		// the deck shown, in the middle of the list if it would be out of sight
 		const current = node.querySelector("[aria-current]");
-		if (current && current.offsetTop + current.offsetHeight > node.clientHeight)
-			node.scrollTop = current.offsetTop - (node.clientHeight - current.offsetHeight) / 2;
+		const list = current?.parentElement;
+		if (current && current.offsetTop + current.offsetHeight > list.clientHeight)
+			list.scrollTop = current.offsetTop - (list.clientHeight - current.offsetHeight) / 2;
 		window.addEventListener("resize", fit);
 		window.addEventListener("scroll", fit, { passive: true });
 		return () => {
@@ -111,6 +114,7 @@
 				></button>
 				{#if switcherOpen}
 					<div class="switcher-menu" role="menu" {@attach fitToWindow}>
+						<ScrollArea style="padding: 4px; overscroll-behavior: contain">
 						{#each switcher.options as option (option.href)}
 							<a
 								role="menuitem"
@@ -122,6 +126,7 @@
 								<span class="option-name">{option.name}</span>
 							</a>
 						{/each}
+						</ScrollArea>
 					</div>
 				{/if}
 			</span>
@@ -280,14 +285,12 @@
 		z-index: 30;
 		min-width: 180px;
 		max-width: 420px;
-		overflow-x: hidden;
-		overflow-y: auto;
-		overscroll-behavior: contain;
+		display: flex;
+		flex-direction: column;
 		background-color: white;
 		border: 1px solid #ccc;
 		border-radius: 4px;
 		box-shadow: rgba(0, 0, 0, 0.15) 0 2px 8px;
-		padding: 4px;
 	}
 	.breadcrumbs .switcher-menu a {
 		display: flex;

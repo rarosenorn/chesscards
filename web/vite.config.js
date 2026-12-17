@@ -9,6 +9,7 @@ export default defineConfig({
 	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
 	test: {
 		environment: 'jsdom',
-		include: ['src/**/*.test.js']
+		include: ['src/**/*.test.js'],
+		setupFiles: ['src/test-setup.js']
 	}
 });

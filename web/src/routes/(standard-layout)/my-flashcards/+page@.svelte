@@ -1,6 +1,7 @@
 <script>
 	import MenuIcon from "$lib/components/MenuIcon.svelte"
 	import DeckPicker from "$lib/components/DeckPicker.svelte"
+	import { stayWith } from "$lib/menu-anchor.js"
 	import { SvelteSet } from "svelte/reactivity"
 	import { confirmModal, settleModal } from "$lib/modals.svelte.js"
 	import Heatmap from "$lib/components/Heatmap.svelte"
@@ -180,14 +181,14 @@
 	}
 	// Flatten, which cannot be undone, stands apart at the bottom
 	const apart = item => item === "flatten";
-	const openMenu = (row, x, y) => {
+	const openMenu = (row, anchor, x, y) => {
 		if (menuItems(row).length === 0) return;
-		menu = { row, x, y };
+		menu = { row, anchor, x, y };
 	}
 	const handleRowContextMenu = (e, row) => {
 		if (menuItems(row).length === 0) return;
 		e.preventDefault();
-		openMenu(row, e.clientX, e.clientY);
+		openMenu(row, e.currentTarget, e.clientX, e.clientY);
 	}
 	const fromMenu = act => {
 		const { row } = menu;
@@ -347,7 +348,7 @@
 		class="context-menu menu-panel"
 		role="menu"
 		tabindex="-1"
-		style="left: {menu.x}px; top: {menu.y}px"
+		use:stayWith={menu}
 		onmousedown={e => e.stopPropagation()}
 	>
 		{#each menuItems(menu.row) as item, i}
@@ -447,7 +448,7 @@
 								onmousedown={e => e.stopPropagation()}
 								onclick={e => {
 									const box = e.currentTarget.getBoundingClientRect();
-									openMenu(row, box.left, box.bottom + 2);
+									openMenu(row, e.currentTarget, box.left, box.bottom + 2);
 								}}
 							>
 								<Wheel />

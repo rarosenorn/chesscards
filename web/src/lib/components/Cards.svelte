@@ -27,6 +27,7 @@
 	import { updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
 	import { moveCards, listDecks, copyCards } from "$lib/deck.remote.js"
 	import DeckPicker from "$lib/components/DeckPicker.svelte"
+	import { stayWith } from "$lib/menu-anchor.js"
 
 	let deck = getContext("deck");
 	const rolloverHour = getContext("rolloverHour") ?? (() => DEFAULT_ROLLOVER_HOUR);
@@ -680,7 +681,7 @@
 			multiSelected = new SvelteSet([card.id]);
 			anchorIndex = index;
 		}
-		contextMenu = { x: e.clientX, y: e.clientY };
+		contextMenu = { anchor: e.currentTarget, x: e.clientX, y: e.clientY };
 		listDecks().then(names => deckNames = names).catch(() => {});
 	}
 
@@ -804,7 +805,7 @@
 		class="context-menu menu-panel"
 		role="menu"
 		tabindex="-1"
-		style="left: {contextMenu.x}px; top: {contextMenu.y}px"
+		use:stayWith={contextMenu}
 		onmousedown={e => e.stopPropagation()}
 	>
 		{#if multiSelected.size === 1}

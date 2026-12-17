@@ -6,11 +6,11 @@
 	import BarChart from "./BarChart.svelte"
 
 	// the colors of Karpicke & Blunt's (2011) bars, Chart 1's own source,
-	// faded 10% toward white (theirs: #ff2600, #fffb00, #011ca1, #008f00):
+	// faded 8% toward white (theirs: #ff2600, #fffb00, #011ca1, #008f00):
 	// Study red, Repeated Study yellow, Concept Mapping blue, Retrieval
 	// Practice green. The other charts take them by the same meaning: reading
 	// again yellow, what the page argues for green.
-	const PAPER = { red: "#ff3c1a", yellow: "#fffb1a", blue: "#1a33aa", green: "#1a9a1a" };
+	const PAPER = { red: "#ff3714", yellow: "#fffb14", blue: "#152ea9", green: "#149814" };
 </script>
 
 <article>

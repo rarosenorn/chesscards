@@ -192,10 +192,10 @@
 		if (isInsideTaken(row)) return [];
 		if (isTaken(row)) return ["move"];
 		// flattening takes away the user's own decks inside; marketplace decks stay
-		return ["rename", "move", ...(ownDecksInside(row) ? ["flatten"] : []), "create"];
+		return ["rename", "move", "create", ...(ownDecksInside(row) ? ["flatten"] : [])];
 	}
-	// the menu's two groups: the deck itself, then the decks inside it
-	const inside = item => item === "flatten" || item === "create";
+	// Flatten, which cannot be undone, stands apart at the bottom
+	const apart = item => item === "flatten";
 	const openMenu = (row, x, y) => {
 		if (menuItems(row).length === 0) return;
 		menu = { row, x, y };
@@ -367,7 +367,7 @@
 		onmousedown={e => e.stopPropagation()}
 	>
 		{#each menuItems(menu.row) as item, i}
-			{#if i > 0 && inside(item) !== inside(menuItems(menu.row)[i - 1])}
+			{#if i > 0 && apart(item) !== apart(menuItems(menu.row)[i - 1])}
 				<div class="menu-separator" role="separator"></div>
 			{/if}
 			{#if item === "create"}

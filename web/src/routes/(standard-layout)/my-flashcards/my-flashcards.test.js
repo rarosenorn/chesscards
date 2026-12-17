@@ -80,7 +80,8 @@ describe("My flashcards", () => {
 	it("offers each kind of deck what is its to do", async () => {
 		const page = await open();
 		await page.wheel("Course");
-		expect(page.menuItems()).toEqual(["Rename", "Move to", "Flatten", "Create subdeck"]);
+		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Flatten"]);
+		expect(page.menu().children[3].getAttribute("role")).toBe("separator");
 		await page.wheel("Empty");
 		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck"]);
 		await page.wheel("Taken");

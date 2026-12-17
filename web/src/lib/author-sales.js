@@ -20,10 +20,10 @@ const PRESETS = {
 };
 
 // ?range=<preset>, or ?from=&to= (both days included, either order, cut at
-// today); Month to date for anything else. to is the day after toDay. All
+// today); the remembered preset for anything else, Month to date if none. to is the day after toDay. All
 // time shows its days from since, the day sales could start, and asks for
 // every sale.
-const rangeOf = (params, now, since = null) => {
+const rangeOf = (params, now, since = null, remembered = null) => {
 	const today = utc(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 	const year = today.getUTCFullYear(), month = today.getUTCMonth();
 	const spans = {
@@ -35,7 +35,8 @@ const rangeOf = (params, now, since = null) => {
 	};
 	const ends = [dayOf(params.get("from")), dayOf(params.get("to"))].sort((a, b) => a - b);
 	const own = !params.has("range") && ends[0] && ends[1] && ends[0] <= today;
-	const preset = own ? null : Object.hasOwn(spans, params.get("range")) ? params.get("range") : "month-to-date";
+	const known = key => Object.hasOwn(spans, key ?? "");
+	const preset = own ? null : known(params.get("range")) ? params.get("range") : known(remembered) ? remembered : "month-to-date";
 	const [first, last] = own ? [ends[0], ends[1] < today ? ends[1] : today] : spans[preset];
 	return {
 		preset,

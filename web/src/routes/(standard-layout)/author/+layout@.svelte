@@ -5,6 +5,11 @@
 	let { children } = $props();
 
 	const tabs = [["Decks", "/author"], ["Sales", "/author/sales"], ["Payouts", "/author/payouts"]];
+	// back on Sales, the period and deck last shown there, while in the dashboard
+	let salesSearch = $state("");
+	$effect(() => {
+		if (page.url.pathname === "/author/sales") salesSearch = page.url.search;
+	});
 </script>
 
 <!-- wider than the usual page: Sales has nine columns of money -->
@@ -12,7 +17,7 @@
 	{#snippet headerActions()}
 		<nav class="tabs">
 			{#each tabs as [name, href]}
-				<a {href} aria-current={page.url.pathname === href ? "page" : undefined}>{name}</a>
+				<a href={href === "/author/sales" ? href + salesSearch : href} aria-current={page.url.pathname === href ? "page" : undefined}>{name}</a>
 			{/each}
 		</nav>
 	{/snippet}

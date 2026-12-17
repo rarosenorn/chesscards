@@ -684,11 +684,11 @@
 	.name-prompt label {
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: rgba(0, 0, 0, 0.7);
+		color: #333;
 	}
 	.name-prompt input {
-		border: 1px solid #a8a8a8;
-		border-radius: 4px;
+		border: 1px solid #c8c8c8;
+		border-radius: 0;
 		background-color: white;
 		padding: 6px 8px;
 		font-size: 1rem;

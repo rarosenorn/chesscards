@@ -74,13 +74,14 @@
 	dialog {
 		/* the app's css reset zeroes margins; restore the UA's auto-centering */
 		margin: auto;
-		border: 1px solid #3c6f9b;
-		border-radius: 6px;
-		box-shadow: rgba(0, 0, 0, 0.25) 0 10px 30px;
+		border: 1px solid #c8c8c8;
+		border-radius: 0;
+		box-shadow: rgba(0, 0, 0, 0.18) 0 8px 28px;
 		padding: 0;
 		width: 420px;
 		max-width: calc(100vw - 40px);
-		background-color: white;
+		background-color: #fbfbfb;
+		color: #333;
 	}
 	dialog::backdrop {
 		background-color: rgba(0, 0, 0, 0.4);
@@ -93,10 +94,8 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		height: 32px;
-		padding: 0 4px 0 12px;
-		border-radius: 5px 5px 0 0;
-		background-color: var(--accent);
+		padding: 7px 6px 7px 14px;
+		border-bottom: 1px solid #e4e4e4;
 	}
 	h2 {
 		flex: 1;
@@ -104,29 +103,28 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.9rem;
+		font-size: 0.95rem;
 		font-weight: 600;
-		color: white;
+		color: #333;
 	}
 	.close {
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 28px;
-		height: 24px;
+		width: 26px;
+		height: 26px;
 		padding: 0;
 		border: none;
-		border-radius: 4px;
+		border-radius: 0;
 		background: none;
-		color: white;
+		color: #555;
 		cursor: pointer;
 	}
-	.close:hover {
-		background-color: rgba(255, 255, 255, 0.18);
-	}
+	.close:hover,
 	.close:focus-visible {
-		outline: 1px solid rgba(255, 255, 255, 0.8);
-		outline-offset: -2px;
+		background-color: var(--accent-subtle);
+		color: #000;
+		outline: none;
 	}
 	.close svg {
 		display: block;
@@ -135,12 +133,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		padding: 16px 16px 14px;
+		padding: 16px 14px;
 	}
 	.message {
 		margin: 0;
 		font-size: 0.95rem;
-		color: rgba(0, 0, 0, 0.8);
+		color: #333;
 		line-height: 1.45;
 	}
 	.typed-label {
@@ -148,11 +146,11 @@
 		flex-direction: column;
 		gap: 6px;
 		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.75);
+		color: #333;
 	}
 	.typed-label input {
-		border: 1px solid #a8a8a8;
-		border-radius: 4px;
+		border: 1px solid #c8c8c8;
+		border-radius: 0;
 		background-color: white;
 		padding: 6px 8px;
 		font-size: 1rem;
@@ -166,30 +164,26 @@
 		display: flex;
 		justify-content: end;
 		gap: 8px;
-		padding: 0 16px 14px;
-	}
-	.head + .actions {
-		padding-top: 14px;
+		padding: 10px 14px;
+		border-top: 1px solid #e4e4e4;
 	}
 	.actions button {
 		min-width: 84px;
 		height: 28px;
 		padding: 0 14px;
-		border: 1px solid lightgrey;
-		border-bottom-color: darkgrey;
-		border-radius: 4px;
-		background-color: #f8f8f8;
+		border: 1px solid #c8c8c8;
+		border-radius: 0;
+		background-color: white;
 		font: inherit;
-		font-size: 0.9rem;
-		color: #000;
+		font-size: 0.875rem;
+		color: #333;
 		cursor: pointer;
 	}
 	.actions button:hover:enabled {
-		border-color: darkgrey;
-		background-color: white;
+		background-color: var(--accent-subtle);
 	}
 	.actions button:active:enabled {
-		background-color: #f0f0f0;
+		background-color: var(--accent-subtle-strong);
 	}
 	.actions button.default {
 		border-color: var(--accent);

@@ -15,14 +15,13 @@
 	import Shortcuts from "./Shortcuts.svelte"
 	import GoodDeck from "./GoodDeck.svelte"
 
-	// each with its color in the section list
 	const sections = [
-		{ slug: "editor", title: "Editor", component: Editor, color: "blue" },
-		{ slug: "shortcuts", title: "Keyboard shortcuts", component: Shortcuts, color: "yellow" },
-		{ slug: "srs", title: "SRS algorithm", component: Srs, color: "teal" },
-		{ slug: "annotation-colors", title: "Annotation colors", component: AnnotationColors, color: "purple" },
-		{ slug: "good-deck", title: "How to make a good flashcard deck", component: GoodDeck, color: "green" },
-		{ slug: "faq", title: "FAQ", component: Faq, color: "orange" }
+		{ slug: "editor", title: "Editor", component: Editor },
+		{ slug: "shortcuts", title: "Keyboard shortcuts", component: Shortcuts },
+		{ slug: "srs", title: "SRS algorithm", component: Srs },
+		{ slug: "annotation-colors", title: "Annotation colors", component: AnnotationColors },
+		{ slug: "good-deck", title: "How to make a good flashcard deck", component: GoodDeck },
+		{ slug: "faq", title: "FAQ", component: Faq }
 	];
 
 	let current = $derived(
@@ -35,7 +34,6 @@
 		<SideMenu title="Contents" items={sections.map(section => ({
 			href: `?section=${section.slug}`,
 			label: section.title,
-			color: section.color,
 			current: section.slug === current.slug
 		}))} />
 	</div>

@@ -7,15 +7,12 @@
 
 	let { data } = $props();
 
-	// each category's color in the list of them (a deck's theme, in the
-	// code and database); one not given one is grey, as All is
-	const THEME_COLORS = { openings: "blue", endgames: "yellow", tactics: "teal", strategy: "purple" };
+	// the categories (a deck's theme, in the code and database)
 	let themeItems = $derived([
-		{ href: "/marketplace", label: "All", color: "grey", current: !data.activeTheme },
+		{ href: "/marketplace", label: "All", current: !data.activeTheme },
 		...data.themes.map(theme => ({
 			href: `/marketplace?category=${theme}`,
 			label: theme[0].toUpperCase() + theme.slice(1),
-			color: THEME_COLORS[theme],
 			current: data.activeTheme === theme
 		}))
 	]);

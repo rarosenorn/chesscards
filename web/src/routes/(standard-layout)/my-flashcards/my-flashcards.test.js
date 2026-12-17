@@ -42,6 +42,7 @@ describe("My flashcards", () => {
 		for (const fn of Object.values(remote)) fn.mockClear();
 		HTMLDialogElement.prototype.showModal ??= function () { this.open = true };
 		HTMLDialogElement.prototype.close ??= function () { this.open = false; this.dispatchEvent(new Event("close")) };
+		vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
 	});
 
 	const open = async (decks = listing()) => {
@@ -158,6 +159,60 @@ describe("My flashcards", () => {
 		await page.press("Empty", page.dialog());
 		await page.press("Move", page.dialog());
 		expect(remote.moveDeck).toHaveBeenCalledWith({ id: "Course", parentId: "Empty", index: null });
+		page.close();
+	})
+
+	it("Move to draws its own scrollbar while the list is longer than the popup: dragged, paged, and a drag let go on the backdrop leaves the popup open", async () => {
+		const page = await open();
+		await page.wheel("Course");
+		await page.press("Move to");
+		const dialog = page.dialog();
+		const body = dialog.querySelector(".body");
+		const track = () => dialog.querySelector(".track");
+		const thumb = () => dialog.querySelector(".thumb");
+		const scrolled = () => { body.dispatchEvent(new Event("scroll")); flushSync(); };
+		const pointer = (type, el, clientY) => el.dispatchEvent(new MouseEvent(type, { clientY, bubbles: true, cancelable: true }));
+		// jsdom lays nothing out: a list of 1208px in a popup whose list shows 408
+		let full = 1208, top = 0;
+		Object.defineProperty(body, "clientHeight", { configurable: true, get: () => 408 });
+		Object.defineProperty(body, "scrollHeight", { configurable: true, get: () => full });
+		Object.defineProperty(body, "scrollTop", { configurable: true, get: () => top, set: value => { top = Math.max(0, Math.min(full - 408, value)); } });
+		expect(track()).toBeFalsy();
+		scrolled();
+		// the thumb is to the track (408 less 4px each end) as what shows is to the whole
+		expect(parseFloat(thumb().style.height)).toBeCloseTo(400 * 408 / 1208);
+		expect(parseFloat(thumb().style.top)).toBe(0);
+		const room = 400 - 400 * 408 / 1208;
+		pointer("pointerdown", thumb(), 100);
+		pointer("pointermove", window, 150);
+		expect(body.scrollTop).toBeCloseTo(50 * 800 / room);
+		scrolled();
+		expect(parseFloat(thumb().style.top)).toBeCloseTo(50);
+		// let go on the backdrop: the popup stays; the list no longer follows the pointer
+		pointer("pointerup", window, 900);
+		dialog.click();
+		await page.settle();
+		expect(dialog.open).toBe(true);
+		const after = body.scrollTop;
+		pointer("pointermove", window, 300);
+		expect(body.scrollTop).toBe(after);
+		// a press on the track below the thumb pages down, above it pages up
+		pointer("pointerdown", track(), 380);
+		expect(body.scrollTop).toBeCloseTo(after + 408 * 0.9);
+		scrolled();
+		pointer("pointerdown", track(), 1);
+		expect(body.scrollTop).toBeCloseTo(after);
+		// the list grows short enough to show whole (a deck closed): no scrollbar
+		full = 408;
+		body.append(document.createElement("div"));
+		await page.settle();
+		expect(track()).toBeFalsy();
+		// a press and click on the backdrop itself still closes it
+		pointer("pointerdown", dialog, 900);
+		dialog.click();
+		await page.settle();
+		expect(dialog.open).toBe(false);
+		expect(remote.moveDeck).not.toHaveBeenCalled();
 		page.close();
 	})
 

@@ -7,6 +7,7 @@
 	// whole marketplace.
 	import { page } from "$app/state"
 	import StandardLayout from "$lib/components/StandardLayout.svelte"
+	import SideMenu from "$lib/components/SideMenu.svelte"
 	import Faq from "./Faq.svelte"
 	import Editor from "./Editor.svelte"
 	import Srs from "./Srs.svelte"
@@ -14,13 +15,14 @@
 	import Shortcuts from "./Shortcuts.svelte"
 	import GoodDeck from "./GoodDeck.svelte"
 
+	// each with its color in the section list
 	const sections = [
-		{ slug: "editor", title: "Editor", component: Editor },
-		{ slug: "shortcuts", title: "Keyboard shortcuts", component: Shortcuts },
-		{ slug: "srs", title: "SRS algorithm", component: Srs },
-		{ slug: "annotation-colors", title: "Annotation colors", component: AnnotationColors },
-		{ slug: "good-deck", title: "How to make a good flashcard deck", component: GoodDeck },
-		{ slug: "faq", title: "FAQ", component: Faq }
+		{ slug: "editor", title: "Editor", component: Editor, color: "blue" },
+		{ slug: "shortcuts", title: "Keyboard shortcuts", component: Shortcuts, color: "yellow" },
+		{ slug: "srs", title: "SRS algorithm", component: Srs, color: "teal" },
+		{ slug: "annotation-colors", title: "Annotation colors", component: AnnotationColors, color: "purple" },
+		{ slug: "good-deck", title: "How to make a good flashcard deck", component: GoodDeck, color: "green" },
+		{ slug: "faq", title: "FAQ", component: Faq, color: "orange" }
 	];
 
 	let current = $derived(
@@ -29,17 +31,14 @@
 </script>
 
 <div class="wiki-layout">
-	<nav class="wiki-nav">
-		{#each sections as section (section.slug)}
-			<a
-				href="?section={section.slug}"
-				class:current={section.slug === current.slug}
-				aria-current={section.slug === current.slug ? "page" : undefined}
-			>
-				{section.title}
-			</a>
-		{/each}
-	</nav>
+	<div class="wiki-nav">
+		<SideMenu title="Contents" items={sections.map(section => ({
+			href: `?section=${section.slug}`,
+			label: section.title,
+			color: section.color,
+			current: section.slug === current.slug
+		}))} />
+	</div>
 	<div class="page-column">
 		<StandardLayout>
 			<article class="wiki-body">
@@ -59,29 +58,12 @@
 		grid-template-columns: 1fr minmax(0, 1000px) 1fr;
 		gap: 30px;
 	}
+	/* its top level with the top of the page's card (25px) */
 	.wiki-nav {
-		display: flex;
-		flex-direction: column;
 		width: 190px;
-		gap: 2px;
-		/* a little under the top of the page's card (25px), so the first
-		   section's words stand level with where the heading's padding ends */
-		margin-top: 37px;
+		margin-top: 25px;
 		align-self: start;
 		justify-self: end;
-	}
-	.wiki-nav a {
-		padding: 8px 12px;
-		border-radius: 4px;
-		color: rgba(0, 0, 0, 0.7);
-		text-decoration: none;
-	}
-	.wiki-nav a:hover {
-		background-color: rgba(0, 0, 0, 0.07);
-	}
-	.wiki-nav a.current {
-		background-color: var(--accent);
-		color: white;
 	}
 	.page-column {
 		min-width: 0;

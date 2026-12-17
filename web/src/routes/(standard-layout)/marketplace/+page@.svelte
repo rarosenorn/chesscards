@@ -1,19 +1,30 @@
 <script>
 	import StandardLayout from "$lib/components/StandardLayout.svelte"
+	import SideMenu from "$lib/components/SideMenu.svelte"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
 	import OwnedBadge from "$lib/components/OwnedBadge.svelte"
 	import { formatPrice } from "$lib/money.js"
 
 	let { data } = $props();
+
+	// each theme's color in the list of themes; one not given one is grey,
+	// as All is
+	const THEME_COLORS = { openings: "blue", endgames: "yellow", tactics: "teal", strategy: "purple", checkmates: "green" };
+	let themeItems = $derived([
+		{ href: "/marketplace", label: "All", color: "grey", current: !data.activeTheme },
+		...data.themes.map(theme => ({
+			href: `/marketplace?theme=${theme}`,
+			label: theme[0].toUpperCase() + theme.slice(1),
+			color: THEME_COLORS[theme],
+			current: data.activeTheme === theme
+		}))
+	]);
 </script>
 
 <div class="marketplace-layout">
-	<nav class="theme-nav">
-		<a href="/marketplace" class:active={!data.activeTheme}>All</a>
-		{#each data.themes as theme}
-			<a href="/marketplace?theme={theme}" class:active={data.activeTheme === theme}>{theme}</a>
-		{/each}
-	</nav>
+	<div class="theme-nav">
+		<SideMenu title="Themes" items={themeItems} />
+	</div>
 	<div class="page-column">
 		<StandardLayout>
 			<div class="marketplace-grid-container">
@@ -54,30 +65,12 @@
 		grid-template-columns: 1fr minmax(0, 1000px) 1fr;
 		gap: 30px;
 	}
+	/* its top level with the top of the page's card (25px) */
 	.theme-nav {
-		display: flex;
-		flex-direction: column;
 		width: 150px;
-		gap: 2px;
-		/* container offset (25px) + heading strip height (71px): aligns with the top of
-		   the content card/heading area (intentionally excludes the content padding) */
-		margin-top: 96px;
+		margin-top: 25px;
 		align-self: start;
 		justify-self: end;
-	}
-	.theme-nav a {
-		padding: 8px 12px;
-		border-radius: 4px;
-		color: rgba(0, 0, 0, 0.7);
-		text-decoration: none;
-		text-transform: capitalize;
-	}
-	.theme-nav a:hover {
-		background-color: rgba(0, 0, 0, 0.07);
-	}
-	.theme-nav a.active {
-		background-color: var(--accent);
-		color: white;
 	}
 	.page-column {
 		min-width: 0;

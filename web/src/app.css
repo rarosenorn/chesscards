@@ -549,11 +549,11 @@ body.piece-grabbing * {
 	display: flex;
 	flex-direction: column;
 	min-width: 180px;
-	padding: 5px;
+	padding: 3px 0;
 	background-color: white;
-	border: 1px solid rgba(0, 0, 0, 0.08);
-	border-radius: 8px;
-	box-shadow: rgba(0, 0, 0, 0.12) 0 8px 24px, rgba(0, 0, 0, 0.06) 0 1px 3px;
+	border: 1px solid #bdbdbd;
+	border-radius: 4px;
+	box-shadow: rgba(0, 0, 0, 0.18) 0 3px 8px;
 	font-size: 1rem;
 }
 .menu-panel > :is(a, button) {
@@ -561,12 +561,12 @@ body.piece-grabbing * {
 	align-items: center;
 	gap: 10px;
 	width: 100%;
-	padding: 6px 10px;
+	padding: 5px 14px 5px 10px;
 	border: none;
-	border-radius: 5px;
+	border-radius: 0;
 	background: none;
 	font: inherit;
-	color: #333;
+	color: #1f1f1f;
 	text-align: left;
 	text-decoration: none;
 	white-space: nowrap;
@@ -574,18 +574,18 @@ body.piece-grabbing * {
 }
 .menu-panel > :is(a, button):hover,
 .menu-panel > :is(a, button):focus-visible {
-	background-color: #f0f0f0;
+	background-color: var(--accent-subtle-strong);
 	outline: none;
 }
 .menu-panel .menu-icon {
 	flex: none;
-	color: rgba(0, 0, 0, 0.55);
+	color: #4a4a4a;
 }
 .menu-panel > .danger,
 .menu-panel > .danger .menu-icon {
 	color: #c62828;
 }
 .menu-separator {
-	margin: 5px 4px;
+	margin: 3px 0;
 	border-top: 1px solid #e6e6e6;
 }

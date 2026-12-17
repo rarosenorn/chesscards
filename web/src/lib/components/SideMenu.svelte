@@ -1,7 +1,7 @@
 <script>
 	// The list of a page's parts at the left of its card (the wiki's
 	// sections, the marketplace's categories), as an old shop's Browse box:
-	// a grey title strip, the entries under it each after a », dotted lines
+	// a grey title bar, the entries under it each after a », dotted lines
 	// between them, the one shown in bold with an accent bar.
 	// items: { href, label, current }.
 	let { title, items } = $props();
@@ -19,16 +19,15 @@
 	.side-menu {
 		width: 240px;
 		background-color: white;
-		border: 1px solid #c2c2c2;
+		border: 1px solid #bbb;
 	}
-	/* a grey strip a touch shaded, its word small and semibold */
 	.title {
 		padding: 5px 10px;
-		background: linear-gradient(#efefef, #e1e1e1);
-		border-bottom: 1px solid #c2c2c2;
-		font-size: 0.82rem;
-		font-weight: 600;
-		color: #3a3a3a;
+		background: linear-gradient(#f4f4f4, #dedede);
+		border-bottom: 1px solid #bbb;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: #333;
 	}
 	a {
 		display: block;

@@ -168,7 +168,7 @@
 	}
 	const moveTo = async row => {
 		moving = { row, to: undefined, open: new SvelteSet(ancestry(row.parent_id)) };
-		if (!await confirmModal({ title: `Move ${row.name}`, body: destinationField, width: 770, confirmLabel: "Move" })) return;
+		if (!await confirmModal({ title: `Move ${row.name}`, body: destinationField, width: 770, tall: true, confirmLabel: "Move" })) return;
 		if (moving.to === undefined) return;
 		try {
 			await moveDeck({ id: row.id, parentId: moving.to, index: null });

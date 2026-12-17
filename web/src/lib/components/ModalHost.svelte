@@ -30,7 +30,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -- backdrop dismissal; Esc already closes via the dialog itself -->
-<dialog bind:this={dialogElement} style:width={modal?.width ? `${modal.width}px` : undefined} onclose={handleClose} onclick={handleBackdropClick}>
+<dialog bind:this={dialogElement} class:tall={modal?.tall} style:width={modal?.width ? `${modal.width}px` : undefined} onclose={handleClose} onclick={handleBackdropClick}>
 	{#if modal}
 		<div class="modal-content">
 			<div class="head">
@@ -89,6 +89,19 @@
 	.modal-content {
 		display: flex;
 		flex-direction: column;
+	}
+	/* a tall one: 70% of the window whatever it holds, only its body
+	   scrolling */
+	dialog.tall {
+		height: 70vh;
+	}
+	dialog.tall .modal-content {
+		height: 100%;
+	}
+	dialog.tall .body {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
 	}
 	.head {
 		display: flex;

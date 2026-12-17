@@ -161,7 +161,7 @@ describe("My flashcards", () => {
 		page.close();
 	})
 
-	it("shows Move to's tree closed, wide, but for the way down to where the deck stands", async () => {
+	it("shows Move to's tree closed, wide and tall, but for the way down to where the deck stands", async () => {
 		const decks = [
 			row("Course", 0, null, { holdsDecks: true }),
 			row("Ch1", 1, "Course", { holdsDecks: true }),
@@ -181,6 +181,7 @@ describe("My flashcards", () => {
 		await page.wheel("Sec");
 		await page.press("Move to");
 		expect(page.dialog().style.width).toBe("770px");
+		expect(page.dialog().classList.contains("tall")).toBe(true);
 		expect(rows()).toEqual(["Top of the list", "Course", "Ch1", "Sec", "Ch2", "Other"]);
 		// a deck with nothing to move into inside has no plus; Sec's insides are not choices
 		expect(plus("Other").classList.contains("empty")).toBe(false);

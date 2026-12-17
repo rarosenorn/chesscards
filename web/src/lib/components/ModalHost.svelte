@@ -74,9 +74,9 @@
 	dialog {
 		/* the app's css reset zeroes margins; restore the UA's auto-centering */
 		margin: auto;
-		border: 1px solid #c8c8c8;
-		border-radius: 0;
-		box-shadow: rgba(0, 0, 0, 0.18) 0 8px 28px;
+		border: 1px solid #d4d4d4;
+		border-radius: 6px;
+		box-shadow: rgba(0, 0, 0, 0.14) 0 10px 32px;
 		padding: 0;
 		width: 420px;
 		max-width: calc(100vw - 40px);
@@ -94,8 +94,8 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		padding: 7px 6px 7px 14px;
-		border-bottom: 1px solid #e4e4e4;
+		padding: 9px 8px 9px 16px;
+		border-bottom: 1px solid #ececec;
 	}
 	h2 {
 		flex: 1;
@@ -115,9 +115,9 @@
 		height: 26px;
 		padding: 0;
 		border: none;
-		border-radius: 0;
+		border-radius: 4px;
 		background: none;
-		color: #555;
+		color: #777;
 		cursor: pointer;
 	}
 	.close:hover,
@@ -133,7 +133,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		padding: 16px 14px;
+		padding: 18px 16px;
 	}
 	.message {
 		margin: 0;
@@ -149,8 +149,8 @@
 		color: #333;
 	}
 	.typed-label input {
-		border: 1px solid #c8c8c8;
-		border-radius: 0;
+		border: 1px solid #d0d0d0;
+		border-radius: 4px;
 		background-color: white;
 		padding: 6px 8px;
 		font-size: 1rem;
@@ -164,15 +164,15 @@
 		display: flex;
 		justify-content: end;
 		gap: 8px;
-		padding: 10px 14px;
-		border-top: 1px solid #e4e4e4;
+		padding: 12px 16px;
+		border-top: 1px solid #ececec;
 	}
 	.actions button {
 		min-width: 84px;
 		height: 28px;
 		padding: 0 14px;
-		border: 1px solid #c8c8c8;
-		border-radius: 0;
+		border: 1px solid #d0d0d0;
+		border-radius: 4px;
 		background-color: white;
 		font: inherit;
 		font-size: 0.875rem;

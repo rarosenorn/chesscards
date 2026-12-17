@@ -687,8 +687,8 @@
 		color: #333;
 	}
 	.name-prompt input {
-		border: 1px solid #c8c8c8;
-		border-radius: 0;
+		border: 1px solid #d0d0d0;
+		border-radius: 4px;
 		background-color: white;
 		padding: 6px 8px;
 		font-size: 1rem;

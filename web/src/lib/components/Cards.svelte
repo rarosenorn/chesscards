@@ -28,6 +28,7 @@
 	import { moveCards, listDecks, copyCards } from "$lib/deck.remote.js"
 	import DeckPicker from "$lib/components/DeckPicker.svelte"
 	import { stayWith } from "$lib/menu-anchor.js"
+	import ScrollArea from "$lib/components/ScrollArea.svelte";
 
 	let deck = getContext("deck");
 	const rolloverHour = getContext("rolloverHour") ?? (() => DEFAULT_ROLLOVER_HOUR);
@@ -492,6 +493,7 @@
 	const EDGE_BAND = 48;
 	const EDGE_SPEED = 16;
 	let tableContainer = $state(null);
+	let tableScroller = $state(null);
 	let autoScrollFrame = null;
 
 	const autoScrollStep = () => {
@@ -505,10 +507,10 @@
 				? y - (box.bottom - EDGE_BAND)
 				: 0;
 		if (into) {
-			const before = tableContainer.scrollTop;
-			tableContainer.scrollTop += Math.sign(into)
+			const before = tableScroller.scrollTop;
+			tableScroller.scrollTop += Math.sign(into)
 				* Math.ceil(EDGE_SPEED * Math.min(1, Math.abs(into) / EDGE_BAND));
-			if (tableContainer.scrollTop !== before) reslotUnderCursor();
+			if (tableScroller.scrollTop !== before) reslotUnderCursor();
 		}
 		autoScrollFrame = requestAnimationFrame(autoScrollStep);
 	}
@@ -877,6 +879,7 @@
 			{/if}
 		</div>
 		<div class="table-container" bind:this={tableContainer}>
+		<ScrollArea bind:element={tableScroller}>
 		<!-- svelte-ignore a11y_autofocus -- table is the page's primary interaction target; focus enables arrow-key nav immediately -->
 		<table
 			role="grid"
@@ -1057,9 +1060,11 @@
 				{/if}
 			</tbody>
 		</table>
+		</ScrollArea>
 		</div>
 	</div>
 	<div class="selected-card-container" bind:this={cardPane}>
+		<ScrollArea style="padding: 0 24px">
 		{#if selectedCard}
 			{#if isEditingSelected}
 				<div class="card-edit">
@@ -1103,6 +1108,7 @@
 				</div>
 			{/if}
 		{/if}
+		</ScrollArea>
 	</div>
 </div>
 
@@ -1208,15 +1214,15 @@
 	.table-container {
 		flex-grow: 1;
 		min-height: 0;
-		overflow-x: hidden;
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
 	}
-	.table-container > table {
+	.table-container table {
 		table-layout: fixed;
 		width: 100%;
 		border-collapse: collapse;
 	}
-	.table-container > table:focus-visible {
+	.table-container table:focus-visible {
 		outline: none;
 	}
 	tbody {
@@ -1405,9 +1411,9 @@
 	.selected-card-container {
 		flex-grow: 1;
 		min-width: 0;
-		padding: 0 24px;
 		height: 100%;
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
 	}
 	/* sits bottom-right under the card it acts on, on the card's own width so
 	   the buttons stay flush with its right edge */

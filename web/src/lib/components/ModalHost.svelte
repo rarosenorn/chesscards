@@ -102,6 +102,10 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
+		/* a full-width scrollbar in mid grey on a light track, so a list
+		   longer than the popup shows it */
+		scrollbar-width: auto;
+		scrollbar-color: #a3a3a3 #ececec;
 	}
 	.head {
 		display: flex;

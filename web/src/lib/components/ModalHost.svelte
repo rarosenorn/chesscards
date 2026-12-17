@@ -57,9 +57,10 @@
 				</div>
 			{/if}
 			<div class="actions">
-				<button onclick={() => settleModal(false)}>{modal.cancelLabel}</button>
+				<button class="std-btn" onclick={() => settleModal(false)}>{modal.cancelLabel}</button>
 				<button
-					class="default"
+					class="confirm-btn"
+					class:danger={modal.danger}
 					disabled={confirmDisabled}
 					onclick={() => settleModal(true)}
 				>
@@ -71,16 +72,17 @@
 </dialog>
 
 <style>
+	/* framed as the side menus' box is (SideMenu.svelte): square, a grey
+	   line round it, a grey title strip */
 	dialog {
 		/* the app's css reset zeroes margins; restore the UA's auto-centering */
 		margin: auto;
-		border: 1px solid #2f5f8a;
+		border: 1px solid #c8c8c8;
 		border-radius: 0;
-		box-shadow: rgba(0, 0, 0, 0.35) 2px 2px 6px;
+		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
 		padding: 0;
 		width: 420px;
 		max-width: calc(100vw - 40px);
-		background-color: #f0f0f0;
 	}
 	dialog::backdrop {
 		background-color: rgba(0, 0, 0, 0.4);
@@ -92,42 +94,33 @@
 	.head {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: 12px;
-		height: 30px;
-		padding: 0 4px 0 10px;
-		background: linear-gradient(#5d97c6, #3c6f9b);
-		border-bottom: 1px solid #2f5f8a;
+		padding: 5px 5px 5px 14px;
+		background-color: #e4e4e4;
+		border-bottom: 1px solid #c8c8c8;
 	}
 	h2 {
-		flex: 1;
 		margin: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.9rem;
+		font-size: 0.95rem;
 		font-weight: 600;
-		color: white;
+		color: #333;
 	}
 	.close {
 		flex: none;
+		width: 24px;
+		height: 24px;
 		display: grid;
 		place-items: center;
-		width: 21px;
-		height: 19px;
 		padding: 0;
-		border: 1px solid #23496b;
-		border-radius: 0;
-		background: linear-gradient(#fafafa, #d9d9d9);
-		box-shadow: inset 1px 1px 0 #fff;
-		color: #000;
+		border: none;
+		background: none;
+		color: rgba(0, 0, 0, 0.55);
 		cursor: pointer;
 	}
 	.close:hover {
-		background: linear-gradient(#ffffff, #e6e6e6);
-	}
-	.close:active {
-		background: #cfcfcf;
-		box-shadow: none;
+		color: black;
+		background-color: rgba(0, 0, 0, 0.08);
 	}
 	.close svg {
 		display: block;
@@ -136,12 +129,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		padding: 16px 16px 14px;
+		padding: 18px 20px;
 	}
 	.message {
 		margin: 0;
 		font-size: 0.95rem;
-		color: rgba(0, 0, 0, 0.8);
+		color: rgba(0, 0, 0, 0.75);
 		line-height: 1.45;
 	}
 	.typed-label {
@@ -152,49 +145,44 @@
 		color: rgba(0, 0, 0, 0.75);
 	}
 	.typed-label input {
-		border: 1px solid #7a7a7a;
-		border-radius: 0;
-		background-color: white;
-		padding: 6px 8px;
+		border: 1px solid rgba(0, 0, 0, 0.25);
+		border-radius: 6px;
+		padding: 8px 10px;
 		font-size: 1rem;
 	}
 	.typed-label input:focus {
-		outline: 1px solid var(--accent);
-		outline-offset: 0;
+		outline: 2px solid var(--accent);
+		outline-offset: -1px;
 	}
 	.actions {
 		display: flex;
 		justify-content: end;
 		gap: 8px;
-		padding: 0 16px 14px;
+		padding: 12px 20px;
+		background-color: #fafafa;
+		border-top: 1px solid #e4e4e4;
 	}
-	.head + .actions {
-		padding-top: 14px;
-	}
-	.actions button {
-		min-width: 86px;
-		height: 28px;
-		padding: 0 14px;
-		border: 1px solid #9a9a9a;
-		border-bottom-color: #7a7a7a;
-		border-radius: 0;
-		background: linear-gradient(#ffffff, #e6e6e6);
-		font: inherit;
-		font-size: 0.9rem;
-		color: #000;
+	.confirm-btn {
+		border: 1px solid var(--accent);
+		border-radius: 5px;
+		background-color: var(--accent);
+		color: var(--accent-text);
+		padding: 6px 16px;
 		cursor: pointer;
 	}
-	.actions button:hover:enabled {
-		background: linear-gradient(#ffffff, #eaf2f9);
+	.confirm-btn:hover:enabled {
+		background-color: var(--accent-hover);
+		border-color: var(--accent-hover);
 	}
-	.actions button:active:enabled {
-		background: #e3e3e3;
+	.confirm-btn.danger {
+		background-color: #c62828;
+		border-color: #c62828;
 	}
-	.actions button.default {
-		border-color: var(--accent);
-		box-shadow: inset 0 0 0 1px var(--accent);
+	.confirm-btn.danger:hover:enabled {
+		background-color: #a31f1f;
+		border-color: #a31f1f;
 	}
-	.actions button:disabled {
+	.confirm-btn:disabled {
 		opacity: 0.5;
 		cursor: default;
 	}

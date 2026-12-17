@@ -194,6 +194,8 @@
 		// flattening takes away the user's own decks inside; marketplace decks stay
 		return ["rename", "move", ...(ownDecksInside(row) ? ["flatten"] : []), "create"];
 	}
+	// the menu's two groups: the deck itself, then the decks inside it
+	const inside = item => item === "flatten" || item === "create";
 	const openMenu = (row, x, y) => {
 		if (menuItems(row).length === 0) return;
 		menu = { row, x, y };
@@ -364,7 +366,10 @@
 		style="left: {menu.x}px; top: {menu.y}px"
 		onmousedown={e => e.stopPropagation()}
 	>
-		{#each menuItems(menu.row) as item}
+		{#each menuItems(menu.row) as item, i}
+			{#if i > 0 && inside(item) !== inside(menuItems(menu.row)[i - 1])}
+				<div class="menu-separator" role="separator"></div>
+			{/if}
 			{#if item === "create"}
 				<button onclick={() => fromMenu(createInside)}><MenuIcon name="create" />Create subdeck</button>
 			{:else if item === "rename"}

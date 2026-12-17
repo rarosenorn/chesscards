@@ -55,6 +55,7 @@
 	{#if open}
 		<div class="menu menu-panel" role="menu">
 			<div class="who">{email}</div>
+			<div class="menu-separator" role="separator"></div>
 			<a role="menuitem" href="/profile" onclick={close}><MenuIcon name="settings" />Settings</a>
 			<a role="menuitem" href="/author" onclick={close}><MenuIcon name="dashboard" />Author dashboard</a>
 			<div class="menu-separator" role="separator"></div>
@@ -91,12 +92,12 @@
 		max-width: 300px;
 	}
 	.who {
-		padding: 6px 10px 8px 10px;
+		padding: 3px 10px 4px 36px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.55);
+		font-size: 0.8rem;
+		color: #6d6d6d;
 	}
 	:global(html[data-banner="white"]) .account-toggle {
 		color: rgba(0, 0, 0, 0.6);

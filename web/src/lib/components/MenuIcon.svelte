@@ -2,24 +2,24 @@
 	let { name } = $props();
 </script>
 
-<svg class="menu-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg class="menu-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
 	{#if name === "edit"}
-		<path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" />
+		<g transform="rotate(-45 10 10)"><path d="M-0.5 10 4.5 7.5v5z" fill="#f0d6ae" /><path d="M-0.5 10 1.6 8.95v2.1z" fill="#333" /><rect x="4.5" y="7.5" width="10" height="1.7" fill="#f9da7c" /><rect x="4.5" y="9.2" width="10" height="1.7" fill="#f2c14e" /><rect x="4.5" y="10.9" width="10" height="1.6" fill="#d99e2b" /><rect x="14.5" y="7.5" width="2.3" height="5" fill="#b3bac3" /><rect x="15.3" y="7.5" width=".6" height="5" fill="#8a939e" /><path d="M16.8 7.5h2.7a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-2.7z" fill="#e98a95" /><path d="M-0.5 10 4.5 7.5h15a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-15z" fill="none" stroke="#7a5a1a" stroke-width=".7" stroke-linejoin="round" /></g>
 	{:else if name === "move"}
-<path d="M3 5h6l2 2.5h10V20H3z" stroke-linejoin="miter" /><path d="M7.5 13.75h8.5M12.5 10.25l3.5 3.5-3.5 3.5" />
-	{:else if name === "copy"}
-		<rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+		<path d="M1 4.5a1 1 0 0 1 1-1h4.5l1.5 1.5h8a1 1 0 0 1 1 1V9H1z" fill="#d9a256" /><rect x="1" y="7" width="16" height="10" rx="1" fill="#f3cd84" /><rect x="1" y="7" width="16" height="1" fill="#f8dda6" /><rect x="1" y="16" width="16" height="1" fill="#e6b968" /><rect x="10" y="10" width="10" height="10" rx="1.5" fill="#4682b4" /><path d="M10 19a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1z" fill="#36699a" /><g fill="white"><rect x="11" y="14" width="4" height="2" /><path d="M15 11.5l3.5 3.5-3.5 3.5z" /></g>
 	{:else if name === "flatten"}
-<path d="M3 5h6l2 2.5h10V20H3z" stroke-linejoin="miter" /><path d="M12 17.75v-8M8.5 13.25l3.5-3.5 3.5 3.5" />
+		<path d="M1 4.5a1 1 0 0 1 1-1h4.5l1.5 1.5h8a1 1 0 0 1 1 1V9H1z" fill="#d9a256" /><rect x="1" y="7" width="16" height="10" rx="1" fill="#f3cd84" /><rect x="1" y="7" width="16" height="1" fill="#f8dda6" /><rect x="1" y="16" width="16" height="1" fill="#e6b968" /><rect x="10" y="10" width="10" height="10" rx="1.5" fill="#4682b4" /><path d="M10 19a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1z" fill="#36699a" /><g fill="white"><rect x="14" y="15" width="2" height="3" /><path d="M11.5 15.5 15 12l3.5 3.5z" /></g>
 	{:else if name === "create"}
-<path d="M3 5h6l2 2.5h10V20H3z" stroke-linejoin="miter" /><path d="M12 9.75v8M8 13.75h8" />
+		<path d="M1 4.5a1 1 0 0 1 1-1h4.5l1.5 1.5h8a1 1 0 0 1 1 1V9H1z" fill="#d9a256" /><rect x="1" y="7" width="16" height="10" rx="1" fill="#f3cd84" /><rect x="1" y="7" width="16" height="1" fill="#f8dda6" /><rect x="1" y="16" width="16" height="1" fill="#e6b968" /><rect x="10" y="10" width="10" height="10" rx="1.5" fill="#4682b4" /><path d="M10 19a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1z" fill="#36699a" /><g fill="white"><rect x="14" y="12" width="2" height="6" /><rect x="12" y="14" width="6" height="2" /></g>
+	{:else if name === "copy"}
+		<path d="M7.5 2.5h6l3 3v10h-9z" fill="#eef1f4" stroke="#6f7883" /><path d="M4.5 5.5h6l3 3v10h-9z" fill="white" stroke="#6f7883" /><path d="M10.5 5.5v3h3" fill="#e4e8ec" stroke="#6f7883" /><g fill="#9db8d2"><rect x="6" y="10" width="6" height="1" /><rect x="6" y="12" width="6" height="1" /><rect x="6" y="14" width="6" height="1" /><rect x="6" y="16" width="4" height="1" /></g>
 	{:else if name === "delete"}
-		<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+		<path d="M7.5 4.5v-2h5v2" fill="none" stroke="#5f6873" /><path d="M4.5 7h11l-1 11.5h-9z" fill="#9ea7b2" /><path d="M4.5 7h2l1 11.5h-2z" fill="#bcc3cb" /><path d="M15.5 7h-1.5l-.9 11.5h1.4z" fill="#87909b" /><path d="M8.5 9.5v7M11.5 9.5v7" stroke="#6f7883" /><path d="M4.5 7h11l-1 11.5h-9z" fill="none" stroke="#5f6873" stroke-width=".7" stroke-linejoin="round" /><rect x="3" y="4" width="14" height="2.5" rx=".5" fill="#6f7883" /><rect x="3" y="4" width="14" height="1" rx=".5" fill="#8a939e" />
 	{:else if name === "settings"}
-		<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" />
+		<path d="M6.37 3.27 L6.66 1.13 L9.34 1.13 L9.63 3.27 L10.19 3.51 L11.91 2.20 L13.80 4.09 L12.49 5.81 L12.73 6.37 L14.87 6.66 L14.87 9.34 L12.73 9.63 L12.49 10.19 L13.80 11.91 L11.91 13.80 L10.19 12.49 L9.63 12.73 L9.34 14.87 L6.66 14.87 L6.37 12.73 L5.81 12.49 L4.09 13.80 L2.20 11.91 L3.51 10.19 L3.27 9.63 L1.13 9.34 L1.13 6.66 L3.27 6.37 L3.51 5.81 L2.20 4.09 L4.09 2.20 L5.81 3.51Z M8 5.7a2.3 2.3 0 1 0 0.01 0Z" fill="#8a939e" fill-rule="evenodd" stroke="#6f7883" stroke-width=".7" stroke-linejoin="round" /><path d="M13.17 11.16 L13.41 9.62 L15.59 9.62 L15.83 11.16 L16.28 11.37 L17.64 10.61 L18.99 12.31 L17.95 13.46 L18.06 13.95 L19.50 14.52 L19.02 16.65 L17.46 16.54 L17.15 16.94 L17.60 18.42 L15.64 19.37 L14.75 18.09 L14.25 18.09 L13.36 19.37 L11.40 18.42 L11.85 16.94 L11.54 16.54 L9.98 16.65 L9.50 14.52 L10.94 13.95 L11.05 13.46 L10.01 12.31 L11.36 10.61 L12.72 11.37Z M14.5 13.0a1.5 1.5 0 1 0 0.01 0Z" fill="#e0a03a" fill-rule="evenodd" stroke="#b07a22" stroke-width=".7" stroke-linejoin="round" />
 	{:else if name === "dashboard"}
-		<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />
+		<rect x="1.5" y="2.5" width="17" height="15" rx=".5" fill="white" stroke="#6f7883" /><rect x="2" y="3" width="16" height="3" fill="#4682b4" /><rect x="4" y="11" width="2" height="5" fill="#4682b4" /><rect x="7" y="8" width="2" height="8" fill="#5f9e55" /><rect x="10" y="10" width="2" height="6" fill="#e3a23b" /><rect x="13.5" y="8" width="3" height="1" fill="#c7d0d9" /><rect x="13.5" y="10" width="3" height="1" fill="#c7d0d9" /><rect x="13.5" y="12" width="3" height="1" fill="#c7d0d9" /><rect x="13.5" y="14" width="3" height="1" fill="#c7d0d9" />
 	{:else if name === "logout"}
-		<path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4" /><path d="M15 16l4-4-4-4M19 12H9" />
+		<rect x="1.5" y="1.5" width="11" height="17" fill="#eef0f2" stroke="#6f7883" /><path d="M1.5 1.5 8.5 3.8V20L1.5 18.5z" fill="#b9824a" stroke="#8c5f33" stroke-linejoin="round" /><circle cx="7" cy="11.2" r="1" fill="#f3cd84" /><rect x="9.5" y="9" width="6" height="2" fill="#4682b4" /><path d="M15 6 19 10l-4 4z" fill="#4682b4" />
 	{/if}
 </svg>

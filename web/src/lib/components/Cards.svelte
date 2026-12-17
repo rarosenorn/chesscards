@@ -798,6 +798,9 @@
 			>
 				<MenuIcon name="edit" />Edit card
 			</button>
+			{#if deckNames.length > 0}
+				<div class="menu-separator" role="separator"></div>
+			{/if}
 		{/if}
 		<!-- the lists stay folded away until asked for: a long list of decks
 		     would bury Delete under it -->
@@ -808,7 +811,7 @@
 				aria-expanded={openList === key}
 				onclick={() => openList = openList === key ? null : key}
 			>
-				<MenuIcon name={key === "move-deck" ? "move" : "copy"} />{label}
+				<MenuIcon name={key === "move-deck" ? "move" : "copy"} /><span class="submenu-label">{label}</span>
 				<span class="submenu-arrow" class:open={openList === key}></span>
 			</button>
 			{#if openList === key}
@@ -816,7 +819,7 @@
 					<!-- the decks read as their outline, stepped in by depth -->
 					<button
 						class="submenu-item"
-						style:padding-left="{38 + item.level * 14}px"
+						style:padding-left="{36 + item.level * 14}px"
 						onclick={() => {
 							contextMenu = null;
 							pick(item.id);
@@ -836,7 +839,6 @@
 		{/if}
 		<div class="menu-separator" role="separator"></div>
 		<button
-			class="danger"
 			onclick={() => {
 				contextMenu = null;
 				deleteCardsByIds(selectedIds());
@@ -1600,18 +1602,17 @@
 		outline: none;
 	}
 	/* the disclosure that holds the subdeck list, and the list itself */
-	.context-menu button.submenu-toggle {
-		gap: 10px;
+	.submenu-label {
+		flex: 1;
+		padding-right: 16px;
 	}
 	.submenu-arrow {
 		flex: none;
-		margin-left: auto;
-		padding-left: 6px;
 		width: 0;
 		height: 0;
 		border-top: 4px solid transparent;
 		border-bottom: 4px solid transparent;
-		border-left: 5px solid rgba(0, 0, 0, 0.4);
+		border-left: 5px solid #000;
 		transition: transform 110ms ease;
 	}
 	/* points down once the list below it is showing */
@@ -1625,7 +1626,7 @@
 	   not offered */
 	.submenu-heading {
 		display: block;
-		padding: 4px 12px 2px 38px;
+		padding: 4px 12px 2px 36px;
 		font-size: 0.75rem;
 		font-weight: 600;
 		color: rgba(0, 0, 0, 0.5);

@@ -7,7 +7,10 @@ import { reactiveProps } from "./move-ref-click.svelte.js"
 // stand-in that records what it was asked and answers with the deck as given.
 const remote = vi.hoisted(() => ({
 	moveCards: vi.fn(),
-	listDecks: vi.fn(async () => [{ id: "deck", name: "The deck", level: 0 }, { id: "a", name: "First", level: 1 }]),
+	listDecks: vi.fn(async () => [
+		{ id: "other", name: "Other", level: 0 }, { id: "o1", name: "Other inside", level: 1 },
+		{ id: "deck", name: "The deck", level: 0 }, { id: "a", name: "First", level: 1 }, { id: "a1", name: "Inner", level: 2 }
+	]),
 	copyCards: vi.fn()
 }));
 vi.mock("$lib/deck.remote.js", () => remote);
@@ -19,6 +22,7 @@ vi.mock("$lib/cards.remote.js", () => ({
 }));
 
 const { default: Cards } = await import("./Cards.svelte");
+const { default: ModalHost } = await import("./ModalHost.svelte");
 
 const text = words => [{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } }];
 const card = (id, deck_id, position, extra = {}) => ({
@@ -46,6 +50,9 @@ describe("the Cards tab", () => {
 		globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 		globalThis.AudioContext = class { constructor() { this.state = "running" } createBufferSource() { return { connect() {}, start() {} } } };
 		remote.moveCards.mockReset();
+		remote.copyCards.mockReset();
+		HTMLDialogElement.prototype.showModal ??= function () { this.open = true };
+		HTMLDialogElement.prototype.close ??= function () { this.open = false; this.dispatchEvent(new Event("close")) };
 	});
 
 	const open = async deck => {
@@ -128,20 +135,64 @@ describe("the Cards tab", () => {
 		view.close();
 	})
 
-	it("sends cards to the end of a deck chosen from the menu's outline", async () => {
-		const view = await open(deckOf());
-		view.row("x1").dispatchEvent(new MouseEvent("mousedown", { button: 0, bubbles: true }));
+	// the deck picked in a popup, as My flashcards' Move to picks one: the
+	// tree closed but for the way down to the card's own deck
+	const pickFromMenu = async (view, label) => {
+		const host = mount(ModalHost, { target: view.target });
+		const settle = async () => { for (let i = 0; i < 5; i++) { await tick(); await new Promise(resolve => setTimeout(resolve)); } };
+		view.row("y1").dispatchEvent(new MouseEvent("mousedown", { button: 0, bubbles: true }));
 		window.dispatchEvent(new MouseEvent("mouseup", {}));
-		view.row("x1").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
-		await tick();
-		await new Promise(resolve => setTimeout(resolve));
-		await tick();
+		view.row("y1").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+		await settle();
 		const menu = view.target.querySelector(".context-menu");
-		[...menu.querySelectorAll("button")].find(el => el.textContent.trim() === "Move card to deck").click();
+		expect([...menu.querySelectorAll("button")].map(el => el.textContent.trim())).toEqual(["Edit card", "Move to", "Copy to", "Delete card"]);
+		[...menu.querySelectorAll("button")].find(el => el.textContent.trim() === label).click();
+		await settle();
+		const dialog = view.target.querySelector("dialog");
+		const rows = () => [...dialog.querySelectorAll(".destination")].map(el => el.textContent.trim());
+		return { host, dialog, rows, settle };
+	};
+
+	it("moves cards to the end of a deck picked in a popup, the tree open down to the card's deck", async () => {
+		const view = await open(deckOf());
+		const { host, dialog, rows, settle } = await pickFromMenu(view, "Move to");
+		expect(view.target.querySelector(".context-menu")).toBeFalsy();
+		expect(dialog.querySelector("h2").textContent).toBe("Move card");
+		expect(rows()).toEqual(["Other", "The deck", "First"]);
+		const confirm = [...dialog.querySelectorAll(".actions button")].find(el => el.textContent.trim() === "Move");
+		confirm.click();
+		await settle();
+		expect(remote.moveCards).not.toHaveBeenCalled();
+		const again = await pickFromMenu(view, "Move to");
+		[...again.dialog.querySelectorAll("[role=radio]")].find(el => el.textContent.trim() === "Other").click();
 		await tick();
-		[...menu.querySelectorAll("button.submenu-item")].find(el => el.textContent.trim() === "First").click();
+		[...again.dialog.querySelectorAll(".actions button")].find(el => el.textContent.trim() === "Move").click();
+		await again.settle();
+		expect(remote.moveCards).toHaveBeenCalledWith({ deckId: "deck", cardIds: ["y1"], targetDeckId: "other", index: null });
+		unmount(host);
+		unmount(again.host);
+		view.close();
+	})
+
+	it("copies cards to a deck picked the same way, Cancel copying nothing", async () => {
+		const view = await open(deckOf());
+		remote.copyCards.mockImplementation(async () => JSON.parse(JSON.stringify(view.deck)));
+		const first = await pickFromMenu(view, "Copy to");
+		expect(first.dialog.querySelector("h2").textContent).toBe("Copy card");
+		[...first.dialog.querySelectorAll("[role=radio]")].find(el => el.textContent.trim() === "First").click();
+		[...first.dialog.querySelectorAll(".actions button")].find(el => el.textContent.trim() === "Cancel").click();
+		await first.settle();
+		expect(remote.copyCards).not.toHaveBeenCalled();
+		const second = await pickFromMenu(view, "Copy to");
+		second.dialog.querySelector(".destination .expander:not(.empty)").click();
 		await tick();
-		expect(remote.moveCards).toHaveBeenCalledWith({ deckId: "deck", cardIds: ["x1"], targetDeckId: "a", index: null });
+		expect(second.rows()).toEqual(["Other", "Other inside", "The deck", "First"]);
+		[...second.dialog.querySelectorAll("[role=radio]")].find(el => el.textContent.trim() === "Other inside").click();
+		[...second.dialog.querySelectorAll(".actions button")].find(el => el.textContent.trim() === "Copy").click();
+		await second.settle();
+		expect(remote.copyCards).toHaveBeenCalledWith({ deckId: "deck", cardIds: ["y1"], targetDeckId: "o1" });
+		unmount(first.host);
+		unmount(second.host);
 		view.close();
 	})
 

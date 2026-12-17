@@ -1,5 +1,6 @@
 <script>
 	import MenuIcon from "$lib/components/MenuIcon.svelte"
+	import DeckPicker from "$lib/components/DeckPicker.svelte"
 	import { SvelteSet } from "svelte/reactivity"
 	import { confirmModal, settleModal } from "$lib/modals.svelte.js"
 	import Heatmap from "$lib/components/Heatmap.svelte"
@@ -149,23 +150,6 @@
 		const inside = deckSubtree(rows, moving.row.id);
 		return rows.filter(row => row.id === moving.row.id || (!row.bought && !inside.has(row.id)));
 	});
-	const holdsDestinations = row => row.id !== moving.row?.id && destinations.some(other => other.parent_id === row.id);
-	let shownDestinations = $derived.by(() => {
-		const shown = [];
-		let closedAt = null;
-		for (const row of destinations) {
-			if (closedAt !== null && row.level > closedAt) continue;
-			closedAt = holdsDestinations(row) && !moving.open.has(row.id) ? row.level : null;
-			shown.push(row);
-		}
-		return shown;
-	});
-	// closing the deck round the one chosen chooses it instead: what is lit
-	// is what Move does
-	const toggleDestination = id => {
-		if (!moving.open.delete(id)) moving.open.add(id);
-		else if (moving.to && moving.to !== id && ancestry(moving.to).includes(id)) moving.to = id;
-	}
 	const moveTo = async row => {
 		moving = { row, to: undefined, open: new SvelteSet(ancestry(row.parent_id)) };
 		if (!await confirmModal({ title: `Move ${row.name}`, body: destinationField, width: 770, tall: true, confirmLabel: "Move" })) return;
@@ -408,28 +392,9 @@
 {/snippet}
 
 <!-- where Move to can put the deck: the top of the list, or inside any deck
-     of the user's own but itself and what is inside it, as the tree reads;
-     a row is chosen anywhere but on its plus -->
+     of the user's own but itself and what is inside it -->
 {#snippet destinationField()}
-	<div class="destinations" role="radiogroup">
-		<div class="destination" class:chosen={moving.to === null}>
-			{@render expander(false)}
-			<button class="choice" role="radio" aria-checked={moving.to === null} onclick={() => moving.to = null}>Top of the list</button>
-		</div>
-		{#each shownDestinations as row (row.id)}
-			{#if row.id === moving.row.id}
-				<div class="destination here" style:padding-left="{10 + (row.level + 1) * 26}px">
-					{@render expander(false)}
-					<span class="choice">{row.name}</span>
-				</div>
-			{:else}
-				<div class="destination" class:chosen={moving.to === row.id} style:padding-left="{10 + (row.level + 1) * 26}px">
-					{@render expander(holdsDestinations(row), moving.open.has(row.id), () => toggleDestination(row.id))}
-					<button class="choice" role="radio" aria-checked={moving.to === row.id} onclick={() => moving.to = row.id}>{row.name}</button>
-				</div>
-			{/if}
-		{/each}
-	</div>
+	<DeckPicker decks={destinations} here={moving.row.id} top bind:chosen={moving.to} open={moving.open} />
 {/snippet}
 
 <StandardLayout>
@@ -773,49 +738,6 @@
 	.context-menu {
 		position: fixed;
 		z-index: 10;
-	}
-	/* Move to's choices: the tree as it reads, the one chosen lit, the deck
-	   moving dimmed where it stands */
-	.destinations {
-		display: flex;
-		flex-direction: column;
-	}
-	/* a long name wraps beside its plus, not under it */
-	.destination {
-		position: relative;
-		display: flex;
-		align-items: baseline;
-		padding: 5px 10px;
-		border-radius: 4px;
-		color: #404040;
-	}
-	.destination:hover:not(.here) {
-		background-color: #f0f0f0;
-	}
-	.destination.chosen,
-	.destination.chosen:hover {
-		background-color: var(--accent-subtle-strong);
-	}
-	.destination.here {
-		opacity: 0.45;
-	}
-	.choice {
-		flex: 1;
-		padding: 0;
-		border: none;
-		background: none;
-		text-align: left;
-		font: inherit;
-		color: inherit;
-	}
-	button.choice {
-		cursor: pointer;
-	}
-	/* the whole row chooses, but for its plus */
-	button.choice::after {
-		content: "";
-		position: absolute;
-		inset: 0;
 	}
 </style>
 

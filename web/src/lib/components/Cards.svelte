@@ -26,6 +26,7 @@
 	import { confirmModal } from "$lib/modals.svelte.js"
 	import { updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
 	import { moveCards, listDecks, copyCards } from "$lib/deck.remote.js"
+	import DeckPicker from "$lib/components/DeckPicker.svelte"
 
 	let deck = getContext("deck");
 	const rolloverHour = getContext("rolloverHour") ?? (() => DEFAULT_ROLLOVER_HOUR);
@@ -646,13 +647,27 @@
 		});
 	});
 
-	// { x, y } where the context menu is open, or null. Its lists — the
-	// decks to move or copy to — open folded, one at a time, and fold again
-	// with the menu: `openList` names the one showing.
+	// { x, y } where the context menu is open, or null
 	let contextMenu = $state(null);
-	let openList = $state(null);
 	// the user's own decks as an outline, asked for when the menu opens
 	let deckNames = $state([]);
+
+	// Move to and Copy to pick the deck in a popup, as My flashcards' Move to
+	// does: the tree closed but for the way down to the card's own deck
+	let picking = $state({ to: undefined, open: new SvelteSet() });
+	const pickDeck = async (verb, act) => {
+		contextMenu = null;
+		const decks = deckNames;
+		const at = decks.findIndex(entry => entry.id === selectedCard?.deck_id);
+		const above = [];
+		for (let i = at - 1, level = decks[at]?.level ?? 0; i >= 0 && level > 0; i--) {
+			if (decks[i].level < level) { above.push(decks[i].id); level = decks[i].level; }
+		}
+		picking = { to: undefined, open: new SvelteSet(above) };
+		if (!await confirmModal({ title: `${verb} ${cardsNoun}`, body: pickerField, width: 770, tall: true, confirmLabel: verb })) return;
+		if (picking.to == null) return;
+		await act(picking.to);
+	}
 	let cardsNoun = $derived(multiSelected.size > 1 ? `${multiSelected.size} cards` : "card");
 
 	// a marketplace deck's cards are not the user's to move, copy or delete
@@ -665,7 +680,6 @@
 			multiSelected = new SvelteSet([card.id]);
 			anchorIndex = index;
 		}
-		openList = null;
 		contextMenu = { x: e.clientX, y: e.clientY };
 		listDecks().then(names => deckNames = names).catch(() => {});
 	}
@@ -781,6 +795,10 @@
 	}}
 />
 
+{#snippet pickerField()}
+	<DeckPicker decks={deckNames} bind:chosen={picking.to} open={picking.open} />
+{/snippet}
+
 {#if contextMenu}
 	<div
 		class="context-menu menu-panel"
@@ -802,40 +820,12 @@
 				<div class="menu-separator" role="separator"></div>
 			{/if}
 		{/if}
-		<!-- the lists stay folded away until asked for: a long list of decks
-		     would bury Delete under it -->
-		{#snippet list(key, label, items, pick)}
-			<button
-				class="submenu-toggle"
-				class:open={openList === key}
-				aria-expanded={openList === key}
-				onclick={() => openList = openList === key ? null : key}
-			>
-				<MenuIcon name={key === "move-deck" ? "move" : "copy"} /><span class="submenu-label">{label}</span>
-				<svg class="submenu-arrow" class:open={openList === key} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.884 2.219a.75.75 0 0 1 1.061 0l4.543 4.543c.331.331.513.77.513 1.237L11 8c0 .467-.182.907-.513 1.237L5.943 13.78a.75.75 0 1 1-1.06-1.061l4.543-4.543a.25.25 0 0 0 0-.354L4.884 3.28a.75.75 0 0 1 0-1.061" fill="currentColor" /></svg>
-			</button>
-			{#if openList === key}
-				{#each items as item (item.id)}
-					<!-- the decks read as their outline, stepped in by depth -->
-					<button
-						class="submenu-item"
-						style:padding-left="{36 + item.level * 14}px"
-						onclick={() => {
-							contextMenu = null;
-							pick(item.id);
-						}}
-					>
-						{item.name}
-					</button>
-				{/each}
-			{/if}
-		{/snippet}
 		<!-- every deck of the user's own: the end of this one or of one inside
 		     it, or another altogether (a copy into the card's own deck is a
 		     duplicate) -->
 		{#if deckNames.length > 0}
-			{@render list("move-deck", `Move ${cardsNoun} to deck`, deckNames, moveSelected)}
-			{@render list("copy-deck", `Copy ${cardsNoun} to deck`, deckNames, copySelected)}
+			<button onclick={() => pickDeck("Move", moveSelected)}><MenuIcon name="move" />Move to</button>
+			<button onclick={() => pickDeck("Copy", copySelected)}><MenuIcon name="copy" />Copy to</button>
 		{/if}
 		<div class="menu-separator" role="separator"></div>
 		<button
@@ -1600,32 +1590,6 @@
 	}
 	.order-input:focus {
 		outline: none;
-	}
-	/* the disclosure that holds the subdeck list, and the list itself */
-	.submenu-label {
-		flex: 1;
-		padding-right: 8px;
-	}
-	.submenu-arrow {
-		flex: none;
-		transition: transform 110ms ease;
-	}
-	/* points down once the list below it is showing */
-	.submenu-arrow.open {
-		transform: rotate(90deg);
-	}
-	.context-menu button.submenu-item {
-		color: #404040;
-	}
-	/* a subdeck that holds subdecks, in a list of places for cards: named,
-	   not offered */
-	.submenu-heading {
-		display: block;
-		padding: 4px 12px 2px 36px;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: rgba(0, 0, 0, 0.5);
-		cursor: default;
 	}
 	.context-menu {
 		position: fixed;

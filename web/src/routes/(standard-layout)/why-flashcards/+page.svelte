@@ -5,11 +5,12 @@
 	// TODO include "internalize" and "assimilate" to describe: "to understand and remember new information and make it part of your basic knowledge so that you can use it as your own"
 	import BarChart from "./BarChart.svelte"
 
-	// the colors of Karpicke & Blunt's (2011) bars, Chart 1's own source:
+	// the colors of Karpicke & Blunt's (2011) bars, Chart 1's own source,
+	// faded 30% toward white (theirs: #ff2600, #fffb00, #011ca1, #008f00):
 	// Study red, Repeated Study yellow, Concept Mapping blue, Retrieval
 	// Practice green. The other charts take them by the same meaning: reading
 	// again yellow, what the page argues for green.
-	const PAPER = { red: "#ff2600", yellow: "#fffb00", blue: "#011ca1", green: "#008f00" };
+	const PAPER = { red: "#ff674c", yellow: "#fffc4c", blue: "#4d60bd", green: "#4cb14c" };
 </script>
 
 <article>

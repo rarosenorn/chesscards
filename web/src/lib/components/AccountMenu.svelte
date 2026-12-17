@@ -95,7 +95,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.85rem;
+		font-size: 0.9rem;
 		color: rgba(0, 0, 0, 0.55);
 	}
 	:global(html[data-banner="white"]) .account-toggle {

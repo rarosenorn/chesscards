@@ -131,9 +131,9 @@
 				<div class="deck-info">
 					<p><span>Author:</span> {data.listing.author}</p>
 					<p>
-						<label for="deck-theme">Theme:</label>
+						<label for="deck-theme">Category:</label>
 						<select id="deck-theme" bind:value={theme}>
-							<option value="">No theme</option>
+							<option value="">No category</option>
 							{#each data.themes as themeOption}
 								<option value={themeOption}>{themeOption}</option>
 							{/each}
@@ -165,7 +165,7 @@
 				<h2>{data.listing.name}</h2>
 				<div class="deck-info">
 					<p><span>Author:</span> {data.listing.author}</p>
-					<p class="theme"><span>Theme:</span> {data.listing.theme ?? "none"}</p>
+					<p class="theme"><span>Category:</span> {data.listing.theme ?? "none"}</p>
 					<p><span>No. of cards:</span> {data.listing.cardCount}</p>
 					{#if data.reviews}
 						<p>

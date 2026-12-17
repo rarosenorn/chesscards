@@ -156,9 +156,9 @@
 		<p class="field-label">Description</p>
 		<DescriptionEditor bind:this={descriptionEditor} blocks={data.listing.description} />
 
-		<label for="mp-theme">Theme</label>
+		<label for="mp-theme">Category</label>
 		<select id="mp-theme" form="request-details" class="natural-width" bind:value={theme} required>
-			<option value="" disabled>Choose a theme</option>
+			<option value="" disabled>Choose a category</option>
 			{#each data.themes as themeOption}
 				<option value={themeOption}>{themeOption}</option>
 			{/each}

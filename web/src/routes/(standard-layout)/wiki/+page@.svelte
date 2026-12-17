@@ -1,6 +1,6 @@
 <script>
 	// The wiki is one page with a section list to the left of it, outside the
-	// page's own card as the marketplace's themes are: a section is chosen in
+	// page's own card as the marketplace's categories are: a section is chosen in
 	// the URL (?section=), so a section can be linked and the back button
 	// walks them. FAQ lives here now — it used to be its own top
 	// nav entry, which put a handful of questions on the same footing as the
@@ -52,15 +52,18 @@
 <style>
 	/* As the marketplace lays itself out: the page's column is centred in
 	   the window and the side columns take the rest, the section list
-	   sitting at the right edge of the left one. */
+	   sitting at the right edge of the left one. Where the window is too
+	   narrow for both, the left column keeps the list's width and the page
+	   moves over. */
 	.wiki-layout {
 		display: grid;
-		grid-template-columns: 1fr minmax(0, 1000px) 1fr;
+		grid-template-columns: minmax(max-content, 1fr) minmax(0, 1000px) 1fr;
 		gap: 30px;
+		/* the list keeps off the window's edge */
+		padding-inline: 20px;
 	}
 	/* its top level with the top of the page's card (25px) */
 	.wiki-nav {
-		width: 190px;
 		margin-top: 25px;
 		align-self: start;
 		justify-self: end;

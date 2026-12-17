@@ -13,7 +13,7 @@
 			<tr>
 				<th>Deck</th>
 				<th>User</th>
-				<th>Theme</th>
+				<th>Category</th>
 				<th>Price</th>
 				<th>Cards</th>
 				<th>Requested</th>

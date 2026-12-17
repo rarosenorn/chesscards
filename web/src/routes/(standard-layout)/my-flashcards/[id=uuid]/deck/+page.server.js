@@ -51,7 +51,7 @@ export const actions = {
 
 		const theme = data.get("theme") || null;
 		if (theme !== null && !marketplace.themes.includes(theme)) {
-			return fail(400, { errors: ["Choose a valid theme"] });
+			return fail(400, { errors: ["Choose a valid category"] });
 		}
 
 		// blocks, like a card's side; an empty one is no description

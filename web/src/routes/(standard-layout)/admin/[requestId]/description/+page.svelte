@@ -51,7 +51,7 @@
 			<h2>{data.request.name}</h2>
 			<div class="deck-info">
 				<p><span>Author:</span> {data.request.email}</p>
-				<p class="theme"><span>Theme:</span> {data.request.theme}</p>
+				<p class="theme"><span>Category:</span> {data.request.theme}</p>
 				<p><span>No. of cards:</span> {data.request.cards.length}</p>
 			</div>
 			<!-- the buy button as buyers will see it; inert in the review -->

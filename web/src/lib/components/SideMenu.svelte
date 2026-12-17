@@ -1,9 +1,10 @@
 <script>
 	// The list of a page's parts at the left of its card (the wiki's
-	// sections, the marketplace's themes): a framed box under a small grey
+	// sections, the marketplace's categories): a framed box under a small grey
 	// title, each entry with an edge of its own color; the one shown, and the
 	// one under the pointer, take a tint of it.
-	// items: { href, label, color, current }, color one of COLORS' names.
+	// items: { href, label, color, current }, color one of the color-* names
+	// in the styles below.
 	let { title, items } = $props();
 </script>
 
@@ -22,7 +23,9 @@
 </nav>
 
 <style>
+	/* one width on every page, with room for a level under an entry */
 	.side-menu {
+		width: 240px;
 		border: 1px solid #c8c8c8;
 		background-color: #fafafa;
 	}

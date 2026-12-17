@@ -3,7 +3,7 @@ import { pool } from "$lib/server/pool.js"
 import * as marketplace from "$lib/server/marketplace.js"
 
 export const load = async ({ url, locals }) => {
-	const theme = url.searchParams.get("theme");
+	const theme = url.searchParams.get("category");
 	if (theme && !marketplace.themes.includes(theme)) error(404);
 
 	const result = await pool.query(`

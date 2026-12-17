@@ -38,7 +38,7 @@ export const actions = {
 
 		const theme = data.get("theme");
 		if (!marketplace.themes.includes(theme)) {
-			return fail(400, { errors: ["Choose a valid theme"] });
+			return fail(400, { errors: ["Choose a valid category"] });
 		}
 
 		const price = Number(data.get("price"));

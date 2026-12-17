@@ -7,13 +7,13 @@
 
 	let { data } = $props();
 
-	// each theme's color in the list of themes; one not given one is grey,
-	// as All is
+	// each category's color in the list of them (a deck's theme, in the
+	// code and database); one not given one is grey, as All is
 	const THEME_COLORS = { openings: "blue", endgames: "yellow", tactics: "teal", strategy: "purple", checkmates: "green" };
 	let themeItems = $derived([
 		{ href: "/marketplace", label: "All", color: "grey", current: !data.activeTheme },
 		...data.themes.map(theme => ({
-			href: `/marketplace?theme=${theme}`,
+			href: `/marketplace?category=${theme}`,
 			label: theme[0].toUpperCase() + theme.slice(1),
 			color: THEME_COLORS[theme],
 			current: data.activeTheme === theme
@@ -23,7 +23,7 @@
 
 <div class="marketplace-layout">
 	<div class="theme-nav">
-		<SideMenu title="Themes" items={themeItems} />
+		<SideMenu title="Categories" items={themeItems} />
 	</div>
 	<div class="page-column">
 		<StandardLayout>
@@ -59,15 +59,18 @@
 
 <style>
 	/* the deck column is centered in the viewport; the side columns absorb
-	   the rest, with the theme nav sitting at the right edge of the left one */
+	   the rest, with the category list sitting at the right edge of the left
+	   one. Where the window is too narrow for both, the left column keeps the
+	   list's width and the deck column moves over. */
 	.marketplace-layout {
 		display: grid;
-		grid-template-columns: 1fr minmax(0, 1000px) 1fr;
+		grid-template-columns: minmax(max-content, 1fr) minmax(0, 1000px) 1fr;
 		gap: 30px;
+		/* the list keeps off the window's edge */
+		padding-inline: 20px;
 	}
 	/* its top level with the top of the page's card (25px) */
 	.theme-nav {
-		width: 150px;
 		margin-top: 25px;
 		align-self: start;
 		justify-self: end;

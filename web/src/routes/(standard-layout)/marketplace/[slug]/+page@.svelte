@@ -55,7 +55,7 @@
 		<div class="deck-side">
 			<div class="deck-info">
 				<p><span>Author:</span> {data.mpDeck.author}</p>
-				<p class="theme"><span>Theme:</span> {data.mpDeck.theme}</p>
+				<p class="theme"><span>Category:</span> {data.mpDeck.theme}</p>
 				<p><span>No. of cards:</span> {data.mpDeck.cardCount}</p>
 				<p>
 					<span>Reviews:</span>

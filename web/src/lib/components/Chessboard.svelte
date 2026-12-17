@@ -297,12 +297,37 @@
 		if (width <= 0 || all.length === 0 || all.length !== moveLine.length) { foldStart = 0; foldEnd = null; return; }
 		// The cuts are the question's, whoever is looking and whether or not
 		// the answer is on show: the answer's moves, played or revealed, join
-		// the line and may take it onto new rows, but never push its start
+		// the line and may take it onto a new row, but never push its start
 		// out of sight — the line must not be cut again as the card turns.
 		const questionPlies = solutionFrom == null ? lineMoves.length : Math.min(solutionFrom, lineMoves.length);
 		const widths = questionPlies === 0 ? []
 			: all.slice(0, moveLine.findIndex(pair => pair.moves.at(-1).index >= questionPlies - 1) + 1);
-		if (widths.length === 0) { foldStart = 0; foldEnd = null; return; }
+		const steps = [...moveLineEl.querySelectorAll(".step-btn")].reduce((sum, el) => sum + el.offsetWidth + ROW_GAP, 4);
+		const dots = (measureEl.querySelector(".fold-btn")?.offsetWidth ?? 0) + ROW_GAP;
+		// the rows the pairs from `pair` on fall into: [{ pairs, used }]
+		const fill = (pair, sizes = widths) => {
+			const rows = [{ pairs: [], used: steps + (pair > 0 ? dots : 0) }];
+			for (let i = pair; i < sizes.length; i++) {
+				if (rows.at(-1).used + sizes[i] > width && rows.at(-1).pairs.length > 0) rows.push({ pairs: [], used: 0 });
+				rows.at(-1).pairs.push(i);
+				rows.at(-1).used += sizes[i] + ROW_GAP;
+			}
+			return rows;
+		};
+		// The answer's moves take what is left of the question's last row and
+		// one row more; any after that wait behind a "…" at the end, as a long
+		// question's own moves do.
+		const answerEnd = (pair, questionRows) => {
+			if (lineMoves.length <= questionPlies) return null;
+			const rows = fill(pair, all);
+			const keep = Math.max(questionRows, 1) + 1;
+			if (rows.length <= keep) return null;
+			const last = rows[keep - 1];
+			while (last.pairs.length > 1 && last.used + dots > width) last.used -= all[last.pairs.pop()] + ROW_GAP;
+			const end = moveLine[last.pairs.at(-1)].moves.at(-1).index;
+			return end >= questionPlies ? end : null;
+		};
+		if (widths.length === 0) { foldStart = 0; foldEnd = answerEnd(0, 0); return; }
 		// a pair the answer finishes (the question ends on White's move) counts
 		// for its question half alone, as it stood before the answer joined it
 		const lastPair = widths.length - 1;
@@ -312,24 +337,12 @@
 			const half = button.getBoundingClientRect().right - pairEls[lastPair].getBoundingClientRect().left;
 			if (half > 0) widths[lastPair] = Math.ceil(half);
 		}
-		const steps = [...moveLineEl.querySelectorAll(".step-btn")].reduce((sum, el) => sum + el.offsetWidth + ROW_GAP, 4);
-		const dots = (measureEl.querySelector(".fold-btn")?.offsetWidth ?? 0) + ROW_GAP;
-		// the rows the pairs from `pair` on fall into: [{ pairs, used }]
-		const fill = pair => {
-			const rows = [{ pairs: [], used: steps + (pair > 0 ? dots : 0) }];
-			for (let i = pair; i < widths.length; i++) {
-				if (rows.at(-1).used + widths[i] > width && rows.at(-1).pairs.length > 0) rows.push({ pairs: [], used: 0 });
-				rows.at(-1).pairs.push(i);
-				rows.at(-1).used += widths[i] + ROW_GAP;
-			}
-			return rows;
-		};
 		// the last rows: the earliest pair the rest of the line fits from
 		let tail = 0;
 		while (tail < widths.length - 1 && fill(tail).length > FOLD_ROWS) tail += 1;
 		const first = moveLine[tail].moves[0].index;
 		const opening = openAt - 1;
-		if (tail === 0 || opening >= first) { foldStart = first; foldEnd = null; return; }
+		if (tail === 0 || opening >= first) { foldStart = first; foldEnd = answerEnd(tail, fill(tail).length); return; }
 		// not among them: from the move before the one the board opens on —
 		// the whole pair that move is in, never half of one — two rows'
 		// worth, the last of them ending early enough for its "…"
@@ -339,7 +352,7 @@
 		const last = rows[Math.min(FOLD_ROWS, rows.length) - 1];
 		while (rows.length > FOLD_ROWS && last.pairs.length > 1 && last.used + dots > width) last.used -= widths[last.pairs.pop()] + ROW_GAP;
 		foldStart = start;
-		foldEnd = rows.length > FOLD_ROWS ? moveLine[last.pairs.at(-1)].moves.at(-1).index : null;
+		foldEnd = rows.length > FOLD_ROWS ? moveLine[last.pairs.at(-1)].moves.at(-1).index : answerEnd(from, rows.length);
 	};
 	$effect(() => {
 		void moveLine; void openAt;

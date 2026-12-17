@@ -208,9 +208,9 @@
 		position: absolute;
 		top: 4px;
 		bottom: 4px;
-		right: 4px;
-		width: 10px;
-		border-radius: 5px;
+		right: 5px;
+		width: 7px;
+		border-radius: 4px;
 		background-color: #ececec;
 		user-select: none;
 		touch-action: none;
@@ -219,7 +219,7 @@
 		position: absolute;
 		left: 0;
 		right: 0;
-		border-radius: 5px;
+		border-radius: 4px;
 		background-color: #a8a8a8;
 	}
 	.thumb:hover {

@@ -33,6 +33,9 @@ create table "user" (
 	"rolloverHour" smallint default 4 not null check ("rolloverHour" between 0 and 23),
 	-- the recall FSRS schedules for (lib/retention.js)
 	"desiredRetention" double precision default 0.95 not null check ("desiredRetention" between 0.7 and 0.99),
+	-- the author's Sales tab opens on the last preset period picked there
+	-- (lib/author-sales.js); days of one's own aren't kept
+	"salesRange" text default 'month-to-date' not null,
 	"twoFactorEnabled" boolean default false not null
 );
 

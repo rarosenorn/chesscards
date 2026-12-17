@@ -5,7 +5,7 @@ vi.mock("$app/forms", () => ({ enhance: () => {} }));
 const nav = vi.hoisted(() => ({ goto: null }));
 vi.mock("$app/navigation", () => ({ goto: (...args) => nav.goto(...args) }));
 const marketplace = vi.hoisted(() => ({
-	getAuthorDecks: vi.fn(), getAuthorSales: vi.fn(), setOnSale: vi.fn(),
+	getAuthorDecks: vi.fn(), getAuthorSales: vi.fn(), rememberSalesRange: vi.fn(), setOnSale: vi.fn(),
 	requestChanges: vi.fn(), getDeckForChanges: vi.fn(), getChangeRequest: vi.fn(), getDeckCards: vi.fn(), getListingForDeck: vi.fn()
 }));
 vi.mock("$lib/server/marketplace.js", () => marketplace);
@@ -32,10 +32,6 @@ const deck = fields => ({
 const payout = { email: null, name: null, currency: null, pendingEmail: null, owedCents: 0, owedSalesCents: 0, owedRefundsCents: 0, minimumCents: 1000,
 	balanceFrom: "2026-12-01T00:00:00.000Z", balanceTo: "2026-12-31T00:00:00.000Z", payouts: [] };
 const squash = el => el.textContent.replace(/\s+/g, " ").trim();
-const jar = (entries = {}) => {
-	const store = new Map(Object.entries(entries));
-	return { get: name => store.get(name), set: vi.fn((name, value) => store.set(name, value)), store };
-};
 
 const mountPage = async (Page, data, form = null) => {
 	const target = document.createElement("div");
@@ -262,7 +258,7 @@ describe("Author dashboard: Sales", () => {
 		expect(squash(view.target.querySelector("tr.empty"))).toBe("No sales");
 		view.close();
 		marketplace.getAuthorSales.mockClear();
-		const loaded = await salesServer.load({ locals: { userId: "u" }, cookies: jar(), parent: async () => ({ decks: [free()] }), url: new URL("http://localhost/author/sales") });
+		const loaded = await salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks: [free()] }), url: new URL("http://localhost/author/sales") });
 		expect([loaded.sales, loaded.paidDecks, loaded.since]).toEqual([[], [], null]);
 		expect(marketplace.getAuthorSales).not.toHaveBeenCalled();
 	});
@@ -306,7 +302,7 @@ describe("Author dashboard: Sales", () => {
 		vi.useFakeTimers({ now: new Date("2026-12-14T12:00:00Z"), toFake: ["Date"] });
 		marketplace.getAuthorSales.mockResolvedValue([]);
 		let decks = [deck({ listedDay: "2025-06-10" }), deck({ id: "33333333-3333-4333-8333-333333333333", name: "Gamma", listedDay: "2025-02-01" }), free({ listedDay: "2024-01-01" })];
-		const load = query => salesServer.load({ locals: { userId: "u" }, cookies: jar(), parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales${query}`) });
+		const load = query => salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales${query}`) });
 		const utc = text => new Date(`${text}T00:00:00Z`);
 		const loaded = async (query, from, to) => {
 			const { range } = await load(query);
@@ -341,14 +337,18 @@ describe("Author dashboard: Sales", () => {
 	it("the last preset picked opens the tab next time, for anything that isn't a range; days of one's own and a deck aren't kept", async () => {
 		vi.useFakeTimers({ now: new Date("2026-12-14T12:00:00Z"), toFake: ["Date"] });
 		marketplace.getAuthorSales.mockResolvedValue([]);
+		marketplace.rememberSalesRange.mockReset();
 		const decks = [deck({ listedDay: "2025-06-10" })];
-		const cookies = jar();
-		const load = query => salesServer.load({ locals: { userId: "u" }, cookies, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales${query}`) });
+		// the user row, as each request's session reads it
+		const user = { salesRange: "month-to-date" };
+		marketplace.rememberSalesRange.mockImplementation(async (userId, preset) => { user.salesRange = preset });
+		const load = query => salesServer.load({ locals: { userId: "u", user: { ...user } }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales${query}`) });
 
 		expect((await load("")).range.preset).toBe("month-to-date");
-		expect(cookies.set).not.toHaveBeenCalled();
+		await load("?range=month-to-date");
+		expect(marketplace.rememberSalesRange).not.toHaveBeenCalled();
 		await load(`?range=year-to-date&deck=${DECK}`);
-		expect(cookies.set).toHaveBeenLastCalledWith("sales-range", "year-to-date", { path: "/author", httpOnly: true, sameSite: "lax", maxAge: 31536000 });
+		expect(marketplace.rememberSalesRange).toHaveBeenLastCalledWith("u", "year-to-date");
 		const next = await load("");
 		expect([next.range.preset, next.deck]).toEqual(["year-to-date", null]);
 		expect((await load("?range=junk")).range.preset).toBe("year-to-date");
@@ -357,12 +357,12 @@ describe("Author dashboard: Sales", () => {
 		expect((await load("?from=2026-03-05&to=2026-04-06")).range.key).toBe("2026-03-05_2026-04-06");
 		expect((await load("")).range.preset).toBe("year-to-date");
 		await load("?range=year-to-date");
-		expect(cookies.set).toHaveBeenCalledTimes(1);
+		expect(marketplace.rememberSalesRange).toHaveBeenCalledTimes(1);
 		await load("?range=previous-month");
 		expect((await load("")).range.preset).toBe("previous-month");
-		expect(cookies.set).toHaveBeenCalledTimes(2);
+		expect(marketplace.rememberSalesRange).toHaveBeenCalledTimes(2);
 
-		cookies.store.set("sales-range", "junk");
+		user.salesRange = "junk";
 		expect((await load("")).range.preset).toBe("month-to-date");
 		vi.useRealTimers();
 	});
@@ -370,7 +370,7 @@ describe("Author dashboard: Sales", () => {
 	it("a deck asked for: only one of the author's paid decks; the deck list is those", async () => {
 		marketplace.getAuthorSales.mockResolvedValue([]);
 		const decks = [deck(), free()];
-		const load = query => salesServer.load({ locals: { userId: "u" }, cookies: jar(), parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales?range=all-time${query}`) });
+		const load = query => salesServer.load({ locals: { userId: "u" }, parent: async () => ({ decks }), url: new URL(`http://localhost/author/sales?range=all-time${query}`) });
 		const mine = await load(`&deck=${DECK}`);
 		expect([mine.deck, mine.paidDecks]).toEqual([DECK, [{ id: DECK, name: "Alpha" }]]);
 		expect(marketplace.getAuthorSales).toHaveBeenLastCalledWith("u", null, null, DECK);

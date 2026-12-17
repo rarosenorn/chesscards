@@ -77,4 +77,11 @@ describe.skipIf(!reachable)("an author's sales by period and deck", () => {
 		expect(await sales(utc("2026-12-01"), utc("2027-01-01"), GAMMA)).toEqual(["sale Gamma 2026-12-03"]);
 		expect(await sales(null, null, OTHERS)).toEqual([]);
 	});
+
+	it("the preset the Sales tab opens on: Month to date until one is picked, then that one, the author's only", async () => {
+		const range = async id => (await pool.query('select "salesRange" from "user" where id = $1', [id])).rows[0].salesRange;
+		expect(await range(A)).toBe("month-to-date");
+		await m.rememberSalesRange(A, "year-to-date");
+		expect([await range(A), await range(B)]).toEqual(["year-to-date", "month-to-date"]);
+	});
 });

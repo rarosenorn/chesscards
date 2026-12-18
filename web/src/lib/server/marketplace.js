@@ -700,6 +700,15 @@ const getDeckForSale = async marketplaceDeckId => {
 	return deck;
 }
 
+const getRecentPurchase = async (checkoutSessionId, userId) => {
+	const { rows: [purchase] } = await pool.query(
+		`select p.price_cents, p.currency, md.slug from purchases p join marketplace_decks md on md.id = p.marketplace_deck_id
+		where p.stripe_checkout_session_id = $1 and p.user_id = $2 and p.refunded_at is null and p.created_at > now() - interval '10 minutes'`,
+		[checkoutSessionId, userId]
+	);
+	return purchase;
+}
+
 const inTransaction = async work => {
 	const client = await pool.connect();
 	try {
@@ -1060,4 +1069,4 @@ const setReviewResponse = async (userId, marketplaceDeckId, reviewId, response) 
 	return rowCount === 1;
 }
 
-export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, rememberSalesRange, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }
+export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, rememberSalesRange, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, getRecentPurchase, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }

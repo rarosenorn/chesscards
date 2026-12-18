@@ -38,18 +38,28 @@ chesscards.io {
 		}
 		format json
 	}
-	@locked not path /api/stripe/webhook
+	@locked not path /api/stripe/webhook /u/s.js /u/api/send
 	basic_auth @locked {
 		chesscards $hash
 	}
-	reverse_proxy 127.0.0.1:3002 127.0.0.1:3003 {
-		lb_policy least_conn
-		lb_try_duration 10s
-		lb_try_interval 250ms
-		health_uri /healthz
-		health_interval 5s
-		health_timeout 3s
-		fail_duration 30s
+	handle /u/s.js {
+		rewrite * /script.js
+		reverse_proxy 127.0.0.1:3004
+	}
+	handle /u/api/send {
+		rewrite * /api/send
+		reverse_proxy 127.0.0.1:3004
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3002 127.0.0.1:3003 {
+			lb_policy least_conn
+			lb_try_duration 10s
+			lb_try_interval 250ms
+			health_uri /healthz
+			health_interval 5s
+			health_timeout 3s
+			fail_duration 30s
+		}
 	}
 }
 
@@ -61,6 +71,12 @@ grafana.chesscards.io {
 	encode zstd gzip
 	import headers
 	reverse_proxy 127.0.0.1:3000
+}
+
+analytics.chesscards.io {
+	encode zstd gzip
+	import headers
+	reverse_proxy 127.0.0.1:3004
 }
 CADDY
 caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new

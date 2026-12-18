@@ -9,12 +9,15 @@ case $kind in
 		;;
 	dump)
 		mkdir -p backups
-		f=backups/chesscards-$(date -u +%Y%m%d-%H%M%S).dump.enc
-		trap 'rm -f "$f.part"' EXIT
-		docker compose exec -T db pg_dump -U postgres -Fc chesscards \
-			| openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:secrets/pgbackrest-cipher-pass > "$f.part"
-		mv "$f.part" "$f"
-		find backups -name 'chesscards-*' -mtime +13 -delete
+		stamp=$(date -u +%Y%m%d-%H%M%S)
+		trap 'rm -f backups/*.part' EXIT
+		for db in chesscards umami; do
+			f=backups/$db-$stamp.dump.enc
+			docker compose exec -T db pg_dump -U postgres -Fc "$db" \
+				| openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:secrets/pgbackrest-cipher-pass > "$f.part"
+			mv "$f.part" "$f"
+		done
+		find backups -name '*.dump.enc' -mtime +13 -delete
 		rsync -a --delete -e "ssh -p 23 -i secrets/storagebox -o UserKnownHostsFile=secrets/known_hosts -o BatchMode=yes" backups/ "$box:dumps/"
 		;;
 	*)

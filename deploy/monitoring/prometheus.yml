@@ -40,7 +40,7 @@ scrape_configs:
     params:
       module: [http_2xx]
     static_configs:
-      - targets: ["http://127.0.0.1:3002/healthz", "http://127.0.0.1:3003/healthz"]
+      - targets: ["http://127.0.0.1:3002/healthz", "http://127.0.0.1:3003/healthz", "http://127.0.0.1:3004/api/heartbeat"]
     relabel_configs: &probe
       - source_labels: [__address__]
         target_label: __param_target
@@ -53,5 +53,5 @@ scrape_configs:
     params:
       module: [https_site]
     static_configs:
-      - targets: ["https://chesscards.io/", "https://grafana.chesscards.io/api/health"]
+      - targets: ["https://chesscards.io/", "https://grafana.chesscards.io/api/health", "https://analytics.chesscards.io/api/heartbeat"]
     relabel_configs: *probe

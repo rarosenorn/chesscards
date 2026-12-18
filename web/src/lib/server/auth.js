@@ -4,6 +4,7 @@ import { genericOAuth, twoFactor } from "better-auth/plugins"
 import { pool } from "./pool.js"
 import { sendMail } from "./mail.js"
 import { cleanName } from "../display-name.js"
+import { trackEvent, visitorFrom } from "./analytics.js"
 
 // deliberately plain process.env (not $env): the better-auth CLI loads this
 // file outside the SvelteKit build to generate the database schema
@@ -53,7 +54,11 @@ export const auth = betterAuth({
 	databaseHooks: {
 		user: {
 			create: {
-				before: async user => ({ data: { ...user, name: await freeName(cleanName(user.name) || "player") } })
+				before: async user => ({ data: { ...user, name: await freeName(cleanName(user.name) || "player") } }),
+				after: async (user, ctx) => {
+					const method = ctx?.path?.startsWith("/sign-up") ? "email" : ctx?.params?.providerId ?? ctx?.params?.id ?? "social";
+					trackEvent("signup", { method }, visitorFrom(ctx?.request?.headers ?? ctx?.headers, "/register"));
+				}
 			},
 			update: {
 				// a name that cleans away to nothing is no rename

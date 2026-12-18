@@ -13,6 +13,7 @@ x-app: &app
   environment:
     PGHOST: db
     PGPORT: "5432"
+    UMAMI_URL: http://umami:3000
   depends_on:
     db:
       condition: service_healthy
@@ -57,6 +58,27 @@ services:
     <<: *app
     ports:
       - "127.0.0.1:3003:3001"
+
+  umami:
+    image: ghcr.io/umami-software/umami:3.5.1
+    restart: unless-stopped
+    init: true
+    env_file: ./secrets/umami.env
+    environment:
+      DISABLE_TELEMETRY: "1"
+      DISABLE_UPDATES: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3004:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/heartbeat >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: *logging
 
   prometheus:
     image: prom/prometheus:v3.17.0

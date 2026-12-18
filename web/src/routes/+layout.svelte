@@ -4,6 +4,7 @@
 	import { browser } from "$app/environment"
 	import { SCHEME_KEY, FONT_KEY, BANNER_KEY, readPreview, applySchemeVars, applyFontVar, applyBannerVariant } from "$lib/design-preview.js"
 	import favicon from '$lib/assets/favicon.svg';
+	import { env } from "$env/dynamic/public"
 	import Logo from "$lib/assets/Logo.svelte"
 	import ModalHost from "$lib/components/ModalHost.svelte"
 	import GlobalTooltip from "$lib/components/GlobalTooltip.svelte"
@@ -51,6 +52,9 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	{#if env.PUBLIC_UMAMI_WEBSITE_ID}
+		<script defer src="/u/s.js" data-website-id={env.PUBLIC_UMAMI_WEBSITE_ID} data-host-url="/u" data-before-send="umamiBeforeSend" data-exclude-hash="true" data-performance="true"></script>
+	{/if}
 </svelte:head>
 
 <div class="layout" class:zen={zenHidden()}>

@@ -9,7 +9,18 @@ gen() { [ -s "secrets/$1" ] || openssl rand -hex "$2" > "secrets/$1"; }
 gen pgbackrest-cipher-pass 32
 gen monitor-password 24
 gen grafana-admin-password 16
+gen umami-db-password 24
+gen umami-app-secret 32
+gen umami-2fa-key 32
+gen umami-admin-password 16
+[ -s secrets/umami-website-id ] || cat /proc/sys/kernel/random/uuid > secrets/umami-website-id
 chmod 644 secrets/monitor-password secrets/grafana-admin-password
+cat > secrets/umami.env <<UMAMI
+DATABASE_URL=postgresql://umami:$(cat secrets/umami-db-password)@db:5432/umami
+APP_SECRET=$(cat secrets/umami-app-secret)
+TWO_FACTOR_ENCRYPTION_KEY=$(cat secrets/umami-2fa-key)
+UMAMI
+grep -q '^PUBLIC_UMAMI_WEBSITE_ID=' .env || echo "PUBLIC_UMAMI_WEBSITE_ID=$(cat secrets/umami-website-id)" >> .env
 
 set -a; . ./.env; set +a
 : "${ALERT_EMAIL:?ALERT_EMAIL missing from .env}"
@@ -41,6 +52,26 @@ create table if not exists "rateLimit" (
 	"count" integer not null,
 	"lastRequest" bigint not null
 );
+SQL
+docker compose exec -T db psql -q -U postgres -d postgres -v ON_ERROR_STOP=1 -v pw="$(cat secrets/umami-db-password)" <<'SQL'
+select 'create role umami login' where not exists (select from pg_roles where rolname = 'umami') \gexec
+alter role umami with password :'pw';
+select 'create database umami owner umami' where not exists (select from pg_database where datname = 'umami') \gexec
+SQL
+
+docker compose up -d umami
+for i in $(seq 1 120); do
+	[ "$(docker inspect -f '{{.State.Health.Status}}' chesscards-umami-1)" = healthy ] && break
+	[ "$i" = 120 ] && { echo "umami did not become healthy" >&2; exit 1; }
+	sleep 1
+done
+docker compose exec -T db psql -q -U postgres -d umami -v ON_ERROR_STOP=1 \
+	-v hash="$(caddy hash-password --plaintext "$(cat secrets/umami-admin-password)")" -v site="$(cat secrets/umami-website-id)" <<'SQL'
+update "user" set password = :'hash'
+	where username = 'admin' and password = '$2b$10$BUli0c.muyCW1ErNJc3jL.vFRFtFJWrT8/GcR4A.sUdCznaXiqFXa';
+insert into website (website_id, name, domain, user_id, created_by)
+	select :'site', 'Chesscards', 'chesscards.io', user_id, user_id from "user" where username = 'admin'
+	on conflict do nothing;
 SQL
 
 docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --log-level-console=warn stanza-create

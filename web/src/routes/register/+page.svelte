@@ -63,6 +63,7 @@
 			</label>
 			<button disabled={submitting}>Register</button>
 		</form>
+		<a class="privacy" href="/privacy">How we handle your data</a>
 	{/if}
 </div>
 
@@ -81,6 +82,13 @@
 		h1 {
 			margin: 0 0 18px 0;
 			font-size: 1.5rem;
+		}
+
+		.privacy {
+			display: block;
+			margin-top: 16px;
+			font-size: 0.85rem;
+			color: rgba(0, 0, 0, 0.55);
 		}
 
 		.sent {

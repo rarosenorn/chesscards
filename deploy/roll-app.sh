@@ -43,10 +43,13 @@ replace() {
 	docker compose up -d --no-deps "$service"
 }
 
-if [ "${ROLLBACK:-}" != 1 ]; then
-	running=$(docker inspect -f '{{.Image}}' chesscards-app-a-1 2>/dev/null || true)
-	new=$(docker image inspect -f '{{.Id}}' chesscards-web:latest)
-	[ -n "$running" ] && [ "$running" != "$new" ] && docker tag "$running" chesscards-web:previous
+if docker image inspect chesscards-web:new >/dev/null 2>&1; then
+	current=$(docker image inspect -f '{{.Id}}' chesscards-web:latest 2>/dev/null || true)
+	if [ -n "$current" ] && [ "$current" != "$(docker image inspect -f '{{.Id}}' chesscards-web:new)" ]; then
+		docker tag chesscards-web:latest chesscards-web:previous
+	fi
+	docker tag chesscards-web:new chesscards-web:latest
+	docker rmi chesscards-web:new >/dev/null
 fi
 
 replace app-a 3002

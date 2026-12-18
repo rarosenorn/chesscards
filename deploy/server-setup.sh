@@ -125,7 +125,10 @@ if ! grep -q '"label"' <<<"$(docker compose exec -T -u postgres db pgbackrest --
 	./backup.sh full
 fi
 
-docker compose run --rm --no-deps -T app-a node scripts/migrate.js
+image=chesscards-web:latest
+docker image inspect chesscards-web:new >/dev/null 2>&1 && image=chesscards-web:new
+docker run --rm --network chesscards_default -e PGHOST=db -e PGPORT=5432 -e PGUSER=app -e PGPASSWORD="$APP_PGPASSWORD" -e PGDATABASE="$PGDATABASE" \
+	"$image" node scripts/migrate.js
 
 ./roll-app.sh
 

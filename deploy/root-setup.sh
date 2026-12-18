@@ -97,6 +97,16 @@ SSH
 sshd -t
 systemctl reload sshd
 
+if [ ! -f /swapfile ]; then
+	fallocate -l 2G /swapfile
+	chmod 600 /swapfile
+	mkswap -q /swapfile
+fi
+swapon --show=NAME --noheadings | grep -qx /swapfile || swapon /swapfile
+grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap defaults 0 0' >> /etc/fstab
+echo 'vm.swappiness = 10' > /etc/sysctl.d/90-swap.conf
+sysctl -q -p /etc/sysctl.d/90-swap.conf
+
 rpm -q dnf-automatic >/dev/null || dnf -y -q install dnf-automatic
 sed -i 's/^upgrade_type *=.*/upgrade_type = security/; s/^apply_updates *=.*/apply_updates = yes/' /etc/dnf/automatic.conf
 systemctl enable --now dnf-automatic.timer

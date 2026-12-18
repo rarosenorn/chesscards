@@ -72,6 +72,12 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "Under 10% memory available"
+      - alert: SwapInUse
+        expr: (1 - node_memory_SwapFree_bytes / node_memory_SwapTotal_bytes) > 0.25 and node_memory_SwapTotal_bytes > 0
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "A quarter of the swap has been in use for 30 minutes: the server needs more memory"
       - alert: CpuSaturated
         expr: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.9
         for: 15m

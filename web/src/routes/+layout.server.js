@@ -1,10 +1,14 @@
+import { env } from "$env/dynamic/private"
+
 const load = async ({ locals }) => {
 	// filled by hooks.server.js from the better-auth session; the board
 	// preferences live on the user row as additional fields
 	const user = locals.user;
-	if (!user) return;
+	const googleSignIn = Boolean(env.GOOGLE_CLIENT_ID);
+	if (!user) return { googleSignIn };
 
 	return {
+		googleSignIn,
 		user: {
 			email: user.email,
 			isAdmin: locals.isAdmin,

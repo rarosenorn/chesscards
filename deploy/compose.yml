@@ -184,6 +184,7 @@ services:
     command: ["-config.file=/etc/loki/loki.yml"]
     volumes:
       - ./monitoring/loki.yml:/etc/loki/loki.yml:ro
+      - ./monitoring/loki-rules:/etc/loki/rules/fake:ro
       - loki:/loki
     logging: *logging
 

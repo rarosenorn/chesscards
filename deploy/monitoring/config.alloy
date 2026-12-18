@@ -17,10 +17,20 @@ discovery.relabel "containers" {
   }
 }
 
+loki.relabel "docker" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__meta_docker_container_log_stream"]
+    target_label  = "stream"
+  }
+}
+
 loki.source.docker "containers" {
-  host       = "unix:///var/run/docker.sock"
-  targets    = discovery.relabel.containers.output
-  forward_to = [loki.write.local.receiver]
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.relabel.containers.output
+  relabel_rules = loki.relabel.docker.rules
+  forward_to    = [loki.write.local.receiver]
 }
 
 loki.relabel "journal" {

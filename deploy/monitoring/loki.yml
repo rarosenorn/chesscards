@@ -39,5 +39,13 @@ compactor:
   retention_enabled: true
   delete_request_store: filesystem
 
+ruler:
+  alertmanager_url: http://127.0.0.1:9093
+  rule_path: /loki/rules-temp
+  storage:
+    type: local
+    local:
+      directory: /etc/loki/rules
+
 analytics:
   reporting_enabled: false

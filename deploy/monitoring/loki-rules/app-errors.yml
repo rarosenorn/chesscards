@@ -1,0 +1,8 @@
+groups:
+  - name: app-logs
+    rules:
+      - alert: AppErrors
+        expr: sum by (service) (count_over_time({service=~"app-a|app-b", stream="stderr"}[5m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.service }} logged {{ $value }} error lines in 5 minutes; Grafana, Explore, Loki: {service=\"{{ $labels.service }}\", stream=\"stderr\"}"

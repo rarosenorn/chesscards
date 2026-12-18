@@ -40,6 +40,11 @@ chmod 644 secrets/alertmanager.yml
 docker compose up -d --remove-orphans db prometheus alertmanager node-exporter blackbox cadvisor postgres-exporter loki alloy grafana
 docker compose exec -T db sh -c 'until pg_isready -q -U postgres; do sleep 1; done'
 docker compose kill -s HUP prometheus alertmanager >/dev/null
+sum=$(cat monitoring/loki.yml monitoring/config.alloy | sha256sum)
+if [ "$sum" != "$(cat secrets/log-config.sum 2>/dev/null)" ]; then
+	docker compose restart loki alloy >/dev/null
+	echo "$sum" > secrets/log-config.sum
+fi
 
 docker compose exec -T db psql -q -U postgres -d "$PGDATABASE" -v ON_ERROR_STOP=1 -v pw="$(cat secrets/monitor-password)" <<'SQL'
 create extension if not exists pg_stat_statements;

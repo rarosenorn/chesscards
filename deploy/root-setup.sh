@@ -4,6 +4,7 @@ set -euo pipefail
 hostnamectl set-hostname chesscards
 rm -rf /opt/dist /opt/app1 /opt/obs /opt/lr-server
 install -d -o caddy -g caddy -m 750 /var/log/caddy
+install -D -m 644 "$(dirname "$0")/down.html" /srv/chesscards-down/index.html
 
 hash=$(grep -oP '^\s*chesscards \K\$2[aby]\$\S+' /etc/caddy/Caddyfile 2>/dev/null || true)
 if [ -z "$hash" ]; then
@@ -28,9 +29,19 @@ cat > /etc/caddy/Caddyfile.new <<CADDY
 	}
 }
 
+(app-headers) {
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+}
+
 chesscards.io {
 	encode zstd gzip
 	import headers
+	import app-headers
 	log {
 		output file /var/log/caddy/access.log {
 			roll_size 50MiB
@@ -62,6 +73,12 @@ chesscards.io {
 			fail_duration 30s
 		}
 	}
+	handle_errors 502 503 504 {
+		root * /srv/chesscards-down
+		rewrite * /index.html
+		header Cache-Control "no-store"
+		file_server
+	}
 }
 
 www.chesscards.io {
@@ -92,7 +109,7 @@ fi
 cat > /etc/ssh/sshd_config.d/01-keys-only.conf <<SSH
 PasswordAuthentication no
 KbdInteractiveAuthentication no
-PermitRootLogin prohibit-password
+PermitRootLogin no
 SSH
 sshd -t
 systemctl reload sshd
@@ -106,6 +123,11 @@ swapon --show=NAME --noheadings | grep -qx /swapfile || swapon /swapfile
 grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap defaults 0 0' >> /etc/fstab
 echo 'vm.swappiness = 10' > /etc/sysctl.d/90-swap.conf
 sysctl -q -p /etc/sysctl.d/90-swap.conf
+
+if [ ! -f /etc/docker/daemon.json ]; then
+	echo '{ "live-restore": true }' > /etc/docker/daemon.json
+	systemctl reload docker
+fi
 
 rpm -q dnf-automatic >/dev/null || dnf -y -q install dnf-automatic
 sed -i 's/^upgrade_type *=.*/upgrade_type = security/; s/^apply_updates *=.*/apply_updates = yes/' /etc/dnf/automatic.conf

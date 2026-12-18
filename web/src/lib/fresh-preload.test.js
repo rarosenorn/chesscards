@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 
-const nav = vi.hoisted(() => ({ preloadData: vi.fn(async () => ({})), goto: vi.fn(async () => {}) }));
+const nav = vi.hoisted(() => ({ preloadData: vi.fn(async () => ({})) }));
 vi.mock("$app/navigation", () => nav);
 const { setupFreshPreload, forgetPreload } = await import("./fresh-preload.js");
 
@@ -14,35 +14,28 @@ const link = (href, attrs = {}) => {
 	return a;
 }
 const settle = async () => {
-	for (let i = 0; i < 5; i++) await Promise.resolve();
+	for (let i = 0; i < 6; i++) await Promise.resolve();
 }
 const hover = async a => {
 	a.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
 	vi.advanceTimersByTime(50);
 	await settle();
 }
+const leave = () => document.body.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
 const press = async a => {
 	a.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
 	await settle();
 }
-const click = a => {
-	const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
-	a.addEventListener("click", ev => ev.preventDefault(), { once: true });
-	a.dispatchEvent(e);
-	return e;
-}
 const preloadsOf = href => nav.preloadData.mock.calls.filter(([h]) => h === new URL(href, location.href).href).length;
+const drops = () => nav.preloadData.mock.calls.filter(([h]) => h === here()).length;
 
-let clock = Date.now();
-beforeEach(() => {
-	clock += 3_600_000;
-	vi.useFakeTimers({ now: clock });
-	nav.preloadData.mockClear();
-	nav.goto.mockClear();
+beforeEach(async () => {
+	vi.useFakeTimers();
 	serverFetch = vi.fn(async () => new Response("{}"));
 	window.fetch = serverFetch;
 	teardown = setupFreshPreload();
 	forgetPreload();
+	await settle();
 	nav.preloadData.mockClear();
 });
 afterEach(() => {
@@ -51,13 +44,11 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
-describe("preloading a page before the click", () => {
-	it("starts on hover and once only while nothing has changed", async () => {
+describe("loading a page ahead", () => {
+	it("starts on hover, once, and press does not load it again", async () => {
 		const a = link("/my-flashcards");
 		await hover(a);
-		expect(preloadsOf("/my-flashcards")).toBe(1);
-		a.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
-		document.body.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+		leave();
 		await hover(a);
 		await press(a);
 		expect(preloadsOf("/my-flashcards")).toBe(1);
@@ -68,34 +59,55 @@ describe("preloading a page before the click", () => {
 		expect(preloadsOf("/marketplace")).toBe(1);
 	});
 
-	it("loads again on press when something was saved since the hover", async () => {
+	it("is thrown away the moment something is saved, and press loads it again", async () => {
 		const a = link("/my-flashcards");
 		await hover(a);
-		vi.advanceTimersByTime(10);
+		const before = drops();
 		await window.fetch("/_app/remote/abc/answer", { method: "POST" });
-		vi.advanceTimersByTime(10);
+		await settle();
+		expect(drops()).toBeGreaterThan(before);
 		await press(a);
 		expect(preloadsOf("/my-flashcards")).toBe(2);
-		expect(nav.preloadData).toHaveBeenCalledWith(here());
 	});
 
-	it("loads again on press when the hover is over 30 seconds old", async () => {
+	it("is thrown away after 10 seconds, so a keyboard shortcut or a later goto loads fresh", async () => {
 		const a = link("/my-flashcards");
 		await hover(a);
-		vi.advanceTimersByTime(30_000);
+		const before = drops();
+		vi.advanceTimersByTime(9_999);
+		await settle();
+		expect(drops()).toBe(before);
+		vi.advanceTimersByTime(1);
+		await settle();
+		expect(drops()).toBe(before + 1);
 		await press(a);
 		expect(preloadsOf("/my-flashcards")).toBe(2);
+	});
+
+	it("waits while a save is on its way, and anything loaded meanwhile is thrown away when it lands", async () => {
+		const a = link("/my-flashcards");
+		let finish;
+		serverFetch.mockImplementationOnce(() => new Promise(resolve => finish = resolve));
+		const saving = window.fetch("/_app/remote/abc/answer", { method: "POST" });
+		await press(a);
+		expect(preloadsOf("/my-flashcards")).toBe(0);
+		finish(new Response("{}"));
+		await saving;
+		await settle();
+		leave();
+		await hover(a);
+		expect(preloadsOf("/my-flashcards")).toBe(1);
 	});
 
 	it("does not count reads or the visitor counter as changes", async () => {
 		const a = link("/my-flashcards");
 		await hover(a);
-		vi.advanceTimersByTime(10);
+		const before = drops();
 		await window.fetch("/_app/remote/abc/getDeck");
 		await window.fetch("/u/api/send", { method: "POST" });
 		await window.fetch("https://elsewhere.example/api", { method: "POST" });
-		await press(a);
-		expect(preloadsOf("/my-flashcards")).toBe(1);
+		await settle();
+		expect(drops()).toBe(before);
 		expect(serverFetch).toHaveBeenCalledTimes(3);
 	});
 
@@ -109,51 +121,6 @@ describe("preloading a page before the click", () => {
 		]) await press(a);
 		expect(nav.preloadData).not.toHaveBeenCalled();
 	});
-});
-
-describe("the click", () => {
-	it("uses a fresh preload as it is", async () => {
-		const a = link("/my-flashcards");
-		await press(a);
-		const e = click(a);
-		expect(nav.goto).not.toHaveBeenCalled();
-		expect(e.defaultPrevented).toBe(true);
-	});
-
-	it("loads the page anew when something was saved after the preload (keyboard, no press)", async () => {
-		const a = link("/my-flashcards");
-		await hover(a);
-		vi.advanceTimersByTime(10);
-		await window.fetch("/_app/remote/abc/answer", { method: "POST" });
-		a.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-		const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
-		a.dispatchEvent(e);
-		expect(e.defaultPrevented).toBe(true);
-		expect(nav.goto).toHaveBeenCalledWith(new URL("/my-flashcards", location.href).href, { invalidateAll: true });
-	});
-
-	it("loads anew while a save is still on its way", async () => {
-		const a = link("/my-flashcards");
-		let finish;
-		serverFetch.mockImplementationOnce(() => new Promise(resolve => finish = resolve));
-		await press(a);
-		const saving = window.fetch("/_app/remote/abc/answer", { method: "POST" });
-		const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
-		a.dispatchEvent(e);
-		expect(nav.goto).toHaveBeenCalledTimes(1);
-		finish(new Response("{}"));
-		await saving;
-	});
-
-	it("leaves ctrl-click to the browser", async () => {
-		const a = link("/my-flashcards");
-		await hover(a);
-		vi.advanceTimersByTime(31_000);
-		const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
-		a.dispatchEvent(e);
-		expect(nav.goto).not.toHaveBeenCalled();
-		expect(e.defaultPrevented).toBe(false);
-	});
 
 	it("starts clean after a page change", async () => {
 		const a = link("/my-flashcards");
@@ -161,7 +128,7 @@ describe("the click", () => {
 		forgetPreload();
 		await settle();
 		expect(nav.preloadData).toHaveBeenLastCalledWith(here());
-		document.body.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+		leave();
 		await hover(a);
 		expect(preloadsOf("/my-flashcards")).toBe(2);
 	});

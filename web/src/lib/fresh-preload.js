@@ -1,17 +1,13 @@
-import { preloadData, goto } from "$app/navigation"
+import { preloadData } from "$app/navigation"
 
 const HOVER_DELAY = 50;
-const MAX_AGE = 30_000;
+const MAX_AGE = 10_000;
 const NOT_A_CHANGE = ["/u/"];
 
 let preloaded = null;
-let lastChange = 0;
 let changesInFlight = 0;
 
 const pageKey = url => url.pathname + url.search;
-
-const isFresh = record =>
-	changesInFlight === 0 && lastChange <= record.at && Date.now() - record.at < MAX_AGE;
 
 const linkFrom = target => {
 	const a = target?.closest?.("a[href]");
@@ -22,19 +18,24 @@ const linkFrom = target => {
 	return { a, url };
 }
 
-const dropPreload = () => preloadData(location.href).catch(() => {});
+const dropPreload = () => {
+	if (preloaded) clearTimeout(preloaded.expiry);
+	preloaded = null;
+	return preloadData(location.href).catch(() => {});
+}
 
 const preload = async url => {
 	const key = pageKey(url);
-	if (preloaded?.key === key && isFresh(preloaded)) return;
-	const record = { key, at: Date.now() };
-	preloaded = record;
+	if (changesInFlight > 0 || preloaded?.key === key) return;
 	await dropPreload();
-	if (preloaded !== record) return;
+	if (changesInFlight > 0 || preloaded) return;
+	const record = { key };
+	record.expiry = setTimeout(() => preloaded === record && dropPreload(), MAX_AGE);
+	preloaded = record;
 	try {
 		await preloadData(url.href);
 	} catch {
-		if (preloaded === record) preloaded = null;
+		if (preloaded === record) dropPreload();
 	}
 }
 
@@ -47,17 +48,16 @@ const trackChanges = () => {
 			!NOT_A_CHANGE.some(prefix => url.pathname.startsWith(prefix));
 		if (!counts) return original.call(this, input, init);
 		changesInFlight++;
-		lastChange = Date.now();
+		if (preloaded) dropPreload();
 		return original.call(this, input, init).finally(() => {
 			changesInFlight--;
-			lastChange = Date.now();
+			if (preloaded) dropPreload();
 		});
 	};
 	return () => window.fetch = original;
 }
 
 const forgetPreload = () => {
-	preloaded = null;
 	dropPreload();
 }
 
@@ -77,25 +77,16 @@ const setupFreshPreload = () => {
 		const link = linkFrom(e.target);
 		if (link) preload(link.url);
 	}
-	const onClick = e => {
-		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-		const link = linkFrom(e.target);
-		if (!link || preloaded?.key !== pageKey(link.url) || isFresh(preloaded)) return;
-		e.preventDefault();
-		preloaded = null;
-		goto(link.url.href, { invalidateAll: true });
-	}
 
 	const untrack = trackChanges();
 	document.addEventListener("mouseover", onOver);
 	document.addEventListener("pointerdown", onPress);
-	document.addEventListener("click", onClick, true);
 	return () => {
 		clearTimeout(hoverTimer);
 		untrack();
 		document.removeEventListener("mouseover", onOver);
 		document.removeEventListener("pointerdown", onPress);
-		document.removeEventListener("click", onClick, true);
+		if (preloaded) clearTimeout(preloaded.expiry);
 		preloaded = null;
 	}
 }

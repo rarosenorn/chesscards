@@ -1,5 +1,7 @@
 <script>
-	import { setContext } from "svelte"
+	import { setContext, onMount } from "svelte"
+	import { afterNavigate } from "$app/navigation"
+	import { setupFreshPreload, forgetPreload } from "$lib/fresh-preload.js"
 	import { zenHidden } from "$lib/zen-state.svelte.js"
 	import { browser } from "$app/environment"
 	import { SCHEME_KEY, FONT_KEY, readPreview, applySchemeVars, applyFontVar } from "$lib/design-preview.js"
@@ -16,6 +18,9 @@
 	import "../app.css"
 
 	let { children, data } = $props();
+
+	onMount(setupFreshPreload);
+	afterNavigate(forgetPreload);
 
 	// every chessboard in the app reads the user's board preferences from here
 	// (a getter so consumers stay reactive to profile changes)

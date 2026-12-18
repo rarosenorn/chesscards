@@ -6,6 +6,7 @@ import "dotenv/config"
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest"
 import { readFileSync } from "node:fs"
 import pg from "pg"
+import { migrate } from "../../../scripts/migrate.js"
 
 const NAME = `cc_test_restore_author_deck_${process.pid}`;
 const server = new pg.Client({ database: "postgres" });
@@ -27,6 +28,7 @@ describe.skipIf(!reachable)("the author's own deck back from the marketplace", (
 		const setup = new pg.Client({ database: NAME });
 		await setup.connect();
 		await setup.query(readFileSync(new URL("../../../../sql/init.sql", import.meta.url), "utf8"));
+		await migrate(setup);
 		await setup.end();
 		process.env.PGDATABASE = NAME;
 		m = await import("./marketplace.js");

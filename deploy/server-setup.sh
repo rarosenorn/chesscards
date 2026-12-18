@@ -80,6 +80,8 @@ if ! docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --outp
 	./backup.sh full
 fi
 
+docker compose run --rm --no-deps -T app-a node scripts/migrate.js
+
 for s in app-a app-b; do
 	docker compose up -d --no-deps "$s"
 	for i in $(seq 1 90); do

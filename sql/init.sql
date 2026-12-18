@@ -1,5 +1,5 @@
--- Full schema (pre-production: recreate the database from this file instead of
--- running incremental migrations).
+-- Baseline schema of 2026-12-18, when production started. Leave it as it is:
+-- later changes go in web/migrations/ (see the README there).
 --
 -- Cards have a front and a back (each an ordered list of blocks). A front
 -- board can additionally carry a back layer (solutionFrom/solutionAnnotations

@@ -6,36 +6,214 @@ x-logging: &logging
     max-size: "10m"
     max-file: "5"
 
+x-app: &app
+  image: chesscards-web:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    PGHOST: db
+    PGPORT: "5432"
+  depends_on:
+    db:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/healthz"]
+    interval: 5s
+    timeout: 3s
+    retries: 3
+    start_period: 20s
+  stop_grace_period: 30s
+  logging: *logging
+
 services:
   db:
-    image: postgres:18
+    build: ./postgres
+    image: chesscards-postgres:18
     restart: unless-stopped
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
     environment:
       POSTGRES_PASSWORD: ${PGPASSWORD}
       POSTGRES_DB: ${PGDATABASE}
     volumes:
       - pgdata:/var/lib/postgresql
+      - pgspool:/var/spool/pgbackrest
       - ./sql:/docker-entrypoint-initdb.d:ro
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./secrets/pg:/etc/pgbackrest:ro
     shm_size: 256mb
+    stop_grace_period: 60s
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d ${PGDATABASE}"]
       interval: 5s
       retries: 30
     logging: *logging
 
-  app:
-    image: chesscards-web:latest
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      PGHOST: db
-      PGPORT: "5432"
+  app-a:
+    <<: *app
     ports:
       - "127.0.0.1:3002:3001"
+
+  app-b:
+    <<: *app
+    ports:
+      - "127.0.0.1:3003:3001"
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    network_mode: host
+    user: "65534"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=8GB
+      - --web.listen-address=127.0.0.1:9090
+      - --web.enable-lifecycle
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+    logging: *logging
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.listen-address=127.0.0.1:9093
+      - --cluster.listen-address=
+    volumes:
+      - ./secrets/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager:/alertmanager
+    logging: *logging
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=127.0.0.1:9100
+      - --collector.textfile.directory=/textfile
+    volumes:
+      - /:/host:ro,rslave
+      - ./monitoring/textfile:/textfile:ro
+    logging: *logging
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - --config.file=/etc/blackbox/blackbox.yml
+      - --web.listen-address=127.0.0.1:9115
+    volumes:
+      - ./monitoring/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    logging: *logging
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.service
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    logging: *logging
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_URI: db:5432/${PGDATABASE}?sslmode=disable
+      DATA_SOURCE_USER: monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/monitor-password
+    command:
+      - --collector.stat_statements
+      - --collector.long_running_transactions
+    ports:
+      - "127.0.0.1:9187:9187"
+    volumes:
+      - ./secrets/monitor-password:/run/secrets/monitor-password:ro
     depends_on:
       db:
         condition: service_healthy
     logging: *logging
 
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    network_mode: host
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ./monitoring/loki.yml:/etc/loki/loki.yml:ro
+      - loki:/loki
+    logging: *logging
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - run
+      - --server.http.listen-addr=127.0.0.1:12345
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy:/var/lib/alloy/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+      - /var/log/caddy:/var/log/caddy:ro
+    logging: *logging
+
+  grafana:
+    image: grafana/grafana:12.4.17
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: "3000"
+      GF_SERVER_ROOT_URL: https://grafana.chesscards.io
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana-admin-password
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./secrets/grafana-admin-password:/run/secrets/grafana-admin-password:ro
+      - grafana:/var/lib/grafana
+    logging: *logging
+
 volumes:
   pgdata:
+  pgspool:
+  prometheus:
+  alertmanager:
+  loki:
+  alloy:
+  grafana:

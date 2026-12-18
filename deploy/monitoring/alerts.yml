@@ -1,0 +1,133 @@
+groups:
+  - name: availability
+    rules:
+      - alert: AppProcessDown
+        expr: probe_success{job="app"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "App process {{ $labels.instance }} fails its health check"
+      - alert: SiteDown
+        expr: probe_success{job="site"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.instance }} is unreachable from the server"
+      - alert: CertificateExpiresSoon
+        expr: probe_ssl_earliest_cert_expiry{job="site"} - time() < 14 * 86400
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "The certificate for {{ $labels.instance }} expires in under 14 days"
+      - alert: NoHealthyUpstream
+        expr: caddy_reverse_proxy_upstreams_healthy == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Caddy sees upstream {{ $labels.upstream }} as unhealthy"
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }})"
+
+  - name: traffic
+    rules:
+      - alert: ServerErrors
+        expr: |
+          sum(rate(caddy_http_request_duration_seconds_count{code=~"5.."}[5m]))
+            / sum(rate(caddy_http_request_duration_seconds_count[5m])) > 0.02
+          and sum(rate(caddy_http_request_duration_seconds_count[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Over 2% of requests answer with a 5xx error"
+      - alert: SlowResponses
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(caddy_http_request_duration_seconds_bucket[5m]))) > 1.5
+          and sum(rate(caddy_http_request_duration_seconds_count[5m])) > 0.05
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "95th percentile response time over 1.5 s"
+
+  - name: server
+    rules:
+      - alert: DiskFilling
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.2
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Under 20% disk left on /"
+      - alert: DiskFullWithin24h
+        expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/"}[6h], 24 * 3600) < 0
+        for: 30m
+        labels: { severity: critical }
+        annotations:
+          summary: "At the current rate / fills within 24 hours"
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Under 10% memory available"
+      - alert: CpuSaturated
+        expr: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.9
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "CPU over 90% busy for 15 minutes"
+      - alert: ContainerOomKilled
+        expr: increase(container_oom_events_total{name!=""}[10m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Container {{ $labels.name }} was killed for lack of memory"
+
+  - name: database
+    rules:
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Postgres does not answer the exporter"
+      - alert: PostgresConnectionsHigh
+        expr: sum(pg_stat_activity_count) / max(pg_settings_max_connections) > 0.8
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Over 80% of Postgres connections in use"
+      - alert: LongTransaction
+        expr: pg_long_running_transactions_oldest_timestamp_seconds > 600
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "A transaction has been open for over 10 minutes"
+
+  - name: backups
+    rules:
+      - alert: WalArchivingFailing
+        expr: chesscards_wal_archive_failing == 1
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: "Postgres cannot archive WAL to the Storage Box: point-in-time recovery is falling behind"
+      - alert: BaseBackupMissing
+        expr: time() - max(chesscards_backup_last_success_timestamp_seconds{kind=~"full|diff"}) > 26 * 3600 or absent(chesscards_backup_last_success_timestamp_seconds{kind=~"full|diff"})
+        for: 30m
+        labels: { severity: critical }
+        annotations:
+          summary: "No pgBackRest backup has succeeded in 26 hours"
+      - alert: DumpMissing
+        expr: time() - chesscards_backup_last_success_timestamp_seconds{kind="dump"} > 26 * 3600 or absent(chesscards_backup_last_success_timestamp_seconds{kind="dump"})
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "No nightly database dump has succeeded in 26 hours"
+      - alert: RestoreDrillOverdue
+        expr: time() - chesscards_backup_last_success_timestamp_seconds{kind="drill"} > 8 * 86400 or absent(chesscards_backup_last_success_timestamp_seconds{kind="drill"})
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "No restore drill has passed in 8 days"

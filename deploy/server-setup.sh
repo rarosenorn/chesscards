@@ -1,0 +1,69 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+mkdir -p secrets backups
+install -d -m 755 monitoring/textfile
+
+gen() { [ -s "secrets/$1" ] || openssl rand -hex "$2" > "secrets/$1"; }
+gen pgbackrest-cipher-pass 32
+gen monitor-password 24
+gen grafana-admin-password 16
+chmod 644 secrets/monitor-password secrets/grafana-admin-password
+
+set -a; . ./.env; set +a
+: "${ALERT_EMAIL:?ALERT_EMAIL missing from .env}"
+
+docker compose build -q db
+
+rm -rf secrets/pg-staging && mkdir secrets/pg-staging
+sed "s|\${CIPHER_PASS}|$(cat secrets/pgbackrest-cipher-pass)|" postgres/pgbackrest.conf.tmpl > secrets/pg-staging/pgbackrest.conf
+cp secrets/storagebox secrets/storagebox.pub secrets/known_hosts secrets/pg-staging/
+docker run --rm -v "$PWD/secrets:/s" --entrypoint sh chesscards-postgres:18 -c \
+	'install -d -o 999 -g 999 -m 700 /s/pg && install -o 999 -g 999 -m 600 /s/pg-staging/* /s/pg/ && rm -rf /s/pg-staging'
+
+sed -e "s|\${SMTP_USER}|$SMTP_USER|" -e "s|\${SMTP_PASSWORD}|$SMTP_PASSWORD|" -e "s|\${ALERT_EMAIL}|$ALERT_EMAIL|" \
+	monitoring/alertmanager.yml.tmpl > secrets/alertmanager.yml
+chmod 644 secrets/alertmanager.yml
+
+docker compose up -d --remove-orphans db prometheus alertmanager node-exporter blackbox cadvisor postgres-exporter loki alloy grafana
+docker compose exec -T db sh -c 'until pg_isready -q -U postgres; do sleep 1; done'
+docker compose kill -s HUP prometheus alertmanager >/dev/null
+
+docker compose exec -T db psql -q -U postgres -d "$PGDATABASE" -v ON_ERROR_STOP=1 -v pw="$(cat secrets/monitor-password)" <<'SQL'
+create extension if not exists pg_stat_statements;
+select 'create role monitor login' where not exists (select from pg_roles where rolname = 'monitor') \gexec
+alter role monitor with password :'pw';
+grant pg_monitor to monitor;
+create table if not exists "rateLimit" (
+	"id" uuid not null primary key,
+	"key" text not null unique,
+	"count" integer not null,
+	"lastRequest" bigint not null
+);
+SQL
+
+docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --log-level-console=warn stanza-create
+docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --log-level-console=warn check
+if ! docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --output=json info | grep -q '"label"'; then
+	./backup.sh full
+fi
+
+for s in app-a app-b; do
+	docker compose up -d --no-deps "$s"
+	for i in $(seq 1 90); do
+		[ "$(docker inspect -f '{{.State.Health.Status}}' "chesscards-$s-1")" = healthy ] && break
+		[ "$i" = 90 ] && { echo "$s did not become healthy" >&2; exit 1; }
+		sleep 1
+	done
+done
+docker image prune -f >/dev/null
+
+crontab - <<CRON
+30 2 * * 0 $PWD/backup.sh full 2>&1 | logger -t chesscards-backup
+30 2 * * 1-6 $PWD/backup.sh diff 2>&1 | logger -t chesscards-backup
+17 3 * * * $PWD/backup.sh dump 2>&1 | logger -t chesscards-backup
+0 5 * * 1 $PWD/restore-drill.sh 2>&1 | logger -t chesscards-restore-drill
+* * * * * $PWD/wal-status.sh 2>&1 | logger -t chesscards-wal-status
+CRON
+echo "server set up"

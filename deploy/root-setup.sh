@@ -3,31 +3,64 @@ set -euo pipefail
 
 hostnamectl set-hostname chesscards
 rm -rf /opt/dist /opt/app1 /opt/obs /opt/lr-server
+install -d -o caddy -g caddy -m 750 /var/log/caddy
 
-read -rsp "Password for the whole site (user name: chesscards): " pw; echo
-read -rsp "Again: " pw2; echo
-[ "$pw" = "$pw2" ] || { echo "The two passwords differ, nothing changed in Caddy."; exit 1; }
-hash=$(caddy hash-password --plaintext "$pw")
-unset pw pw2
+hash=$(grep -oP '^\s*chesscards \K\$2[aby]\$\S+' /etc/caddy/Caddyfile 2>/dev/null || true)
+if [ -z "$hash" ]; then
+	read -rsp "Password for the whole site (user name: chesscards): " pw; echo
+	read -rsp "Again: " pw2; echo
+	[ "$pw" = "$pw2" ] || { echo "The two passwords differ, nothing changed in Caddy."; exit 1; }
+	hash=$(caddy hash-password --plaintext "$pw")
+	unset pw pw2
+fi
 
 [ -f /etc/caddy/Caddyfile.bytecards ] || cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bytecards
 cat > /etc/caddy/Caddyfile.new <<CADDY
-chesscards.io {
-	encode zstd gzip
+{
+	metrics
+}
+
+(headers) {
 	header {
 		X-Robots-Tag "noindex, nofollow"
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
+}
+
+chesscards.io {
+	encode zstd gzip
+	import headers
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 10
+		}
+		format json
+	}
 	@locked not path /api/stripe/webhook
 	basic_auth @locked {
 		chesscards $hash
 	}
-	reverse_proxy 127.0.0.1:3002
+	reverse_proxy 127.0.0.1:3002 127.0.0.1:3003 {
+		lb_policy least_conn
+		lb_try_duration 10s
+		lb_try_interval 250ms
+		health_uri /healthz
+		health_interval 5s
+		health_timeout 3s
+		fail_duration 30s
+	}
 }
 
 www.chesscards.io {
 	redir https://chesscards.io{uri} permanent
+}
+
+grafana.chesscards.io {
+	encode zstd gzip
+	import headers
+	reverse_proxy 127.0.0.1:3000
 }
 CADDY
 caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new
@@ -42,7 +75,7 @@ SSH
 sshd -t
 systemctl reload sshd
 
-dnf -y -q install dnf-automatic
+rpm -q dnf-automatic >/dev/null || dnf -y -q install dnf-automatic
 sed -i 's/^upgrade_type *=.*/upgrade_type = security/; s/^apply_updates *=.*/apply_updates = yes/' /etc/dnf/automatic.conf
 systemctl enable --now dnf-automatic.timer
 

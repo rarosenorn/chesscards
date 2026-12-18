@@ -36,6 +36,21 @@
 		clearTimeout(timer);
 		tip = null;
 	}
+
+	const MARGIN = 8;
+	let bubble = $state();
+	let pos = $state(null);
+
+	$effect(() => {
+		pos = null;
+		if (!tip || !bubble) return;
+		const { width, height } = bubble.getBoundingClientRect();
+		const below = tip.y + 20;
+		pos = {
+			left: Math.max(MARGIN, Math.min(tip.x, window.innerWidth - width - MARGIN)),
+			top: below + height <= window.innerHeight - MARGIN ? below : Math.max(MARGIN, tip.y - height - MARGIN)
+		};
+	});
 </script>
 
 <svelte:document
@@ -47,9 +62,11 @@
 
 {#if tip}
 	<div
+		bind:this={bubble}
 		class="tip-bubble"
-		style:left={Math.min(tip.x, window.innerWidth - 320) + "px"}
-		style:top={tip.y + 20 + "px"}
+		style:left={(pos?.left ?? 0) + "px"}
+		style:top={(pos?.top ?? 0) + "px"}
+		style:visibility={pos ? null : "hidden"}
 	>
 		{tip.text}
 	</div>

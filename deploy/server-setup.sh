@@ -121,7 +121,7 @@ SQL
 
 docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --log-level-console=warn stanza-create
 docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --log-level-console=warn check
-if ! docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --output=json info | grep -q '"label"'; then
+if ! grep -q '"label"' <<<"$(docker compose exec -T -u postgres db pgbackrest --stanza=chesscards --output=json info)"; then
 	./backup.sh full
 fi
 

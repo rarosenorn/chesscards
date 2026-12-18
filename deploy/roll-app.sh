@@ -14,12 +14,33 @@ pages_ok() {
 }
 
 wait_healthy() {
-	for i in $(seq 1 90); do
+	for _ in $(seq 1 90); do
 		[ "$(docker inspect -f '{{.State.Health.Status}}' "chesscards-$1-1")" = healthy ] && return 0
 		sleep 1
 	done
 	echo "$1 did not become healthy" >&2
 	return 1
+}
+
+in_caddy() {
+	grep -q "^caddy_reverse_proxy_upstreams_healthy{upstream=\"127.0.0.1:$1\"} $2\$" <<<"$(curl -s --max-time 2 http://127.0.0.1:2019/metrics)"
+}
+
+wait_caddy() {
+	for _ in $(seq 1 40); do
+		in_caddy "$1" "$2" && return 0
+		sleep 0.5
+	done
+	echo "Caddy did not see port $1 as $([ "$2" = 1 ] && echo healthy || echo drained) within 20 s; going on" >&2
+}
+
+replace() {
+	local service=$1 port=$2
+	if [ "$(docker inspect -f '{{.State.Running}}' "chesscards-$service-1" 2>/dev/null)" = true ]; then
+		docker exec "chesscards-$service-1" touch /tmp/drain
+		wait_caddy "$port" 0
+	fi
+	docker compose up -d --no-deps "$service"
 }
 
 if [ "${ROLLBACK:-}" != 1 ]; then
@@ -28,17 +49,19 @@ if [ "${ROLLBACK:-}" != 1 ]; then
 	[ -n "$running" ] && [ "$running" != "$new" ] && docker tag "$running" chesscards-web:previous
 fi
 
-docker compose up -d --no-deps app-a
+replace app-a 3002
 if ! wait_healthy app-a || ! pages_ok 3002; then
 	if docker image inspect chesscards-web:previous >/dev/null 2>&1; then
 		docker tag chesscards-web:previous chesscards-web:latest
 		docker compose up -d --no-deps app-a
-		wait_healthy app-a || true
+		wait_healthy app-a && wait_caddy 3002 1
 		echo "The new version failed on app-a, so app-a is back on the previous version and app-b was not touched. Nothing changed for visitors." >&2
 	fi
 	exit 1
 fi
-docker compose up -d --no-deps app-b
+wait_caddy 3002 1
+replace app-b 3003
 wait_healthy app-b
 pages_ok 3003
+wait_caddy 3003 1
 docker image prune -f >/dev/null

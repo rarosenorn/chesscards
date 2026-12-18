@@ -15,4 +15,5 @@ COPY --from=builder /web/build build/
 COPY --from=builder /web/scripts/migrate.js scripts/migrate.js
 COPY --from=builder /web/migrations migrations/
 EXPOSE 3001
+USER node
 CMD ["node", "build"]

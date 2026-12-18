@@ -8,6 +8,7 @@
 	import Logo from "$lib/assets/Logo.svelte"
 	import ModalHost from "$lib/components/ModalHost.svelte"
 	import GlobalTooltip from "$lib/components/GlobalTooltip.svelte"
+	import NavigationProgress from "$lib/components/NavigationProgress.svelte"
 	import AccountMenu from "$lib/components/AccountMenu.svelte"
 	import { DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
 	import { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE } from "$lib/rollover.js"
@@ -85,6 +86,7 @@
 </div>
 <ModalHost />
 <GlobalTooltip />
+<NavigationProgress />
 
 <style>
 	.layout {

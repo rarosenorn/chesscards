@@ -882,6 +882,7 @@
 			chessboardElement.removeEventListener("mousemove", handleBoardHoverCursor);
 			chessboardElement.removeEventListener("mouseleave", clearHoverCursor);
 			resizeObserver.disconnect();
+			clearTimeout(takeBackTimer);
 			cmBoard.destroy();
 		};
 	})

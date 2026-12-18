@@ -24,6 +24,7 @@ grep -q '^PUBLIC_UMAMI_WEBSITE_ID=' .env || echo "PUBLIC_UMAMI_WEBSITE_ID=$(cat 
 
 set -a; . ./.env; set +a
 : "${ALERT_EMAIL:?ALERT_EMAIL missing from .env}"
+: "${HEALTHCHECKS_URL:?HEALTHCHECKS_URL (the healthchecks.io ping URL) missing from .env}"
 
 docker compose build -q db
 
@@ -33,7 +34,7 @@ cp secrets/storagebox secrets/storagebox.pub secrets/known_hosts secrets/pg-stag
 docker run --rm -v "$PWD/secrets:/s" --entrypoint sh chesscards-postgres:18 -c \
 	'install -d -o 999 -g 999 -m 700 /s/pg && install -o 999 -g 999 -m 600 /s/pg-staging/* /s/pg/ && rm -rf /s/pg-staging'
 
-sed -e "s|\${SMTP_USER}|$SMTP_USER|" -e "s|\${SMTP_PASSWORD}|$SMTP_PASSWORD|" -e "s|\${ALERT_EMAIL}|$ALERT_EMAIL|" \
+sed -e "s|\${SMTP_USER}|$SMTP_USER|" -e "s|\${SMTP_PASSWORD}|$SMTP_PASSWORD|" -e "s|\${ALERT_EMAIL}|$ALERT_EMAIL|" -e "s|\${HEALTHCHECKS_URL}|$HEALTHCHECKS_URL|" \
 	monitoring/alertmanager.yml.tmpl > secrets/alertmanager.yml
 chmod 644 secrets/alertmanager.yml
 

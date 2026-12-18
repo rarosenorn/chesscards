@@ -1,4 +1,11 @@
 groups:
+  - name: watchdog
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels: { severity: none }
+        annotations:
+          summary: "Always firing: Alertmanager pings healthchecks.io with it every minute, and healthchecks.io emails when the pings stop"
   - name: availability
     rules:
       - alert: AppProcessDown

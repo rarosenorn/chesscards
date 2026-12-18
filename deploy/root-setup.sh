@@ -35,6 +35,7 @@ chesscards.io {
 		output file /var/log/caddy/access.log {
 			roll_size 50MiB
 			roll_keep 10
+			roll_keep_for 720h
 		}
 		format json
 	}

@@ -13,6 +13,8 @@ x-app: &app
   environment:
     PGHOST: db
     PGPORT: "5432"
+    PGUSER: app
+    PGPASSWORD: ${APP_PGPASSWORD}
     UMAMI_URL: http://umami:3000
   depends_on:
     db:
@@ -24,6 +26,7 @@ x-app: &app
     retries: 3
     start_period: 20s
   stop_grace_period: 30s
+  mem_limit: 1g
   logging: *logging
 
 services:
@@ -43,6 +46,7 @@ services:
       - ./secrets/pg:/etc/pgbackrest:ro
     shm_size: 256mb
     stop_grace_period: 60s
+    oom_score_adj: -500
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d ${PGDATABASE}"]
       interval: 5s
@@ -78,6 +82,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+    mem_limit: 1g
     logging: *logging
 
   prometheus:
@@ -96,6 +101,7 @@ services:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus:/prometheus
+    mem_limit: 1g
     logging: *logging
 
   alertmanager:
@@ -110,6 +116,7 @@ services:
     volumes:
       - ./secrets/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager:/alertmanager
+    mem_limit: 256m
     logging: *logging
 
   node-exporter:
@@ -124,6 +131,7 @@ services:
     volumes:
       - /:/host:ro,rslave
       - ./monitoring/textfile:/textfile:ro
+    mem_limit: 128m
     logging: *logging
 
   blackbox:
@@ -135,6 +143,7 @@ services:
       - --web.listen-address=127.0.0.1:9115
     volumes:
       - ./monitoring/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    mem_limit: 128m
     logging: *logging
 
   cadvisor:
@@ -156,6 +165,7 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
       - /dev/disk/:/dev/disk:ro
+    mem_limit: 384m
     logging: *logging
 
   postgres-exporter:
@@ -175,6 +185,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    mem_limit: 128m
     logging: *logging
 
   loki:
@@ -186,6 +197,7 @@ services:
       - ./monitoring/loki.yml:/etc/loki/loki.yml:ro
       - ./monitoring/loki-rules:/etc/loki/rules/fake:ro
       - loki:/loki
+    mem_limit: 768m
     logging: *logging
 
   alloy:
@@ -206,6 +218,7 @@ services:
       - /run/log/journal:/run/log/journal:ro
       - /etc/machine-id:/etc/machine-id:ro
       - /var/log/caddy:/var/log/caddy:ro
+    mem_limit: 512m
     logging: *logging
 
   grafana:
@@ -230,6 +243,7 @@ services:
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - ./secrets/grafana-admin-password:/run/secrets/grafana-admin-password:ro
       - grafana:/var/lib/grafana
+    mem_limit: 768m
     logging: *logging
 
 volumes:

@@ -17,7 +17,10 @@ case $kind in
 				| openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:secrets/pgbackrest-cipher-pass > "$f.part"
 			mv "$f.part" "$f"
 		done
-		find backups -name '*.dump.enc' -mtime +13 -delete
+		tar -C .. -cf - --exclude=chesscards/secrets/pg chesscards/.env chesscards/secrets \
+			| openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:secrets/pgbackrest-cipher-pass > "backups/config-$stamp.tar.enc.part"
+		mv "backups/config-$stamp.tar.enc.part" "backups/config-$stamp.tar.enc"
+		find backups -name '*.enc' -mtime +13 -delete
 		rsync -a --delete -e "ssh -p 23 -i secrets/storagebox -o UserKnownHostsFile=secrets/known_hosts -o BatchMode=yes" backups/ "$box:dumps/"
 		;;
 	*)

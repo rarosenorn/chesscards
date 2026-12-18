@@ -91,6 +91,12 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "CPU over 90% busy for 15 minutes"
+      - alert: RebootRequired
+        expr: chesscards_reboot_required == 1
+        for: 2d
+        labels: { severity: warning }
+        annotations:
+          summary: "Installed security updates wait for a reboot (ssh in and run: sudo reboot); the site is down for about a minute"
       - alert: ContainerOomKilled
         expr: increase(container_oom_events_total{name!=""}[10m]) > 0
         labels: { severity: warning }

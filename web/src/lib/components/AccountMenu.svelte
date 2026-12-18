@@ -77,11 +77,11 @@
 		border-radius: 999px;
 		background: none;
 		cursor: pointer;
-		color: color-mix(in srgb, var(--accent-text) 85%, transparent);
+		color: rgba(0, 0, 0, 0.6);
 	}
 	.account-toggle:hover,
 	.account-toggle.open {
-		color: var(--accent-text);
+		color: rgba(0, 0, 0, 0.85);
 	}
 	.menu {
 		position: absolute;
@@ -98,12 +98,5 @@
 		white-space: nowrap;
 		font-size: 0.8rem;
 		color: #6d6d6d;
-	}
-	:global(html[data-banner="white"]) .account-toggle {
-		color: rgba(0, 0, 0, 0.6);
-	}
-	:global(html[data-banner="white"]) .account-toggle:hover,
-	:global(html[data-banner="white"]) .account-toggle.open {
-		color: rgba(0, 0, 0, 0.85);
 	}
 </style>

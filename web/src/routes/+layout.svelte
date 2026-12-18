@@ -2,8 +2,9 @@
 	import { setContext } from "svelte"
 	import { zenHidden } from "$lib/zen-state.svelte.js"
 	import { browser } from "$app/environment"
-	import { SCHEME_KEY, FONT_KEY, BANNER_KEY, readPreview, applySchemeVars, applyFontVar, applyBannerVariant } from "$lib/design-preview.js"
+	import { SCHEME_KEY, FONT_KEY, readPreview, applySchemeVars, applyFontVar } from "$lib/design-preview.js"
 	import favicon from '$lib/assets/favicon.svg';
+	import "@fontsource/manrope/600.css"
 	import { env } from "$env/dynamic/public"
 	import Logo from "$lib/assets/Logo.svelte"
 	import ModalHost from "$lib/components/ModalHost.svelte"
@@ -38,15 +39,13 @@
 		}
 	}
 
-	// design tryouts (/design): a scheme, menu font or banner variant being
+	// design tryouts (/design): a scheme or menu font being
 	// tried rides along on every page until reset there
 	if (browser) {
 		const scheme = readPreview(SCHEME_KEY);
 		if (scheme?.accent) applySchemeVars(scheme);
 		const font = readPreview(FONT_KEY);
 		if (font?.family) applyFontVar(font.family);
-		const banner = readPreview(BANNER_KEY);
-		if (banner?.variant) applyBannerVariant(banner.variant);
 	}
 </script>
 
@@ -111,7 +110,8 @@
 	}
 	#topbar {
 		height: 72px;
-		background-color: var(--accent);
+		background-color: white;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 		display: flex;
 		justify-content: space-between;
 		box-sizing: border-box;
@@ -126,7 +126,7 @@
 				display: flex;
 				align-items: center;
 				text-decoration: none;
-				color: var(--accent-text);
+				color: rgba(0, 0, 0, 0.85);
 				position: relative;
 				bottom: 2px;
 
@@ -148,28 +148,27 @@
 			gap: 6px;
 			.nav-link {
 				padding: 8px;
-				color: color-mix(in srgb, var(--accent-text) 85%, transparent);
+				color: rgba(0, 0, 0, 0.65);
 				text-decoration: none;
-				font-family: var(--menu-font, inherit);
+				font-family: var(--menu-font, "Manrope"), sans-serif;
 				font-weight: 600;
 			}
 			.nav-link:hover {
-				color: var(--accent-text);
+				color: rgba(0, 0, 0, 0.9);
 				text-decoration: underline;
 			}
-			/* inverted on the accent bar: the filled accent button would vanish */
 			.primary-btn {
 				padding: 7px 16px;
 				border-radius: 5px;
 				font-size: 1rem;
 				text-decoration: none;
 				cursor: pointer;
-				background-color: var(--accent-text);
-				border: 1px solid var(--accent-text);
-				color: var(--accent);
+				background-color: var(--accent);
+				border: 1px solid var(--accent);
+				color: var(--accent-text);
 			}
 			.primary-btn:hover {
-				background-color: color-mix(in srgb, var(--accent-text) 90%, transparent);
+				background-color: var(--accent-hover);
 			}
 		}
 		nav {
@@ -177,43 +176,16 @@
 			gap: 6px;
 			a {
 				padding: 12px 8px;
-				color: color-mix(in srgb, var(--accent-text) 85%, transparent);
+				color: rgba(0, 0, 0, 0.65);
 				text-decoration: none;
-				font-family: var(--menu-font, inherit);
+				font-family: var(--menu-font, "Manrope"), sans-serif;
 				font-weight: 600;
 			}
 			a:hover {
-				color: var(--accent-text);
+				color: rgba(0, 0, 0, 0.9);
 				text-decoration: underline;
 			}
 		}
-	}
-	/* the white-banner tryout (html[data-banner="white"], set by design-preview):
-	   the bar goes paper, so definition moves elsewhere — a hairline underneath,
-	   a near-black wordmark, dark-grey links, and Register back to a normal
-	   accent fill instead of the inverted one */
-	:global(html[data-banner="white"]) #topbar {
-		background-color: white;
-		border-bottom: 1px solid rgba(0, 0, 0, 0.12);
-	}
-	:global(html[data-banner="white"]) #topbar #logo-anchor-tag {
-		color: rgba(0, 0, 0, 0.85);
-	}
-	:global(html[data-banner="white"]) #topbar nav a,
-	:global(html[data-banner="white"]) #topbar .nav-link {
-		color: rgba(0, 0, 0, 0.65);
-	}
-	:global(html[data-banner="white"]) #topbar nav a:hover,
-	:global(html[data-banner="white"]) #topbar .nav-link:hover {
-		color: rgba(0, 0, 0, 0.9);
-	}
-	:global(html[data-banner="white"]) #topbar .primary-btn {
-		background-color: var(--accent);
-		border-color: var(--accent);
-		color: var(--accent-text);
-	}
-	:global(html[data-banner="white"]) #topbar .primary-btn:hover {
-		background-color: var(--accent-hover);
 	}
 	main {
 		background-color: #efefef;

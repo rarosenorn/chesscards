@@ -40,7 +40,7 @@ replace() {
 		docker exec "chesscards-$service-1" touch /tmp/drain
 		wait_caddy "$port" 0
 	fi
-	docker compose up -d --no-deps "$service"
+	docker compose up -d --no-deps --force-recreate "$service"
 }
 
 if docker image inspect chesscards-web:new >/dev/null 2>&1; then
@@ -56,7 +56,7 @@ replace app-a 3002
 if ! wait_healthy app-a || ! pages_ok 3002; then
 	if docker image inspect chesscards-web:previous >/dev/null 2>&1; then
 		docker tag chesscards-web:previous chesscards-web:latest
-		docker compose up -d --no-deps app-a
+		docker compose up -d --no-deps --force-recreate app-a
 		wait_healthy app-a && wait_caddy 3002 1
 		echo "The new version failed on app-a, so app-a is back on the previous version and app-b was not touched. Nothing changed for visitors." >&2
 	fi

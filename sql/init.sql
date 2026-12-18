@@ -80,6 +80,13 @@ create table "verification" (
 	"updatedAt" timestamptz default current_timestamp not null
 );
 
+create table "rateLimit" (
+	"id" uuid not null primary key,
+	"key" text not null unique,
+	"count" integer not null,
+	"lastRequest" bigint not null
+);
+
 create table "twoFactor" (
 	"id" uuid not null primary key,
 	"secret" text not null,

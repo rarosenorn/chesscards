@@ -83,6 +83,7 @@ export const auth = betterAuth({
 		// domain tables reference user ids as uuid
 		database: { generateId: () => crypto.randomUUID() }
 	},
+	rateLimit: { storage: "database" },
 	emailAndPassword: {
 		enabled: true,
 		minPasswordLength: 6,

@@ -64,8 +64,13 @@ grafana.chesscards.io {
 }
 CADDY
 caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new
+chown -R caddy:caddy /var/log/caddy
 mv /etc/caddy/Caddyfile.new /etc/caddy/Caddyfile
-systemctl reload caddy
+if [ "$(systemctl show -p ActiveState --value caddy)" = reloading ]; then
+	systemctl restart caddy
+else
+	systemctl reload caddy
+fi
 
 cat > /etc/ssh/sshd_config.d/01-keys-only.conf <<SSH
 PasswordAuthentication no

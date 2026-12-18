@@ -4,7 +4,6 @@
 	import { browser } from "$app/environment"
 	import { SCHEME_KEY, FONT_KEY, readPreview, applySchemeVars, applyFontVar } from "$lib/design-preview.js"
 	import favicon from '$lib/assets/favicon.svg';
-	import "@fontsource/manrope/600.css"
 	import { env } from "$env/dynamic/public"
 	import Logo from "$lib/assets/Logo.svelte"
 	import ModalHost from "$lib/components/ModalHost.svelte"

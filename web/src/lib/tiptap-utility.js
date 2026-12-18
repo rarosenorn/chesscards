@@ -1,4 +1,5 @@
-import { generateText } from "@tiptap/core"
+import { getSchema, getText, getTextSerializersFromSchema } from "@tiptap/core"
+import { DOMSerializer, Node } from "@tiptap/pm/model"
 import { generateHTML } from "@tiptap/html"
 import Document from "@tiptap/extension-document"
 import Text from "@tiptap/extension-text"
@@ -16,12 +17,27 @@ import { Heading } from "./tiptap-heading.js"
 // (tiptap-heading.js).
 const generateExtensions = [Document, Paragraph, HardBreak, Text, Bold, Italic, OrderedList, BulletList, ListItem, MoveRef, Heading
 ]
-const ttGenerateHTML =  JSONdoc => {
-	return generateHTML(JSONdoc, generateExtensions);
+let schema = null;
+let serializer = null;
+let textSerializers = null;
+const cachedSchema = () => {
+	if (!schema) {
+		schema = getSchema(generateExtensions);
+		textSerializers = getTextSerializersFromSchema(schema);
+	}
+	return schema;
 }
 
-const ttGenerateText = JSONdoc => {
-	return generateText(JSONdoc, generateExtensions);
+const ttGenerateHTML = JSONdoc => {
+	if (typeof window === "undefined") return generateHTML(JSONdoc, generateExtensions);
+	const schema = cachedSchema();
+	serializer ??= DOMSerializer.fromSchema(schema);
+	const wrap = document.createElement("div");
+	serializer.serializeFragment(Node.fromJSON(schema, JSONdoc).content, { document }, wrap);
+	return wrap.innerHTML;
 }
+
+const ttGenerateText = JSONdoc =>
+	getText(Node.fromJSON(cachedSchema(), JSONdoc), { blockSeparator: "\n\n", textSerializers });
 
 export { ttGenerateHTML, ttGenerateText }

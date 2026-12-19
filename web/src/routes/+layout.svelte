@@ -1,6 +1,7 @@
 <script>
 	import { setContext, onMount } from "svelte"
 	import { afterNavigate } from "$app/navigation"
+	import { page, navigating } from "$app/state"
 	import { setupFreshPreload, forgetPreload } from "$lib/fresh-preload.js"
 	import { zenHidden } from "$lib/zen-state.svelte.js"
 	import { browser } from "$app/environment"
@@ -10,7 +11,7 @@
 	import Logo from "$lib/assets/Logo.svelte"
 	import ModalHost from "$lib/components/ModalHost.svelte"
 	import GlobalTooltip from "$lib/components/GlobalTooltip.svelte"
-	import NavigationProgress from "$lib/components/NavigationProgress.svelte"
+	import PageLoading from "$lib/components/PageLoading.svelte"
 	import AccountMenu from "$lib/components/AccountMenu.svelte"
 	import { DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
 	import { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE } from "$lib/rollover.js"
@@ -20,6 +21,8 @@
 	let { children, data } = $props();
 
 	onMount(setupFreshPreload);
+
+	const goingTo = href => navigating.to?.url.pathname === href && page.url.pathname !== href;
 	afterNavigate(forgetPreload);
 
 	// every chessboard in the app reads the user's board preferences from here
@@ -72,7 +75,7 @@
 					["/why-flashcards", "Why flashcards?"],
 					["/wiki", "Wiki"]
 				] as [href, label]}
-					<a {href}>{label}</a>
+					<a {href} class:pending={goingTo(href)}>{label}</a>
 				{/each}
 			</nav>
 		</div>
@@ -80,7 +83,7 @@
 			{#if data.user?.email}
 				<AccountMenu email={data.user.email} />
 			{:else}
-				<a class="nav-link" href="/login">Log in</a>
+				<a class="nav-link" class:pending={goingTo("/login")} href="/login">Log in</a>
 				<a class="primary-btn" href="/register">Register</a>
 			{/if}
 		</div>
@@ -91,7 +94,7 @@
 </div>
 <ModalHost />
 <GlobalTooltip />
-<NavigationProgress />
+<PageLoading />
 
 <style>
 	.layout {
@@ -159,7 +162,8 @@
 				font-family: var(--menu-font, "Manrope"), sans-serif;
 				font-weight: 600;
 			}
-			.nav-link:hover {
+			.nav-link:hover,
+			.nav-link.pending {
 				color: rgba(0, 0, 0, 0.9);
 				text-decoration: underline;
 			}
@@ -187,7 +191,8 @@
 				font-family: var(--menu-font, "Manrope"), sans-serif;
 				font-weight: 600;
 			}
-			a:hover {
+			a:hover,
+			a.pending {
 				color: rgba(0, 0, 0, 0.9);
 				text-decoration: underline;
 			}

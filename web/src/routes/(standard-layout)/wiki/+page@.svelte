@@ -8,6 +8,7 @@
 	import { page } from "$app/state"
 	import StandardLayout from "$lib/components/StandardLayout.svelte"
 	import SideMenu from "$lib/components/SideMenu.svelte"
+	import { markedUrl } from "$lib/marked-url.js"
 	import Faq from "./Faq.svelte"
 	import Editor from "./Editor.svelte"
 	import Srs from "./Srs.svelte"
@@ -24,9 +25,9 @@
 		{ slug: "faq", title: "FAQ", component: Faq }
 	];
 
-	let current = $derived(
-		sections.find(s => s.slug === page.url.searchParams.get("section")) ?? sections[0]
-	);
+	const sectionAt = url => sections.find(s => s.slug === url.searchParams.get("section")) ?? sections[0];
+	let current = $derived(sectionAt(page.url));
+	let marked = $derived(sectionAt(markedUrl(url => url.pathname === "/wiki")));
 </script>
 
 <div class="wiki-layout">
@@ -34,7 +35,7 @@
 		<SideMenu title="Contents" items={sections.map(section => ({
 			href: `?section=${section.slug}`,
 			label: section.title,
-			current: section.slug === current.slug
+			current: section.slug === marked.slug
 		}))} />
 	</div>
 	<div class="page-column">

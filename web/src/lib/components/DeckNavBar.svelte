@@ -87,7 +87,7 @@
 	onmousedown={e => { if (switcherOpen && !e.target.closest?.(".switcher")) setOpen(false) }}
 />
 
-<div class="deck-nav-container" class:zen-hidden={zenHidden()}>
+<div class="deck-nav-container page-chrome" class:zen-hidden={zenHidden()}>
 	<!-- Each name is a crumb of its own, cut short with an ellipsis when it
 	     is long or the bar is tight, and then said in full on hover. -->
 	<div class="breadcrumbs">

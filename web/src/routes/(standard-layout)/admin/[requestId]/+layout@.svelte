@@ -1,13 +1,15 @@
 <script>
 	import { page } from "$app/state"
+	import { markedUrl } from "$lib/marked-url.js"
 
 	let { data, children } = $props();
 
 	const paths = ["description", "browse"];
 	const names = ["Marketplace view", "Browse"];
+	let tabsUrl = $derived(markedUrl(url => paths.some(path => url.pathname === `/admin/${page.params.requestId}/${path}`)));
 </script>
 
-<div class="review-nav-container">
+<div class="review-nav-container page-chrome">
 	<div class="breadcrumbs">
 		<a href="/admin">Admin</a>
 		<span>{"->"}</span>
@@ -17,7 +19,7 @@
 		{#each paths as path, i}
 			<a
 				href="/admin/{page.params.requestId}/{path}"
-				aria-current={page.url.pathname === `/admin/${page.params.requestId}/${path}`}
+				aria-current={tabsUrl.pathname === `/admin/${page.params.requestId}/${path}`}
 			>
 				{names[i]}
 			</a>

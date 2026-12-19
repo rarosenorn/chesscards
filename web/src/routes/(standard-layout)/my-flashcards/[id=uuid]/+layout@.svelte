@@ -11,6 +11,7 @@
 	import { beforeNavigate, goto, preloadCode } from "$app/navigation"
 	import { setContext } from "svelte"
 	import DeckNavBar from "$lib/components/DeckNavBar.svelte"
+	import { markedUrl } from "$lib/marked-url.js"
 	import { sideHasContent, syncTextBlocks } from "$lib/card-utils.js"
 	import { confirmModal } from "$lib/modals.svelte.js"
 
@@ -161,6 +162,8 @@
 	// (derived: the crumbs and the switcher lead from one deck to another
 	// without leaving this layout)
 	let paths = $derived(deck.isMarketplace ? MARKETPLACE_PATHS : PATHS);
+	const onTab = (url, path) => url.pathname === `${base}/${path}` || url.pathname.startsWith(`${base}/${path}/`);
+	let tabsUrl = $derived(markedUrl(url => paths.some(path => onTab(url, path))));
 	let names = $derived(deck.isMarketplace
 		? ["Study", "Cards", "Deck", "Settings"]
 		: ["Study", "Cards", "Add cards", "Deck", "Settings"]);
@@ -184,8 +187,7 @@
 	tabs={paths.map((path, index) => ({
 		name: names[index],
 		href: `${base}/${path}`,
-		current: page.url.pathname === `/my-flashcards/${page.params.id}/${path}`
-			|| page.url.pathname.startsWith(`/my-flashcards/${page.params.id}/${path}/`),
+		current: onTab(tabsUrl, path),
 		shortcut: shortcutFor(path)
 	}))}
 	{switcher}

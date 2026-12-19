@@ -7,7 +7,7 @@
 	let { title, items } = $props();
 </script>
 
-<nav class="side-menu" aria-label={title}>
+<nav class="side-menu page-chrome" aria-label={title}>
 	<div class="title">{title}</div>
 	{#each items as item (item.href)}
 		<a href={item.href} class:current={item.current} aria-current={item.current ? "page" : undefined}>{item.label}</a>

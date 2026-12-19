@@ -300,6 +300,15 @@ body.piece-grabbing * {
 	cursor: grabbing !important;
 }
 
+html.page-loading :is(main, main :has(.page-chrome)) > :not(.page-chrome, :has(.page-chrome)) {
+	opacity: 0.55;
+	transition: opacity 0.2s;
+}
+html.page-loading,
+html.page-loading * {
+	cursor: progress !important;
+}
+
 /* --- card board layout, shared by study and browse (FlashcardBrowse) ---
    scoped under .flashcard so the add-cards editor's own .board-grid-block
    (ChessboardBlockNode) is untouched */

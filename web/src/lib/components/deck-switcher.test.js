@@ -4,8 +4,8 @@ import { mount, unmount, tick, createRawSnippet } from "svelte"
 // The deck pages' layout mounted outside the app, on whichever tab the
 // address names: what the arrow beside the deck's name, and the names before
 // it, lead to.
-const state = vi.hoisted(() => ({ page: { url: new URL("http://localhost/"), params: {} }, leave: null }));
-vi.mock("$app/state", () => ({ get page() { return state.page } }));
+const state = vi.hoisted(() => ({ page: { url: new URL("http://localhost/"), params: {} }, navigating: { to: null }, leave: null }));
+vi.mock("$app/state", () => ({ get page() { return state.page }, get navigating() { return state.navigating } }));
 // the layout's beforeNavigate is kept, to be called as a navigation would
 vi.mock("$app/navigation", () => ({ beforeNavigate: fn => { state.leave = fn }, goto: vi.fn(), preloadCode: () => {} }));
 vi.mock("$lib/modals.svelte.js", () => ({ confirmModal: vi.fn(async () => true), modalState: { current: null } }));
@@ -60,6 +60,29 @@ const open = async path => {
 	};
 	return view;
 }
+
+describe("the deck's tabs", () => {
+	it("mark the tab clicked at once, and not when leaving the deck", async () => {
+		state.navigating = reactiveProps({ to: null });
+		const view = await open("study");
+		const current = () => document.querySelector(".tabs a[aria-current='true']")?.firstChild.textContent.trim();
+		expect(current()).toBe("Study");
+		state.navigating.to = { url: new URL("http://localhost/my-flashcards/inner/browse") };
+		await tick();
+		expect(current()).toBe("Cards");
+		state.navigating.to = { url: new URL("http://localhost/my-flashcards/own/browse") };
+		await tick();
+		expect(current()).toBe("Study");
+		state.navigating.to = { url: new URL("http://localhost/marketplace") };
+		await tick();
+		expect(current()).toBe("Study");
+		state.navigating.to = null;
+		await tick();
+		expect(current()).toBe("Study");
+		view.close();
+		state.navigating = { to: null };
+	})
+})
 
 describe("the arrow beside the deck's name", () => {
 	it("is there on every tab, and leads to the same tab of the deck chosen", async () => {

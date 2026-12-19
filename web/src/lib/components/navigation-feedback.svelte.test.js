@@ -2,13 +2,15 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { mount, unmount, flushSync } from "svelte"
 
 const navigating = vi.hoisted(() => ({ to: null }));
-vi.mock("$app/state", () => ({ navigating }));
+const page = vi.hoisted(() => ({ url: null }));
+vi.mock("$app/state", () => ({ navigating, page }));
 
 const state = $state({ to: null });
 Object.defineProperty(navigating, "to", { get: () => state.to, configurable: true });
 
-const { default: NavigationProgress } = await import("./NavigationProgress.svelte");
+const { default: PageLoading } = await import("./PageLoading.svelte");
 const { default: GlobalTooltip } = await import("./GlobalTooltip.svelte");
+const { markedUrl } = await import("$lib/marked-url.js");
 
 let component;
 afterEach(() => {
@@ -18,60 +20,104 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
-describe("the bar at the top during a page change", () => {
+describe("the page dimming while a slow page loads", () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		state.to = null;
-		component = mount(NavigationProgress, { target: document.body });
+		component = mount(PageLoading, { target: document.body });
 		flushSync();
 	});
-	const bar = () => document.body.querySelector(".bar");
+	const dimmed = () => document.documentElement.classList.contains("page-loading");
 	const go = to => { state.to = to; flushSync(); }
 
 	it("stays away when the page arrives quickly", () => {
 		go({ url: new URL("http://x/a") });
-		vi.advanceTimersByTime(100);
+		vi.advanceTimersByTime(350);
 		go(null);
 		vi.advanceTimersByTime(500);
-		flushSync();
-		expect(bar()).toBeNull();
+		expect(dimmed()).toBe(false);
 	});
 
-	it("appears when the page takes longer, then fills and goes on arrival", () => {
+	it("dims after 400 ms and lifts the moment the page arrives", () => {
 		go({ url: new URL("http://x/a") });
-		vi.advanceTimersByTime(160);
-		flushSync();
-		expect(bar()).not.toBeNull();
+		vi.advanceTimersByTime(410);
+		expect(dimmed()).toBe(true);
 		go(null);
-		expect(bar().classList.contains("finishing")).toBe(true);
-		expect(bar().style.width).toBe("100%");
-		vi.advanceTimersByTime(300);
-		flushSync();
-		expect(bar()).toBeNull();
+		expect(dimmed()).toBe(false);
 	});
 
-	it("keeps going, not restarting, when a second page change follows a slow one", () => {
+	it("stays dimmed, without starting over, when a second page change follows a slow one", () => {
 		go({ url: new URL("http://x/a") });
-		vi.advanceTimersByTime(160);
-		flushSync();
-		const first = bar();
+		vi.advanceTimersByTime(410);
 		go({ url: new URL("http://x/b") });
-		expect(bar()).toBe(first);
-		expect(first.classList.contains("finishing")).toBe(false);
+		expect(dimmed()).toBe(true);
 	});
 
-	it("starts over cleanly when a page change begins while the last bar is fading", () => {
+	it("waits the full delay again after a page arrives", () => {
 		go({ url: new URL("http://x/a") });
-		vi.advanceTimersByTime(160);
-		flushSync();
+		vi.advanceTimersByTime(410);
 		go(null);
 		go({ url: new URL("http://x/b") });
-		flushSync();
-		expect(bar()).toBeNull();
-		vi.advanceTimersByTime(160);
-		flushSync();
-		expect(bar()).not.toBeNull();
-		expect(bar().classList.contains("finishing")).toBe(false);
+		vi.advanceTimersByTime(350);
+		expect(dimmed()).toBe(false);
+		vi.advanceTimersByTime(60);
+		expect(dimmed()).toBe(true);
+	});
+
+	it("leaves nothing dimmed when it goes away mid-load", () => {
+		go({ url: new URL("http://x/a") });
+		vi.advanceTimersByTime(410);
+		unmount(component);
+		component = null;
+		expect(dimmed()).toBe(false);
+	});
+});
+
+describe("what dims", () => {
+	const SELECTOR = ":is(main, main :has(.page-chrome)) > :not(.page-chrome, :has(.page-chrome))";
+	const dims = html => {
+		document.body.innerHTML = `<div id="topbar"></div><main>${html}</main>`;
+		return [...document.querySelectorAll(SELECTOR)].map(el => el.id);
+	}
+
+	it("all of a page with no tabs or menus", () => {
+		expect(dims(`<div id="a"><p id="a1"></p></div><div id="b"></div>`)).toEqual(["a", "b"]);
+	});
+
+	it("a deck's page under its tabs, not the tabs", () => {
+		expect(dims(`<div id="bar" class="page-chrome"><a id="tab"></a></div><div id="page"><p id="text"></p></div>`)).toEqual(["page"]);
+	});
+
+	it("a page's title and content beside tabs in its heading, not the tabs", () => {
+		expect(dims(`<div id="card"><div id="heading"><h1 id="title"></h1><nav id="tabs" class="page-chrome"></nav></div><div id="content"></div></div>`))
+			.toEqual(["title", "content"]);
+	});
+
+	it("the page beside a side menu, not the menu", () => {
+		expect(dims(`<div id="grid"><div id="left"><nav id="menu" class="page-chrome"></nav></div><div id="column"><div id="card"></div></div></div>`))
+			.toEqual(["column"]);
+	});
+});
+
+describe("which tab or menu entry is marked", () => {
+	beforeEach(() => {
+		page.url = new URL("http://x/author");
+		state.to = null;
+	});
+	const ours = url => url.pathname.startsWith("/author");
+
+	it("the page shown, when nothing is loading", () => {
+		expect(markedUrl(ours).pathname).toBe("/author");
+	});
+
+	it("the page being loaded, when it is one of theirs", () => {
+		state.to = { url: new URL("http://x/author/sales") };
+		expect(markedUrl(ours).pathname).toBe("/author/sales");
+	});
+
+	it("the page shown, when the one loading is somewhere else", () => {
+		state.to = { url: new URL("http://x/marketplace") };
+		expect(markedUrl(ours).pathname).toBe("/author");
 	});
 });
 

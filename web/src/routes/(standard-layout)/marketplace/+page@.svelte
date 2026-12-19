@@ -1,6 +1,7 @@
 <script>
 	import StandardLayout from "$lib/components/StandardLayout.svelte"
 	import SideMenu from "$lib/components/SideMenu.svelte"
+	import { markedUrl } from "$lib/marked-url.js"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
 	import OwnedBadge from "$lib/components/OwnedBadge.svelte"
 	import { formatPrice } from "$lib/money.js"
@@ -8,12 +9,13 @@
 	let { data } = $props();
 
 	// the categories (a deck's theme, in the code and database)
+	let category = $derived(markedUrl(url => url.pathname === "/marketplace").searchParams.get("category"));
 	let themeItems = $derived([
-		{ href: "/marketplace", label: "All", current: !data.activeTheme },
+		{ href: "/marketplace", label: "All", current: !category },
 		...data.themes.map(theme => ({
 			href: `/marketplace?category=${theme}`,
 			label: theme[0].toUpperCase() + theme.slice(1),
-			current: data.activeTheme === theme
+			current: category === theme
 		}))
 	]);
 </script>

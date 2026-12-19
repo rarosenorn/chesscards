@@ -25,7 +25,6 @@ export const load = async ({ url, locals }) => {
 	return {
 		mpDecks: result.rows,
 		themes: marketplace.themes,
-		activeTheme: theme,
 		pageTitle: "Marketplace"
 	}
 }

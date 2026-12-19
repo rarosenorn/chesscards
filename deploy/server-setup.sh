@@ -28,7 +28,11 @@ set -a; . ./.env; set +a
 : "${ALERT_EMAIL:?ALERT_EMAIL missing from .env}"
 : "${HEALTHCHECKS_URL:?HEALTHCHECKS_URL (the healthchecks.io ping URL) missing from .env}"
 
-docker compose build -q db
+db_sum=$(sha256sum < postgres/Dockerfile)
+if [ "$db_sum" != "$(cat secrets/db-image.sum 2>/dev/null)" ] || ! docker image inspect chesscards-postgres:18 >/dev/null 2>&1; then
+	docker compose build -q db
+	echo "$db_sum" > secrets/db-image.sum
+fi
 
 rm -rf secrets/pg-staging && mkdir secrets/pg-staging
 sed "s|\${CIPHER_PASS}|$(cat secrets/pgbackrest-cipher-pass)|" postgres/pgbackrest.conf.tmpl > secrets/pg-staging/pgbackrest.conf

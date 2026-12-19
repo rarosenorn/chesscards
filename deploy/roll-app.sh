@@ -22,16 +22,16 @@ wait_healthy() {
 	return 1
 }
 
-in_caddy() {
-	grep -q "^caddy_reverse_proxy_upstreams_healthy{upstream=\"127.0.0.1:$1\"} $2\$" <<<"$(curl -s --max-time 2 http://127.0.0.1:2019/metrics)"
-}
-
 wait_caddy() {
+	local metric="caddy_reverse_proxy_upstreams_healthy{upstream=\"127.0.0.1:$1\"}" metrics
 	for _ in $(seq 1 40); do
-		in_caddy "$1" "$2" && return 0
+		metrics=$(curl -s --max-time 2 http://127.0.0.1:2019/metrics || true)
+		grep -qF "$metric " <<<"$metrics" || { sleep 6; return 0; }
+		grep -qxF "$metric $2" <<<"$metrics" && return 0
 		sleep 0.5
 	done
-	echo "Caddy did not see port $1 as $([ "$2" = 1 ] && echo healthy || echo drained) within 20 s; going on" >&2
+	echo "Caddy did not see port $1 as $([ "$2" = 1 ] && echo healthy || echo drained) within 20 s" >&2
+	[ "$2" = 0 ]
 }
 
 replace() {
@@ -57,12 +57,12 @@ if ! wait_healthy app-a || ! pages_ok 3002; then
 	if docker image inspect chesscards-web:previous >/dev/null 2>&1; then
 		docker tag chesscards-web:previous chesscards-web:latest
 		docker compose up -d --no-deps --force-recreate app-a
-		wait_healthy app-a && wait_caddy 3002 1
+		{ wait_healthy app-a && wait_caddy 3002 1; } || true
 		echo "The new version failed on app-a, so app-a is back on the previous version and app-b was not touched. Nothing changed for visitors." >&2
 	fi
 	exit 1
 fi
-wait_caddy 3002 1
+wait_caddy 3002 1 || { echo "Stopped before touching app-b, which still serves the previous version." >&2; exit 1; }
 replace app-b 3003
 wait_healthy app-b
 pages_ok 3003

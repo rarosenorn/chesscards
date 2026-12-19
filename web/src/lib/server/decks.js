@@ -134,7 +134,7 @@ const getListing = async (userId, when) => {
 	}));
 }
 
-// A bought card as study and the Cards tab take it, shaped as a card of the
+// A bought card as study and the Browse tab take it, shaped as a card of the
 // user's own: content from marketplace_cards, progress from the instance,
 // deck_id the deck it sits in.
 const BOUGHT_CARD = `json_build_object(

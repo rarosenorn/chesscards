@@ -29,12 +29,14 @@
 	// does not fight the local edits between them.
 	$effect(() => { Object.assign(deck, data.deck) });
 
-	// In-progress card state for the editor-trial and browse tabs. It lives
-	// here, in the layout that stays mounted across tab navigation, so
-	// switching tabs doesn't wipe a half-written card; leaving the deck
-	// discards it (after the warning below). The Add cards tab is not in
-	// here: it keeps its draft in localStorage (add-cards-draft.js), which
-	// survives leaving the deck and a reload, so it needs no warning.
+	// In-progress card state for the editor-trial tabs, and how Browse was
+	// left (its selection, sort, folds). It lives here, in the layout that
+	// stays mounted across tab navigation, so switching tabs doesn't wipe a
+	// half-written card; leaving the deck discards it (after the warning
+	// below for a trial's card). Add cards keeps its draft in localStorage
+	// (add-cards-draft.js), and an edit in Study or Browse its own
+	// (card-edits.svelte.js): both survive leaving the deck and a reload, so
+	// they need no warning.
 	const cardDrafts = $state({ addCards: null, browse: null });
 	setContext("cardDrafts", cardDrafts);
 
@@ -47,8 +49,8 @@
 	setContext("studyState", studyState);
 
 	// v1-style drafts (block arrays with lazy text editors) needing a flush
-	// before navigation; the browse edit (CardBlockEdit) persists its own
-	// documents into its session bag on unmount instead
+	// before navigation; an edit in Study or Browse keeps itself
+	// (lib/card-edits.svelte.js)
 	const draftSides = () => [
 		...(cardDrafts.addCards ? [cardDrafts.addCards.front, cardDrafts.addCards.back] : []),
 		...(cardDrafts.addCards2 ? [cardDrafts.addCards2.blocks] : [])
@@ -60,8 +62,7 @@
 			&& (sideHasContent(cardDrafts.addCards.front) || sideHasContent(cardDrafts.addCards.back))
 			? ["Add cards 5"] : []),
 		...(cardDrafts.addCards2 && sideHasContent(cardDrafts.addCards2.blocks)
-			? ["Add cards 2"] : []),
-		...(cardDrafts.browse?.editingCardId != null ? ["Cards"] : [])
+			? ["Add cards 2"] : [])
 	];
 
 	// The editor (tiptap + the chessboard block + dnd) is a chunk of its own,
@@ -165,13 +166,13 @@
 	const onTab = (url, path) => url.pathname === `${base}/${path}` || url.pathname.startsWith(`${base}/${path}/`);
 	let tabsUrl = $derived(markedUrl(url => paths.some(path => onTab(url, path))));
 	let names = $derived(deck.isMarketplace
-		? ["Study", "Cards", "Deck", "Settings"]
-		: ["Study", "Cards", "Add cards", "Deck", "Settings"]);
+		? ["Study", "Browse", "Deck", "Settings"]
+		: ["Study", "Browse", "Add cards", "Deck", "Settings"]);
 
-	// s/c/a/d/i jump between the deck's tabs (the bar listens for them).
+	// s/b/a/d/i jump between the deck's tabs (the bar listens for them).
 	// Settings takes i, not its own t: a focused board answers t by turning
 	// itself over.
-	const TAB_KEYS = { s: "study", c: "browse", a: "add-cards", d: "deck", i: "settings" };
+	const TAB_KEYS = { s: "study", b: "browse", a: "add-cards", d: "deck", i: "settings" };
 	const shortcutFor = path => Object.keys(TAB_KEYS).find(key => TAB_KEYS[key] === path);
 </script>
 

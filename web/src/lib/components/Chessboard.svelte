@@ -1160,7 +1160,7 @@
 		} else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
 			// lichess's jump to either end of the line: both are jumps, not
 			// steps, so neither is sounded or animated. With a modifier they
-			// are the page's (Ctrl+Up/Down walk the Cards tab's list).
+			// are the page's (Ctrl+Up/Down walk the Browse tab's list).
 			e.preventDefault();
 			jumpToEnd(e.key === "ArrowDown");
 		}

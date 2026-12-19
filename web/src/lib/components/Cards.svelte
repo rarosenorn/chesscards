@@ -18,6 +18,7 @@
 	import { page } from "$app/state"
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
 	import CardBlockEdit from "$lib/components/CardBlockEdit.svelte"
+	import { cardEdits } from "$lib/card-edits.svelte.js"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
 	import { plainLines, frontLabel } from "$lib/move-lines.js"
@@ -38,16 +39,13 @@
 	let readonly = $derived(deck.isMarketplace);
 	const isBought = card => readonly || !!card.marketplace_deck_instance_id;
 
-	// in-progress edit lives in the deck layout's context so it survives tab
-	// navigation within the deck: session is CardBlockEdit's persistence bag
+	// how the tab was left lives in the deck layout's context, so it survives
+	// tab navigation within the deck
 	const cardDrafts = getContext("cardDrafts");
 	if (!cardDrafts.browse) {
 		cardDrafts.browse = {
-			// id of the card open for editing; selecting another card falls back to view mode
-			editingCardId: null,
 			// id of the card being previewed, so the tab reopens where it was left
 			selectedCardId: null,
-			session: null,
 			// the sorted column and its direction, so the tab reopens sorted too
 			sortColumn: "order",
 			sortDescending: false
@@ -63,18 +61,25 @@
 	// graded); kept across tab visits like the sort
 	draft.hideBack ??= false;
 
-	// returning to the tab reselects where it was left — the card being
-	// edited, or failing that the one being previewed. Captured non-reactively
-	// so Save/Cancel (clearing editingCardId) can't yank the selection back to
-	// the first card, and mirrored below so the next visit finds it.
+	// Each card's edit stays open until its Save or Cancel, whichever card is
+	// selected meanwhile, and outlives leaving the deck and a reload
+	// (lib/card-edits.svelte.js).
+	const edits = cardEdits("browse", deck.id);
 	// svelte-ignore state_referenced_locally
-	const restoredCardId = draft.editingCardId ?? draft.selectedCardId;
+	edits.keepOnly(deck.cards.map(card => card.id));
+
+	// returning to the tab reselects where it was left: the card previewed,
+	// or after leaving the deck or a reload, the card last edited. Captured
+	// non-reactively and mirrored below so the next visit finds it.
+	// svelte-ignore state_referenced_locally
+	const restoredCardId = draft.selectedCardId ?? edits.last;
 	let selectedCard = $derived(
 		deck.cards.find(card => card.id === restoredCardId) ?? deck.cards[0]
 	);
 	$effect(() => { draft.selectedCardId = selectedCard?.id ?? null; });
 
-	let isEditingSelected = $derived(selectedCard && draft.editingCardId === selectedCard.id);
+	let edit = $derived(selectedCard ? edits.get(selectedCard.id) : null);
+	let isEditingSelected = $derived(edit != null);
 
 	// With the back hidden each card comes up front only, until Show (or
 	// Space, or its puzzles played through) turns it. An article has no back.
@@ -83,30 +88,16 @@
 	let hidingBack = $derived(draft.hideBack && !shown && selectedCard?.card_type !== "article");
 	let selectedBought = $derived(!selectedCard || isBought(selectedCard));
 
-	const startEditing = () => {
-		draft.session = {
-			boardUi: { editingIds: new Set(), editorStates: {}, applyEditors: {}, invalidBoards: {} },
-			frontDoc: null,
-			backDoc: null,
-			// chosen on the row above the editor and saved with the rest, as
-			// in study, so Cancel leaves the type alone
-			cardType: selectedCard.card_type
-		};
-		draft.editingCardId = selectedCard.id;
-	}
-
-	const stopEditing = () => {
-		draft.editingCardId = null;
-		draft.session = null;
-	}
+	const startEditing = () => edits.start(selectedCard);
 
 	const saveCard = async (front, back) => {
 		const card = selectedCard;
+		const { cardType } = edits.get(card.id);
 		await updateCardContent({ cardId: card.id, front, back });
 		card.front = JSON.parse(front);
 		card.back = JSON.parse(back);
-		await changeCardType(card, draft.session.cardType ?? card.card_type);
-		stopEditing();
+		await changeCardType(card, cardType);
+		edits.end(card.id);
 	}
 
 	let searchInput = $state("");
@@ -262,7 +253,8 @@
 	const changeCardType = async (card, cardType) => {
 		// the table's select, while the card is open: the editor's row follows,
 		// or its Save would put the old type back
-		if (draft.editingCardId === card.id && draft.session) draft.session.cardType = cardType;
+		const open = edits.get(card.id);
+		if (open) open.cardType = cardType;
 		if (card.card_type === cardType) return;
 		Object.assign(card, await updateCardType({ cardId: card.id, cardType }));
 	}
@@ -621,7 +613,6 @@
 	const moveSelected = async targetDeckId => {
 		const cardIds = selectedIds();
 		if (cardIds.length === 0) return;
-		stopEditing();
 		applyFresh(await moveCards({ deckId: deck.id, cardIds, targetDeckId, index: null }));
 	}
 
@@ -705,7 +696,7 @@
 		deck.cards = deck.cards.filter(card => !ids.includes(card.id));
 		multiSelected = new SvelteSet();
 		anchorIndex = null;
-		stopEditing();
+		edits.end(ids);
 		selectedCard = filteredCards[Math.min(index, filteredCards.length - 1)];
 	}
 
@@ -1066,19 +1057,22 @@
 	<div class="selected-card-container" bind:this={cardPane}>
 		<ScrollArea style="padding: 0 24px">
 		{#if selectedCard}
-			{#if isEditingSelected}
+			{#if edit}
 				<div class="card-edit">
 					<div class="edit-type-row">
 						<span id="cards-edit-type-label">Type</span>
-						<CardTypeSegments value={draft.session.cardType} onchoose={type => draft.session.cardType = type} labelledby="cards-edit-type-label" />
+						<CardTypeSegments value={edit.cardType} onchoose={type => edit.cardType = type} labelledby="cards-edit-type-label" />
 					</div>
-					<CardBlockEdit
-						card={selectedCard}
-						article={draft.session.cardType === "article"}
-						session={draft.session}
-						onSave={saveCard}
-						onCancel={stopEditing}
-					/>
+					{#key selectedCard.id}
+						<CardBlockEdit
+							card={selectedCard}
+							article={edit.cardType === "article"}
+							session={edit.session}
+							onChange={() => edits.changed(selectedCard.id)}
+							onSave={saveCard}
+							onCancel={() => edits.end(selectedCard.id)}
+						/>
+					{/key}
 				</div>
 			{:else}
 				<!-- the card fills the pane's height down to its toolbar -->

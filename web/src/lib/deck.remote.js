@@ -21,7 +21,7 @@ const refused = err => {
 }
 
 // Cards go to index (the end without one) of a deck of the user's own: a
-// drag on the Cards tab, a typed place, or sending them to another deck
+// drag on the Browse tab, a typed place, or sending them to another deck
 // altogether. deckId is the deck the page is on.
 export const moveCards =
 	command("unchecked", async ({ deckId, cardIds, targetDeckId, index }) => {

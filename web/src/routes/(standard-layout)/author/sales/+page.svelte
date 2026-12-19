@@ -304,7 +304,7 @@
 		text-align: right;
 	}
 	/* Date and Deck sort: the whole heading cell is the button, the arrow at
-	   its right edge (as the Cards tab's) */
+	   its right edge (as the Browse tab's) */
 	th.sortable {
 		padding: 0;
 	}

@@ -69,7 +69,7 @@ describe("the deck's tabs", () => {
 		expect(current()).toBe("Study");
 		state.navigating.to = { url: new URL("http://localhost/my-flashcards/inner/browse") };
 		await tick();
-		expect(current()).toBe("Cards");
+		expect(current()).toBe("Browse");
 		state.navigating.to = { url: new URL("http://localhost/my-flashcards/own/browse") };
 		await tick();
 		expect(current()).toBe("Study");
@@ -145,7 +145,7 @@ describe("the arrow beside the deck's name", () => {
 	it("starts the page of the deck turned to afresh, without the last deck's drafts", async () => {
 		const view = await openHarness();
 		expect(view.seen).toHaveLength(1);
-		view.seen[0].browse = { selectedCardId: "a card of Inner", editingCardId: null, sortColumn: "order", sortDescending: false };
+		view.seen[0].browse = { selectedCardId: "a card of Inner", sortColumn: "order", sortDescending: false };
 		await view.go("own", "browse");
 		expect(view.seen).toHaveLength(2);
 		expect(view.seen[1].browse).toBe(null);
@@ -154,7 +154,7 @@ describe("the arrow beside the deck's name", () => {
 
 	it("asks about unsaved changes every time a deck is left, not only the first", async () => {
 		const view = await openHarness();
-		const editing = () => { view.seen.at(-1).browse = { editingCardId: "x", selectedCardId: "x" } };
+		const editing = () => { view.seen.at(-1).addCards2 = { blocks: [{ type: "chessboards", content: [{}] }] } };
 		editing();
 		let nav = await view.go("own", "browse");
 		expect(nav.cancel).toHaveBeenCalled();

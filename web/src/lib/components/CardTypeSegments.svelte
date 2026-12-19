@@ -1,6 +1,6 @@
 <script>
 	// The Basic/Tactic/Article pills of the card editors (add cards, study's
-	// and the Cards tab's edit), each with a tooltip on how the type is
+	// and the Browse tab's edit), each with a tooltip on how the type is
 	// scheduled
 	let { value, onchoose, labelledby } = $props();
 

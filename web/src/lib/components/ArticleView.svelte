@@ -5,7 +5,7 @@
 	// An article as it is read: in study the deck it sits in as the title,
 	// under the names of the decks around that one (crumbs, outermost first,
 	// the last being the title; none where it is shown as a card, in the
-	// Cards tab), a contents list once the page is long, then its text and
+	// Browse tab), a contents list once the page is long, then its text and
 	// boards. What the host puts under the page (study's Continue) is
 	// `children`.
 	let { crumbs = [], blocks = null, children } = $props();

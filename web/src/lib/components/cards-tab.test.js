@@ -3,7 +3,7 @@ import { mount, unmount, tick } from "svelte"
 import { createEmptyCard } from "ts-fsrs"
 import { reactiveProps } from "./move-ref-click.svelte.js"
 
-// The Cards tab mounted outside the app: the server it moves cards with is a
+// The Browse tab mounted outside the app: the server it moves cards with is a
 // stand-in that records what it was asked and answers with the deck as given.
 const remote = vi.hoisted(() => ({
 	moveCards: vi.fn(),
@@ -45,7 +45,7 @@ const deckOf = () => ({
 	]
 });
 
-describe("the Cards tab", () => {
+describe("the Browse tab", () => {
 	beforeEach(() => {
 		globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 		globalThis.AudioContext = class { constructor() { this.state = "running" } createBufferSource() { return { connect() {}, start() {} } } };

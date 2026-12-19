@@ -16,9 +16,11 @@
 	// letting an in-progress edit survive host navigation. An article
 	// (article, the type chosen above the editor) is its front alone, with
 	// headings: the back is hidden and kept as it was, for a type turned back.
-	let { card, article = false, session = null, onSave, onCancel } = $props();
+	let { card, article = false, session = null, onSave, onCancel, onChange = null } = $props();
 
 	// svelte-ignore state_referenced_locally -- session is an init-time bag, never swapped
+	const hosted = session != null;
+	// svelte-ignore state_referenced_locally
 	const bag = session ?? {
 		boardUi: { editingIds: new Set(), editorStates: {}, applyEditors: {}, invalidBoards: {} },
 		frontDoc: null,
@@ -124,6 +126,13 @@
 		emptyPuzzleNumbers = [];
 		noContentAttempted = false;
 	}
+	const docChanged = () => {
+		clearErrors();
+		if (!hosted) return;
+		bag.frontDoc = frontEditor?.getJson() ?? bag.frontDoc;
+		bag.backDoc = backEditor?.getJson() ?? bag.backDoc;
+		onChange?.();
+	}
 
 	// same gating as the add-cards submit: open editors are applied as if Ok
 	// was pressed; an invalid FEN or an all-empty card blocks the save
@@ -150,7 +159,7 @@
 
 	// with a host-owned session the unsaved documents survive navigation
 	onDestroy(() => {
-		if (!session) return;
+		if (!hosted) return;
 		bag.frontDoc = frontEditor?.getJson() ?? bag.frontDoc;
 		bag.backDoc = backEditor?.getJson() ?? bag.backDoc;
 	});
@@ -233,7 +242,7 @@
 		{boardUi}
 		headings
 		initialDoc={initialFront}
-		onDocChanged={clearErrors}
+		onDocChanged={docChanged}
 		onEditorFocus={handleEditorFocus}
 		onEditorBlur={handleEditorBlur}
 		onEditorTransaction={handleEditorRefresh}
@@ -247,7 +256,7 @@
 		{boardUi}
 		isBack
 		initialDoc={initialBack}
-		onDocChanged={clearErrors}
+		onDocChanged={docChanged}
 		onEditorFocus={handleEditorFocus}
 		onEditorBlur={handleEditorBlur}
 		onEditorTransaction={handleEditorRefresh}

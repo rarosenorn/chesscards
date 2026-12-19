@@ -19,6 +19,7 @@
 	import { confirmModal, modalState, settleModal } from "$lib/modals.svelte.js"
 	import { PRACTICE_AGAIN_MS, startCram, answerCounts, backAt, takeNext, settle, forget, cardsLeft, resumeCram } from "$lib/cram.js"
 	import { zen, zenActive, restoreZen, setZen, peekAt } from "$lib/zen-state.svelte.js"
+	import { cardEdits } from "$lib/card-edits.svelte.js"
 	import { updateCardStudyStateAndAddLog, markArticleRead, logPractice, completeCramSession, updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
 
 	// The deck studied, with every deck inside it (deck.decks, it first) and
@@ -38,37 +39,47 @@
 	let readonly = $derived(deck.isMarketplace || !!currentCard?.marketplace_deck_instance_id);
 
 	// owners can edit the current card in place (like browse), via the Edit
-	// button on the answer row or the e key
-	let editingCard = $state(false);
+	// button on the answer row or the e key. An edit left open stays open:
+	// coming back, the card being edited is up again, in its editor, until
+	// Save or Cancel (lib/card-edits.svelte.js).
+	const edits = cardEdits("study", deck.id);
+	// svelte-ignore state_referenced_locally
+	edits.keepOnly(deck.cards.map(card => card.id));
+	let edit = $derived(edits.last != null ? edits.get(edits.last) : null);
+	let editedCard = $derived(edit ? deck.cards.find(card => card.id === edits.last) ?? null : null);
+	let editingCard = $derived(editedCard != null);
 
 	// The block editor drags tiptap's ProseMirror view, the chessboard editor
 	// and svelte-dnd-action behind it — ~1.2 MB that studying never touches.
 	// Loading it on the first edit keeps it off the path to the first card.
 	let CardBlockEdit = $state(null);
 	let editorModule = null;
-
-	// The card's type is chosen on the row above the editor, as on the
-	// add-cards page. It is held here rather than written on click: the
-	// editor has a Cancel, and a type already saved would survive it.
-	let editCardType = $state(null);
-
-	const startEditing = async () => {
+	const loadEditor = async () => {
 		editorModule ??= import("$lib/components/CardBlockEdit.svelte");
 		CardBlockEdit = (await editorModule).default;
-		editCardType = currentCard.card_type;
-		editingCard = true;
+	}
+	$effect(() => { if (editingCard && !CardBlockEdit) loadEditor(); });
+
+	// The card's type is chosen on the row above the editor, as on the
+	// add-cards page, and kept with the edit rather than written on click:
+	// the editor has a Cancel, and a type already saved would survive it.
+	const startEditing = async () => {
+		const card = currentCard;
+		if (!card) return;
+		await loadEditor();
+		if (currentCard?.id === card.id && !editingCard) edits.start(card);
 	}
 	const saveEdit = async (front, back) => {
-		const card = currentCard;
+		const card = editedCard;
+		const { cardType } = edit;
 		await updateCardContent({ cardId: card.id, front, back });
 		card.front = JSON.parse(front);
 		card.back = JSON.parse(back);
-		// the type is saved with the rest, so cancelling leaves it alone. It
-		// decides how the card is graded, so the queue re-derives from it.
-		if (editCardType !== card.card_type) {
-			Object.assign(card, await updateCardType({ cardId: card.id, cardType: editCardType }));
+		// it decides how the card is graded, so the queue re-derives from it
+		if (cardType !== card.card_type) {
+			Object.assign(card, await updateCardType({ cardId: card.id, cardType }));
 		}
-		editingCard = false;
+		edits.end(card.id);
 	}
 
 	// the Delete key drops the card being studied, behind browse's confirmation
@@ -335,7 +346,7 @@
 		} catch {}
 	});
 
-	let currentCard = $derived(cram ? deck.cards.find(card => card.id === cram.currentId) : queuedCard);
+	let currentCard = $derived(editedCard ?? (cram ? deck.cards.find(card => card.id === cram.currentId) : queuedCard));
 	// Whether the answer to the card on screen is a review like any other
 	// (the usual buttons, saved and scheduled from) or practice (Again / Got
 	// it, nothing saved). Read against the queue's clock, which stands still
@@ -366,7 +377,7 @@
 		try { localStorage.setItem(CRAM_KEY, JSON.stringify(cramChoice)); } catch {}
 		beginCram(cramChoice);
 	}
-	// an article is read once, not crammed: it is read again in the Cards tab
+	// an article is read once, not crammed: it is read again in the Browse tab
 	const crammable = cards => cards.filter(card => card.card_type !== "article");
 	const beginCram = ({ order, counts }) => {
 		studyState.cram = { scopeKey, ...startCram(crammable(studyCards).sort(byDeckOrder), { order, counts }) };
@@ -426,7 +437,7 @@
 	// before, learning and reviews alike — and when
 	// it comes up it is the page, with a Continue button that finishes it
 	// for good: on the account, so it does not come up again on any device.
-	// It is read again in the Cards tab, not here.
+	// It is read again in the Browse tab, not here.
 	let isArticle = $derived(currentCard?.card_type === "article");
 	// over its title, the decks it sits inside; the deck it is in is the title
 	let articleCrumbs = $derived(isArticle
@@ -932,6 +943,24 @@
 {/snippet}
 
 {#if !mounted}
+{:else if editedCard}
+	{#if CardBlockEdit}
+	<!-- the add-cards type row, above the card and on the page's own ground -->
+	<div class="edit-type-row">
+		<span id="edit-card-type-label">Type</span>
+		<CardTypeSegments value={edit.cardType} onchoose={type => edit.cardType = type} labelledby="edit-card-type-label" />
+	</div>
+	<div class="flashcard-edit">
+		<CardBlockEdit
+			card={editedCard}
+			article={edit.cardType === "article"}
+			session={edit.session}
+			onChange={() => edits.changed(editedCard.id)}
+			onSave={saveEdit}
+			onCancel={() => edits.end(editedCard.id)}
+		/>
+	</div>
+	{/if}
 {:else if isArticle}
 	<!-- each article a page of its own: a Continue that had the focus goes
 	     with its page, and a held Enter does not read the next one -->
@@ -944,15 +973,6 @@
 		</div>
 	</ArticleView>
 	{/key}
-{:else if currentCard && editingCard && CardBlockEdit}
-	<!-- the add-cards type row, above the card and on the page's own ground -->
-	<div class="edit-type-row">
-		<span id="edit-card-type-label">Type</span>
-		<CardTypeSegments value={editCardType} onchoose={type => editCardType = type} labelledby="edit-card-type-label" />
-	</div>
-	<div class="flashcard-edit">
-		<CardBlockEdit card={currentCard} article={editCardType === "article"} onSave={saveEdit} onCancel={() => editingCard = false} />
-	</div>
 {:else if currentCard}
 	<div
 		class="flashcard card-surface"

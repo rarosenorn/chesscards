@@ -8,7 +8,7 @@ import { checkIds, checkIdList } from "$lib/server/ids.js"
 import { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE } from "$lib/rollover.js"
 
 // What is done to a card from wherever it is shown: study grades it, and
-// study and the Cards tab both edit and delete it.
+// study and the Browse tab both edit and delete it.
 
 export const updateCardStudyStateAndAddLog =
 	command("unchecked", async ({ card, log }) => {

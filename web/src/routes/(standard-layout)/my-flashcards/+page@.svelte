@@ -718,7 +718,7 @@
 	tbody tr.lifted td {
 		opacity: 0.45;
 	}
-	/* the lifted deck rides with the cursor, as a card does in Cards */
+	/* the lifted deck rides with the cursor, as a card does in Browse */
 	.drag-ghost {
 		position: fixed;
 		z-index: 20;
@@ -735,7 +735,7 @@
 		color: #333;
 		opacity: 0.85;
 	}
-	/* the right-click menu, as in Cards */
+	/* the right-click menu, as in Browse */
 	.context-menu {
 		position: fixed;
 		z-index: 10;

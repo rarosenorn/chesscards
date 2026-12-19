@@ -9,83 +9,111 @@ const freshSession = (frontDoc = null, backDoc = null) => ({
 	backDoc
 });
 
-const readStored = key => {
+const isDoc = doc => doc === null || (typeof doc === "object" && doc.type === "doc" && Array.isArray(doc.content ?? []));
+
+const storage = {
+	get: key => {
+		try {
+			return localStorage.getItem(key);
+		} catch {
+			return null;
+		}
+	},
+	set: (key, value) => {
+		try {
+			localStorage.setItem(key, value);
+		} catch {
+			// the edit stays open in this visit, only its copy in the browser is lost
+		}
+	},
+	remove: key => {
+		try {
+			localStorage.removeItem(key);
+		} catch {
+			// see set
+		}
+	},
+	keysUnder: prefix => {
+		try {
+			return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
+				.filter(key => key?.startsWith(prefix));
+		} catch {
+			return [];
+		}
+	}
+}
+
+const parse = value => {
 	try {
-		const stored = JSON.parse(localStorage.getItem(key));
-		return stored && typeof stored.edits === "object" && stored.edits ? stored : null;
+		const edit = JSON.parse(value);
+		const front = edit?.front ?? null, back = edit?.back ?? null;
+		return CARD_TYPES.includes(edit?.cardType) && isDoc(front) && isDoc(back) ? { cardType: edit.cardType, front, back } : null;
 	} catch {
 		return null;
 	}
 }
 
 export const cardEdits = (place, deckId) => {
-	const key = `chesscards:card-edits:${place}:${deckId}`;
-	if (open.has(key)) return open.get(key);
+	const lastKey = `chesscards:card-edits:${place}:${deckId}`;
+	if (open.has(lastKey)) return open.get(lastKey);
+	const keyOf = cardId => `${lastKey}:${cardId}`;
 
 	const edits = new SvelteMap();
 	let last = $state(null);
 
-	const save = () => {
-		try {
-			if (edits.size === 0) localStorage.removeItem(key);
-			else localStorage.setItem(key, JSON.stringify({
-				last,
-				edits: Object.fromEntries([...edits].map(([cardId, edit]) =>
-					[cardId, { cardType: edit.cardType, front: edit.session.frontDoc, back: edit.session.backDoc }]))
-			}));
-		} catch {
-			// the edit stays open in this visit, only its copy in the browser is lost
-		}
+	const store = cardId => {
+		const edit = edits.get(cardId);
+		if (edit) storage.set(keyOf(cardId), JSON.stringify({ cardType: edit.cardType, front: edit.session.frontDoc, back: edit.session.backDoc }));
+		else storage.remove(keyOf(cardId));
+		if (last) storage.set(lastKey, last);
+		else storage.remove(lastKey);
 	}
 
-	const makeEdit = (cardType, session) => {
+	const makeEdit = (cardId, cardType, session) => {
 		let type = $state(cardType);
 		return {
 			session,
 			get cardType() { return type },
-			set cardType(value) { type = value; save(); }
+			set cardType(value) { type = value; store(cardId); }
 		};
 	}
 
-	const stored = readStored(key);
-	for (const [cardId, edit] of Object.entries(stored?.edits ?? {})) {
-		if (!CARD_TYPES.includes(edit?.cardType)) continue;
-		edits.set(cardId, makeEdit(edit.cardType, freshSession(edit.front ?? null, edit.back ?? null)));
+	for (const key of storage.keysUnder(`${lastKey}:`)) {
+		const cardId = key.slice(lastKey.length + 1);
+		const edit = parse(storage.get(key));
+		if (edit) edits.set(cardId, makeEdit(cardId, edit.cardType, freshSession(edit.front, edit.back)));
+		else storage.remove(key);
 	}
-	if (edits.has(stored?.last)) last = stored.last;
+	const storedLast = storage.get(lastKey);
+	if (edits.has(storedLast)) last = storedLast;
 
 	const end = cardId => {
 		edits.delete(cardId);
 		if (last === cardId) last = null;
+		store(cardId);
 	}
 
 	const api = {
 		get last() { return last },
 		get: cardId => edits.get(cardId) ?? null,
 		start: card => {
-			const edit = makeEdit(card.card_type, freshSession());
+			const edit = makeEdit(card.id, card.card_type, freshSession());
 			edits.set(card.id, edit);
 			last = card.id;
-			save();
+			store(card.id);
 			return edit;
 		},
 		changed: cardId => {
 			if (!edits.has(cardId)) return;
 			last = cardId;
-			save();
+			store(cardId);
 		},
-		end: cardIds => {
-			for (const cardId of [cardIds].flat()) end(cardId);
-			save();
-		},
+		end: cardIds => [cardIds].flat().forEach(end),
 		keepOnly: cardIds => {
 			const kept = new Set(cardIds);
-			const gone = [...edits.keys()].filter(cardId => !kept.has(cardId));
-			if (gone.length === 0) return;
-			gone.forEach(end);
-			save();
+			[...edits.keys()].filter(cardId => !kept.has(cardId)).forEach(end);
 		}
 	};
-	open.set(key, api);
+	open.set(lastKey, api);
 	return api;
 }

@@ -61,6 +61,17 @@ beforeEach(() => {
 	updateCardType.mockClear();
 });
 
+// a reload: nothing in memory for the deck, only what the browser kept, here
+// copied over to a deck this module has not opened yet
+const reloadAs = (place, from, to) => {
+	const prefix = `chesscards:card-edits:${place}:${from}`;
+	for (const key of Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))) {
+		if (key === prefix || key.startsWith(prefix + ":")) localStorage.setItem(key.replace(prefix, `chesscards:card-edits:${place}:${to}`), localStorage.getItem(key));
+	}
+}
+const keptUnder = (place, deckId) => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
+	.filter(key => key.startsWith(`chesscards:card-edits:${place}:${deckId}`));
+
 const settle = async () => {
 	for (let i = 0; i < 5; i++) {
 		await tick();
@@ -122,8 +133,7 @@ describe("an edit in Study", () => {
 		await view.press("Tactic");
 		view.close();
 
-		// a reload: nothing in memory for this deck, only what the browser kept
-		localStorage.setItem("chesscards:card-edits:study:reloaded", localStorage.getItem("chesscards:card-edits:study:deck"));
+		reloadAs("study", "deck", "reloaded");
 		const reloaded = reactiveProps(deckOf("reloaded", [card("one", 1)]));
 		view = await study(reloaded);
 		expect(view.editing()).toBe("Front one edited");
@@ -133,7 +143,7 @@ describe("an edit in Study", () => {
 		expect(updateCardContent).toHaveBeenCalledOnce();
 		expect(updateCardType).toHaveBeenCalledWith({ cardId: "one", cardType: "tactic" });
 		expect(view.editing()).toBe(null);
-		expect(localStorage.getItem("chesscards:card-edits:study:reloaded")).toBe(null);
+		expect(keptUnder("study", "reloaded")).toEqual([]);
 		view.close();
 	});
 
@@ -148,7 +158,7 @@ describe("an edit in Study", () => {
 		view = await study(deck);
 		expect(view.editing()).toBe(null);
 		expect(question(view)).toBe("Front two");
-		expect(localStorage.getItem("chesscards:card-edits:study:gone")).toBe(null);
+		expect(keptUnder("study", "gone")).toEqual([]);
 		view.close();
 	});
 
@@ -203,12 +213,12 @@ describe("an edit in Browse", () => {
 		expect(view.chosenType()).toBe("Tactic");
 		view.close();
 
-		localStorage.setItem("chesscards:card-edits:browse:browse-reloaded", localStorage.getItem("chesscards:card-edits:browse:browse-back"));
+		reloadAs("browse", "browse-back", "browse-reloaded");
 		view = await browse(reactiveProps(deckOf("browse-reloaded", [card("x1", 1), card("x2", 2), card("x3", 3)])));
 		expect(view.editing()).toBe("Front x2 edited");
 		await view.press("Cancel");
 		expect(view.editing()).toBe(null);
-		expect(localStorage.getItem("chesscards:card-edits:browse:browse-reloaded")).toBe(null);
+		expect(keptUnder("browse", "browse-reloaded")).toEqual([]);
 		view.close();
 	});
 
@@ -223,7 +233,21 @@ describe("an edit in Browse", () => {
 		await settle();
 		await view.key("Delete");
 		expect(deck.cards.map(c => c.id)).toEqual(["x3"]);
-		expect(localStorage.getItem("chesscards:card-edits:browse:browse-delete")).toBe(null);
+		expect(keptUnder("browse", "browse-delete")).toEqual([]);
+		view.close();
+	});
+});
+
+describe("Study's edit kept in the browser", () => {
+	const doc = words => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] });
+
+	it("keeps only the last edit for Study, when another tab left one beside it", async () => {
+		localStorage.setItem("chesscards:card-edits:study:one-at-a-time:one", JSON.stringify({ cardType: "basic", front: doc("Front one edited"), back: null }));
+		localStorage.setItem("chesscards:card-edits:study:one-at-a-time:two", JSON.stringify({ cardType: "basic", front: doc("Front two edited"), back: null }));
+		localStorage.setItem("chesscards:card-edits:study:one-at-a-time", "two");
+		const view = await open(Study, reactiveProps(deckOf("one-at-a-time", [card("one", 1), card("two", 2)])), { studyState: reactiveProps({ turnedCardId: null, cram: null }) });
+		expect(view.editing()).toBe("Front two edited");
+		expect(keptUnder("study", "one-at-a-time").sort()).toEqual(["chesscards:card-edits:study:one-at-a-time", "chesscards:card-edits:study:one-at-a-time:two"]);
 		view.close();
 	});
 });

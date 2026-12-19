@@ -194,8 +194,11 @@
 	{switcher}
 />
 
-<!-- each deck's pages start afresh: turned to another deck, a page would
-     otherwise go on with what it took from the deck before -->
-{#key page.params.id}
-	{@render children()}
+<!-- each deck's pages start afresh, and from their own deck: turned to
+     another deck, a page would otherwise go on with what it took from the
+     deck before, or start while the deck still holds the last one -->
+{#key deck.id}
+	{#if deck.id === data.deck.id}
+		{@render children()}
+	{/if}
 {/key}

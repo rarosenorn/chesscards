@@ -43,10 +43,14 @@
 	// coming back, the card being edited is up again, in its editor, until
 	// Save or Cancel (lib/card-edits.svelte.js).
 	const edits = cardEdits("study", deck.id);
+	// one at a time: another browser tab may have left one of its own
 	// svelte-ignore state_referenced_locally
-	edits.keepOnly(deck.cards.map(card => card.id));
+	edits.keepOnly(deck.cards.some(card => card.id === edits.last) ? [edits.last] : []);
 	let edit = $derived(edits.last != null ? edits.get(edits.last) : null);
-	let editedCard = $derived(edit ? deck.cards.find(card => card.id === edits.last) ?? null : null);
+	// offline, or a tab left open over a release: study goes on as usual, and
+	// the edit waits
+	let editorFailed = $state(false);
+	let editedCard = $derived(edit && !editorFailed ? deck.cards.find(card => card.id === edits.last) ?? null : null);
 	let editingCard = $derived(editedCard != null);
 
 	// The block editor drags tiptap's ProseMirror view, the chessboard editor
@@ -55,8 +59,14 @@
 	let CardBlockEdit = $state(null);
 	let editorModule = null;
 	const loadEditor = async () => {
-		editorModule ??= import("$lib/components/CardBlockEdit.svelte");
-		CardBlockEdit = (await editorModule).default;
+		try {
+			editorModule ??= import("$lib/components/CardBlockEdit.svelte");
+			CardBlockEdit = (await editorModule).default;
+			editorFailed = false;
+		} catch {
+			editorModule = null;
+			editorFailed = true;
+		}
 	}
 	$effect(() => { if (editingCard && !CardBlockEdit) loadEditor(); });
 
@@ -67,7 +77,7 @@
 		const card = currentCard;
 		if (!card) return;
 		await loadEditor();
-		if (currentCard?.id === card.id && !editingCard) edits.start(card);
+		if (CardBlockEdit && currentCard?.id === card.id && !editingCard) edits.start(card);
 	}
 	const saveEdit = async (front, back) => {
 		const card = editedCard;

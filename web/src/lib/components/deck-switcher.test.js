@@ -122,11 +122,13 @@ describe("the arrow beside the deck's name", () => {
 		const target = document.createElement("div");
 		document.body.append(target);
 		const seen = [];
-		const props = reactiveProps({ data: { deck: structuredClone(deck) }, onMounted: drafts => seen.push(drafts) });
+		const decks = [];
+		const props = reactiveProps({ data: { deck: structuredClone(deck) }, onMounted: (drafts, deckId) => { seen.push(drafts); decks.push(deckId) } });
 		const app = mount(Harness, { target, props });
 		await tick();
 		return {
 			seen,
+			decks,
 			// a navigation as SvelteKit makes it: beforeNavigate, then the page
 			go: async (id, path) => {
 				const nav = { to: { url: at(id, path).url }, cancel: vi.fn(), willUnload: false };
@@ -149,6 +151,13 @@ describe("the arrow beside the deck's name", () => {
 		await view.go("own", "browse");
 		expect(view.seen).toHaveLength(2);
 		expect(view.seen[1].browse).toBe(null);
+		view.close();
+	})
+
+	it("gives the page of the deck turned to that deck from its start", async () => {
+		const view = await openHarness();
+		await view.go("own", "browse");
+		expect(view.decks).toEqual(["inner", "own"]);
 		view.close();
 	})
 

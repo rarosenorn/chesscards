@@ -970,7 +970,7 @@
 	}
 
 	// The active card's first board takes focus as its card arrives (study's
-	// current card, the Cards preview), so ←/→ step the moves without a
+	// current card, the Browse preview), so ←/→ step the moves without a
 	// click first. Never off a field being typed in, and quietly: an arrival
 	// the user did not tab to draws no keyboard ring, like takeFocus above.
 	$effect(() => {

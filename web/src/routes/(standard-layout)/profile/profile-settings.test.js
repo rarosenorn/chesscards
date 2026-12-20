@@ -5,7 +5,7 @@ import { DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
 vi.mock("$app/forms", () => ({ enhance: () => ({ destroy() {} }) }));
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 vi.mock("$lib/auth-client.js", () => ({ authClient: {} }));
-vi.mock("cm-chessboard/src/Chessboard.js", () => ({ Chessboard: class { destroy() {} } }));
+vi.mock("cm-chessboard/src/Chessboard.js", () => ({ Chessboard: class { destroy() {} addMarker() {} removeMarkers() {} async movePiece() {} } }));
 const { default: Page } = await import("./+page.svelte");
 
 const open = ({ form = null } = {}) => {
@@ -57,23 +57,39 @@ describe("Settings' board", () => {
 		view.close();
 	})
 
-	it("shows coordinates, in high contrast or hidden, and saves the choice at once", async () => {
+	it("shows a board corner for each border and coordinates choice but None, which is in words", async () => {
+		const view = open();
+		await tick();
+		const fieldset = legend => [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === legend);
+		for (const [legend, names] of [["Border", ["Black", "Frame"]], ["Coordinates", ["Show", "High contrast"]]]) {
+			const tiles = [...fieldset(legend).querySelectorAll(".tile")];
+			expect(tiles.map(t => t.dataset.tip ?? t.textContent.trim())).toEqual([...names, "None"]);
+			expect(tiles.map(t => !!t.querySelector("svg.cm-chessboard"))).toEqual([true, true, false]);
+		}
+		const corner = fieldset("Coordinates").querySelectorAll(".tile svg");
+		expect([...corner].map(svg => [...svg.querySelectorAll(".coordinate")].map(t => t.textContent))).toEqual([["a", "1"], ["a", "1"]]);
+		expect(corner[1].classList.contains("contrast-coordinates")).toBe(true);
+		expect(fieldset("Border").querySelector(".tile svg path")).not.toBe(null);
+		view.close();
+	})
+
+	it("shows coordinates, in high contrast or not at all, and saves the choice at once", async () => {
 		const view = open();
 		await tick();
 		const fieldset = [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === "Coordinates");
-		expect([...fieldset.querySelectorAll(".pill")].map(p => p.textContent.trim())).toEqual(["Show", "High contrast", "Hide"]);
-		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Show");
+		const tip = tile => tile.dataset.tip ?? tile.textContent.trim();
+		expect(tip(fieldset.querySelector(".tile.selected"))).toBe("Show");
 		const form = fieldset.closest("form");
 		form.requestSubmit = vi.fn();
 		fieldset.querySelectorAll("input")[1].click();
 		await tick();
 		expect(form.requestSubmit).toHaveBeenCalled();
 		expect(new FormData(form).get("coordinates")).toBe("contrast");
-		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("High contrast");
+		expect(tip(fieldset.querySelector(".tile.selected"))).toBe("High contrast");
 		fieldset.querySelectorAll("input")[2].click();
 		await tick();
 		expect(new FormData(form).get("coordinates")).toBe("hide");
-		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Hide");
+		expect(tip(fieldset.querySelector(".tile.selected"))).toBe("None");
 		view.close();
 	})
 })

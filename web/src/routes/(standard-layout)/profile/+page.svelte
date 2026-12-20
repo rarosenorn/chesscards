@@ -5,6 +5,7 @@
 	import "cm-chessboard/assets/chessboard.css"
 	import "$lib/board-themes.css"
 	import { Chessboard } from "cm-chessboard/src/Chessboard.js"
+	import { Markers } from "cm-chessboard/src/extensions/markers/Markers.js"
 	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
@@ -46,7 +47,7 @@
 	const sprites = import.meta.glob("../../../../static/chessboard-assets/pieces/*.svg", { query: "?raw", import: "default", eager: true });
 	const pickerSprites = PIECE_SETS.map(set => prefixIds(set, sprites[`../../../../static/chessboard-assets/pieces/${set}.svg`])).join("");
 	const PICKER_PIECES = ["wr", "wn", "wb", "wq", "wk", "wp"];
-	const coordinateLabels = { show: "Show", contrast: "High contrast", hide: "Hide" };
+	const coordinateLabels = { show: "Show", contrast: "High contrast", hide: "None" };
 	const coordinates = $derived(!prefs.showCoordinates ? "hide" : prefs.contrastCoordinates ? "contrast" : "show");
 	const borderLabels = { black: "Black", frame: "Frame", none: "None" };
 	const animationLabels = { 300: "Normal", 150: "Fast", 0: "Off" };
@@ -60,19 +61,32 @@
 	// hopping the knight out and back at the chosen speed. Reads previewBoard
 	// at every step (not a captured instance): selection changes can rebuild
 	// the board mid-demo and the demo must carry on on the new one.
+	// The preview opens as a card's board does, on the last move's tint
+	// (Black's Bc5); the demo's moves are tinted only with "On every move",
+	// as positions stepped to are on the cards.
 	let previewBoard = null;
+	const LAST_MOVE = { class: "marker-last-move", slice: "markerSquare" };
+	const tintMove = (board, from, to) => {
+		board.removeMarkers(LAST_MOVE);
+		if (!from) return;
+		board.addMarker(LAST_MOVE, from);
+		board.addMarker(LAST_MOVE, to);
+	};
 	const demoAnimation = async () => {
 		try {
-			await new Promise(resolve => setTimeout(resolve, 150));
-			await previewBoard?.movePiece("c3", "d5", true);
-			await new Promise(resolve => setTimeout(resolve, 250));
-			await previewBoard?.movePiece("d5", "c3", true);
+			for (const [from, to, pause] of [["c3", "d5", 150], ["d5", "c3", 250]]) {
+				await new Promise(resolve => setTimeout(resolve, pause));
+				if (!previewBoard) return;
+				if (prefs.highlightEveryMove) tintMove(previewBoard, from, to);
+				else tintMove(previewBoard);
+				await previewBoard.movePiece(from, to, true);
+			}
 		} catch {
 			// the board was rebuilt between steps; the next demo starts clean
 		}
 	};
 
-	// every click on an animation pill requests a demo, re-clicks included
+	// every click on an animation or highlight pill requests a demo, re-clicks included
 	let demoRequest = $state(0);
 	let playedDemoRequest = 0;
 
@@ -86,8 +100,10 @@
 			assetsUrl: "/chessboard-assets/",
 			// both sprite sets can be shown in one session
 			assetsCache: false,
-			style: boardStyleProps(prefs)
+			style: boardStyleProps(prefs),
+			extensions: [{ class: Markers, props: { autoMarkers: null } }]
 		});
+		tintMove(board, "f8", "c5");
 		previewBoard = board;
 		if (demoRequest !== playedDemoRequest) {
 			playedDemoRequest = demoRequest;
@@ -163,7 +179,7 @@
 						<a class="credits" href="/credits">Who drew the pieces</a>
 					</fieldset>
 					<fieldset>
-						<legend>Board colors</legend>
+						<legend>Colors</legend>
 						<!-- each theme as a corner of its board, as chess.com shows them; the
 						     squares take their colors from the theme's own CSS -->
 						<div class="board-swatches">
@@ -195,20 +211,20 @@
 					</fieldset>
 					<fieldset>
 						<legend>Border</legend>
-						<div class="pills">
+						<div class="tiles">
 							{#each BORDER_TYPES as border}
-								<label class="pill" class:selected={prefs.borderType === border}>
-									<input type="radio" name="border-type" value={border} bind:group={prefs.borderType} />
-									{borderLabels[border]}
+								<label class="tile" class:selected={prefs.borderType === border} data-tip={border === "none" ? null : borderLabels[border]}>
+									<input type="radio" name="border-type" value={border} bind:group={prefs.borderType} aria-label={borderLabels[border]} />
+									{#if border === "none"}None{:else}{@render boardCorner(border, coordinates)}{/if}
 								</label>
 							{/each}
 						</div>
 					</fieldset>
 					<fieldset>
 						<legend>Coordinates</legend>
-						<div class="pills">
+						<div class="tiles">
 							{#each COORDINATE_STYLES as style}
-								<label class="pill" class:selected={coordinates === style}>
+								<label class="tile" class:selected={coordinates === style} data-tip={style === "hide" ? null : coordinateLabels[style]}>
 									<input
 										type="radio"
 										name="coordinates"
@@ -218,8 +234,9 @@
 											prefs.showCoordinates = style !== "hide";
 											prefs.contrastCoordinates = style === "contrast";
 										}}
+										aria-label={coordinateLabels[style]}
 									/>
-									{coordinateLabels[style]}
+									{#if style === "hide"}None{:else}{@render boardCorner(prefs.borderType, style)}{/if}
 								</label>
 							{/each}
 						</div>
@@ -229,8 +246,14 @@
 						<legend>Highlight last move</legend>
 						<div class="pills">
 							{#each [false, true] as every}
-								<label class="pill" class:selected={prefs.highlightEveryMove === every}>
-									<input type="radio" name="highlight-every-move" value={every} bind:group={prefs.highlightEveryMove} />
+								<label class="pill" class:selected={prefs.highlightEveryMove === every} onclick={() => demoRequest++}>
+									<input
+										type="radio"
+										name="highlight-every-move"
+										value={every}
+										bind:group={prefs.highlightEveryMove}
+										onfocus={() => demoRequest++}
+									/>
 									{every ? "On every move" : "Where the board opens"}
 								</label>
 							{/each}
@@ -337,6 +360,50 @@
 		{/if}
 	</section>
 </div>
+
+<!-- the bottom-left corner of a board, drawn as cm-chessboard draws one about the
+     preview's size (40px squares, a frame 8/23 of a square), in the user's colors -->
+{#snippet boardCorner(border, coords)}
+	{@const S = 40}
+	{@const T = 64}
+	{@const frame = border === "frame"}
+	{@const edge = frame ? 8 * S / 23 : border === "black" ? 2 : 0}
+	{@const bottom = T - edge}
+	{@const texture = BOARD_TEXTURES[prefs.boardTheme]}
+	<svg
+		viewBox="0 0 {T} {T}"
+		class="cm-chessboard border-type-{frame ? 'frame' : 'none'} {prefs.boardTheme} {coords === 'contrast' ? 'contrast-coordinates' : ''}"
+		aria-hidden="true"
+	>
+		<g class="board">
+			<rect class="border" width={T} height={T} />
+			{#if frame}
+				<rect class="border-inner" x={edge} y={bottom - 8 * S} width={8 * S} height={8 * S} style="stroke-width: 2.4px" />
+			{/if}
+			{#if texture}
+				<image href="/chessboard-assets/boards/{texture}" x={edge} y={bottom - 8 * S} width={8 * S} height={8 * S} preserveAspectRatio="none" />
+			{/if}
+			<rect class="square black" x={edge} y={bottom - S} width={S} height={S} />
+			<rect class="square white" x={edge + S} y={bottom - S} width={S} height={S} />
+			<rect class="square white" x={edge} y={bottom - 2 * S} width={S} height={S} />
+			<rect class="square black" x={edge + S} y={bottom - 2 * S} width={S} height={S} />
+			{#if border === "black"}
+				<path d="M0 0H2V{T - 2}H{T}V{T}H0Z" fill="#404040" />
+			{/if}
+		</g>
+		{#if coords !== "hide"}
+			<g class="coordinates">
+				{#if frame}
+					<text class="coordinate file" x={edge + 17} y={T - 3.5} style="font-size: 10px">a</text>
+					<text class="coordinate rank" x={edge / 3.7} y={T - S - edge + 25} style="font-size: 10px">1</text>
+				{:else}
+					<text class="coordinate file black" x={edge + 32.5} y={bottom - 3.5} style="font-size: 10px">a</text>
+					<text class="coordinate rank black" x={edge + 2} y={bottom - S + 10} style="font-size: 10px">1</text>
+				{/if}
+			</g>
+		{/if}
+	</svg>
+{/snippet}
 
 <style>
 	.container {
@@ -497,15 +564,53 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
+	.tiles {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.tile {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 64px;
+		height: 64px;
+		border: 2px solid rgba(0, 0, 0, 0.08);
+		border-radius: 6px;
+		overflow: hidden;
+		font-size: 0.9rem;
+		color: rgba(0, 0, 0, 0.6);
+		cursor: pointer;
+	}
+	.tile > svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.tile:hover {
+		border-color: rgba(0, 0, 0, 0.25);
+	}
+	.tile.selected {
+		border-color: var(--accent);
+		background-color: var(--accent-subtle);
+	}
+	/* the last move's two squares, as on the cards (Chessboard.svelte) */
+	.preview-board :global(.cm-chessboard .markers .marker.marker-last-move) {
+		fill: rgb(155, 199, 0);
+		opacity: 0.41;
+	}
 	.piece-set input,
-	.board-swatch input {
+	.board-swatch input,
+	.tile input {
 		position: absolute;
 		opacity: 0;
 		width: 0;
 		height: 0;
 	}
 	.piece-set:has(input:focus-visible),
-	.board-swatch:has(input:focus-visible) {
+	.board-swatch:has(input:focus-visible),
+	.tile:has(input:focus-visible) {
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}

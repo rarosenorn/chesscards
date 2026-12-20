@@ -1,8 +1,9 @@
-// User board preferences. Allowed values mirror exactly what ships with
-// cm-chessboard: the piece sprites in assets/pieces/, the themes defined in
-// assets/chessboard.css and its BORDER_TYPE values.
-const PIECE_SETS = ["standard"];
-const BOARD_THEMES = ["default", "default-contrast", "green", "blue", "chess-club", "chessboard-js", "black-and-white"];
+// User board preferences. Allowed values mirror exactly what ships: the piece
+// sprites in static/chessboard-assets/pieces/, the themes defined in
+// cm-chessboard's assets/chessboard.css and in board-themes.css, and
+// cm-chessboard's BORDER_TYPE values.
+const PIECE_SETS = ["merida-alt", "merida", "standard"];
+const BOARD_THEMES = ["default", "default-contrast", "green", "meadow", "blue", "ocean", "slate", "lavender", "chess-club", "chessboard-js", "black-and-white"];
 // black: the app's own dark border (cm-chessboard border "none");
 // frame: cm-chessboard's wide border with coordinates in it;
 // none: no border at all
@@ -10,7 +11,7 @@ const BORDER_TYPES = ["black", "frame", "none"];
 const ANIMATION_DURATIONS = [300, 150, 0];
 
 const DEFAULT_BOARD_PREFS = {
-	pieceSet: "standard",
+	pieceSet: "merida-alt",
 	boardTheme: "default",
 	borderType: "black",
 	showCoordinates: true,

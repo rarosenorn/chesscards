@@ -5,6 +5,7 @@
 	import ScrollArea from "$lib/components/ScrollArea.svelte";
 	import GrabHandIcon from "$lib/icons/GrabHand.svelte"
 	import "cm-chessboard/assets/chessboard.css"
+	import "$lib/board-themes.css"
 	import "cm-chessboard/assets/extensions/arrows/arrows.css"
 	import "cm-chessboard/assets/extensions/markers/markers.css"
 	import "cm-chessboard/assets/extensions/promotion-dialog/promotion-dialog.css"
@@ -21,14 +22,17 @@
 	import { DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache } from "$lib/board-prefs.js"
 	// inlined so the palette's <use href="#wk"> works in Firefox, which doesn't
 	// render <use> that references an external SVG file
-	import standardSprite from "cm-chessboard/assets/pieces/standard.svg?raw"
+	import standardSprite from "../../../static/chessboard-assets/pieces/standard.svg?raw"
+	import meridaSprite from "../../../static/chessboard-assets/pieces/merida.svg?raw"
+	import meridaAltSprite from "../../../static/chessboard-assets/pieces/merida-alt.svg?raw"
 	import FlipIcon from "$lib/icons/Flip.svelte"
 	import EyeIcon from "$lib/icons/Eye.svelte"
 	import EyeOffIcon from "$lib/icons/EyeOff.svelte"
 	import Snowflake from "$lib/icons/Snowflake.svelte"
 
 	const boardPrefs = getContext("boardPrefs") ?? (() => DEFAULT_BOARD_PREFS);
-	const pieceSprite = standardSprite;
+	// the palette follows the user's piece set
+	const pieceSprite = { "merida-alt": meridaAltSprite, merida: meridaSprite, standard: standardSprite }[boardPrefs().pieceSet] ?? meridaAltSprite;
 
 	// restore: working state captured by persistState when a still-open editor
 	// unmounted; takes precedence over the board's data so the editor resumes

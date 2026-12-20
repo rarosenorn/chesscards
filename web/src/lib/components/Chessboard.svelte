@@ -17,6 +17,7 @@
 <script>
 	import { onMount, getContext, untrack } from "svelte"
 	import "cm-chessboard/assets/chessboard.css"
+	import "$lib/board-themes.css"
 	import "cm-chessboard/assets/extensions/arrows/arrows.css"
 	import "cm-chessboard/assets/extensions/markers/markers.css"
 	import "cm-chessboard/assets/extensions/promotion-dialog/promotion-dialog.css"

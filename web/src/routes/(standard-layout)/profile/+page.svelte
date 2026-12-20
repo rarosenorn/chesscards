@@ -3,6 +3,7 @@
 	import { goto } from "$app/navigation"
 	import { authClient } from "$lib/auth-client.js"
 	import "cm-chessboard/assets/chessboard.css"
+	import "$lib/board-themes.css"
 	import { Chessboard } from "cm-chessboard/src/Chessboard.js"
 	import { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
@@ -23,12 +24,16 @@
 		"default": "Default",
 		"default-contrast": "Default contrast",
 		"green": "Green",
+		"meadow": "Meadow",
 		"blue": "Blue",
+		"ocean": "Ocean",
+		"slate": "Slate",
+		"lavender": "Lavender",
 		"chess-club": "Chess club",
 		"chessboard-js": "Chessboard.js",
 		"black-and-white": "Black & white"
 	};
-	const pieceLabels = { standard: "Standard" };
+	const pieceLabels = { "merida-alt": "Merida alt", merida: "Merida", standard: "Standard" };
 	const borderLabels = { black: "Black", frame: "Frame", none: "None" };
 	const animationLabels = { 300: "Normal", 150: "Fast", 0: "Off" };
 

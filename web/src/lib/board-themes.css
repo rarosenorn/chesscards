@@ -1,0 +1,46 @@
+/* Board themes beyond cm-chessboard's own, written as its theme mixin (assets/_chessboard-theme.scss)
+   compiles them: coordinates 8% darker than the dark squares, or 8% lighter than the light ones. */
+
+.cm-chessboard.meadow .board .square.white { fill: #ebecd0; }
+.cm-chessboard.meadow .board .square.black { fill: #739552; }
+.cm-chessboard.meadow.border-type-thin .board .border { stroke: #739552; stroke-width: 0.7%; fill: #739552; }
+.cm-chessboard.meadow.border-type-none .board .border { stroke: #739552; stroke-width: 0; fill: #739552; }
+.cm-chessboard.meadow.border-type-frame .board .border { fill: #ebecd0; stroke: none; }
+.cm-chessboard.meadow.border-type-frame .board .border-inner { fill: #739552; stroke: #739552; stroke-width: 0.7%; }
+.cm-chessboard.meadow .coordinates { pointer-events: none; user-select: none; }
+.cm-chessboard.meadow .coordinates .coordinate { fill: #6a894b; font-size: 7px; cursor: default; }
+.cm-chessboard.meadow .coordinates .coordinate.black { fill: #edeed4; }
+.cm-chessboard.meadow .coordinates .coordinate.white { fill: #6a894b; }
+
+.cm-chessboard.ocean .board .square.white { fill: #eae9d2; }
+.cm-chessboard.ocean .board .square.black { fill: #4b7399; }
+.cm-chessboard.ocean.border-type-thin .board .border { stroke: #4b7399; stroke-width: 0.7%; fill: #4b7399; }
+.cm-chessboard.ocean.border-type-none .board .border { stroke: #4b7399; stroke-width: 0; fill: #4b7399; }
+.cm-chessboard.ocean.border-type-frame .board .border { fill: #eae9d2; stroke: none; }
+.cm-chessboard.ocean.border-type-frame .board .border-inner { fill: #4b7399; stroke: #4b7399; stroke-width: 0.7%; }
+.cm-chessboard.ocean .coordinates { pointer-events: none; user-select: none; }
+.cm-chessboard.ocean .coordinates .coordinate { fill: #456a8d; font-size: 7px; cursor: default; }
+.cm-chessboard.ocean .coordinates .coordinate.black { fill: #ecebd6; }
+.cm-chessboard.ocean .coordinates .coordinate.white { fill: #456a8d; }
+
+.cm-chessboard.slate .board .square.white { fill: #dee3e6; }
+.cm-chessboard.slate .board .square.black { fill: #8ca2ad; }
+.cm-chessboard.slate.border-type-thin .board .border { stroke: #8ca2ad; stroke-width: 0.7%; fill: #8ca2ad; }
+.cm-chessboard.slate.border-type-none .board .border { stroke: #8ca2ad; stroke-width: 0; fill: #8ca2ad; }
+.cm-chessboard.slate.border-type-frame .board .border { fill: #dee3e6; stroke: none; }
+.cm-chessboard.slate.border-type-frame .board .border-inner { fill: #8ca2ad; stroke: #8ca2ad; stroke-width: 0.7%; }
+.cm-chessboard.slate .coordinates { pointer-events: none; user-select: none; }
+.cm-chessboard.slate .coordinates .coordinate { fill: #81959f; font-size: 7px; cursor: default; }
+.cm-chessboard.slate .coordinates .coordinate.black { fill: #e1e5e8; }
+.cm-chessboard.slate .coordinates .coordinate.white { fill: #81959f; }
+
+.cm-chessboard.lavender .board .square.white { fill: #f0f1f0; }
+.cm-chessboard.lavender .board .square.black { fill: #8476ba; }
+.cm-chessboard.lavender.border-type-thin .board .border { stroke: #8476ba; stroke-width: 0.7%; fill: #8476ba; }
+.cm-chessboard.lavender.border-type-none .board .border { stroke: #8476ba; stroke-width: 0; fill: #8476ba; }
+.cm-chessboard.lavender.border-type-frame .board .border { fill: #f0f1f0; stroke: none; }
+.cm-chessboard.lavender.border-type-frame .board .border-inner { fill: #8476ba; stroke: #8476ba; stroke-width: 0.7%; }
+.cm-chessboard.lavender .coordinates { pointer-events: none; user-select: none; }
+.cm-chessboard.lavender .coordinates .coordinate { fill: #796dab; font-size: 7px; cursor: default; }
+.cm-chessboard.lavender .coordinates .coordinate.black { fill: #f1f2f1; }
+.cm-chessboard.lavender .coordinates .coordinate.white { fill: #796dab; }

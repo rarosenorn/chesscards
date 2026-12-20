@@ -144,7 +144,7 @@ export const auth = betterAuth({
 		// session lookup returns them with no extra query
 		additionalFields: {
 			isAdmin: { type: "boolean", defaultValue: false, input: false },
-			pieceSet: { type: "string", defaultValue: "standard", input: false },
+			pieceSet: { type: "string", defaultValue: "merida-alt", input: false },
 			boardTheme: { type: "string", defaultValue: "default", input: false },
 			borderType: { type: "string", defaultValue: "black", input: false },
 			showCoordinates: { type: "boolean", defaultValue: true, input: false },

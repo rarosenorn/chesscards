@@ -2,7 +2,7 @@ import { fail } from "@sveltejs/kit"
 import { pool } from "$lib/server/pool.js"
 import { followRetention } from "$lib/server/decks.js"
 import { cleanName } from "$lib/display-name.js"
-import { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES } from "$lib/board-prefs.js"
+import { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES } from "$lib/board-prefs.js"
 import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 import { DEFAULT_RETENTION, retentionFromPercent } from "$lib/retention.js"
 import { storedParameters } from "$lib/server/fsrs-optimizer.js"
@@ -38,7 +38,7 @@ export const actions = {
 		const boardTheme = data.get("board-theme");
 		const borderType = data.get("border-type");
 		const coordinates = data.get("coordinates");
-		const highlightEveryMove = data.get("highlight-every-move") === "true";
+		const highlight = data.get("highlight");
 		const animationDuration = Number(data.get("animation-duration"));
 
 		if (
@@ -46,6 +46,7 @@ export const actions = {
 			|| !BOARD_THEMES.includes(boardTheme)
 			|| !BORDER_TYPES.includes(borderType)
 			|| !COORDINATE_STYLES.includes(coordinates)
+			|| !HIGHLIGHT_STYLES.includes(highlight)
 			|| !ANIMATION_DURATIONS.includes(animationDuration)
 		) {
 			return fail(400, { failed: "board", errors: ["Invalid board settings"] });
@@ -55,10 +56,10 @@ export const actions = {
 			`update "user"
 			 set "pieceSet" = $1, "boardTheme" = $2, "borderType" = $3,
 			     "showCoordinates" = $4, "animationDuration" = $5, "highlightEveryMove" = $7,
-			     "contrastCoordinates" = $8
+			     "contrastCoordinates" = $8, "highlightLastMove" = $9
 			 where id = $6`,
-			[pieceSet, boardTheme, borderType, coordinates !== "hide", animationDuration, locals.userId, highlightEveryMove,
-			 coordinates === "contrast"]
+			[pieceSet, boardTheme, borderType, coordinates !== "hide", animationDuration, locals.userId, highlight === "every",
+			 coordinates === "contrast", highlight !== "never"]
 		);
 
 		return { saved: "board" };

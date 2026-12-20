@@ -712,9 +712,9 @@
 	// two squares under one translucent tint, which reads lighter on a light
 	// square and darker on a dark one. The position the board opens on always
 	// has it — it says what was just played in the position the card asks
-	// about. Whether every other position stepped to has it too is the
-	// profile's choice ("Highlight last move"). A line's first position has
-	// no move behind it, and no tint.
+	// about. Whether every other position stepped to has it too, or no
+	// position at all, is the profile's choice ("Highlight last move"). A
+	// line's first position has no move behind it, and no tint.
 	const LAST_MOVE = { class: "marker-last-move", slice: "markerSquare" };
 	// the line's positions up to the one on screen, an aside's included
 	let shownHistory = $derived(
@@ -745,7 +745,9 @@
 		return null;
 	});
 	let everyMove = $derived(!!boardPrefs().highlightEveryMove);
+	let tintsMoves = $derived(boardPrefs().highlightLastMove !== false);
 	let lastMove = $derived.by(() => {
+		if (!tintsMoves) return null;
 		if (asidePly != null) {
 			// an aside's first move is tinted as the move a board opens on is:
 			// the board arrives on it without having shown it played

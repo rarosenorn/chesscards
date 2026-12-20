@@ -23,6 +23,7 @@ const load = async ({ locals }) => {
 			borderType: user.borderType,
 			showCoordinates: user.showCoordinates,
 			contrastCoordinates: user.contrastCoordinates,
+			highlightLastMove: user.highlightLastMove ?? true,
 			highlightEveryMove: user.highlightEveryMove,
 			animationDuration: user.animationDuration
 		},

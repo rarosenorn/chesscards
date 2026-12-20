@@ -6,7 +6,7 @@
 	import "$lib/board-themes.css"
 	import { Chessboard } from "cm-chessboard/src/Chessboard.js"
 	import { Markers } from "cm-chessboard/src/extensions/markers/Markers.js"
-	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
+	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 	import { DEFAULT_RETENTION, retentionFromPercent } from "$lib/retention.js"
@@ -51,6 +51,8 @@
 	const PICKER_PIECES = ["wr", "wn", "wb", "wq", "wk", "wp"];
 	const coordinateLabels = { show: "Show", contrast: "High contrast", hide: "None" };
 	const coordinates = $derived(!prefs.showCoordinates ? "hide" : prefs.contrastCoordinates ? "contrast" : "show");
+	const highlightLabels = { never: "Never", open: "Where the board opens", every: "On every move" };
+	const highlight = $derived(prefs.highlightLastMove === false ? "never" : prefs.highlightEveryMove ? "every" : "open");
 	const borderLabels = { black: "Black", frame: "Frame", none: "None" };
 	const animationLabels = { 300: "Normal", 150: "Fast", 0: "Off" };
 
@@ -64,8 +66,8 @@
 	// at every step (not a captured instance): selection changes can rebuild
 	// the board mid-demo and the demo must carry on on the new one.
 	// The preview opens as a card's board does, on the last move's tint
-	// (Black's Bc5); the demo's moves are tinted only with "On every move",
-	// as positions stepped to are on the cards.
+	// (Black's Bc5) unless that is Never; the demo's moves are tinted only
+	// with "On every move", as positions stepped to are on the cards.
 	let previewBoard = null;
 	const LAST_MOVE = { class: "marker-last-move", slice: "markerSquare" };
 	const tintMove = (board, from, to) => {
@@ -79,7 +81,7 @@
 			for (const [from, to, pause] of [["c3", "d5", 150], ["d5", "c3", 250]]) {
 				await new Promise(resolve => setTimeout(resolve, pause));
 				if (!previewBoard) return;
-				if (prefs.highlightEveryMove) tintMove(previewBoard, from, to);
+				if (prefs.highlightLastMove !== false && prefs.highlightEveryMove) tintMove(previewBoard, from, to);
 				else tintMove(previewBoard);
 				await previewBoard.movePiece(from, to, true);
 			}
@@ -105,7 +107,7 @@
 			style: boardStyleProps(prefs),
 			extensions: [{ class: Markers, props: { autoMarkers: null } }]
 		});
-		tintMove(board, "f8", "c5");
+		if (prefs.highlightLastMove !== false) tintMove(board, "f8", "c5");
 		previewBoard = board;
 		if (demoRequest !== playedDemoRequest) {
 			playedDemoRequest = demoRequest;
@@ -246,16 +248,20 @@
 					<fieldset>
 						<legend>Highlight last move</legend>
 						<div class="pills">
-							{#each [false, true] as every}
-								<label class="pill" class:selected={prefs.highlightEveryMove === every} onclick={() => demoRequest++}>
+							{#each HIGHLIGHT_STYLES as style}
+								<label class="pill" class:selected={highlight === style} onclick={() => demoRequest++}>
 									<input
 										type="radio"
-										name="highlight-every-move"
-										value={every}
-										bind:group={prefs.highlightEveryMove}
+										name="highlight"
+										value={style}
+										checked={highlight === style}
+										onchange={() => {
+											prefs.highlightLastMove = style !== "never";
+											prefs.highlightEveryMove = style === "every";
+										}}
 										onfocus={() => demoRequest++}
 									/>
-									{every ? "On every move" : "Where the board opens"}
+									{highlightLabels[style]}
 								</label>
 							{/each}
 						</div>

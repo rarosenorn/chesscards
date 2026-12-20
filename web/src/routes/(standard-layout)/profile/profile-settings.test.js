@@ -79,6 +79,26 @@ describe("Settings' board", () => {
 		view.close();
 	})
 
+	it("highlights the last move never, where the board opens or on every move, and saves the choice at once", async () => {
+		const view = open();
+		await tick();
+		const fieldset = [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === "Highlight last move");
+		const pills = () => [...fieldset.querySelectorAll(".pill")].map(pill => pill.textContent.trim());
+		expect(pills()).toEqual(["Never", "Where the board opens", "On every move"]);
+		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Where the board opens");
+		const form = fieldset.closest("form");
+		form.requestSubmit = vi.fn();
+		fieldset.querySelectorAll("input")[0].click();
+		await tick();
+		expect(form.requestSubmit).toHaveBeenCalled();
+		expect(new FormData(form).get("highlight")).toBe("never");
+		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Never");
+		fieldset.querySelectorAll("input")[2].click();
+		await tick();
+		expect(new FormData(form).get("highlight")).toBe("every");
+		view.close();
+	})
+
 	it("shows coordinates, in high contrast or not at all, and saves the choice at once", async () => {
 		const view = open();
 		await tick();

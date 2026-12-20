@@ -149,6 +149,7 @@ export const auth = betterAuth({
 			borderType: { type: "string", defaultValue: "black", input: false },
 			showCoordinates: { type: "boolean", defaultValue: true, input: false },
 			contrastCoordinates: { type: "boolean", defaultValue: false, input: false },
+			highlightLastMove: { type: "boolean", defaultValue: true, input: false },
 			highlightEveryMove: { type: "boolean", defaultValue: false, input: false },
 			animationDuration: { type: "number", defaultValue: 150, input: false },
 			rolloverHour: { type: "number", defaultValue: 4, input: false },

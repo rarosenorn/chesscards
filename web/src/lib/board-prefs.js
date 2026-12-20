@@ -14,6 +14,9 @@ const BORDER_TYPES = ["black", "frame", "none"];
 const ANIMATION_DURATIONS = [300, 150, 0];
 // coordinates in the theme's own colors, in high contrast (board-themes.css), or none
 const COORDINATE_STYLES = ["show", "contrast", "hide"];
+// the last move's tint: never, on the position a board opens on, or on every
+// position stepped to too
+const HIGHLIGHT_STYLES = ["never", "open", "every"];
 
 const DEFAULT_BOARD_PREFS = {
 	pieceSet: "merida-alt",
@@ -21,6 +24,7 @@ const DEFAULT_BOARD_PREFS = {
 	borderType: "black",
 	showCoordinates: true,
 	contrastCoordinates: false,
+	highlightLastMove: true,
 	highlightEveryMove: false,
 	animationDuration: 150
 };
@@ -83,4 +87,4 @@ const withSpriteCache = (pieceSet, createBoard) => {
 	return board;
 };
 
-export { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache }
+export { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES, DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache }

@@ -167,6 +167,7 @@
 			onchange={e => e.currentTarget.requestSubmit()}
 		>
 			<div class="columns">
+				<div class="preview-board" class:black-border={hasBlackBorder(prefs)} bind:this={previewElement}></div>
 				<div class="fields">
 					<fieldset>
 						<legend>Pieces</legend>
@@ -287,7 +288,6 @@
 						<p class="error">{form.errors[0]}</p>
 					{/if}
 				</div>
-				<div class="preview-board" class:black-border={hasBlackBorder(prefs)} bind:this={previewElement}></div>
 			</div>
 		</form>
 	</section>
@@ -470,7 +470,7 @@
 		padding: 6px 8px;
 		width: 260px;
 	}
-	/* the preview centered below the options, at 77% of the size a card gives
+	/* the preview centered above the options, at 77% of the size a card gives
 	   a lone board */
 	.columns {
 		display: flex;

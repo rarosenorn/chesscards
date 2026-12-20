@@ -11,6 +11,12 @@
 		removed. See the <a href="/terms">terms of sale</a>.
 	</dd>
 
+	<dt>Who made the chess pieces?</dt>
+	<dd>
+		The Merida pieces are by Armando Hernandez Marroquin and the Standard ones by Colin M.L.
+		Burnett. See the <a href="/credits">credits</a> for them and everything else Chesscards is built on.
+	</dd>
+
 	<dt>Why not subscriptions?</dt>
 	<dd>Because subscriptions suck unless its necessary, like for the gym</dd>
 

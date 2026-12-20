@@ -143,6 +143,7 @@
 								</label>
 							{/each}
 						</div>
+						<a class="credits" href="/credits">Who drew the pieces</a>
 					</fieldset>
 					<fieldset>
 						<legend>Board colors</legend>
@@ -373,6 +374,12 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
+	}
+	.credits {
+		display: inline-block;
+		margin: 6px 0 0 6px;
+		font-size: 0.85rem;
+		color: rgba(0, 0, 0, 0.55);
 	}
 	.pill {
 		border: 1px solid rgba(0, 0, 0, 0.25);

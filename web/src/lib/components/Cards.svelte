@@ -870,7 +870,7 @@
 			{/if}
 		</div>
 		<div class="table-container" bind:this={tableContainer}>
-		<ScrollArea bind:element={tableScroller}>
+		<ScrollArea bind:element={tableScroller} style="overscroll-behavior: none">
 		<!-- svelte-ignore a11y_autofocus -- table is the page's primary interaction target; focus enables arrow-key nav immediately -->
 		<table
 			role="grid"

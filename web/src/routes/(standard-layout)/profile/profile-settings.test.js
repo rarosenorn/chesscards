@@ -45,3 +45,35 @@ describe("Settings' desired retention", () => {
 		view.close();
 	})
 })
+
+describe("Settings' board", () => {
+	it("names every piece set and board color on hover, and offers no Default contrast", async () => {
+		const view = open();
+		await tick();
+		expect([...view.target.querySelectorAll(".piece-set")].map(l => l.dataset.tip)).toEqual(["Merida alt", "Merida", "Cburnett"]);
+		const themes = [...view.target.querySelectorAll(".board-swatch")].map(l => l.dataset.tip);
+		expect(themes[0]).toBe("Default");
+		expect(themes).not.toContain("Default contrast");
+		view.close();
+	})
+
+	it("shows coordinates, in high contrast or hidden, and saves the choice at once", async () => {
+		const view = open();
+		await tick();
+		const fieldset = [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === "Coordinates");
+		expect([...fieldset.querySelectorAll(".pill")].map(p => p.textContent.trim())).toEqual(["Show", "High contrast", "Hide"]);
+		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Show");
+		const form = fieldset.closest("form");
+		form.requestSubmit = vi.fn();
+		fieldset.querySelectorAll("input")[1].click();
+		await tick();
+		expect(form.requestSubmit).toHaveBeenCalled();
+		expect(new FormData(form).get("coordinates")).toBe("contrast");
+		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("High contrast");
+		fieldset.querySelectorAll("input")[2].click();
+		await tick();
+		expect(new FormData(form).get("coordinates")).toBe("hide");
+		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Hide");
+		view.close();
+	})
+})

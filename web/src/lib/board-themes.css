@@ -69,3 +69,17 @@
 .cm-chessboard.olive .coordinates .coordinate { fill: #797161; font-size: 7px; cursor: default; }
 .cm-chessboard.olive .coordinates .coordinate.black { fill: #b4ad9d; }
 .cm-chessboard.olive .coordinates .coordinate.white { fill: #797161; }
+
+/* High contrast coordinates (Settings), on every theme: near-black on the light squares and on a
+   light frame; on the dark squares, and on Chess club's dark frame, whichever of near-black and
+   white stands out more. svg. in front outranks the themes' own coordinate colors. */
+svg.cm-chessboard.contrast-coordinates .coordinates .coordinate,
+svg.cm-chessboard.contrast-coordinates .coordinates .coordinate.white,
+svg.cm-chessboard.contrast-coordinates .coordinates .coordinate.black { fill: #333; font-weight: 600; }
+svg.cm-chessboard.contrast-coordinates.green .coordinates .coordinate.black,
+svg.cm-chessboard.contrast-coordinates.ocean .coordinates .coordinate.black,
+svg.cm-chessboard.contrast-coordinates.lavender .coordinates .coordinate.black,
+svg.cm-chessboard.contrast-coordinates.chess-club .coordinates .coordinate.black,
+svg.cm-chessboard.contrast-coordinates.wood .coordinates .coordinate.black,
+svg.cm-chessboard.contrast-coordinates.olive .coordinates .coordinate.black,
+svg.cm-chessboard.contrast-coordinates.chess-club.border-type-frame .coordinates .coordinate { fill: #fff; }

@@ -5,7 +5,7 @@
 	import "cm-chessboard/assets/chessboard.css"
 	import "$lib/board-themes.css"
 	import { Chessboard } from "cm-chessboard/src/Chessboard.js"
-	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
+	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import standardSprite from "../../../../static/chessboard-assets/pieces/standard.svg?raw"
 	import meridaSprite from "../../../../static/chessboard-assets/pieces/merida.svg?raw"
 	import meridaAltSprite from "../../../../static/chessboard-assets/pieces/merida-alt.svg?raw"
@@ -25,7 +25,6 @@
 
 	const themeLabels = {
 		"default": "Default",
-		"default-contrast": "Default contrast",
 		"green": "Green",
 		"meadow": "Meadow",
 		"blue": "Blue",
@@ -50,6 +49,8 @@
 	const sprites = { "merida-alt": meridaAltSprite, merida: meridaSprite, standard: standardSprite };
 	const pickerSprites = PIECE_SETS.map(set => prefixIds(set, sprites[set])).join("");
 	const PICKER_PIECES = ["wr", "wn", "wb", "wq", "wk", "wp"];
+	const coordinateLabels = { show: "Show", contrast: "High contrast", hide: "Hide" };
+	const coordinates = $derived(!prefs.showCoordinates ? "hide" : prefs.contrastCoordinates ? "contrast" : "show");
 	const borderLabels = { black: "Black", frame: "Frame", none: "None" };
 	const animationLabels = { 300: "Normal", 150: "Fast", 0: "Off" };
 
@@ -154,7 +155,7 @@
 						<legend>Pieces</legend>
 						<div class="piece-sets">
 							{#each PIECE_SETS as set}
-								<label class="piece-set" class:selected={prefs.pieceSet === set}>
+								<label class="piece-set" class:selected={prefs.pieceSet === set} data-tip={pieceLabels[set]}>
 									<input type="radio" name="piece-set" value={set} bind:group={prefs.pieceSet} aria-label={pieceLabels[set]} />
 									{#each PICKER_PIECES as piece}
 										<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#{set}-{piece}" /></svg>
@@ -170,7 +171,7 @@
 						     squares take their colors from the theme's own CSS -->
 						<div class="board-swatches">
 							{#each BOARD_THEMES as theme}
-								<label class="board-swatch" class:selected={prefs.boardTheme === theme}>
+								<label class="board-swatch" class:selected={prefs.boardTheme === theme} data-tip={themeLabels[theme]}>
 									<input type="radio" name="board-theme" value={theme} bind:group={prefs.boardTheme} aria-label={themeLabels[theme]} />
 									<svg viewBox="0 0 2 2" aria-hidden="true">
 										{#if BOARD_TEXTURES[theme]}
@@ -209,10 +210,19 @@
 					<fieldset>
 						<legend>Coordinates</legend>
 						<div class="pills">
-							{#each [true, false] as show}
-								<label class="pill" class:selected={prefs.showCoordinates === show}>
-									<input type="radio" name="show-coordinates" value={show} bind:group={prefs.showCoordinates} />
-									{show ? "Show" : "Hide"}
+							{#each COORDINATE_STYLES as style}
+								<label class="pill" class:selected={coordinates === style}>
+									<input
+										type="radio"
+										name="coordinates"
+										value={style}
+										checked={coordinates === style}
+										onchange={() => {
+											prefs.showCoordinates = style !== "hide";
+											prefs.contrastCoordinates = style === "contrast";
+										}}
+									/>
+									{coordinateLabels[style]}
 								</label>
 							{/each}
 						</div>

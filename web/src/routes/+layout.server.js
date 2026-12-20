@@ -1,4 +1,4 @@
-import { PIECE_SETS, DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
+import { PIECE_SETS, BOARD_THEMES, DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
 
 const load = async ({ locals }) => {
 	// filled by hooks.server.js from the better-auth session; the board
@@ -19,9 +19,10 @@ const load = async ({ locals }) => {
 		},
 		boardPrefs: {
 			pieceSet: PIECE_SETS.includes(user.pieceSet) ? user.pieceSet : DEFAULT_BOARD_PREFS.pieceSet,
-			boardTheme: user.boardTheme,
+			boardTheme: BOARD_THEMES.includes(user.boardTheme) ? user.boardTheme : DEFAULT_BOARD_PREFS.boardTheme,
 			borderType: user.borderType,
 			showCoordinates: user.showCoordinates,
+			contrastCoordinates: user.contrastCoordinates,
 			highlightEveryMove: user.highlightEveryMove,
 			animationDuration: user.animationDuration
 		},

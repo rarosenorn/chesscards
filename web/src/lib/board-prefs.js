@@ -3,7 +3,7 @@
 // cm-chessboard's assets/chessboard.css and in board-themes.css, and
 // cm-chessboard's BORDER_TYPE values.
 const PIECE_SETS = ["merida-alt", "merida", "standard"];
-const BOARD_THEMES = ["default", "default-contrast", "green", "meadow", "blue", "ocean", "slate", "lavender", "chess-club", "chessboard-js", "black-and-white", "wood", "olive"];
+const BOARD_THEMES = ["default", "green", "meadow", "blue", "ocean", "slate", "lavender", "chess-club", "chessboard-js", "black-and-white", "wood", "olive"];
 // themes drawn from a picture of a whole board (static/chessboard-assets/boards/)
 // rather than two colors; board-themes.css paints it behind the squares
 const BOARD_TEXTURES = { wood: "wood.jpg", olive: "olive.jpg" };
@@ -12,12 +12,15 @@ const BOARD_TEXTURES = { wood: "wood.jpg", olive: "olive.jpg" };
 // none: no border at all
 const BORDER_TYPES = ["black", "frame", "none"];
 const ANIMATION_DURATIONS = [300, 150, 0];
+// coordinates in the theme's own colors, in high contrast (board-themes.css), or none
+const COORDINATE_STYLES = ["show", "contrast", "hide"];
 
 const DEFAULT_BOARD_PREFS = {
 	pieceSet: "merida-alt",
 	boardTheme: "default",
 	borderType: "black",
 	showCoordinates: true,
+	contrastCoordinates: false,
 	highlightEveryMove: false,
 	animationDuration: 150
 };
@@ -56,7 +59,7 @@ const ensureBoardTexture = theme => {
 const boardStyleProps = prefs => {
 	ensureBoardTexture(prefs.boardTheme);
 	return {
-		cssClass: prefs.boardTheme,
+		cssClass: prefs.boardTheme + (prefs.contrastCoordinates ? " contrast-coordinates" : ""),
 		borderType: prefs.borderType === "frame" ? "frame" : "none",
 		showCoordinates: prefs.showCoordinates,
 		animationDuration: prefs.animationDuration,
@@ -80,4 +83,4 @@ const withSpriteCache = (pieceSet, createBoard) => {
 	return board;
 };
 
-export { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache }
+export { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache }

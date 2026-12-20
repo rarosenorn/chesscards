@@ -165,6 +165,7 @@
 			onchange={e => e.currentTarget.requestSubmit()}
 		>
 			<div class="columns">
+				<div class="preview-board" class:black-border={hasBlackBorder(prefs)} bind:this={previewElement}></div>
 				<div class="fields">
 					<fieldset>
 						<legend>Pieces</legend>
@@ -281,7 +282,6 @@
 						<p class="error">{form.errors[0]}</p>
 					{/if}
 				</div>
-				<div class="preview-board" class:black-border={hasBlackBorder(prefs)} bind:this={previewElement}></div>
 			</div>
 		</form>
 	</section>
@@ -464,9 +464,11 @@
 		padding: 6px 8px;
 		width: 260px;
 	}
+	/* the preview above the options, at the size a card gives a lone board */
 	.columns {
 		display: flex;
-		gap: 32px;
+		flex-direction: column;
+		gap: 24px;
 	}
 	.fields {
 		flex: 1 1 0;
@@ -656,9 +658,8 @@
 		font: inherit;
 	}
 	.preview-board {
-		flex: 0 0 340px;
-		align-self: start;
-		box-sizing: content-box;
+		width: min(var(--solo-board-size), 100%);
+		box-sizing: border-box;
 	}
 	/* dark behind the board, as on the cards: where the board lands a pixel
 	   off the border (Firefox, at some page heights) the seam is border, not page */
@@ -709,10 +710,5 @@
 	.quiet-btn:hover {
 		border-color: rgba(0, 0, 0, 0.5);
 		color: black;
-	}
-	@media (max-width: 800px) {
-		.columns {
-			flex-direction: column;
-		}
 	}
 </style>

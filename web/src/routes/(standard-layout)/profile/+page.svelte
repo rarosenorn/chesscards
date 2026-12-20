@@ -239,7 +239,6 @@
 								</label>
 							{/each}
 						</div>
-						<p class="hint">With the frame border, coordinates sit in the border instead of on the squares.</p>
 					</fieldset>
 					<fieldset>
 						<legend>Highlight last move</legend>
@@ -633,11 +632,6 @@
 	.pill:has(input:focus-visible) {
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
-	}
-	.hint {
-		margin: 6px 0 0 6px;
-		font-size: 0.8rem;
-		color: rgba(0, 0, 0, 0.55);
 	}
 	/* top flush with the Pieces legend across from it */
 	.preview-board {

@@ -689,15 +689,16 @@
 	/* square before the board is drawn: it is rebuilt on every change, and
 	   empty for that moment it would take the page's height, and its
 	   scroll, with it */
+	/* a whole number of pixels wide, so the board drawn in it fills it exactly */
 	.preview-board {
-		width: min(var(--solo-board-size) * 0.77, 100%);
+		width: min(round(down, var(--solo-board-size) * 0.77, 1px), 100%);
 		aspect-ratio: 1;
 		align-self: center;
-		box-sizing: border-box;
 	}
-	/* dark behind the board, as on the cards: where the board lands a pixel
-	   off the border (Firefox, at some page heights) the seam is border, not page */
-	.preview-board.black-border {
+	/* the black border on the board's own box, as on the cards, so it hugs the
+	   board evenly; dark behind it too: where the board lands a pixel off the
+	   border (Firefox, at some page heights) the seam is border, not page */
+	.preview-board.black-border > :global(div) {
 		border: 2px solid #404040;
 		background-color: #404040;
 		border-radius: 2px;

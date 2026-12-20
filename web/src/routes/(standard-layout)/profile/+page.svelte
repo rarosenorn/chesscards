@@ -524,7 +524,7 @@
 	.piece-set {
 		display: flex;
 		padding: 2px 8px;
-		border: 2px solid transparent;
+		border: 3px solid transparent;
 		border-radius: 8px;
 		cursor: pointer;
 	}
@@ -563,8 +563,11 @@
 		gap: 6px;
 	}
 	/* a faint edge by default, so a white square doesn't melt into the page */
-	/* the ring is opaque and fills the tile too, so the picture's clipped
-	   corners blend into the ring rather than into the white page behind */
+	/* the ring is opaque and fills the tile too, so the picture's
+	   corners blend into the ring rather than into the white page behind.
+	   Nothing is clipped at the ring's inner rounding: the picture is drawn
+	   whole, its square corners over the ring, so a board's own border shows
+	   all the way round */
 	.board-swatch,
 	.tile {
 		--ring: #ebebeb;
@@ -581,9 +584,8 @@
 	.board-swatch {
 		position: relative;
 		aspect-ratio: 1;
-		border: 2px solid var(--ring);
+		border: 3px solid var(--ring);
 		border-radius: 6px;
-		overflow: hidden;
 		cursor: pointer;
 	}
 	.board-swatch > svg:first-of-type {
@@ -618,9 +620,8 @@
 		position: relative;
 		width: 84px;
 		height: 84px;
-		border: 2px solid var(--ring);
+		border: 3px solid var(--ring);
 		border-radius: 6px;
-		overflow: hidden;
 		cursor: pointer;
 	}
 	.tile > svg {

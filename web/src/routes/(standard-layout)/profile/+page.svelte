@@ -543,8 +543,8 @@
 	.board-groups {
 		display: grid;
 		grid-template-columns: repeat(3, auto);
-		justify-content: space-between;
-		gap: 24px;
+		justify-content: center;
+		gap: 24px 40px;
 	}
 	.stacked {
 		display: flex;

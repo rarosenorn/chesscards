@@ -470,7 +470,7 @@
 		padding: 6px 8px;
 		width: 260px;
 	}
-	/* the preview centered above the options, at 70% of the size a card gives
+	/* the preview centered above the options, at 77% of the size a card gives
 	   a lone board */
 	.columns {
 		display: flex;
@@ -668,7 +668,7 @@
 	   empty for that moment it would take the page's height, and its
 	   scroll, with it */
 	.preview-board {
-		width: min(var(--solo-board-size) * 0.7, 100%);
+		width: min(var(--solo-board-size) * 0.77, 100%);
 		aspect-ratio: 1;
 		align-self: center;
 		box-sizing: border-box;

@@ -169,82 +169,87 @@
 			<div class="columns">
 				<div class="preview-board" class:black-border={hasBlackBorder(prefs)} bind:this={previewElement}></div>
 				<div class="fields">
-					<fieldset>
-						<legend>Pieces</legend>
-						<div class="piece-sets">
-							{#each PIECE_SETS as set}
-								<label class="piece-set" class:selected={prefs.pieceSet === set} data-tip={pieceLabels[set]}>
-									<input type="radio" name="piece-set" value={set} bind:group={prefs.pieceSet} aria-label={pieceLabels[set]} />
-									{#each PICKER_PIECES as piece}
-										<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#{set}-{piece}" /></svg>
-									{/each}
-								</label>
-							{/each}
-						</div>
-					</fieldset>
-					<fieldset>
-						<legend>Colors</legend>
-						<!-- each theme as a corner of its board, as chess.com shows them; the
-						     squares take their colors from the theme's own CSS -->
-						<div class="board-swatches">
-							{#each BOARD_THEMES as theme}
-								<label class="board-swatch" class:selected={prefs.boardTheme === theme} data-tip={themeLabels[theme]}>
-									<input type="radio" name="board-theme" value={theme} bind:group={prefs.boardTheme} aria-label={themeLabels[theme]} />
-									<svg viewBox="0 0 2 2" aria-hidden="true">
-										{#if BOARD_TEXTURES[theme]}
-											<image href="/chessboard-assets/boards/{BOARD_TEXTURES[theme]}" width="8" height="8" preserveAspectRatio="none" />
-										{/if}
-										<g class="cm-chessboard {theme}">
-											<g class="board">
-												<rect class="square white" x="0" y="0" width="1" height="1" />
-												<rect class="square black" x="1" y="0" width="1" height="1" />
-												<rect class="square black" x="0" y="1" width="1" height="1" />
-												<rect class="square white" x="1" y="1" width="1" height="1" />
+					<!-- three columns: pieces, colors, and border over coordinates -->
+					<div class="board-groups">
+						<fieldset>
+							<legend>Pieces</legend>
+							<div class="piece-sets">
+								{#each PIECE_SETS as set}
+									<label class="piece-set" class:selected={prefs.pieceSet === set} data-tip={pieceLabels[set]}>
+										<input type="radio" name="piece-set" value={set} bind:group={prefs.pieceSet} aria-label={pieceLabels[set]} />
+										{#each PICKER_PIECES as piece}
+											<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#{set}-{piece}" /></svg>
+										{/each}
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+						<fieldset>
+							<legend>Colors</legend>
+							<!-- each theme as a corner of its board, as chess.com shows them; the
+							     squares take their colors from the theme's own CSS -->
+							<div class="board-swatches">
+								{#each BOARD_THEMES as theme}
+									<label class="board-swatch" class:selected={prefs.boardTheme === theme} data-tip={themeLabels[theme]}>
+										<input type="radio" name="board-theme" value={theme} bind:group={prefs.boardTheme} aria-label={themeLabels[theme]} />
+										<svg viewBox="0 0 2 2" aria-hidden="true">
+											{#if BOARD_TEXTURES[theme]}
+												<image href="/chessboard-assets/boards/{BOARD_TEXTURES[theme]}" width="8" height="8" preserveAspectRatio="none" />
+											{/if}
+											<g class="cm-chessboard {theme}">
+												<g class="board">
+													<rect class="square white" x="0" y="0" width="1" height="1" />
+													<rect class="square black" x="1" y="0" width="1" height="1" />
+													<rect class="square black" x="0" y="1" width="1" height="1" />
+													<rect class="square white" x="1" y="1" width="1" height="1" />
+												</g>
 											</g>
-										</g>
-									</svg>
-									{#if prefs.boardTheme === theme}
-										<svg class="check" viewBox="0 0 20 20" aria-hidden="true">
-											<circle cx="10" cy="10" r="10" />
-											<path d="M5.5 10.5l3 3 6-7" />
 										</svg>
-									{/if}
-								</label>
-							{/each}
+										{#if prefs.boardTheme === theme}
+											<svg class="check" viewBox="0 0 20 20" aria-hidden="true">
+												<circle cx="10" cy="10" r="10" />
+												<path d="M5.5 10.5l3 3 6-7" />
+											</svg>
+										{/if}
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+						<div class="stacked">
+							<fieldset>
+								<legend>Border</legend>
+								<div class="tiles">
+									{#each BORDER_TYPES as border}
+										<label class="tile" class:selected={prefs.borderType === border} data-tip={borderLabels[border]}>
+											<input type="radio" name="border-type" value={border} bind:group={prefs.borderType} aria-label={borderLabels[border]} />
+											{@render boardCorner(border, coordinates)}
+										</label>
+									{/each}
+								</div>
+							</fieldset>
+							<fieldset>
+								<legend>Coordinates</legend>
+								<div class="tiles">
+									{#each COORDINATE_STYLES as style}
+										<label class="tile" class:selected={coordinates === style} data-tip={coordinateLabels[style]}>
+											<input
+												type="radio"
+												name="coordinates"
+												value={style}
+												checked={coordinates === style}
+												onchange={() => {
+													prefs.showCoordinates = style !== "hide";
+													prefs.contrastCoordinates = style === "contrast";
+												}}
+												aria-label={coordinateLabels[style]}
+											/>
+											{@render boardCorner(prefs.borderType, style)}
+										</label>
+									{/each}
+								</div>
+							</fieldset>
 						</div>
-					</fieldset>
-					<fieldset>
-						<legend>Border</legend>
-						<div class="tiles">
-							{#each BORDER_TYPES as border}
-								<label class="tile" class:selected={prefs.borderType === border} data-tip={borderLabels[border]}>
-									<input type="radio" name="border-type" value={border} bind:group={prefs.borderType} aria-label={borderLabels[border]} />
-									{@render boardCorner(border, coordinates)}
-								</label>
-							{/each}
-						</div>
-					</fieldset>
-					<fieldset>
-						<legend>Coordinates</legend>
-						<div class="tiles">
-							{#each COORDINATE_STYLES as style}
-								<label class="tile" class:selected={coordinates === style} data-tip={coordinateLabels[style]}>
-									<input
-										type="radio"
-										name="coordinates"
-										value={style}
-										checked={coordinates === style}
-										onchange={() => {
-											prefs.showCoordinates = style !== "hide";
-											prefs.contrastCoordinates = style === "contrast";
-										}}
-										aria-label={coordinateLabels[style]}
-									/>
-									{@render boardCorner(prefs.borderType, style)}
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					</div>
 					<fieldset>
 						<legend>Highlight last move</legend>
 						<div class="pills">
@@ -535,9 +540,27 @@
 		border-color: var(--accent);
 		background-color: var(--accent-subtle);
 	}
-	.board-swatches {
+	.board-groups {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		justify-content: space-between;
+		gap: 24px;
+	}
+	.stacked {
 		display: flex;
-		flex-wrap: wrap;
+		flex-direction: column;
+		gap: 18px;
+	}
+	@media (max-width: 800px) {
+		.board-groups {
+			grid-template-columns: auto;
+			justify-content: start;
+		}
+	}
+	/* three columns, four rows */
+	.board-swatches {
+		display: grid;
+		grid-template-columns: repeat(3, 44px);
 		gap: 6px;
 	}
 	/* a faint edge by default, so a white square doesn't melt into the page */

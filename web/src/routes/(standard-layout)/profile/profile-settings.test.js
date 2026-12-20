@@ -8,6 +8,10 @@ vi.mock("$lib/auth-client.js", () => ({ authClient: {} }));
 vi.mock("cm-chessboard/src/Chessboard.js", () => ({ Chessboard: class { destroy() {} addMarker() {} removeMarkers() {} async movePiece() {} } }));
 const { default: Page } = await import("./+page.svelte");
 
+// a group of board options by its name: its legend, or the tab that shows it
+const group = (target, name) => [...target.querySelectorAll("fieldset")].find(f =>
+	(f.querySelector("legend")?.textContent ?? document.getElementById(f.getAttribute("aria-labelledby"))?.textContent.trim()) === name);
+
 const open = ({ form = null } = {}) => {
 	const target = document.createElement("div");
 	document.body.append(target);
@@ -66,7 +70,7 @@ describe("Settings' board", () => {
 	it("shows a board corner for each border and coordinates choice, None included", async () => {
 		const view = open();
 		await tick();
-		const fieldset = legend => [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === legend);
+		const fieldset = name => group(view.target, name);
 		for (const [legend, names] of [["Border", ["Black", "Frame"]], ["Coordinates", ["Show", "High contrast"]]]) {
 			const tiles = [...fieldset(legend).querySelectorAll(".tile")];
 			expect(tiles.map(t => t.dataset.tip)).toEqual([...names, "None"]);
@@ -82,18 +86,18 @@ describe("Settings' board", () => {
 	it("highlights the last move never, where the board opens or on every move, and saves the choice at once", async () => {
 		const view = open();
 		await tick();
-		const fieldset = [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === "Highlight last move");
+		const fieldset = group(view.target, "Highlight last move");
 		const pills = () => [...fieldset.querySelectorAll(".pill")].map(pill => pill.textContent.trim());
-		expect(pills()).toEqual(["Never", "Where the board opens", "On every move"]);
+		expect(pills()).toEqual(["Where the board opens", "On every move", "Never"]);
 		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Where the board opens");
 		const form = fieldset.closest("form");
 		form.requestSubmit = vi.fn();
-		fieldset.querySelectorAll("input")[0].click();
+		fieldset.querySelectorAll("input")[2].click();
 		await tick();
 		expect(form.requestSubmit).toHaveBeenCalled();
 		expect(new FormData(form).get("highlight")).toBe("never");
 		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Never");
-		fieldset.querySelectorAll("input")[2].click();
+		fieldset.querySelectorAll("input")[1].click();
 		await tick();
 		expect(new FormData(form).get("highlight")).toBe("every");
 		view.close();
@@ -102,7 +106,7 @@ describe("Settings' board", () => {
 	it("shows coordinates, in high contrast or not at all, and saves the choice at once", async () => {
 		const view = open();
 		await tick();
-		const fieldset = [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === "Coordinates");
+		const fieldset = group(view.target, "Coordinates");
 		const tip = tile => tile.dataset.tip;
 		expect(tip(fieldset.querySelector(".tile.selected"))).toBe("Show");
 		const form = fieldset.closest("form");

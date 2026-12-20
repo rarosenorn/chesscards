@@ -14,9 +14,9 @@ const BORDER_TYPES = ["black", "frame", "none"];
 const ANIMATION_DURATIONS = [300, 150, 0];
 // coordinates in the theme's own colors, in high contrast (board-themes.css), or none
 const COORDINATE_STYLES = ["show", "contrast", "hide"];
-// the last move's tint: never, on the position a board opens on, or on every
-// position stepped to too
-const HIGHLIGHT_STYLES = ["never", "open", "every"];
+// the last move's tint: on the position a board opens on, on every position
+// stepped to too, or never
+const HIGHLIGHT_STYLES = ["open", "every", "never"];
 
 const DEFAULT_BOARD_PREFS = {
 	pieceSet: "merida-alt",

@@ -470,14 +470,14 @@
 		padding: 6px 8px;
 		width: 260px;
 	}
-	/* the preview above the options, at the size a card gives a lone board */
+	/* the preview centered above the options, at 70% of the size a card gives
+	   a lone board */
 	.columns {
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
 	}
 	.fields {
-		flex: 1 1 0;
 		display: flex;
 		flex-direction: column;
 		gap: 18px;
@@ -488,6 +488,7 @@
 		padding: 0;
 		margin: 0;
 	}
+
 	/* group labels start where the first pill's left rounding ends, so the
 	   label text lines up with the pills' visual body */
 	legend {
@@ -663,8 +664,13 @@
 		padding: 4px 6px;
 		font: inherit;
 	}
+	/* square before the board is drawn: it is rebuilt on every change, and
+	   empty for that moment it would take the page's height, and its
+	   scroll, with it */
 	.preview-board {
-		width: min(var(--solo-board-size), 100%);
+		width: min(var(--solo-board-size) * 0.7, 100%);
+		aspect-ratio: 1;
+		align-self: center;
 		box-sizing: border-box;
 	}
 	/* dark behind the board, as on the cards: where the board lands a pixel

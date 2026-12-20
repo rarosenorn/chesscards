@@ -70,16 +70,29 @@
 .cm-chessboard.olive .coordinates .coordinate.black { fill: #b4ad9d; }
 .cm-chessboard.olive .coordinates .coordinate.white { fill: #797161; }
 
+/* Browner: chess.com's brown in place of chessboard.js's own colors, under the
+   chessboard-js name so saved choices keep working. :root outranks cm-chessboard's
+   rules for the theme, wherever its stylesheet lands. */
+:root .cm-chessboard.chessboard-js .board .square.white { fill: #edd6b0; }
+:root .cm-chessboard.chessboard-js .board .square.black { fill: #b88762; }
+:root .cm-chessboard.chessboard-js.border-type-thin .board .border { stroke: #b88762; fill: #b88762; }
+:root .cm-chessboard.chessboard-js.border-type-none .board .border { stroke: #b88762; fill: #b88762; }
+:root .cm-chessboard.chessboard-js.border-type-frame .board .border { fill: #edd6b0; }
+:root .cm-chessboard.chessboard-js.border-type-frame .board .border-inner { fill: #b88762; stroke: #b88762; }
+:root .cm-chessboard.chessboard-js .coordinates .coordinate { fill: #a6724b; }
+:root .cm-chessboard.chessboard-js .coordinates .coordinate.black { fill: #f5e7d1; }
+:root .cm-chessboard.chessboard-js .coordinates .coordinate.white { fill: #a6724b; }
+
 /* High contrast coordinates (Settings), on every theme: near-black on the light squares and on a
    light frame; on the dark squares, and on Chess club's dark frame, whichever of near-black and
-   white stands out more. svg. in front outranks the themes' own coordinate colors. */
-svg.cm-chessboard.contrast-coordinates .coordinates .coordinate,
-svg.cm-chessboard.contrast-coordinates .coordinates .coordinate.white,
-svg.cm-chessboard.contrast-coordinates .coordinates .coordinate.black { fill: #333; font-weight: 600; }
-svg.cm-chessboard.contrast-coordinates.green .coordinates .coordinate.black,
-svg.cm-chessboard.contrast-coordinates.ocean .coordinates .coordinate.black,
-svg.cm-chessboard.contrast-coordinates.lavender .coordinates .coordinate.black,
-svg.cm-chessboard.contrast-coordinates.chess-club .coordinates .coordinate.black,
-svg.cm-chessboard.contrast-coordinates.wood .coordinates .coordinate.black,
-svg.cm-chessboard.contrast-coordinates.olive .coordinates .coordinate.black,
-svg.cm-chessboard.contrast-coordinates.chess-club.border-type-frame .coordinates .coordinate { fill: #fff; }
+   white stands out more. :root svg. in front outranks the themes' own coordinate colors. */
+:root svg.cm-chessboard.contrast-coordinates .coordinates .coordinate,
+:root svg.cm-chessboard.contrast-coordinates .coordinates .coordinate.white,
+:root svg.cm-chessboard.contrast-coordinates .coordinates .coordinate.black { fill: #333; font-weight: 600; }
+:root svg.cm-chessboard.contrast-coordinates.green .coordinates .coordinate.black,
+:root svg.cm-chessboard.contrast-coordinates.ocean .coordinates .coordinate.black,
+:root svg.cm-chessboard.contrast-coordinates.lavender .coordinates .coordinate.black,
+:root svg.cm-chessboard.contrast-coordinates.chess-club .coordinates .coordinate.black,
+:root svg.cm-chessboard.contrast-coordinates.wood .coordinates .coordinate.black,
+:root svg.cm-chessboard.contrast-coordinates.olive .coordinates .coordinate.black,
+:root svg.cm-chessboard.contrast-coordinates.chess-club.border-type-frame .coordinates .coordinate { fill: #fff; }

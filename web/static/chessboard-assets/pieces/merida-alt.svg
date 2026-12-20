@@ -2,9 +2,9 @@
 <!--
 Merida alt: a modified version of the Merida chess pieces by Armando Hernandez Marroquin
 (https://github.com/lichess-org/lila/tree/master/public/piece/merida), changed for chesscards.io in
-December 2026: plain white instead of the shading, thinner inner lines, the king, queen, knight and
-pawn made smaller, the rook wider, a redrawn knight eye, mane and back, and a redrawn bishop mitre
-and foot.
+December 2026: plain white instead of the shading, thinner inner lines, the king, queen, bishop,
+knight and pawn made smaller, the rook wider, a redrawn knight eye, mane and back, and every piece
+standing a little higher in its square.
 
 License: GNU General Public License, version 2 or (at your option) any later version
 https://www.gnu.org/licenses/old-licenses/gpl-2.0.html

@@ -26,11 +26,11 @@
 	const percent = retention => `${Math.round(retention * 100)}%`;
 
 	// the deck's own retention, typed in whole percents, or the one above it;
-	// Own starts from the one above
-	// svelte-ignore state_referenced_locally
-	let retentionMode = $state(data.deck.retention == null ? "inherit" : "own");
-	// svelte-ignore state_referenced_locally
-	let ownPercent = $state(Math.round((data.deck.retention ?? data.deck.parentRetention) * 100));
+	// Own starts from the one above. Derived, so the page turned to another
+	// deck (the switcher keeps the tab) shows that deck's; picking and typing
+	// override it until the page's data changes.
+	let retentionMode = $derived(data.deck.retention == null ? "inherit" : "own");
+	let ownPercent = $derived(Math.round((data.deck.retention ?? data.deck.parentRetention) * 100));
 	// the input next to Own is drawn once Own is picked: wait for it, so the
 	// save it starts sends the number
 	const saveRetention = async e => {

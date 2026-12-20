@@ -222,7 +222,7 @@
 		}
 	}
 	footer.zen-hidden,
-	.layout:has(main .flashcard-btn-row) footer {
+	.layout:has(main :global(.flashcard-btn-row)) footer {
 		display: none;
 	}
 	main {

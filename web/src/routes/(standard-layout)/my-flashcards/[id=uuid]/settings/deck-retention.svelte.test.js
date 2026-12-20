@@ -88,6 +88,22 @@ describe("a deck's desired retention", () => {
 		view.close();
 	})
 
+	it("shows the next deck's own when the switcher turns the page to another deck's settings", () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const props = $state({ data: deckData({ retention: null, parentRetention: 0.95 }), form: null });
+		const app = mount(Settings, { target, props });
+		flushSync();
+		const section = () => [...target.querySelectorAll("section")].find(s => s.querySelector("h3")?.textContent === "Desired retention");
+		expect(section().querySelector(".pill.selected").textContent.trim()).toMatch(/^As in Settings/);
+		props.data = { ...deckData({ retention: 0.9, parentRetention: 0.95 }), deck: { ...deckData({ retention: 0.9, parentRetention: 0.95 }).deck, id: "other" } };
+		flushSync();
+		expect(section().querySelector(".pill.selected").textContent.trim()).toBe("Own");
+		expect(section().querySelector("input[type=number]").value).toBe("90");
+		unmount(app);
+		target.remove();
+	})
+
 	it("on a deck holding only marketplace decks, offers to make them follow its retention but not its tactic ladder, which is their author's", () => {
 		const held = open(deckData({ retention: null, parentRetention: 0.95, taken: 1 }));
 		expect(held.button()).toBeTruthy();
@@ -108,6 +124,31 @@ describe("a deck's desired retention", () => {
 		expect(desiredRetention(byId, "low", 0.95)).toBe(0.8);
 		expect(desiredRetention(byId, "mid", 0.95)).toBe(0.9);
 		expect(desiredRetention(byId, "solo", 0.95)).toBe(0.95);
+	})
+})
+
+describe("saving a deck's desired retention", () => {
+	const save = async fields => {
+		const { actions } = await import("./+page.server.js");
+		const body = new FormData();
+		for (const [key, value] of Object.entries(fields)) body.set(key, value);
+		pool.query.mockReset();
+		pool.query.mockResolvedValue({ rows: [], rowCount: 1 });
+		const result = await actions.retention({ params: { id: "d" }, request: new Request("http://x", { method: "POST", body }), locals: { userId: "u" } });
+		return { result, updates: pool.query.mock.calls.filter(([sql]) => sql.startsWith("update decks set desired_retention")).map(([, params]) => params[2]) };
+	};
+
+	it("stores Own's whole percent, or nothing for the one above", async () => {
+		expect((await save({ "retention-mode": "own", retention: "92" })).updates).toEqual([0.92]);
+		expect((await save({ "retention-mode": "inherit" })).updates).toEqual([null]);
+	})
+
+	it("refuses anything else, the old form's bare number included, rather than reading it as the one above", async () => {
+		for (const fields of [{ retention: "0.9" }, { "retention-mode": "own", retention: "100" }, { "retention-mode": "own" }]) {
+			const { result, updates } = await save(fields);
+			expect(result.status).toBe(400);
+			expect(updates).toEqual([]);
+		}
 	})
 })
 

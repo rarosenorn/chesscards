@@ -69,10 +69,12 @@ export const actions = {
 	// one above's (or the user's own); on a marketplace deck taken, the
 	// studier's own
 	retention: async ({ params, request, locals }) => {
+		// Own with a whole percent, or the one above; anything else (a page
+		// from before the number was typed, say) is refused, not read as either
 		const data = await request.formData();
-		const own = data.get("retention-mode") === "own";
-		const retention = own ? retentionFromPercent(data.get("retention")) : null;
-		if (own && retention == null) return fail(400, { retentionErrors: ["Desired retention is a whole percent from 1 to 99"] });
+		const mode = data.get("retention-mode");
+		const retention = mode === "own" ? retentionFromPercent(data.get("retention")) : null;
+		if (mode !== "inherit" && retention == null) return fail(400, { retentionErrors: ["Desired retention is a whole percent from 1 to 99"] });
 		if (!await decks.setRetention(locals.userId, params.id, retention)) return fail(403, { retentionErrors: ["Not a deck of yours"] });
 	},
 	// every deck inside this one gives up its own desired retention, to follow it

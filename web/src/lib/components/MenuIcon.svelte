@@ -2,7 +2,7 @@
 	let { name } = $props();
 </script>
 
-<svg class="menu-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+<svg class="menu-icon" viewBox="0 0 20 20" width="20" height="20" overflow="visible" aria-hidden="true">
 	{#if name === "edit"}
 		<g transform="rotate(-45 10 10)"><path d="M-0.5 10 4.5 7.5v5z" fill="#f0d6ae" /><path d="M-0.5 10 1.6 8.95v2.1z" fill="#333" /><rect x="4.5" y="7.5" width="10" height="1.7" fill="#f9da7c" /><rect x="4.5" y="9.2" width="10" height="1.7" fill="#f2c14e" /><rect x="4.5" y="10.9" width="10" height="1.6" fill="#d99e2b" /><rect x="14.5" y="7.5" width="2.3" height="5" fill="#b3bac3" /><rect x="15.3" y="7.5" width=".6" height="5" fill="#8a939e" /><path d="M16.8 7.5h2.7a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-2.7z" fill="#e98a95" /><path d="M-0.5 10 4.5 7.5h15a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-15z" fill="none" stroke="#7a5a1a" stroke-width=".7" stroke-linejoin="round" /></g>
 	{:else if name === "move"}

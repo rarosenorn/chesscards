@@ -52,7 +52,7 @@ describe("Settings' board", () => {
 		await tick();
 		expect([...view.target.querySelectorAll(".piece-set")].map(l => l.dataset.tip)).toEqual(["Merida alt", "Merida", "Cburnett", "mpchess", "Fantasy"]);
 		const themes = [...view.target.querySelectorAll(".board-swatch")].map(l => l.dataset.tip);
-		expect(themes[0]).toBe("Default");
+		expect(themes.slice(0, 3)).toEqual(["Brown", "Browner", "Brownest"]);
 		expect(themes).not.toContain("Default contrast");
 		view.close();
 	})

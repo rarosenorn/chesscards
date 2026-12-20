@@ -21,15 +21,15 @@
 	const hourLabel = hour => `${hour}am`;
 
 	const themeLabels = {
-		"default": "Default",
+		"default": "Brown",
 		"green": "Green",
 		"meadow": "Meadow",
 		"blue": "Blue",
 		"ocean": "Ocean",
 		"slate": "Slate",
 		"lavender": "Lavender",
-		"chess-club": "Chess club",
-		"chessboard-js": "Chessboard.js",
+		"chess-club": "Brownest",
+		"chessboard-js": "Browner",
 		"black-and-white": "Black & white",
 		"wood": "Wood",
 		"olive": "Olive"

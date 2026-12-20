@@ -3,7 +3,7 @@
 	import { afterNavigate } from "$app/navigation"
 	import { page, navigating } from "$app/state"
 	import { setupFreshPreload, forgetPreload } from "$lib/fresh-preload.js"
-	import { zenHidden, zenFloating, zenOutOfFlow } from "$lib/zen-state.svelte.js"
+	import { zenHidden } from "$lib/zen-state.svelte.js"
 	import { browser } from "$app/environment"
 	import { SCHEME_KEY, FONT_KEY, readPreview, applySchemeVars, applyFontVar } from "$lib/design-preview.js"
 	import favicon from '$lib/assets/favicon.svg';
@@ -64,8 +64,8 @@
 	{/if}
 </svelte:head>
 
-<div class="layout" class:zen={zenOutOfFlow()}>
-	<div id="topbar" class:zen-hidden={zenHidden()} class:zen-floating={zenFloating()}>
+<div class="layout" class:zen={zenHidden()}>
+	<div id="topbar" class:zen-hidden={zenHidden()}>
 		<div class="left-nav">
 			<a id="logo-anchor-tag" href="/"><Logo /><span class="wordmark">Chesscards</span></a>
 			<nav>
@@ -116,13 +116,6 @@
 	   is the ordinary one, spacing and all (see zen-state.svelte.js) */
 	#topbar.zen-hidden {
 		display: none;
-	}
-	#topbar.zen-floating {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		z-index: 40;
 	}
 	#topbar {
 		height: 72px;

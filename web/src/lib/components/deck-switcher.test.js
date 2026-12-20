@@ -235,20 +235,4 @@ describe("the arrow beside the deck's name in zen mode", () => {
 		expect(document.querySelector(".switcher-menu")).toBe(null);
 		view.close();
 	})
-
-	it("floats its bar at the top of the window when the peek comes on a page scrolled down", async () => {
-		const { zen, peekAt } = await zenState();
-		Object.assign(zen, { on: true, studying: true, peeking: false, choosing: false, holding: false, floating: false });
-		Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
-		const view = await open("deck");
-		document.querySelector(".switcher-toggle").click();
-		await tick();
-		const bar = () => document.querySelector(".deck-nav-container").classList;
-		expect([bar().contains("zen-hidden"), bar().contains("zen-floating")]).toEqual([true, false]);
-		peekAt(10);
-		await tick();
-		expect([bar().contains("zen-hidden"), bar().contains("zen-floating")]).toEqual([false, true]);
-		Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
-		view.close();
-	})
 })

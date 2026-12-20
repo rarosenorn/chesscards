@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
-import { zen, zenHidden, zenFloating, zenOutOfFlow, peekAt, setZen, restoreZen, holdBars } from "./zen-state.svelte.js"
+import { zen, zenHidden, peekAt, setZen, restoreZen, holdBars } from "./zen-state.svelte.js"
 
 describe("the bars in zen mode", () => {
 	beforeEach(() => {
 		const kept = new Map();
 		vi.stubGlobal("localStorage", { getItem: key => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, String(value)) } });
-		Object.assign(zen, { on: true, studying: true, peeking: false, choosing: false, holding: false, floating: false });
+		Object.assign(zen, { on: true, studying: true, peeking: false, choosing: false, holding: false });
 		scrollTo(0);
 	});
 
@@ -74,45 +74,13 @@ describe("the bars in zen mode", () => {
 		expect(zen.on).toBe(false);
 	});
 
-	it("come back in the flow on a page at its top, and float over a page scrolled down, the card staying put", () => {
-		peekAt(10);
-		expect([zenHidden(), zenFloating(), zenOutOfFlow()]).toEqual([false, false, false]);
-		peekAt(300);
+	it("come back only on a page at its top, the pixel of give every page has included", () => {
 		scrollTo(400);
 		peekAt(10);
-		expect([zenHidden(), zenFloating(), zenOutOfFlow()]).toEqual([false, true, true]);
-		peekAt(100);
-		expect(zenFloating()).toBe(true);
-		peekAt(300);
-		expect([zenHidden(), zenFloating(), zenOutOfFlow()]).toEqual([true, false, true]);
-	});
-
-	it("float through a whole peek, scrolled back to the top meanwhile too, and the next peek at the top is in the flow", () => {
-		scrollTo(400);
+		expect(zenHidden()).toBe(true);
+		scrollTo(1);
 		peekAt(10);
-		scrollTo(0);
-		peekAt(5);
-		expect(zenFloating()).toBe(true);
-		peekAt(300);
-		peekAt(10);
-		expect(zenFloating()).toBe(false);
-	});
-
-	it("float on while a deck chosen in them is held", () => {
-		vi.useFakeTimers();
-		setZen(true);
-		scrollTo(400);
-		peekAt(10);
-		zen.choosing = true;
-		peekAt(400);
-		holdBars();
-		zen.choosing = false;
-		restoreZen();
-		scrollTo(0);
-		expect(zenFloating()).toBe(true);
-		vi.advanceTimersByTime(1000);
-		expect([zenHidden(), zenFloating()]).toEqual([true, false]);
-		vi.useRealTimers();
+		expect(zenHidden()).toBe(false);
 	});
 
 	it("nothing peeks outside zen mode", () => {

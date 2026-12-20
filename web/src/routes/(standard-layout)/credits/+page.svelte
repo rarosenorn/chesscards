@@ -14,7 +14,7 @@
 		<a href="/chessboard-assets/pieces/merida.svg">merida.svg</a>.
 	</p>
 	<p>
-		<b>Standard</b> is the chess pieces by
+		<b>Cburnett</b> is the chess pieces by
 		<a href="https://en.wikipedia.org/wiki/User:Cburnett">Colin M.L. Burnett</a> from
 		<a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard">Wikimedia Commons</a>,
 		as adapted for cm-chessboard by Stefan Haack, under

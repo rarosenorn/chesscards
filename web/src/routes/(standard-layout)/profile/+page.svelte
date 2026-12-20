@@ -5,7 +5,10 @@
 	import "cm-chessboard/assets/chessboard.css"
 	import "$lib/board-themes.css"
 	import { Chessboard } from "cm-chessboard/src/Chessboard.js"
-	import { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
+	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
+	import standardSprite from "../../../../static/chessboard-assets/pieces/standard.svg?raw"
+	import meridaSprite from "../../../../static/chessboard-assets/pieces/merida.svg?raw"
+	import meridaAltSprite from "../../../../static/chessboard-assets/pieces/merida-alt.svg?raw"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 	import { RETENTIONS, DEFAULT_RETENTION } from "$lib/retention.js"
@@ -35,7 +38,18 @@
 		"wood": "Wood",
 		"olive": "Olive"
 	};
-	const pieceLabels = { "merida-alt": "Merida alt", merida: "Merida", standard: "Standard" };
+	const pieceLabels = { "merida-alt": "Merida alt", merida: "Merida", standard: "Cburnett" };
+	// the piece picker shows each set's pieces, as Lichess's does: every sprite's
+	// ids get the set's name in front, so the sets can share the page with each
+	// other and with the board's own sprite
+	const prefixIds = (set, sprite) => sprite
+		.replace(/<\?xml[^>]*>|<!--[\s\S]*?-->/g, "")
+		.replace(/\bid="([^"]+)"/g, `id="${set}-$1"`)
+		.replace(/url\(#([^)]+)\)/g, `url(#${set}-$1)`)
+		.replace(/href="#([^"]+)"/g, `href="#${set}-$1"`);
+	const sprites = { "merida-alt": meridaAltSprite, merida: meridaSprite, standard: standardSprite };
+	const pickerSprites = PIECE_SETS.map(set => prefixIds(set, sprites[set])).join("");
+	const PICKER_PIECES = ["wr", "wn", "wb", "wq", "wk", "wp"];
 	const borderLabels = { black: "Black", frame: "Frame", none: "None" };
 	const animationLabels = { 300: "Normal", 150: "Fast", 0: "Off" };
 
@@ -126,6 +140,7 @@
 	</section>
 	<section>
 		<h3>Board</h3>
+		<div class="sprite-host" aria-hidden="true">{@html pickerSprites}</div>
 		<form
 			class="board-form"
 			method="POST"
@@ -137,11 +152,13 @@
 				<div class="fields">
 					<fieldset>
 						<legend>Pieces</legend>
-						<div class="pills">
+						<div class="piece-sets">
 							{#each PIECE_SETS as set}
-								<label class="pill" class:selected={prefs.pieceSet === set}>
-									<input type="radio" name="piece-set" value={set} bind:group={prefs.pieceSet} />
-									{pieceLabels[set]}
+								<label class="piece-set" class:selected={prefs.pieceSet === set}>
+									<input type="radio" name="piece-set" value={set} bind:group={prefs.pieceSet} aria-label={pieceLabels[set]} />
+									{#each PICKER_PIECES as piece}
+										<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#{set}-{piece}" /></svg>
+									{/each}
 								</label>
 							{/each}
 						</div>
@@ -149,11 +166,31 @@
 					</fieldset>
 					<fieldset>
 						<legend>Board colors</legend>
-						<div class="pills">
+						<!-- each theme as a corner of its board, as chess.com shows them; the
+						     squares take their colors from the theme's own CSS -->
+						<div class="board-swatches">
 							{#each BOARD_THEMES as theme}
-								<label class="pill" class:selected={prefs.boardTheme === theme}>
-									<input type="radio" name="board-theme" value={theme} bind:group={prefs.boardTheme} />
-									{themeLabels[theme]}
+								<label class="board-swatch" class:selected={prefs.boardTheme === theme}>
+									<input type="radio" name="board-theme" value={theme} bind:group={prefs.boardTheme} aria-label={themeLabels[theme]} />
+									<svg viewBox="0 0 2 2" aria-hidden="true">
+										{#if BOARD_TEXTURES[theme]}
+											<image href="/chessboard-assets/boards/{BOARD_TEXTURES[theme]}" width="8" height="8" preserveAspectRatio="none" />
+										{/if}
+										<g class="cm-chessboard {theme}">
+											<g class="board">
+												<rect class="square white" x="0" y="0" width="1" height="1" />
+												<rect class="square black" x="1" y="0" width="1" height="1" />
+												<rect class="square black" x="0" y="1" width="1" height="1" />
+												<rect class="square white" x="1" y="1" width="1" height="1" />
+											</g>
+										</g>
+									</svg>
+									{#if prefs.boardTheme === theme}
+										<svg class="check" viewBox="0 0 20 20" aria-hidden="true">
+											<circle cx="10" cy="10" r="10" />
+											<path d="M5.5 10.5l3 3 6-7" />
+										</svg>
+									{/if}
 								</label>
 							{/each}
 						</div>
@@ -376,6 +413,94 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
+	}
+	/* the hidden sprites the piece picker's <use> elements point into; not
+	   display: none, which would stop the Merida pieces' shading rendering */
+	.sprite-host {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+	}
+	.piece-sets {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+	}
+	.piece-set {
+		display: flex;
+		padding: 2px 8px;
+		border: 2px solid transparent;
+		border-radius: 8px;
+		cursor: pointer;
+	}
+	.piece-set svg {
+		width: 40px;
+		height: 40px;
+	}
+	.piece-set:hover {
+		background-color: gainsboro;
+	}
+	.piece-set.selected {
+		border-color: var(--accent);
+		background-color: var(--accent-subtle);
+	}
+	.board-swatches {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	/* a faint edge by default, so a white square doesn't melt into the page */
+	.board-swatch {
+		position: relative;
+		width: 44px;
+		height: 44px;
+		border: 2px solid rgba(0, 0, 0, 0.08);
+		border-radius: 6px;
+		overflow: hidden;
+		cursor: pointer;
+	}
+	.board-swatch > svg:first-of-type {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.board-swatch:hover {
+		border-color: rgba(0, 0, 0, 0.25);
+	}
+	.board-swatch.selected {
+		border-color: var(--accent);
+	}
+	.check {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 20px;
+		height: 20px;
+		transform: translate(-50%, -50%);
+	}
+	.check circle {
+		fill: var(--accent);
+	}
+	.check path {
+		fill: none;
+		stroke: white;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.piece-set input,
+	.board-swatch input {
+		position: absolute;
+		opacity: 0;
+		width: 0;
+		height: 0;
+	}
+	.piece-set:has(input:focus-visible),
+	.board-swatch:has(input:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
 	}
 	.credits {
 		display: inline-block;

@@ -80,4 +80,4 @@ const withSpriteCache = (pieceSet, createBoard) => {
 	return board;
 };
 
-export { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS, DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache }
+export { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache }

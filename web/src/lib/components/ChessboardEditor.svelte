@@ -1082,8 +1082,13 @@
 </div>
 
 <style>
+	/* hidden, but not display: none, which would stop the Merida pieces'
+	   shading rendering */
 	.sprite-host {
-		display: none;
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
 	}
 	/* the dialog auto-focuses its first option (queen) and strokes it, which
 	   looks like a divider between queen and rook; hover still highlights */

@@ -13,7 +13,7 @@
 
 	<dt>Who made the chess pieces?</dt>
 	<dd>
-		The Merida pieces are by Armando Hernandez Marroquin and the Standard ones by Colin M.L.
+		The Merida pieces are by Armando Hernandez Marroquin and the Cburnett ones by Colin M.L.
 		Burnett. See the <a href="/credits">credits</a> for them and everything else Chesscards is built on.
 	</dd>
 

@@ -12,7 +12,7 @@
 // `choosing` is the deck switcher's menu open in the deck's bar: the bars
 // stay until it is closed or a deck is chosen. `holding` is the moment after
 // a deck is chosen there (holdBars).
-export const zen = $state({ on: false, studying: false, peeking: false, choosing: false, holding: false });
+export const zen = $state({ on: false, studying: false, peeking: false, choosing: false, holding: false, floating: false });
 
 // zen is in force on this page: the two top bars leave the flow, so the card
 // rises into the room they were holding
@@ -22,6 +22,10 @@ export const zenActive = () => zen.on && zen.studying;
 // ordinary layout — the card sits below them at its usual distance rather than
 // under a floating copy of the chrome
 export const zenHidden = () => zenActive() && !zen.peeking && !zen.choosing && !zen.holding;
+
+export const zenFloating = () => zen.floating && zenActive() && !zenHidden();
+
+export const zenOutOfFlow = () => zenHidden() || zenFloating();
 
 const ZEN_KEY = "chesscards:zen";
 
@@ -35,6 +39,7 @@ export const restoreZen = () => {
 
 export const setZen = value => {
 	zen.on = value;
+	zen.floating = false;
 	if (!value) zen.peeking = false;
 	try { localStorage.setItem(ZEN_KEY, value ? "on" : "off"); } catch {}
 }
@@ -50,7 +55,10 @@ let pointerY = null;
 export const peekAt = y => {
 	pointerY = y;
 	if (!zenActive()) return;
-	if (y <= PEEK_IN) zen.peeking = true;
+	if (y <= PEEK_IN) {
+		if (zenHidden()) zen.floating = window.scrollY > 0;
+		zen.peeking = true;
+	}
 	else if (y > PEEK_OUT) zen.peeking = false;
 }
 

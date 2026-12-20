@@ -1,7 +1,7 @@
 <script>
 	import { page } from "$app/state"
 	import { goto } from "$app/navigation"
-	import { zen, zenHidden, holdBars } from "$lib/zen-state.svelte.js"
+	import { zen, zenHidden, zenFloating, holdBars } from "$lib/zen-state.svelte.js"
 	import { modalState } from "$lib/modals.svelte.js"
 	import ScrollArea from "$lib/components/ScrollArea.svelte";
 
@@ -87,7 +87,7 @@
 	onmousedown={e => { if (switcherOpen && !e.target.closest?.(".switcher")) setOpen(false) }}
 />
 
-<div class="deck-nav-container page-chrome" class:zen-hidden={zenHidden()}>
+<div class="deck-nav-container page-chrome" class:zen-hidden={zenHidden()} class:zen-floating={zenFloating()}>
 	<!-- Each name is a crumb of its own, cut short with an ellipsis when it
 	     is long or the bar is tight, and then said in full on hover. -->
 	<div class="breadcrumbs">
@@ -152,6 +152,15 @@
 	   from the chrome whenever the chrome is showing */
 	.deck-nav-container.zen-hidden {
 		display: none;
+	}
+	.deck-nav-container.zen-floating {
+		position: fixed;
+		top: 72px;
+		left: 0;
+		right: 0;
+		z-index: 40;
+		background-color: #efefef;
+		box-shadow: inset 0 -4px 6px -4px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.12);
 	}
 	.deck-nav-container {
 		display: flex;

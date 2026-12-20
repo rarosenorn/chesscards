@@ -532,11 +532,26 @@
 		gap: 6px;
 	}
 	/* a faint edge by default, so a white square doesn't melt into the page */
+	/* the ring is opaque and fills the tile too, so the picture's clipped
+	   corners blend into the ring rather than into the white page behind */
+	.board-swatch,
+	.tile {
+		--ring: #ebebeb;
+		background-color: var(--ring);
+	}
+	.board-swatch:hover,
+	.tile:hover {
+		--ring: #bfbfbf;
+	}
+	.board-swatch.selected,
+	.tile.selected {
+		--ring: var(--accent);
+	}
 	.board-swatch {
 		position: relative;
 		width: 44px;
 		height: 44px;
-		border: 2px solid rgba(0, 0, 0, 0.08);
+		border: 2px solid var(--ring);
 		border-radius: 6px;
 		overflow: hidden;
 		cursor: pointer;
@@ -545,12 +560,6 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-	}
-	.board-swatch:hover {
-		border-color: rgba(0, 0, 0, 0.25);
-	}
-	.board-swatch.selected {
-		border-color: var(--accent);
 	}
 	.check {
 		position: absolute;
@@ -579,7 +588,7 @@
 		position: relative;
 		width: 84px;
 		height: 84px;
-		border: 2px solid rgba(0, 0, 0, 0.08);
+		border: 2px solid var(--ring);
 		border-radius: 6px;
 		overflow: hidden;
 		cursor: pointer;
@@ -588,12 +597,6 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-	}
-	.tile:hover {
-		border-color: rgba(0, 0, 0, 0.25);
-	}
-	.tile.selected {
-		border-color: var(--accent);
 	}
 	/* the last move's two squares, as on the cards (Chessboard.svelte) */
 	.preview-board :global(.cm-chessboard .markers .marker.marker-last-move) {

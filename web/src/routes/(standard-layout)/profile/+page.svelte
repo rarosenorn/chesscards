@@ -212,9 +212,9 @@
 						<legend>Border</legend>
 						<div class="tiles">
 							{#each BORDER_TYPES as border}
-								<label class="tile" class:selected={prefs.borderType === border} data-tip={border === "none" ? null : borderLabels[border]}>
+								<label class="tile" class:selected={prefs.borderType === border} data-tip={borderLabels[border]}>
 									<input type="radio" name="border-type" value={border} bind:group={prefs.borderType} aria-label={borderLabels[border]} />
-									{#if border === "none"}None{:else}{@render boardCorner(border, coordinates)}{/if}
+									{@render boardCorner(border, coordinates)}
 								</label>
 							{/each}
 						</div>
@@ -223,7 +223,7 @@
 						<legend>Coordinates</legend>
 						<div class="tiles">
 							{#each COORDINATE_STYLES as style}
-								<label class="tile" class:selected={coordinates === style} data-tip={style === "hide" ? null : coordinateLabels[style]}>
+								<label class="tile" class:selected={coordinates === style} data-tip={coordinateLabels[style]}>
 									<input
 										type="radio"
 										name="coordinates"
@@ -235,7 +235,7 @@
 										}}
 										aria-label={coordinateLabels[style]}
 									/>
-									{#if style === "hide"}None{:else}{@render boardCorner(prefs.borderType, style)}{/if}
+									{@render boardCorner(prefs.borderType, style)}
 								</label>
 							{/each}
 						</div>
@@ -360,15 +360,14 @@
 	</section>
 </div>
 
-<!-- the bottom-left corner of a board, a1 to b2 and its border, drawn as cm-chessboard
+<!-- the top-left corner of a board, a8 to b7 and its border, drawn as cm-chessboard
      draws a board about the preview's size (40px squares, a frame 8/23 of a square), in the
-     user's colors -->
+     user's colors. The files are lettered along the bottom, so only the ranks show here. -->
 {#snippet boardCorner(border, coords)}
 	{@const S = 40}
 	{@const frame = border === "frame"}
 	{@const edge = frame ? 8 * S / 23 : border === "black" ? 2 : 0}
 	{@const T = edge + 2 * S}
-	{@const bottom = T - edge}
 	{@const texture = BOARD_TEXTURES[prefs.boardTheme]}
 	<svg
 		viewBox="0 0 {T} {T}"
@@ -378,31 +377,27 @@
 		<g class="board">
 			<rect class="border" width={T} height={T} />
 			{#if frame}
-				<rect class="border-inner" x={edge} y={bottom - 8 * S} width={8 * S} height={8 * S} style="stroke-width: 2.4px" />
+				<rect class="border-inner" x={edge} y={edge} width={8 * S} height={8 * S} style="stroke-width: 2.4px" />
 			{/if}
 			{#if texture}
-				<image href="/chessboard-assets/boards/{texture}" x={edge} y={bottom - 8 * S} width={8 * S} height={8 * S} preserveAspectRatio="none" />
+				<image href="/chessboard-assets/boards/{texture}" x={edge} y={edge} width={8 * S} height={8 * S} preserveAspectRatio="none" />
 			{/if}
-			<rect class="square black" x={edge} y={bottom - S} width={S} height={S} />
-			<rect class="square white" x={edge + S} y={bottom - S} width={S} height={S} />
-			<rect class="square white" x={edge} y={bottom - 2 * S} width={S} height={S} />
-			<rect class="square black" x={edge + S} y={bottom - 2 * S} width={S} height={S} />
+			<rect class="square white" x={edge} y={edge} width={S} height={S} />
+			<rect class="square black" x={edge + S} y={edge} width={S} height={S} />
+			<rect class="square black" x={edge} y={edge + S} width={S} height={S} />
+			<rect class="square white" x={edge + S} y={edge + S} width={S} height={S} />
 			{#if border === "black"}
-				<path d="M0 0H2V{T - 2}H{T}V{T}H0Z" fill="#404040" />
+				<path d="M0 0H{T}V2H2V{T}H0Z" fill="#404040" />
 			{/if}
 		</g>
 		{#if coords !== "hide"}
 			<g class="coordinates">
 				{#if frame}
-					<text class="coordinate file" x={edge + 17} y={T - 3.5} style="font-size: 10px">a</text>
-					<text class="coordinate file" x={edge + S + 17} y={T - 3.5} style="font-size: 10px">b</text>
-					<text class="coordinate rank" x={edge / 3.7} y={bottom - S + 25} style="font-size: 10px">1</text>
-					<text class="coordinate rank" x={edge / 3.7} y={bottom - 2 * S + 25} style="font-size: 10px">2</text>
+					<text class="coordinate rank" x={edge / 3.7} y={edge + 25} style="font-size: 10px">8</text>
+					<text class="coordinate rank" x={edge / 3.7} y={edge + S + 25} style="font-size: 10px">7</text>
 				{:else}
-					<text class="coordinate file black" x={edge + 32.5} y={bottom - 3.5} style="font-size: 10px">a</text>
-					<text class="coordinate file white" x={edge + S + 32.5} y={bottom - 3.5} style="font-size: 10px">b</text>
-					<text class="coordinate rank black" x={edge + 2} y={bottom - S + 10} style="font-size: 10px">1</text>
-					<text class="coordinate rank white" x={edge + 2} y={bottom - 2 * S + 10} style="font-size: 10px">2</text>
+					<text class="coordinate rank white" x={edge + 2} y={edge + 10} style="font-size: 10px">8</text>
+					<text class="coordinate rank black" x={edge + 2} y={edge + S + 10} style="font-size: 10px">7</text>
 				{/if}
 			</g>
 		{/if}
@@ -575,16 +570,11 @@
 	}
 	.tile {
 		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 72px;
-		height: 72px;
+		width: 84px;
+		height: 84px;
 		border: 2px solid rgba(0, 0, 0, 0.08);
 		border-radius: 6px;
 		overflow: hidden;
-		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.6);
 		cursor: pointer;
 	}
 	.tile > svg {
@@ -597,7 +587,6 @@
 	}
 	.tile.selected {
 		border-color: var(--accent);
-		background-color: var(--accent-subtle);
 	}
 	/* the last move's two squares, as on the cards (Chessboard.svelte) */
 	.preview-board :global(.cm-chessboard .markers .marker.marker-last-move) {

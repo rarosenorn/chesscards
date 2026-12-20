@@ -57,17 +57,17 @@ describe("Settings' board", () => {
 		view.close();
 	})
 
-	it("shows a board corner for each border and coordinates choice but None, which is in words", async () => {
+	it("shows a board corner for each border and coordinates choice, None included", async () => {
 		const view = open();
 		await tick();
 		const fieldset = legend => [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === legend);
 		for (const [legend, names] of [["Border", ["Black", "Frame"]], ["Coordinates", ["Show", "High contrast"]]]) {
 			const tiles = [...fieldset(legend).querySelectorAll(".tile")];
-			expect(tiles.map(t => t.dataset.tip ?? t.textContent.trim())).toEqual([...names, "None"]);
-			expect(tiles.map(t => !!t.querySelector("svg.cm-chessboard"))).toEqual([true, true, false]);
+			expect(tiles.map(t => t.dataset.tip)).toEqual([...names, "None"]);
+			expect(tiles.map(t => !!t.querySelector("svg.cm-chessboard"))).toEqual([true, true, true]);
 		}
 		const corner = fieldset("Coordinates").querySelectorAll(".tile svg");
-		expect([...corner].map(svg => [...svg.querySelectorAll(".coordinate")].map(t => t.textContent))).toEqual([["a", "b", "1", "2"], ["a", "b", "1", "2"]]);
+		expect([...corner].map(svg => [...svg.querySelectorAll(".coordinate")].map(t => t.textContent))).toEqual([["8", "7"], ["8", "7"], []]);
 		expect(corner[1].classList.contains("contrast-coordinates")).toBe(true);
 		expect(fieldset("Border").querySelector(".tile svg path")).not.toBe(null);
 		view.close();
@@ -77,7 +77,7 @@ describe("Settings' board", () => {
 		const view = open();
 		await tick();
 		const fieldset = [...view.target.querySelectorAll("fieldset")].find(f => f.querySelector("legend").textContent === "Coordinates");
-		const tip = tile => tile.dataset.tip ?? tile.textContent.trim();
+		const tip = tile => tile.dataset.tip;
 		expect(tip(fieldset.querySelector(".tile.selected"))).toBe("Show");
 		const form = fieldset.closest("form");
 		form.requestSubmit = vi.fn();

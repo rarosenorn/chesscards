@@ -46,15 +46,13 @@ export const setZen = value => {
 // on its way to a tab.
 const PEEK_IN = 30;
 const PEEK_OUT = 150;
-const AT_TOP = 10;
 let pointerY = null;
 export const peekAt = y => {
 	pointerY = y;
 	if (!zenActive()) return;
-	if (y <= PEEK_IN) {
-		if (window.scrollY < AT_TOP) zen.peeking = true;
-	}
-	else if (y > PEEK_OUT) zen.peeking = false;
+	const onPage = y + window.scrollY;
+	if (onPage <= PEEK_IN) zen.peeking = true;
+	else if (onPage > PEEK_OUT) zen.peeking = false;
 }
 
 // A deck chosen in the bars: they stay a moment rather than vanishing under
@@ -68,6 +66,6 @@ export const holdBars = () => {
 	zen.holding = true;
 	holdTimer = setTimeout(() => {
 		zen.holding = false;
-		if (pointerY != null) zen.peeking = pointerY <= PEEK_OUT;
+		if (pointerY != null) zen.peeking = pointerY + window.scrollY <= PEEK_OUT;
 	}, HOLD_MS);
 }

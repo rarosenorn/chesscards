@@ -74,13 +74,19 @@ describe("the bars in zen mode", () => {
 		expect(zen.on).toBe(false);
 	});
 
-	it("come back only on a page at its top, the pixel of give every page has included", () => {
+	it("come back from the page's top 30px and go 150px below it, wherever the page is scrolled", () => {
 		scrollTo(400);
-		peekAt(10);
+		peekAt(0);
 		expect(zenHidden()).toBe(true);
-		scrollTo(1);
-		peekAt(10);
+		scrollTo(25);
+		peekAt(6);
+		expect(zenHidden()).toBe(true);
+		peekAt(5);
 		expect(zenHidden()).toBe(false);
+		peekAt(125);
+		expect(zenHidden()).toBe(false);
+		peekAt(126);
+		expect(zenHidden()).toBe(true);
 	});
 
 	it("nothing peeks outside zen mode", () => {

@@ -13,8 +13,8 @@
 
 	<dt>Who made the chess pieces?</dt>
 	<dd>
-		The Merida pieces are by Armando Hernandez Marroquin and the Cburnett ones by Colin M.L.
-		Burnett. See the <a href="/credits">credits</a> for them and everything else Chesscards is built on.
+		The Merida pieces are by Armando Hernandez Marroquin, the Cburnett ones by Colin M.L.
+		Burnett, mpchess by Maxime Chupin and Fantasy by Maurizio Monge. See the <a href="/credits">credits</a> for them and everything else Chesscards is built on.
 	</dd>
 
 	<dt>Why not subscriptions?</dt>

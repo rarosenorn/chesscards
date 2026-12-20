@@ -20,19 +20,20 @@
 	import { FLIPPED_MOVE_PREFIX, flipTurn, looseChess, applyFreeMove, replayMoves, serializeAnnotations, hasAnnotations, showAnnotations, arrowKey, markerKey, isPositionFinished } from "$lib/board-utils.js"
 	import { castleSquare } from "$lib/puzzle.js"
 	import { DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache } from "$lib/board-prefs.js"
-	// inlined so the palette's <use href="#wk"> works in Firefox, which doesn't
-	// render <use> that references an external SVG file
-	import standardSprite from "../../../static/chessboard-assets/pieces/standard.svg?raw"
-	import meridaSprite from "../../../static/chessboard-assets/pieces/merida.svg?raw"
-	import meridaAltSprite from "../../../static/chessboard-assets/pieces/merida-alt.svg?raw"
 	import FlipIcon from "$lib/icons/Flip.svelte"
 	import EyeIcon from "$lib/icons/Eye.svelte"
 	import EyeOffIcon from "$lib/icons/EyeOff.svelte"
 	import Snowflake from "$lib/icons/Snowflake.svelte"
 
 	const boardPrefs = getContext("boardPrefs") ?? (() => DEFAULT_BOARD_PREFS);
-	// the palette follows the user's piece set
-	const pieceSprite = { "merida-alt": meridaAltSprite, merida: meridaSprite, standard: standardSprite }[boardPrefs().pieceSet] ?? meridaAltSprite;
+	// the palette follows the user's piece set, its sprite inlined so the
+	// palette's <use href="#wk"> works in Firefox, which doesn't render <use>
+	// that references an external SVG file; only the user's set is loaded
+	const spriteLoaders = import.meta.glob("../../../static/chessboard-assets/pieces/*.svg", { query: "?raw", import: "default" });
+	const spritePath = set => `../../../static/chessboard-assets/pieces/${set}.svg`;
+	let pieceSprite = $state("");
+	(spriteLoaders[spritePath(boardPrefs().pieceSet)] ?? spriteLoaders[spritePath(DEFAULT_BOARD_PREFS.pieceSet)])()
+		.then(sprite => pieceSprite = sprite);
 
 	// restore: working state captured by persistState when a still-open editor
 	// unmounted; takes precedence over the board's data so the editor resumes

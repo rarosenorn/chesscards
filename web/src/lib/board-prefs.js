@@ -2,8 +2,8 @@
 // sprites in static/chessboard-assets/pieces/, the themes defined in
 // cm-chessboard's assets/chessboard.css and in board-themes.css, and
 // cm-chessboard's BORDER_TYPE values.
-const PIECE_SETS = ["merida-alt", "merida", "standard"];
-const BOARD_THEMES = ["default", "green", "meadow", "blue", "ocean", "slate", "lavender", "chess-club", "chessboard-js", "black-and-white", "wood", "olive"];
+const PIECE_SETS = ["merida-alt", "merida", "standard", "mpchess", "fantasy"];
+const BOARD_THEMES = ["default", "chessboard-js", "chess-club", "wood", "meadow", "green", "slate", "blue", "ocean", "lavender", "black-and-white", "olive"];
 // themes drawn from a picture of a whole board (static/chessboard-assets/boards/)
 // rather than two colors; board-themes.css paints it behind the squares
 const BOARD_TEXTURES = { wood: "wood.jpg", olive: "olive.jpg" };

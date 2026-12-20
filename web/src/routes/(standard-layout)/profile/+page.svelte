@@ -6,9 +6,6 @@
 	import "$lib/board-themes.css"
 	import { Chessboard } from "cm-chessboard/src/Chessboard.js"
 	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
-	import standardSprite from "../../../../static/chessboard-assets/pieces/standard.svg?raw"
-	import meridaSprite from "../../../../static/chessboard-assets/pieces/merida.svg?raw"
-	import meridaAltSprite from "../../../../static/chessboard-assets/pieces/merida-alt.svg?raw"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 	import { RETENTIONS, DEFAULT_RETENTION } from "$lib/retention.js"
@@ -37,7 +34,7 @@
 		"wood": "Wood",
 		"olive": "Olive"
 	};
-	const pieceLabels = { "merida-alt": "Merida alt", merida: "Merida", standard: "Cburnett" };
+	const pieceLabels = { "merida-alt": "Merida alt", merida: "Merida", standard: "Cburnett", mpchess: "mpchess", fantasy: "Fantasy" };
 	// the piece picker shows each set's pieces, as Lichess's does: every sprite's
 	// ids get the set's name in front, so the sets can share the page with each
 	// other and with the board's own sprite
@@ -46,8 +43,8 @@
 		.replace(/\bid="([^"]+)"/g, `id="${set}-$1"`)
 		.replace(/url\(#([^)]+)\)/g, `url(#${set}-$1)`)
 		.replace(/href="#([^"]+)"/g, `href="#${set}-$1"`);
-	const sprites = { "merida-alt": meridaAltSprite, merida: meridaSprite, standard: standardSprite };
-	const pickerSprites = PIECE_SETS.map(set => prefixIds(set, sprites[set])).join("");
+	const sprites = import.meta.glob("../../../../static/chessboard-assets/pieces/*.svg", { query: "?raw", import: "default", eager: true });
+	const pickerSprites = PIECE_SETS.map(set => prefixIds(set, sprites[`../../../../static/chessboard-assets/pieces/${set}.svg`])).join("");
 	const PICKER_PIECES = ["wr", "wn", "wb", "wq", "wk", "wp"];
 	const coordinateLabels = { show: "Show", contrast: "High contrast", hide: "Hide" };
 	const coordinates = $derived(!prefs.showCoordinates ? "hide" : prefs.contrastCoordinates ? "contrast" : "show");
@@ -556,8 +553,11 @@
 		align-self: start;
 		box-sizing: content-box;
 	}
+	/* dark behind the board, as on the cards: where the board lands a pixel
+	   off the border (Firefox, at some page heights) the seam is border, not page */
 	.preview-board.black-border {
 		border: 2px solid #404040;
+		background-color: #404040;
 		border-radius: 2px;
 	}
 	.follow-row {

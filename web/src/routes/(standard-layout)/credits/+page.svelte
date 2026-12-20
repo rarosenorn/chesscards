@@ -20,6 +20,18 @@
 		as adapted for cm-chessboard by Stefan Haack, under
 		<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
 	</p>
+	<p>
+		<b>mpchess</b> is the chess pieces by <a href="https://github.com/chupinmaxime">Maxime Chupin</a>,
+		licensed under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL, version 3 or later</a>,
+		and taken from <a href="https://github.com/lichess-org/lila/tree/master/public/piece/mpchess">Lichess</a>.
+		Their source is the file itself: <a href="/chessboard-assets/pieces/mpchess.svg">mpchess.svg</a>.
+	</p>
+	<p>
+		<b>Fantasy</b> is the chess pieces by <a href="https://github.com/maurimo/chess-art">Maurizio Monge</a>,
+		under the <a href="https://github.com/maurimo/chess-art/blob/main/LICENSE">MIT license</a>, taken from
+		<a href="https://github.com/lichess-org/lila/tree/master/public/piece/fantasy">Lichess</a>. The license
+		text is in the file: <a href="/chessboard-assets/pieces/fantasy.svg">fantasy.svg</a>.
+	</p>
 
 	<h2>Logo</h2>
 	<p>

@@ -251,6 +251,24 @@
 						</div>
 					</div>
 					<fieldset>
+						<legend>Piece animation</legend>
+						<div class="pills">
+							{#each ANIMATION_DURATIONS as duration}
+								<!-- onfocus: keyboard navigation (tab / arrow keys) demos too -->
+								<label class="pill" class:selected={prefs.animationDuration === duration} onclick={() => demoRequest++}>
+									<input
+										type="radio"
+										name="animation-duration"
+										value={duration}
+										bind:group={prefs.animationDuration}
+										onfocus={() => demoRequest++}
+									/>
+									{animationLabels[duration]}
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+					<fieldset>
 						<legend>Highlight last move</legend>
 						<div class="pills">
 							{#each HIGHLIGHT_STYLES as style}
@@ -267,24 +285,6 @@
 										onfocus={() => demoRequest++}
 									/>
 									{highlightLabels[style]}
-								</label>
-							{/each}
-						</div>
-					</fieldset>
-					<fieldset>
-						<legend>Piece animation</legend>
-						<div class="pills">
-							{#each ANIMATION_DURATIONS as duration}
-								<!-- onfocus: keyboard navigation (tab / arrow keys) demos too -->
-								<label class="pill" class:selected={prefs.animationDuration === duration} onclick={() => demoRequest++}>
-									<input
-										type="radio"
-										name="animation-duration"
-										value={duration}
-										bind:group={prefs.animationDuration}
-										onfocus={() => demoRequest++}
-									/>
-									{animationLabels[duration]}
 								</label>
 							{/each}
 						</div>

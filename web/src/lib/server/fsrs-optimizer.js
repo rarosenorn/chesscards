@@ -186,4 +186,11 @@ const parametersFor = async (userId, day) => {
 	return { parameters: row?.parameters ?? null, refitted: under?.then(found => found?.parameters ?? null) ?? null };
 }
 
-export { parametersFor, refit, fit, fitReviews, inWorker, dayOf }
+// the user's fitted parameters as they stand, starting no refit (Settings'
+// intervals preview); null before the first fit
+const storedParameters = async userId => {
+	const { rows: [row] } = await pool.query("select parameters from fsrs_parameters where user_id = $1", [userId]);
+	return row?.parameters ?? null;
+}
+
+export { parametersFor, storedParameters, refit, fit, fitReviews, inWorker, dayOf }

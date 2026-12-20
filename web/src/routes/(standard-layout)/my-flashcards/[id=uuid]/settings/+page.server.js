@@ -3,7 +3,8 @@ import { createEmptyCard } from "ts-fsrs"
 import * as decks from "$lib/server/decks.js"
 import * as marketplace from "$lib/server/marketplace.js"
 import * as zod from "$lib/zod-schemas.js"
-import { RETENTIONS } from "$lib/retention.js"
+import { retentionFromPercent } from "$lib/retention.js"
+import { storedParameters } from "$lib/server/fsrs-optimizer.js"
 
 export const load = async ({ locals, params, parent }) => {
 	// a marketplace deck taken, or a deck inside one, has nothing here but how
@@ -18,7 +19,9 @@ export const load = async ({ locals, params, parent }) => {
 		// with the changes to its page asked for, waiting or turned down
 		listing: listing && { ...listing, changes: await marketplace.getChangeRequest(listing.id) },
 		// a marketplace deck taken inside it keeps it off the marketplace
-		holdsTaken: own?.holdsTaken ?? false
+		holdsTaken: own?.holdsTaken ?? false,
+		// what the intervals under the desired retention are worked out with
+		fsrsParameters: await storedParameters(locals.userId)
 	}
 }
 
@@ -66,9 +69,10 @@ export const actions = {
 	// one above's (or the user's own); on a marketplace deck taken, the
 	// studier's own
 	retention: async ({ params, request, locals }) => {
-		const value = (await request.formData()).get("retention");
-		const retention = value === "inherit" ? null : Number(value);
-		if (retention !== null && !RETENTIONS.includes(retention)) return fail(400, { retentionErrors: ["Invalid desired retention"] });
+		const data = await request.formData();
+		const own = data.get("retention-mode") === "own";
+		const retention = own ? retentionFromPercent(data.get("retention")) : null;
+		if (own && retention == null) return fail(400, { retentionErrors: ["Desired retention is a whole percent from 1 to 99"] });
 		if (!await decks.setRetention(locals.userId, params.id, retention)) return fail(403, { retentionErrors: ["Not a deck of yours"] });
 	},
 	// every deck inside this one gives up its own desired retention, to follow it

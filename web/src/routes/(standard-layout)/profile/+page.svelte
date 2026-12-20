@@ -9,7 +9,8 @@
 	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
-	import { RETENTIONS, DEFAULT_RETENTION } from "$lib/retention.js"
+	import { DEFAULT_RETENTION, retentionFromPercent } from "$lib/retention.js"
+	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
 	import TwoFactorSettings from "$lib/components/TwoFactorSettings.svelte"
 
 	let { data, form } = $props();
@@ -17,7 +18,8 @@
 	let displayName = $state(data.user.displayName ?? "");
 	let prefs = $state({ ...data.boardPrefs });
 	let rolloverHour = $state(data.rolloverHour ?? DEFAULT_ROLLOVER_HOUR);
-	let desiredRetention = $state(data.desiredRetention ?? DEFAULT_RETENTION);
+	// typed in whole percents; the intervals below follow it as it is typed
+	let retentionPercent = $state(Math.round((data.desiredRetention ?? DEFAULT_RETENTION) * 100));
 	// 4 -> "4am", for the pills below
 	const hourLabel = hour => `${hour}am`;
 
@@ -315,9 +317,10 @@
 	<section>
 		<h3 id="desired-retention">Desired retention</h3>
 		<p class="section-note">
-			How likely you are to remember a card when it comes back. Higher means
-			more reviews: 95% takes about 1.5 to 2× the reviews of 90%. A deck can have
-			its own, in its Settings; the others use this one.
+			How likely you are to remember a card when it comes back. 80 to 95% is
+			considered reasonable. Higher means more reviews: 95% takes about 1.5 to 2×
+			the reviews of 90%. A deck can have its own, in its Settings; the others use
+			this one.
 		</p>
 		<form
 			method="POST"
@@ -325,15 +328,20 @@
 			use:enhance={keepState}
 			onchange={e => e.currentTarget.requestSubmit()}
 		>
-			<div class="pills" role="radiogroup" aria-labelledby="desired-retention">
-				{#each RETENTIONS as retention}
-					<label class="pill" class:selected={desiredRetention === retention}>
-						<input type="radio" name="desired-retention" value={retention} bind:group={desiredRetention} />
-						{Math.round(retention * 100)}%
-					</label>
-				{/each}
-			</div>
+			<label class="percent">
+				<input
+					type="number"
+					name="desired-retention"
+					min="1"
+					max="99"
+					step="1"
+					required
+					bind:value={retentionPercent}
+					aria-labelledby="desired-retention"
+				/>%
+			</label>
 		</form>
+		<RetentionIntervals retention={retentionFromPercent(retentionPercent)} weights={data.fsrsParameters} />
 		{#if form?.failed === "retention"}
 			<p class="error">{form.errors[0]}</p>
 		{/if}
@@ -634,6 +642,16 @@
 		outline-offset: 1px;
 	}
 	/* top flush with the Pieces legend across from it */
+	.percent {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+	.percent input {
+		width: 4.5em;
+		padding: 4px 6px;
+		font: inherit;
+	}
 	.preview-board {
 		flex: 0 0 340px;
 		align-self: start;

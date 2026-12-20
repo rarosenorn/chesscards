@@ -33,6 +33,10 @@ const open = data => {
 	return {
 		pills: () => [...section.querySelectorAll(".pill")].map(p => p.textContent.trim().replace(/\s+/g, " ")),
 		chosen: () => section.querySelector(".pill.selected").textContent.trim().replace(/\s+/g, " "),
+		percent: () => section.querySelector("input[type=number]"),
+		intervals: () => section.querySelector(".intervals")?.textContent,
+		form: () => section.querySelector("form"),
+		radio: value => section.querySelector(`input[value=${value}]`),
 		button: () => [...section.querySelectorAll("button")].find(b => b.textContent === "Use for all decks inside"),
 		ladderButton: () => [...[...target.querySelectorAll("section")].find(s => s.querySelector("h3")?.textContent === "Tactic cards").querySelectorAll("button")]
 			.find(b => b.textContent === "Use for all decks inside"),
@@ -43,8 +47,10 @@ const open = data => {
 describe("a deck's desired retention", () => {
 	it("on a deck at the top, follows Settings until the deck has its own", () => {
 		const view = open(deckData({ retention: null, parentRetention: 0.95, inside: 2 }));
-		expect(view.pills()).toEqual(["As in Settings (95%)", "80%", "85%", "90%", "95%", "97%"]);
+		expect(view.pills()).toEqual(["As in Settings (95%)", "Own"]);
 		expect(view.chosen()).toBe("As in Settings (95%)");
+		expect(view.percent()).toBe(null);
+		expect(view.intervals()).toMatch(/^Pressing Good every time: 10m, /);
 		expect(view.button()).toBeTruthy();
 		view.close();
 	})
@@ -52,8 +58,33 @@ describe("a deck's desired retention", () => {
 	it("on a deck inside another, shows its own against the one above, with nothing inside to make follow", () => {
 		const view = open(deckData({ retention: 0.9, parentRetention: 0.85, ancestors: [{ id: "p", name: "Parent", bought: false }] }));
 		expect(view.pills()[0]).toBe("Same as above (85%)");
-		expect(view.chosen()).toBe("90%");
+		expect(view.chosen()).toBe("Own");
+		expect(view.percent().value).toBe("90");
 		expect(view.button()).toBeFalsy();
+		view.close();
+	})
+
+	it("takes its own from the one above when Own is picked, saves it with the number, and shows the intervals as it is typed", async () => {
+		const view = open(deckData({ retention: null, parentRetention: 0.85 }));
+		const inherited = view.intervals();
+		view.form().requestSubmit = vi.fn(() => {
+			const sent = new FormData(view.form());
+			view.sent = [sent.get("retention-mode"), sent.get("retention")];
+		});
+		view.radio("own").click();
+		flushSync();
+		await new Promise(resolve => setTimeout(resolve));
+		expect(view.sent).toEqual(["own", "85"]);
+		expect(view.intervals()).toBe(inherited);
+		const input = view.percent();
+		input.value = "97";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		flushSync();
+		expect(view.intervals()).not.toBe(inherited);
+		input.value = "100";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		flushSync();
+		expect(view.intervals()).toBe(undefined);
 		view.close();
 	})
 

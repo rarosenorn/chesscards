@@ -4,12 +4,14 @@ import { followRetention } from "$lib/server/decks.js"
 import { cleanName } from "$lib/display-name.js"
 import { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES } from "$lib/board-prefs.js"
 import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
-import { RETENTIONS, DEFAULT_RETENTION } from "$lib/retention.js"
+import { DEFAULT_RETENTION, retentionFromPercent } from "$lib/retention.js"
+import { storedParameters } from "$lib/server/fsrs-optimizer.js"
 
 export const load = async ({ locals }) => ({
 	pageTitle: "Settings",
 	rolloverHour: locals.user?.rolloverHour ?? DEFAULT_ROLLOVER_HOUR,
 	desiredRetention: locals.user?.desiredRetention ?? DEFAULT_RETENTION,
+	fsrsParameters: await storedParameters(locals.userId),
 	hasPublished: locals.userId
 		? (await pool.query("select 1 from marketplace_decks where user_id = $1 limit 1", [locals.userId])).rowCount > 0
 		: false
@@ -73,9 +75,9 @@ export const actions = {
 	},
 	// the recall FSRS schedules for; saves on change like the start of day
 	retention: async ({ request, locals }) => {
-		const retention = Number((await request.formData()).get("desired-retention"));
-		if (!RETENTIONS.includes(retention)) {
-			return fail(400, { failed: "retention", errors: ["Invalid desired retention"] });
+		const retention = retentionFromPercent((await request.formData()).get("desired-retention"));
+		if (retention == null) {
+			return fail(400, { failed: "retention", errors: ["Desired retention is a whole percent from 1 to 99"] });
 		}
 		await pool.query('update "user" set "desiredRetention" = $1 where id = $2', [retention, locals.userId]);
 		return { saved: "retention" };

@@ -29,18 +29,24 @@ describe("Settings' sections", () => {
 })
 
 describe("Settings' desired retention", () => {
-	it("offers 80% to 97%, the user's own choice marked, and saves a new one at once", async () => {
+	it("is typed in whole percents, saves when changed, and shows the intervals of Good every time as it is typed", async () => {
 		const view = open();
 		await tick();
 		const section = [...view.target.querySelectorAll("section")].find(f => f.querySelector("h3")?.textContent === "Desired retention");
-		expect([...section.querySelectorAll(".pill")].map(p => p.textContent.trim())).toEqual(["80%", "85%", "90%", "95%", "97%"]);
-		expect(section.querySelector(".pill.selected").textContent.trim()).toBe("90%");
+		expect(section.querySelector(".section-note").textContent).toMatch(/80 to\s+95% is\s+considered reasonable/);
+		const input = section.querySelector("input[type=number]");
+		expect(input.value).toBe("90");
+		const at90 = section.querySelector(".intervals").textContent;
+		expect(at90).toMatch(/^Pressing Good every time: 10m, /);
 		const form = section.querySelector("form");
 		form.requestSubmit = vi.fn();
-		section.querySelectorAll("input")[3].click();
+		input.value = "80";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		input.dispatchEvent(new Event("change", { bubbles: true }));
 		await tick();
 		expect(form.requestSubmit).toHaveBeenCalled();
-		expect(section.querySelector(".pill.selected").textContent.trim()).toBe("95%");
+		expect(new FormData(form).get("desired-retention")).toBe("80");
+		expect(section.querySelector(".intervals").textContent).not.toBe(at90);
 		expect([...section.querySelectorAll("form")].find(f => f.getAttribute("action") === "?/retentionEverywhere").textContent.trim()).toBe("Use for all decks");
 		view.close();
 	})

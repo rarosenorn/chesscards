@@ -1,9 +1,11 @@
 <script>
+	import { tick } from "svelte"
 	import { enhance } from "$app/forms"
 	import StandardLayout from "$lib/components/StandardLayout.svelte"
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
-	import { RETENTIONS } from "$lib/retention.js"
+	import { retentionFromPercent } from "$lib/retention.js"
+	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
 
 	let { data, form } = $props();
 
@@ -22,6 +24,20 @@
 		: `${ladder.slice(0, -1).join(", ")} and ${ladder.at(-1)} days`;
 
 	const percent = retention => `${Math.round(retention * 100)}%`;
+
+	// the deck's own retention, typed in whole percents, or the one above it;
+	// Own starts from the one above
+	// svelte-ignore state_referenced_locally
+	let retentionMode = $state(data.deck.retention == null ? "inherit" : "own");
+	// svelte-ignore state_referenced_locally
+	let ownPercent = $state(Math.round((data.deck.retention ?? data.deck.parentRetention) * 100));
+	// the input next to Own is drawn once Own is picked: wait for it, so the
+	// save it starts sends the number
+	const saveRetention = async e => {
+		const form = e.currentTarget;
+		await tick();
+		form.requestSubmit();
+	};
 
 	let ladderSaves = $state(0);
 	let deleteForm = $state();
@@ -183,24 +199,46 @@
 	<section>
 		<h3 id="deck-retention">Desired retention</h3>
 		<p class="section-note">
-			How likely you are to remember this deck's cards when they come back.
+			How likely you are to remember this deck's cards when they come back. 80 to
+			95% is considered reasonable.
 			{data.deck.ancestors.length ? "Same as above takes the deck above's" : "As in Settings takes the one in your Settings"}{#if holdsDecks}, and the decks inside take this deck's unless they have their own{/if}.
 		</p>
 		<FormErrors form={form?.retentionErrors ? { errors: form.retentionErrors } : null} />
-		<form method="POST" action="?/retention" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
+		<form
+			method="POST"
+			action="?/retention"
+			use:enhance={() => async ({ update }) => update({ reset: false })}
+			onchange={saveRetention}
+		>
 			<div class="pills" role="radiogroup" aria-labelledby="deck-retention">
-				<label class="pill" class:selected={data.deck.retention == null}>
-					<input type="radio" name="retention" value="inherit" checked={data.deck.retention == null} />
+				<label class="pill" class:selected={retentionMode === "inherit"}>
+					<input type="radio" name="retention-mode" value="inherit" bind:group={retentionMode} />
 					{data.deck.ancestors.length ? "Same as above" : "As in Settings"} ({percent(data.deck.parentRetention)})
 				</label>
-				{#each RETENTIONS as retention}
-					<label class="pill" class:selected={data.deck.retention === retention}>
-						<input type="radio" name="retention" value={retention} checked={data.deck.retention === retention} />
-						{percent(retention)}
+				<label class="pill" class:selected={retentionMode === "own"}>
+					<input type="radio" name="retention-mode" value="own" bind:group={retentionMode} />
+					Own
+				</label>
+				{#if retentionMode === "own"}
+					<label class="percent">
+						<input
+							type="number"
+							name="retention"
+							min="1"
+							max="99"
+							step="1"
+							required
+							bind:value={ownPercent}
+							aria-label="This deck's desired retention"
+						/>%
 					</label>
-				{/each}
+				{/if}
 			</div>
 		</form>
+		<RetentionIntervals
+			retention={retentionMode === "own" ? retentionFromPercent(ownPercent) : data.deck.parentRetention}
+			weights={data.fsrsParameters}
+		/>
 		{#if holdsDecks}
 			<form method="POST" action="?/retentionInside" use:enhance class="follow-row">
 				<button class="std-btn">Use for all decks inside</button>
@@ -292,6 +330,16 @@
 </StandardLayout>
 
 <style>
+	.percent {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+	.percent input {
+		width: 4.5em;
+		padding: 4px 6px;
+		font: inherit;
+	}
 	section {
 		display: flex;
 		flex-direction: column;

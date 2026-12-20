@@ -44,3 +44,28 @@
 .cm-chessboard.lavender .coordinates .coordinate { fill: #796dab; font-size: 7px; cursor: default; }
 .cm-chessboard.lavender .coordinates .coordinate.black { fill: #f1f2f1; }
 .cm-chessboard.lavender .coordinates .coordinate.white { fill: #796dab; }
+
+/* Picture themes: the squares are see-through and the board behind them is filled with the picture
+   (an SVG pattern board-prefs.js adds to the page); with the frame border, only its inside. */
+
+.cm-chessboard.wood .board .square.white,
+.cm-chessboard.wood .board .square.black { fill: transparent; }
+.cm-chessboard.wood.border-type-thin .board .border { stroke: #7e5533; stroke-width: 0.7%; fill: url(#board-texture-wood); }
+.cm-chessboard.wood.border-type-none .board .border { stroke: #7e5533; stroke-width: 0; fill: url(#board-texture-wood); }
+.cm-chessboard.wood.border-type-frame .board .border { fill: #c4a470; stroke: none; }
+.cm-chessboard.wood.border-type-frame .board .border-inner { fill: url(#board-texture-wood); stroke: #7e5533; stroke-width: 0.7%; }
+.cm-chessboard.wood .coordinates { pointer-events: none; user-select: none; }
+.cm-chessboard.wood .coordinates .coordinate { fill: #744e2f; font-size: 7px; cursor: default; }
+.cm-chessboard.wood .coordinates .coordinate.black { fill: #c9ab7b; }
+.cm-chessboard.wood .coordinates .coordinate.white { fill: #744e2f; }
+
+.cm-chessboard.olive .board .square.white,
+.cm-chessboard.olive .board .square.black { fill: transparent; }
+.cm-chessboard.olive.border-type-thin .board .border { stroke: #837b69; stroke-width: 0.7%; fill: url(#board-texture-olive); }
+.cm-chessboard.olive.border-type-none .board .border { stroke: #837b69; stroke-width: 0; fill: url(#board-texture-olive); }
+.cm-chessboard.olive.border-type-frame .board .border { fill: #ada694; stroke: none; }
+.cm-chessboard.olive.border-type-frame .board .border-inner { fill: url(#board-texture-olive); stroke: #837b69; stroke-width: 0.7%; }
+.cm-chessboard.olive .coordinates { pointer-events: none; user-select: none; }
+.cm-chessboard.olive .coordinates .coordinate { fill: #797161; font-size: 7px; cursor: default; }
+.cm-chessboard.olive .coordinates .coordinate.black { fill: #b4ad9d; }
+.cm-chessboard.olive .coordinates .coordinate.white { fill: #797161; }

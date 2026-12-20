@@ -3,7 +3,10 @@
 // cm-chessboard's assets/chessboard.css and in board-themes.css, and
 // cm-chessboard's BORDER_TYPE values.
 const PIECE_SETS = ["merida-alt", "merida", "standard"];
-const BOARD_THEMES = ["default", "default-contrast", "green", "meadow", "blue", "ocean", "slate", "lavender", "chess-club", "chessboard-js", "black-and-white"];
+const BOARD_THEMES = ["default", "default-contrast", "green", "meadow", "blue", "ocean", "slate", "lavender", "chess-club", "chessboard-js", "black-and-white", "wood", "olive"];
+// themes drawn from a picture of a whole board (static/chessboard-assets/boards/)
+// rather than two colors; board-themes.css paints it behind the squares
+const BOARD_TEXTURES = { wood: "wood.jpg", olive: "olive.jpg" };
 // black: the app's own dark border (cm-chessboard border "none");
 // frame: cm-chessboard's wide border with coordinates in it;
 // none: no border at all
@@ -19,14 +22,47 @@ const DEFAULT_BOARD_PREFS = {
 	animationDuration: 150
 };
 
-// style fragment for the cm-chessboard constructor
-const boardStyleProps = prefs => ({
-	cssClass: prefs.boardTheme,
-	borderType: prefs.borderType === "frame" ? "frame" : "none",
-	showCoordinates: prefs.showCoordinates,
-	animationDuration: prefs.animationDuration,
-	pieces: { file: `pieces/${prefs.pieceSet}.svg` }
-});
+// The picture a texture theme's CSS fills the board with (url(#board-texture-wood)):
+// an SVG pattern stretched over the board, added to the page the first time a
+// board uses that theme, so no page loads a picture it doesn't show.
+const SVG_NS = "http://www.w3.org/2000/svg";
+const ensureBoardTexture = theme => {
+	const file = BOARD_TEXTURES[theme];
+	if (!file || typeof document === "undefined" || document.getElementById(`board-texture-${theme}`)) return;
+	let host = document.getElementById("board-textures");
+	if (!host) {
+		host = document.createElementNS(SVG_NS, "svg");
+		host.id = "board-textures";
+		host.setAttribute("aria-hidden", "true");
+		host.style.cssText = "position: absolute; width: 0; height: 0; overflow: hidden";
+		document.body.append(host);
+	}
+	const pattern = document.createElementNS(SVG_NS, "pattern");
+	pattern.id = `board-texture-${theme}`;
+	pattern.setAttribute("patternContentUnits", "objectBoundingBox");
+	pattern.setAttribute("width", "1");
+	pattern.setAttribute("height", "1");
+	const image = document.createElementNS(SVG_NS, "image");
+	image.setAttribute("href", `/chessboard-assets/boards/${file}`);
+	image.setAttribute("width", "1");
+	image.setAttribute("height", "1");
+	image.setAttribute("preserveAspectRatio", "none");
+	pattern.append(image);
+	host.append(pattern);
+};
+
+// style fragment for the cm-chessboard constructor; every board is built with
+// it, so it also makes sure a texture theme's picture is on the page
+const boardStyleProps = prefs => {
+	ensureBoardTexture(prefs.boardTheme);
+	return {
+		cssClass: prefs.boardTheme,
+		borderType: prefs.borderType === "frame" ? "frame" : "none",
+		showCoordinates: prefs.showCoordinates,
+		animationDuration: prefs.animationDuration,
+		pieces: { file: `pieces/${prefs.pieceSet}.svg` }
+	};
+};
 
 // the black option is drawn by the app, not cm-chessboard
 const hasBlackBorder = prefs => prefs.borderType === "black";

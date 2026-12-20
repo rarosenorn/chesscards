@@ -30,6 +30,15 @@
 
 	<h2>Board</h2>
 	<p>
+		The Wood and Olive boards are pictures from
+		<a href="https://github.com/lichess-org/lila/tree/master/public/images/board">Lichess</a>
+		(its wood4 and olive), by the Lichess authors and pirouetti, licensed under the
+		<a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL, version 3 or later</a>. Their
+		source is the files themselves:
+		<a href="/chessboard-assets/boards/wood.jpg">wood.jpg</a>,
+		<a href="/chessboard-assets/boards/olive.jpg">olive.jpg</a>.
+	</p>
+	<p>
 		The board is <a href="https://github.com/shaack/cm-chessboard">cm-chessboard</a> by Stefan Haack
 		(MIT license), and its rules come from <a href="https://github.com/jhlywa/chess.js">chess.js</a>
 		by Jeff Hlywa (BSD 2-clause license).

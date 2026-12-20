@@ -31,7 +31,9 @@
 		"lavender": "Lavender",
 		"chess-club": "Chess club",
 		"chessboard-js": "Chessboard.js",
-		"black-and-white": "Black & white"
+		"black-and-white": "Black & white",
+		"wood": "Wood",
+		"olive": "Olive"
 	};
 	const pieceLabels = { "merida-alt": "Merida alt", merida: "Merida", standard: "Standard" };
 	const borderLabels = { black: "Black", frame: "Frame", none: "None" };

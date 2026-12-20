@@ -203,7 +203,8 @@
 			}
 		}
 	}
-	/* under every page but a study session, which is sized to the window */
+	/* under every page but those sized to the window: a study session, Browse
+	   and the sample card picker */
 	footer {
 		display: flex;
 		justify-content: center;
@@ -222,7 +223,9 @@
 		}
 	}
 	footer.zen-hidden,
-	.layout:has(main :global(.flashcard-btn-row)) footer {
+	.layout:has(main :global(.flashcard-btn-row)) footer,
+	.layout:has(main > :global(.browse-container)) footer,
+	.layout:has(main > :global(.picker-container)) footer {
 		display: none;
 	}
 	main {

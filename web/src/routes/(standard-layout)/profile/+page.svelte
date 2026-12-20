@@ -90,7 +90,8 @@
 		}
 	};
 
-	// every click on an animation or highlight pill requests a demo, re-clicks included
+	// every click on an animation pill requests a demo, re-clicks included; a
+	// highlight pill shows only its tint, on the rebuilt board
 	let demoRequest = $state(0);
 	let playedDemoRequest = 0;
 
@@ -272,7 +273,7 @@
 						<legend>Highlight last move</legend>
 						<div class="pills">
 							{#each HIGHLIGHT_STYLES as style}
-								<label class="pill" class:selected={highlight === style} onclick={() => demoRequest++}>
+								<label class="pill" class:selected={highlight === style}>
 									<input
 										type="radio"
 										name="highlight"
@@ -282,7 +283,6 @@
 											prefs.highlightLastMove = style !== "never";
 											prefs.highlightEveryMove = style === "every";
 										}}
-										onfocus={() => demoRequest++}
 									/>
 									{highlightLabels[style]}
 								</label>
@@ -543,8 +543,8 @@
 	.board-groups {
 		display: grid;
 		grid-template-columns: repeat(3, auto);
-		justify-content: center;
-		gap: 24px 40px;
+		justify-content: start;
+		gap: 24px;
 	}
 	.stacked {
 		display: flex;

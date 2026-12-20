@@ -5,7 +5,8 @@ import { DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
 vi.mock("$app/forms", () => ({ enhance: () => ({ destroy() {} }) }));
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 vi.mock("$lib/auth-client.js", () => ({ authClient: {} }));
-vi.mock("cm-chessboard/src/Chessboard.js", () => ({ Chessboard: class { destroy() {} addMarker() {} removeMarkers() {} async movePiece() {} } }));
+const moved = [];
+vi.mock("cm-chessboard/src/Chessboard.js", () => ({ Chessboard: class { destroy() {} addMarker() {} removeMarkers() {} async movePiece(from, to) { moved.push(`${from}${to}`) } } }));
 const { default: Page } = await import("./+page.svelte");
 
 // a group of board options by its name: its legend, or the tab that shows it
@@ -80,6 +81,20 @@ describe("Settings' board", () => {
 		expect([...corner].map(svg => [...svg.querySelectorAll(".coordinate")].map(t => t.textContent))).toEqual([["8", "7"], ["8", "7"], []]);
 		expect(corner[1].classList.contains("contrast-coordinates")).toBe(true);
 		expect(fieldset("Border").querySelector(".tile svg path")).not.toBe(null);
+		view.close();
+	})
+
+	it("demos a piece animation pill by moving the knight, and a highlight pill only by its tint", async () => {
+		const view = open();
+		await tick();
+		const pills = name => [...group(view.target, name).querySelectorAll(".pill")];
+		pills("Highlight last move")[1].click();
+		await new Promise(resolve => setTimeout(resolve, 600));
+		expect(moved).toEqual([]);
+		pills("Piece animation")[0].click();
+		await new Promise(resolve => setTimeout(resolve, 600));
+		expect(moved).toEqual(["c3d5", "d5c3"]);
+		moved.length = 0;
 		view.close();
 	})
 

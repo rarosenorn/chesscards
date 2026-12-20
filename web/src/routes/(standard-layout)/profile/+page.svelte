@@ -699,6 +699,8 @@
 	   board evenly; dark behind it too: where the board lands a pixel off the
 	   border (Firefox, at some page heights) the seam is border, not page */
 	.preview-board.black-border > :global(div) {
+		/* inside the width cm-chessboard gives it, so it stays in the preview's square */
+		box-sizing: border-box;
 		border: 2px solid #404040;
 		background-color: #404040;
 		border-radius: 2px;

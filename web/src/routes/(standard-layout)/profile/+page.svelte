@@ -176,7 +176,6 @@
 								</label>
 							{/each}
 						</div>
-						<a class="credits" href="/credits">Who drew the pieces</a>
 					</fieldset>
 					<fieldset>
 						<legend>Colors</legend>
@@ -361,13 +360,14 @@
 	</section>
 </div>
 
-<!-- the bottom-left corner of a board, drawn as cm-chessboard draws one about the
-     preview's size (40px squares, a frame 8/23 of a square), in the user's colors -->
+<!-- the bottom-left corner of a board, a1 to b2 and its border, drawn as cm-chessboard
+     draws a board about the preview's size (40px squares, a frame 8/23 of a square), in the
+     user's colors -->
 {#snippet boardCorner(border, coords)}
 	{@const S = 40}
-	{@const T = 64}
 	{@const frame = border === "frame"}
 	{@const edge = frame ? 8 * S / 23 : border === "black" ? 2 : 0}
+	{@const T = edge + 2 * S}
 	{@const bottom = T - edge}
 	{@const texture = BOARD_TEXTURES[prefs.boardTheme]}
 	<svg
@@ -395,10 +395,14 @@
 			<g class="coordinates">
 				{#if frame}
 					<text class="coordinate file" x={edge + 17} y={T - 3.5} style="font-size: 10px">a</text>
-					<text class="coordinate rank" x={edge / 3.7} y={T - S - edge + 25} style="font-size: 10px">1</text>
+					<text class="coordinate file" x={edge + S + 17} y={T - 3.5} style="font-size: 10px">b</text>
+					<text class="coordinate rank" x={edge / 3.7} y={bottom - S + 25} style="font-size: 10px">1</text>
+					<text class="coordinate rank" x={edge / 3.7} y={bottom - 2 * S + 25} style="font-size: 10px">2</text>
 				{:else}
 					<text class="coordinate file black" x={edge + 32.5} y={bottom - 3.5} style="font-size: 10px">a</text>
+					<text class="coordinate file white" x={edge + S + 32.5} y={bottom - 3.5} style="font-size: 10px">b</text>
 					<text class="coordinate rank black" x={edge + 2} y={bottom - S + 10} style="font-size: 10px">1</text>
+					<text class="coordinate rank white" x={edge + 2} y={bottom - 2 * S + 10} style="font-size: 10px">2</text>
 				{/if}
 			</g>
 		{/if}
@@ -574,8 +578,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 64px;
-		height: 64px;
+		width: 72px;
+		height: 72px;
 		border: 2px solid rgba(0, 0, 0, 0.08);
 		border-radius: 6px;
 		overflow: hidden;
@@ -613,12 +617,6 @@
 	.tile:has(input:focus-visible) {
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
-	}
-	.credits {
-		display: inline-block;
-		margin: 6px 0 0 6px;
-		font-size: 0.85rem;
-		color: rgba(0, 0, 0, 0.55);
 	}
 	.pill {
 		border: 1px solid rgba(0, 0, 0, 0.25);

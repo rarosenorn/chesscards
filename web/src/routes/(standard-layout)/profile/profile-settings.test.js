@@ -67,7 +67,7 @@ describe("Settings' board", () => {
 			expect(tiles.map(t => !!t.querySelector("svg.cm-chessboard"))).toEqual([true, true, false]);
 		}
 		const corner = fieldset("Coordinates").querySelectorAll(".tile svg");
-		expect([...corner].map(svg => [...svg.querySelectorAll(".coordinate")].map(t => t.textContent))).toEqual([["a", "1"], ["a", "1"]]);
+		expect([...corner].map(svg => [...svg.querySelectorAll(".coordinate")].map(t => t.textContent))).toEqual([["a", "b", "1", "2"], ["a", "b", "1", "2"]]);
 		expect(corner[1].classList.contains("contrast-coordinates")).toBe(true);
 		expect(fieldset("Border").querySelector(".tile svg path")).not.toBe(null);
 		view.close();

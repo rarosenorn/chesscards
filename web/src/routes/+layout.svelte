@@ -91,6 +91,11 @@
 	<main>
 		{@render children()}
 	</main>
+	<footer class:zen-hidden={zenHidden()}>
+		<a href="/terms">Terms</a>
+		<a href="/privacy">Privacy</a>
+		<a href="/credits">Credits</a>
+	</footer>
 </div>
 <ModalHost />
 <GlobalTooltip />
@@ -197,6 +202,28 @@
 				text-decoration: underline;
 			}
 		}
+	}
+	/* under every page but a study session, which is sized to the window */
+	footer {
+		display: flex;
+		justify-content: center;
+		gap: 24px;
+		padding: 16px;
+		background-color: #efefef;
+		border-top: 1px solid rgba(0, 0, 0, 0.08);
+		font-size: 0.85rem;
+		a {
+			color: rgba(0, 0, 0, 0.55);
+			text-decoration: none;
+		}
+		a:hover {
+			color: rgba(0, 0, 0, 0.9);
+			text-decoration: underline;
+		}
+	}
+	footer.zen-hidden,
+	.layout:has(main .flashcard-btn-row) footer {
+		display: none;
 	}
 	main {
 		background-color: #efefef;

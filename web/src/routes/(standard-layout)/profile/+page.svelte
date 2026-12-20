@@ -519,7 +519,6 @@
 	.piece-sets {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
 		gap: 4px;
 	}
 	.piece-set {
@@ -530,8 +529,9 @@
 		cursor: pointer;
 	}
 	.piece-set svg {
-		width: 40px;
-		height: 40px;
+		flex: 1 1 0;
+		min-width: 0;
+		aspect-ratio: 1;
 	}
 	.piece-set:hover {
 		background-color: gainsboro;
@@ -542,8 +542,8 @@
 	}
 	.board-groups {
 		display: grid;
-		grid-template-columns: repeat(3, auto);
-		justify-content: start;
+		/* the pieces and colors share what the corners leave, and grow to fill it */
+		grid-template-columns: 5fr 3fr auto;
 		gap: 24px;
 	}
 	.stacked {
@@ -553,14 +553,13 @@
 	}
 	@media (max-width: 800px) {
 		.board-groups {
-			grid-template-columns: auto;
-			justify-content: start;
+			grid-template-columns: min(100%, 360px);
 		}
 	}
 	/* three columns, four rows */
 	.board-swatches {
 		display: grid;
-		grid-template-columns: repeat(3, 44px);
+		grid-template-columns: repeat(3, 1fr);
 		gap: 6px;
 	}
 	/* a faint edge by default, so a white square doesn't melt into the page */
@@ -581,8 +580,7 @@
 	}
 	.board-swatch {
 		position: relative;
-		width: 44px;
-		height: 44px;
+		aspect-ratio: 1;
 		border: 2px solid var(--ring);
 		border-radius: 6px;
 		overflow: hidden;

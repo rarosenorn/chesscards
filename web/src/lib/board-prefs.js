@@ -1,7 +1,7 @@
 // User board preferences. Allowed values mirror exactly what ships with
 // cm-chessboard: the piece sprites in assets/pieces/, the themes defined in
 // assets/chessboard.css and its BORDER_TYPE values.
-const PIECE_SETS = ["standard", "staunty"];
+const PIECE_SETS = ["standard"];
 const BOARD_THEMES = ["default", "default-contrast", "green", "blue", "chess-club", "chessboard-js", "black-and-white"];
 // black: the app's own dark border (cm-chessboard border "none");
 // frame: cm-chessboard's wide border with coordinates in it;

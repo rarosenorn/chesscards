@@ -22,15 +22,13 @@
 	// inlined so the palette's <use href="#wk"> works in Firefox, which doesn't
 	// render <use> that references an external SVG file
 	import standardSprite from "cm-chessboard/assets/pieces/standard.svg?raw"
-	import stauntySprite from "cm-chessboard/assets/pieces/staunty.svg?raw"
 	import FlipIcon from "$lib/icons/Flip.svelte"
 	import EyeIcon from "$lib/icons/Eye.svelte"
 	import EyeOffIcon from "$lib/icons/EyeOff.svelte"
 	import Snowflake from "$lib/icons/Snowflake.svelte"
 
 	const boardPrefs = getContext("boardPrefs") ?? (() => DEFAULT_BOARD_PREFS);
-	// the palette follows the user's piece set
-	const pieceSprite = boardPrefs().pieceSet === "staunty" ? stauntySprite : standardSprite;
+	const pieceSprite = standardSprite;
 
 	// restore: working state captured by persistState when a still-open editor
 	// unmounted; takes precedence over the board's data so the editor resumes

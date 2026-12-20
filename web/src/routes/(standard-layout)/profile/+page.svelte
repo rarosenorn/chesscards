@@ -28,7 +28,7 @@
 		"chessboard-js": "Chessboard.js",
 		"black-and-white": "Black & white"
 	};
-	const pieceLabels = { standard: "Standard", staunty: "Staunty" };
+	const pieceLabels = { standard: "Standard" };
 	const borderLabels = { black: "Black", frame: "Frame", none: "None" };
 	const animationLabels = { 300: "Normal", 150: "Fast", 0: "Off" };
 

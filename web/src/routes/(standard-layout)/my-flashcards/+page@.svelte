@@ -9,7 +9,8 @@
 	import Wheel from "$lib/icons/Wheel.svelte"
 	import { invalidateAll } from "$app/navigation"
 	import { deckSubtree } from "$lib/deck-tree.js"
-	import { createDeck, renameDeck, moveDeck, flattenDeck } from "./decks.remote.js"
+	import { createDeck, renameDeck, moveDeck, flattenDeck, deleteDeck } from "./decks.remote.js"
+	import { confirmDeckDelete } from "$lib/deck-delete.js"
 	let { data } = $props();
 
 	// Every deck of the user's as one tree, in reading order (decks.getListing):
@@ -167,6 +168,20 @@
 		await invalidateAll();
 	}
 
+	// Deleting a deck of the user's own, with everything inside it, or
+	// removing a marketplace deck taken: asked with the deck's name typed out
+	const remove = async row => {
+		const taken = isTaken(row);
+		if (!await confirmDeckDelete({ name: row.name, taken, takenInside: takenUnder(row).length > 0 })) return;
+		try {
+			await deleteDeck({ id: row.id });
+		} catch (err) {
+			await confirmModal({ title: taken ? "Could not remove the deck" : "Could not delete the deck", message: err?.body?.message ?? "That did not work. Try again.", confirmLabel: "OK" });
+			return;
+		}
+		await invalidateAll();
+	}
+
 	// --- the deck's menu ---
 	// The wheel at the end of a row opens it, and so does a right-click on
 	// the row. What a row offers depends on whose it is: a deck of the user's
@@ -175,12 +190,12 @@
 	let menu = $state(null);
 	const menuItems = row => {
 		if (isInsideTaken(row)) return [];
-		if (isTaken(row)) return ["move"];
+		if (isTaken(row)) return ["move", "remove"];
 		// flattening takes away the user's own decks inside; marketplace decks stay
-		return ["rename", "move", "create", ...(ownDecksInside(row) ? ["flatten"] : [])];
+		return ["rename", "move", "create", ...(ownDecksInside(row) ? ["flatten"] : []), "delete"];
 	}
-	// Flatten, which cannot be undone, stands apart at the bottom
-	const apart = item => item === "flatten";
+	// what cannot be undone stands apart at the bottom
+	const apart = item => item === "flatten" || item === "delete" || item === "remove";
 	const openMenu = (row, anchor, x, y) => {
 		if (menuItems(row).length === 0) return;
 		menu = { row, anchor, x, y };
@@ -363,6 +378,10 @@
 				<button onclick={() => fromMenu(flatten)}><MenuIcon name="flatten" />Flatten</button>
 			{:else if item === "move"}
 				<button onclick={() => fromMenu(moveTo)}><MenuIcon name="move" />Move to</button>
+			{:else if item === "delete"}
+				<button onclick={() => fromMenu(remove)}><MenuIcon name="delete" />Delete</button>
+			{:else if item === "remove"}
+				<button onclick={() => fromMenu(remove)}><MenuIcon name="delete" />Remove</button>
 			{/if}
 		{/each}
 	</div>

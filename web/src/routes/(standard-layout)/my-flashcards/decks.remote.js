@@ -59,3 +59,12 @@ export const flattenDeck =
 		try { await decks.flatten(locals.userId, id); }
 		catch (err) { refused(err); }
 	})
+
+// a deck of the user's own goes with every deck and card inside it; a
+// marketplace deck taken leaves their library
+export const deleteDeck =
+	command("unchecked", async ({ id }) => {
+		const { locals } = getRequestEvent();
+		checkIds(id);
+		if (!await decks.remove(locals.userId, id) && !await decks.removeTaken(locals.userId, id)) error(403, "Unauthorized");
+	})

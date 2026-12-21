@@ -8,7 +8,8 @@ const remote = vi.hoisted(() => ({
 	createDeck: vi.fn(async () => ({})),
 	renameDeck: vi.fn(async () => {}),
 	moveDeck: vi.fn(async () => {}),
-	flattenDeck: vi.fn(async () => {})
+	flattenDeck: vi.fn(async () => {}),
+	deleteDeck: vi.fn(async () => {})
 }));
 vi.mock("./decks.remote.js", () => remote);
 vi.mock("$app/state", () => ({ page: { data: { pageTitle: "My flashcards" } } }));
@@ -80,12 +81,15 @@ describe("My flashcards", () => {
 	it("offers each kind of deck what is its to do", async () => {
 		const page = await open();
 		await page.wheel("Course");
-		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Flatten"]);
+		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Flatten", "Delete"]);
 		expect(page.menu().children[3].getAttribute("role")).toBe("separator");
+		expect(page.menu().children[5].getAttribute("role")).not.toBe("separator");
 		await page.wheel("Empty");
-		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck"]);
+		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Delete"]);
+		expect(page.menu().children[3].getAttribute("role")).toBe("separator");
 		await page.wheel("Taken");
-		expect(page.menuItems()).toEqual(["Move to"]);
+		expect(page.menuItems()).toEqual(["Move to", "Remove"]);
+		expect(page.menu().children[1].getAttribute("role")).toBe("separator");
 		page.rowEl("Taken").querySelector(".expander").click();
 		await tick();
 		// a deck inside a marketplace deck has nothing to offer
@@ -99,7 +103,70 @@ describe("My flashcards", () => {
 			row("Taken", 1, "Mine", { bought: true, instance_id: "Taken", total: 4 })
 		]);
 		await page.wheel("Mine");
-		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck"]);
+		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Delete"]);
+		page.close();
+	})
+
+	const typeName = async (page, text) => {
+		const input = page.dialog().querySelector("input");
+		input.value = text;
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		await page.settle();
+	}
+
+	it("deletes a deck once its name is typed out, and not on Cancel", async () => {
+		const page = await open();
+		await page.wheel("Course");
+		await page.press("Delete");
+		expect(page.dialog().textContent).toContain("Delete deck");
+		expect(page.dialog().textContent).toContain(`This permanently deletes "Course", every deck and card inside it and their progress.`);
+		expect(page.dialog().textContent).not.toContain("marketplace");
+		await typeName(page, "Cours");
+		expect(page.button("Delete deck", page.dialog()).disabled).toBe(true);
+		await page.press("Cancel", page.dialog());
+		expect(remote.deleteDeck).not.toHaveBeenCalled();
+		await page.wheel("Course");
+		await page.press("Delete");
+		await typeName(page, "Course");
+		expect(page.button("Delete deck", page.dialog()).disabled).toBe(false);
+		await page.press("Delete deck", page.dialog());
+		expect(remote.deleteDeck).toHaveBeenCalledWith({ id: "Course" });
+		expect(page.dialog().open).toBe(false);
+		page.close();
+	})
+
+	it("says the marketplace decks inside a deck deleted move to the top", async () => {
+		const page = await open([
+			row("Mine", 0, null, { holdsDecks: true, total: 4 }),
+			row("Taken", 1, "Mine", { bought: true, instance_id: "Taken", total: 4 })
+		]);
+		await page.wheel("Mine");
+		await page.press("Delete");
+		expect(page.dialog().textContent).toContain("The marketplace decks inside it move to the top of your list.");
+		await page.press("Cancel", page.dialog());
+		page.close();
+	})
+
+	it("removes a marketplace deck taken once its name is typed out", async () => {
+		const page = await open();
+		await page.wheel("Taken");
+		await page.press("Remove");
+		expect(page.dialog().textContent).toContain(`This removes "Taken" from your decks, and your progress on it. You can take it again from the marketplace.`);
+		await typeName(page, "Taken");
+		await page.press("Remove deck", page.dialog());
+		expect(remote.deleteDeck).toHaveBeenCalledWith({ id: "Taken" });
+		page.close();
+	})
+
+	it("says so when the server does not delete the deck", async () => {
+		remote.deleteDeck.mockRejectedValueOnce({ body: { message: "Unauthorized" } });
+		const page = await open();
+		await page.wheel("Empty");
+		await page.press("Delete");
+		await typeName(page, "Empty");
+		await page.press("Delete deck", page.dialog());
+		expect(page.dialog().textContent).toContain("Could not delete the deck");
+		await page.press("OK", page.dialog());
 		page.close();
 	})
 

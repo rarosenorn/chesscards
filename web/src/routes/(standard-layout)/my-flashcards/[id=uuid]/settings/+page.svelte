@@ -4,6 +4,7 @@
 	import StandardLayout from "$lib/components/StandardLayout.svelte"
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
+	import { confirmDeckDelete } from "$lib/deck-delete.js"
 	import { retentionFromPercent } from "$lib/retention.js"
 	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
 
@@ -54,20 +55,7 @@
 	}
 
 	const confirmDelete = async () => {
-		const confirmed = await typedConfirmModal(isTaken
-			? {
-				title: "Remove deck",
-				message: `This removes "${data.deck.name}" from your decks, and your progress on it. You can take it again from the marketplace.`,
-				requiredText: data.deck.name,
-				confirmLabel: "Remove deck"
-			}
-			: {
-				title: "Delete deck",
-				message: `This permanently deletes "${data.deck.name}", every deck and card inside it and their progress.`
-					+ (takenInside ? " The marketplace decks inside it move to the top of your list." : ""),
-				requiredText: data.deck.name,
-				confirmLabel: "Delete deck"
-			});
+		const confirmed = await confirmDeckDelete({ name: data.deck.name, taken: isTaken, takenInside });
 		if (confirmed) deleteForm.requestSubmit();
 	}
 

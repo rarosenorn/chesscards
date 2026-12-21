@@ -324,5 +324,11 @@ const countBoards = side => side.reduce(
 );
 
 const boardsBefore = (side, blockIndex) => countBoards(side.slice(0, blockIndex));
+// a block's key where a side is drawn: its type and how many of that type
+// come before it, the same from card to card (so the boards drawn are reused
+// as they always were), and kept by a board when text is put in or taken out
+// before it (so an edit that leaves the board as it was leaves it where it was)
+const blockKey = (side, blockIndex) =>
+	`${side[blockIndex].type}-${side.slice(0, blockIndex).filter(block => block.type === side[blockIndex].type).length}`;
 
-export { newBoard, normalizeBoard, boardForJson, getSideJson, docSideJson, docHasContent, docSideJsonInline, docHasContentInline, docSideJsonBlocks, docToSideBlocks, canonicalSideJson, sideToDoc, docHasContentBlocks, docCountBoardsBlocks, docBoardsBlocks, docHasBoardPairBlocks, docInvalidBoardNumbersBlocks, sideHasContent, syncTextBlocks, countBoards, boardsBefore, invalidBoardNumbers, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage, countPuzzles }
+export { newBoard, normalizeBoard, boardForJson, blockKey, getSideJson, docSideJson, docHasContent, docSideJsonInline, docHasContentInline, docSideJsonBlocks, docToSideBlocks, canonicalSideJson, sideToDoc, docHasContentBlocks, docCountBoardsBlocks, docBoardsBlocks, docHasBoardPairBlocks, docInvalidBoardNumbersBlocks, sideHasContent, syncTextBlocks, countBoards, boardsBefore, invalidBoardNumbers, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage, countPuzzles }

@@ -2,7 +2,7 @@
 	import { alignByWrap } from "$lib/text-block-wrap.js"
 	import { boardAlignment } from "$lib/side-alignment.js"
 	import { ttGenerateHTML } from "../tiptap-utility.js"
-	import { countBoards, boardsBefore, sideHasContent, countPuzzles } from "../card-utils.js"
+	import { countBoards, boardsBefore, sideHasContent, countPuzzles, blockKey } from "../card-utils.js"
 	import Chessboard from "./Chessboard.svelte"
 	import ArticleView from "./ArticleView.svelte"
 	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
@@ -58,7 +58,7 @@
 	class="card-side"
 	data-board-align={boardAlignment(side, otherSide)}
 >
-	{#each side as block, blockIndex}
+	{#each side as block, blockIndex (blockKey(side, blockIndex))}
 		{#if block.type === "text"}
 			<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -- the moves inside are pointer targets; the board's own move line is the keyboard's way through a line -->
 			<div class="text-block" onclick={handleTextClick} {@attach alignByWrap}>

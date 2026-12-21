@@ -5,7 +5,7 @@
 	import { fsrs, Rating, StrategyMode, GenSeedStrategyWithCardId } from "ts-fsrs"
 	import { boardAlignment } from "$lib/side-alignment.js"
 	import { ttGenerateHTML } from "$lib/tiptap-utility.js"
-	import { countBoards, boardsBefore, sideHasContent, countPuzzles } from "$lib/card-utils.js"
+	import { countBoards, boardsBefore, sideHasContent, countPuzzles, blockKey } from "$lib/card-utils.js"
 	import { DEFAULT_TACTIC_LADDER, isSeen, readingOrder, byReadingOrder, cardsUnder, unlockedDeckIds, firstLockedDeck, newCardRanks, deckProgress, deckTrail } from "$lib/deck-tree.js"
 	import { isDueAt, isDueSoonAt, availableAt, dayStart, dayEnd, DAY_MS, DEFAULT_ROLLOVER_HOUR, LEARN_AHEAD_MS } from "$lib/rollover.js"
 	import { DEFAULT_RETENTION } from "$lib/retention.js"
@@ -889,7 +889,7 @@
 	class="card-side"
 	data-board-align={boardAlignment(side, otherSide)}
 >
-	{#each side as block, blockIndex}
+	{#each side as block, blockIndex (blockKey(side, blockIndex))}
 		{#if block.type === "text"}
 			{@render textBlock(block, boardNumberOffset + boardsBefore(side, blockIndex))}
 		{:else if block.type === "chessboards"}
@@ -1007,7 +1007,12 @@
 			{/if}
 			{@render side(currentCard.back, currentCard.front, frontBoardCount, true, false, true)}
 		{/if}
-		{@render actions()}
+		<!-- not while it is in its editor: the study page's own layout goes by
+		     its buttons being on the page (app.css), and the editor's is the
+		     page's usual one -->
+		{#if !editedCard}
+			{@render actions()}
+		{/if}
 	</div>
 {:else}
 	<div class="deck-done" class:zen={zenActive()}>

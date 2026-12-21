@@ -90,6 +90,23 @@ describe("a card's board through an edit in Study", () => {
 		};
 	};
 
+	it("stays where it was left when text is put in before it", async () => {
+		const deck = reactiveProps(deckOf([card()]));
+		const target = document.createElement("div");
+		document.body.append(target);
+		const app = mount(Study, { target, context: new Map([["deck", deck], ["studyState", reactiveProps({ turnedCardId: null, cram: null })]]) });
+		await settle();
+		[...target.querySelectorAll(".flashcard .move-line .move-btn")].find(el => el.textContent.trim() === "c4").click();
+		await settle();
+		const studied = deck.cards[0];
+		studied.front = keepUnchangedBoards(studied.front, [paragraph("Above."), ...JSON.parse(JSON.stringify(studied.front))]);
+		await settle();
+		expect(target.querySelector(".flashcard").textContent).toContain("Above.");
+		expect(onScreen(target)).toBe("c4");
+		unmount(app);
+		target.remove();
+	});
+
 	it("is where it was left after Cancel, and after a Save that left the board as it was", async () => {
 		const view = await open();
 		await view.press("Show");
@@ -98,8 +115,12 @@ describe("a card's board through an edit in Study", () => {
 
 		await view.edit();
 		expect(view.target.querySelector(".flashcard-edit")).not.toBe(null);
+		// the page is laid out as for the editor alone, as the study card's
+		// buttons are what the study page's own layout goes by
+		expect(view.target.querySelector(".flashcard-btn-row")).toBe(null);
 		await view.press("Cancel");
 		expect(onScreen(view.target)).toBe("c4");
+		expect(view.target.querySelector(".flashcard-btn-row")).not.toBe(null);
 
 		await view.edit();
 		await view.type(" Now.");
@@ -156,10 +177,11 @@ describe("keeping a card's unchanged boards on Save", () => {
 		expect(kept[0].content[0]).toBe(before[0].content[0]);
 	});
 
-	it("takes the new boards where the blocks moved about", () => {
-		const before = [{ type: "chessboards", content: [board()] }];
-		const saved = [paragraph("A"), { type: "chessboards", content: [board()] }];
+	it("matches boards by their order, so text put in or taken out around them leaves them as they were", () => {
+		const before = [{ type: "chessboards", content: [board()] }, paragraph("A"), { type: "chessboards", content: [{ ...board(), openAt: 2 }] }];
+		const saved = [paragraph("New"), { type: "chessboards", content: [board()] }, { type: "chessboards", content: [{ ...board(), openAt: 2 }] }];
 		const kept = keepUnchangedBoards(before, saved);
-		expect(kept[1].content[0]).toBe(saved[1].content[0]);
+		expect(kept[1].content[0]).toBe(before[0].content[0]);
+		expect(kept[2].content[0]).toBe(before[2].content[0]);
 	});
 });

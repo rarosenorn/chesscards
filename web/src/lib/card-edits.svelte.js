@@ -119,10 +119,6 @@ export const cardEdits = (place, deckId) => {
 	return api;
 }
 
-// A saved side, with each board that is as it was before the save given back
-// as the very object it was: the card's board stays where it was left (the
-// moves stepped, played or solved), as a board given a new object starts
-// over. Boards are matched by where they stand, block by block.
 // compared as they are stored (an empty layer left out or not), key order aside
 const sameBoard = (a, b) => {
 	const stored = board => JSON.stringify(boardForJson(normalizeBoard(board)), (key, part) => part && typeof part === "object" && !Array.isArray(part)
@@ -130,8 +126,20 @@ const sameBoard = (a, b) => {
 		: part);
 	return stored(a) === stored(b);
 };
-export const keepUnchangedBoards = (before, saved) => saved.map((block, index) => {
-	const was = before?.[index];
-	if (block.type !== "chessboards" || was?.type !== "chessboards") return block;
-	return { ...block, content: block.content.map((board, at) => was.content[at] && sameBoard(was.content[at], board) ? was.content[at] : board) };
-});
+
+// A saved side, with each board that is as it was before the save given back
+// as the very object it was: the card's board stays where it was left (the
+// moves stepped, played or solved), as a board given a new object starts
+// over. Boards are matched by their order on the side, the number the text
+// calls them by, so text put in or taken out around them changes nothing.
+export const keepUnchangedBoards = (before, saved) => {
+	const was = (before ?? []).filter(block => block.type === "chessboards").flatMap(block => block.content);
+	let at = 0;
+	return saved.map(block => block.type !== "chessboards" ? block : {
+		...block,
+		content: block.content.map(board => {
+			const old = was[at++];
+			return old && sameBoard(old, board) ? old : board;
+		})
+	});
+};

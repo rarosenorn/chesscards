@@ -19,6 +19,7 @@ vi.mock("$lib/cards.remote.js", () => ({
 }));
 vi.mock("$lib/modals.svelte.js", () => ({ confirmModal: vi.fn(async () => true), modalState: { current: null }, settleModal: () => {} }));
 const { default: Study } = await import("./Study.svelte");
+const { default: Cards } = await import("./Cards.svelte");
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const LINE = ["d4", "d5", "c4", "e6", "Nc3"];
@@ -42,6 +43,8 @@ const settle = async () => {
 	}
 };
 const onScreen = target => target.querySelector(".flashcard .move-line .move-btn.current")?.textContent.trim() ?? null;
+// the Browse preview's board
+const previewed = target => target.querySelector(".preview-stack .move-line .move-btn.current")?.textContent.trim() ?? null;
 
 beforeAll(() => {
 	globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
@@ -104,6 +107,33 @@ describe("a card's board through an edit in Study", () => {
 		expect(view.target.querySelector(".flashcard").textContent).toContain("Now.");
 		expect(onScreen(view.target)).toBe("c4");
 		view.close();
+	});
+});
+
+describe("a card's board through an edit in Browse", () => {
+	it("is where it was left after Cancel, and after a Save that left the board as it was", async () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const app = mount(Cards, { target, context: new Map([["deck", reactiveProps(deckOf([card()]))], ["cardDrafts", reactiveProps({})]]) });
+		await settle();
+		const press = async label => { [...target.querySelectorAll("button")].find(el => el.textContent.trim().startsWith(label)).click(); await settle(); };
+		const step = async move => { [...target.querySelectorAll(".preview-stack .move-line .move-btn")].find(el => el.textContent.trim() === move).click(); await settle(); };
+		await step("c4");
+		expect(previewed(target)).toBe("c4");
+
+		await press("Edit card");
+		expect(target.querySelector(".card-edit")).not.toBe(null);
+		await press("Cancel");
+		expect(previewed(target)).toBe("c4");
+
+		await press("Edit card");
+		target.querySelector(".card-edit .ProseMirror").editor.commands.insertContent(" Now.");
+		await settle();
+		await press("Save");
+		expect(target.querySelector(".preview-stack").textContent).toContain("Now.");
+		expect(previewed(target)).toBe("c4");
+		unmount(app);
+		target.remove();
 	});
 });
 

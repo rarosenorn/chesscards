@@ -18,7 +18,7 @@
 	import { page } from "$app/state"
 	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
 	import CardBlockEdit from "$lib/components/CardBlockEdit.svelte"
-	import { cardEdits } from "$lib/card-edits.svelte.js"
+	import { cardEdits, keepUnchangedBoards } from "$lib/card-edits.svelte.js"
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
 	import { plainLines, frontLabel } from "$lib/move-lines.js"
@@ -94,8 +94,9 @@
 		const card = selectedCard;
 		const { cardType } = edits.get(card.id);
 		await updateCardContent({ cardId: card.id, front, back });
-		card.front = JSON.parse(front);
-		card.back = JSON.parse(back);
+		// a board the save left as it was stays where it was left in the preview
+		card.front = keepUnchangedBoards(card.front, JSON.parse(front));
+		card.back = keepUnchangedBoards(card.back, JSON.parse(back));
 		await changeCardType(card, cardType);
 		edits.end(card.id);
 	}
@@ -1074,9 +1075,12 @@
 						/>
 					{/key}
 				</div>
-			{:else}
-				<!-- the card fills the pane's height down to its toolbar -->
-				<div class="preview-stack">
+			{/if}
+			<!-- the card fills the pane's height down to its toolbar; kept, out
+			     of sight, while the card is in its editor: Cancel, or a Save
+			     that leaves its boards as they were, finds them where they
+			     were left -->
+			<div class="preview-stack" hidden={!!edit}>
 				<FlashcardBrowse card={selectedCard} hidden={hidingBack} onReveal={() => shown = true} />
 				<div class="card-toolbar">
 					<!-- Show and Hide as study has them, in the one place -->
@@ -1100,7 +1104,6 @@
 					</div>
 				</div>
 				</div>
-			{/if}
 		{/if}
 		</ScrollArea>
 	</div>
@@ -1442,6 +1445,9 @@
 	   the card's furniture (study's, less the grade row, its rims 14px deeper)
 	   up to the card's width. The card grows into the pane to its toolbar
 	   whatever the board left, so only the board's size rests on the sum. */
+	.preview-stack[hidden] {
+		display: none;
+	}
 	.preview-stack {
 		--browse-toolbar: 38px;
 		min-height: 100%;

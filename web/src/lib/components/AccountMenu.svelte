@@ -2,11 +2,18 @@
 	import { goto, afterNavigate } from "$app/navigation"
 	import { authClient } from "$lib/auth-client.js"
 	import MenuIcon from "$lib/components/MenuIcon.svelte"
+	import { zen } from "$lib/zen-state.svelte.js"
 
 	let { email = "" } = $props();
 
 	let open = $state(false);
 	let toggle;
+	// in zen mode the bars stay while the menu is open, as for the deck
+	// switcher's (zen-state.svelte.js), so the pointer can go down to Log out
+	$effect(() => {
+		zen.choosing = open;
+		return () => { zen.choosing = false };
+	});
 
 	const close = () => { open = false };
 	// it lives in the top bar, across pages: a page left by Back, a link

@@ -9,7 +9,7 @@
 // so zen never leaks into Cards, Add cards or the deck list. `peeking` is the
 // hover reveal: the pointer at the top of the window brings the bars back
 // while it stays there, which is what keeps the mode from feeling like a trap.
-// `choosing` is the deck switcher's menu open in the deck's bar: the bars
+// `choosing` is a menu open in the bars (the deck switcher's, the account's): the bars
 // stay until it is closed or a deck is chosen. `holding` is the moment after
 // a deck is chosen there (holdBars).
 export const zen = $state({ on: false, studying: false, peeking: false, choosing: false, holding: false });

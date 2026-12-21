@@ -1,4 +1,5 @@
 import { SvelteMap } from "svelte/reactivity"
+import { normalizeBoard, boardForJson } from "$lib/card-utils.js"
 
 const CARD_TYPES = ["basic", "tactic", "article"];
 const open = new Map();
@@ -117,3 +118,20 @@ export const cardEdits = (place, deckId) => {
 	open.set(lastKey, api);
 	return api;
 }
+
+// A saved side, with each board that is as it was before the save given back
+// as the very object it was: the card's board stays where it was left (the
+// moves stepped, played or solved), as a board given a new object starts
+// over. Boards are matched by where they stand, block by block.
+// compared as they are stored (an empty layer left out or not), key order aside
+const sameBoard = (a, b) => {
+	const stored = board => JSON.stringify(boardForJson(normalizeBoard(board)), (key, part) => part && typeof part === "object" && !Array.isArray(part)
+		? Object.fromEntries(Object.entries(part).sort(([x], [y]) => x < y ? -1 : x > y ? 1 : 0))
+		: part);
+	return stored(a) === stored(b);
+};
+export const keepUnchangedBoards = (before, saved) => saved.map((block, index) => {
+	const was = before?.[index];
+	if (block.type !== "chessboards" || was?.type !== "chessboards") return block;
+	return { ...block, content: block.content.map((board, at) => was.content[at] && sameBoard(was.content[at], board) ? was.content[at] : board) };
+});

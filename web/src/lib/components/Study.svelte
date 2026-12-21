@@ -19,7 +19,7 @@
 	import { confirmModal, modalState, settleModal } from "$lib/modals.svelte.js"
 	import { PRACTICE_AGAIN_MS, startCram, answerCounts, backAt, takeNext, settle, forget, cardsLeft, resumeCram } from "$lib/cram.js"
 	import { zen, zenActive, restoreZen, setZen, peekAt } from "$lib/zen-state.svelte.js"
-	import { cardEdits } from "$lib/card-edits.svelte.js"
+	import { cardEdits, keepUnchangedBoards } from "$lib/card-edits.svelte.js"
 	import { updateCardStudyStateAndAddLog, markArticleRead, logPractice, completeCramSession, updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
 
 	// The deck studied, with every deck inside it (deck.decks, it first) and
@@ -83,8 +83,9 @@
 		const card = editedCard;
 		const { cardType } = edit;
 		await updateCardContent({ cardId: card.id, front, back });
-		card.front = JSON.parse(front);
-		card.back = JSON.parse(back);
+		// a board the save left as it was stays where it was left on the card
+		card.front = keepUnchangedBoards(card.front, JSON.parse(front));
+		card.back = keepUnchangedBoards(card.back, JSON.parse(back));
 		// it decides how the card is graded, so the queue re-derives from it
 		if (cardType !== card.card_type) {
 			Object.assign(card, await updateCardType({ cardId: card.id, cardType }));
@@ -953,7 +954,8 @@
 {/snippet}
 
 {#if !mounted}
-{:else if editedCard}
+{:else}
+{#if editedCard}
 	{#if CardBlockEdit}
 	<!-- the add-cards type row, above the card and on the page's own ground -->
 	<div class="edit-type-row">
@@ -971,7 +973,9 @@
 		/>
 	</div>
 	{/if}
-{:else if isArticle}
+{/if}
+{#if isArticle}
+	{#if !editedCard}
 	<!-- each article a page of its own: a Continue that had the focus goes
 	     with its page, and a held Enter does not read the next one -->
 	{#key currentCard.id}
@@ -983,9 +987,13 @@
 		</div>
 	</ArticleView>
 	{/key}
+	{/if}
 {:else if currentCard}
+	<!-- kept, out of sight, while it is in its editor: Cancel, or a Save that
+	     leaves its boards as they were, finds them where they were left -->
 	<div
 		class="flashcard card-surface"
+		hidden={editedCard != null}
 		class:zen={zenActive()}
 		class:text-only={cardBoardCount === 0}
 		bind:this={cardElement}
@@ -1024,6 +1032,7 @@
 			<p class="next-review">Next review: {formatNextReview(nextDue)}</p>
 		{/if}
 	</div>
+{/if}
 {/if}
 
 <!-- Zen's own key is z, but a mode with no button is a mode nobody finds,
@@ -1066,6 +1075,9 @@
 {/snippet}
 
 <style>
+	.flashcard[hidden] {
+		display: none;
+	}
 	/* bottom right of the window, out of the card's way: they belong to the
 	   page rather than to the card, and the card is centred */
 	.article-continue {

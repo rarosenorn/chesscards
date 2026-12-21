@@ -5,9 +5,11 @@
 	// the card arrives
 	let lastBoard = null;
 	const autoBoards = new Set();
+	// a board out of sight (Study's card while it is in its editor) takes none
+	const takesStray = el => el?.isConnected && el.tabIndex === 0 && !el.closest("[hidden]");
 	const strayArrowBoard = () => {
-		if (lastBoard?.isConnected && lastBoard.tabIndex === 0) return lastBoard;
-		for (const el of autoBoards) if (el.isConnected && el.tabIndex === 0) return el;
+		if (takesStray(lastBoard)) return lastBoard;
+		for (const el of autoBoards) if (takesStray(el)) return el;
 		return null;
 	}
 	// what uses the arrows itself keeps them

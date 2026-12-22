@@ -4,6 +4,7 @@ import { genericOAuth, twoFactor } from "better-auth/plugins"
 import { pool } from "./pool.js"
 import { sendMail } from "./mail.js"
 import { cleanName } from "../display-name.js"
+import { DEFAULT_RETENTION } from "../retention.js"
 import { trackEvent, visitorFrom } from "./analytics.js"
 
 // deliberately plain process.env (not $env): the better-auth CLI loads this
@@ -153,7 +154,7 @@ export const auth = betterAuth({
 			highlightEveryMove: { type: "boolean", defaultValue: false, input: false },
 			animationDuration: { type: "number", defaultValue: 150, input: false },
 			rolloverHour: { type: "number", defaultValue: 4, input: false },
-			desiredRetention: { type: "number", defaultValue: 0.95, input: false },
+			desiredRetention: { type: "number", defaultValue: DEFAULT_RETENTION, input: false },
 			salesRange: { type: "string", defaultValue: "month-to-date", input: false }
 		},
 		deleteUser: {

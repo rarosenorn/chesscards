@@ -78,7 +78,7 @@ export const actions = {
 	retention: async ({ request, locals }) => {
 		const retention = retentionFromPercent((await request.formData()).get("desired-retention"));
 		if (retention == null) {
-			return fail(400, { failed: "retention", errors: ["Desired retention is a whole percent from 1 to 99"] });
+			return fail(400, { failed: "retention", errors: ["Desired retention is a percent from 0.1 to 99.9, to one decimal"] });
 		}
 		await pool.query('update "user" set "desiredRetention" = $1 where id = $2', [retention, locals.userId]);
 		return { saved: "retention" };

@@ -34,13 +34,13 @@ describe("Settings' sections", () => {
 })
 
 describe("Settings' desired retention", () => {
-	it("is typed in whole percents, saves when changed, and shows the intervals of Good every time as it is typed", async () => {
+	it("is typed in percents to one decimal, shown with its decimal, saves when changed, and shows the intervals of Good every time as it is typed", async () => {
 		const view = open();
 		await tick();
 		const section = [...view.target.querySelectorAll("section")].find(f => f.querySelector("h3")?.textContent === "Desired retention");
 		expect(section.querySelector(".section-note").textContent).toMatch(/80 to\s+95% is\s+considered reasonable/);
 		const input = section.querySelector("input[type=number]");
-		expect(input.value).toBe("90");
+		expect(input.value).toBe("90.0");
 		const at90 = section.querySelector(".intervals").textContent;
 		expect(at90).toMatch(/^Pressing Good every time: 10m, /);
 		const form = section.querySelector("form");
@@ -50,8 +50,23 @@ describe("Settings' desired retention", () => {
 		input.dispatchEvent(new Event("change", { bubbles: true }));
 		await tick();
 		expect(form.requestSubmit).toHaveBeenCalled();
-		expect(new FormData(form).get("desired-retention")).toBe("80");
-		expect(section.querySelector(".intervals").textContent).not.toBe(at90);
+		expect(input.value).toBe("80.0");
+		expect(new FormData(form).get("desired-retention")).toBe("80.0");
+		const at80 = section.querySelector(".intervals").textContent;
+		expect(at80).not.toBe(at90);
+		input.value = "80.5";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		await tick();
+		expect(section.querySelector(".intervals").textContent).not.toBe(at80);
+		input.dispatchEvent(new Event("change", { bubbles: true }));
+		await tick();
+		expect(input.value).toBe("80.5");
+		input.value = "80.55";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		input.dispatchEvent(new Event("change", { bubbles: true }));
+		await tick();
+		expect(input.value).toBe("80.55");
+		expect(section.querySelector(".intervals")).toBe(null);
 		expect([...section.querySelectorAll("form")].find(f => f.getAttribute("action") === "?/retentionEverywhere").textContent.trim()).toBe("Use for all decks");
 		view.close();
 	})

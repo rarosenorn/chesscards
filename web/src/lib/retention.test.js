@@ -1,12 +1,22 @@
 import { describe, it, expect } from "vitest"
-import { retentionFromPercent, goodIntervals, shortWait } from "./retention.js"
+import { retentionFromPercent, percentText, goodIntervals, shortWait } from "./retention.js"
 
 describe("desired retention", () => {
-	it("is a whole percent from 1 to 99, and nothing else", () => {
+	it("is a percent from 0.1 to 99.9 in tenths, and nothing else", () => {
 		expect(retentionFromPercent("92")).toBe(0.92);
-		expect(retentionFromPercent("1")).toBe(0.01);
-		expect(retentionFromPercent("99")).toBe(0.99);
-		for (const bad of ["0", "100", "92.5", "", null, "abc", "-5"]) expect(retentionFromPercent(bad)).toBe(null);
+		expect(retentionFromPercent("92.5")).toBe(0.925);
+		expect(retentionFromPercent("93.0")).toBe(0.93);
+		expect(retentionFromPercent("92.50")).toBe(0.925);
+		expect(retentionFromPercent(" 92.3 ")).toBe(0.923);
+		expect(retentionFromPercent("0.1")).toBe(0.001);
+		expect(retentionFromPercent("99.9")).toBe(0.999);
+		expect(retentionFromPercent(92.5)).toBe(0.925);
+		for (const bad of ["0", "0.0", "0.04", "100", "99.95", "92.55", "92.", ".5", "", null, undefined, "abc", "-5", "9.25e1"]) expect(retentionFromPercent(bad)).toBe(null);
+	})
+
+	it("is shown with its one decimal, a whole percent too", () => {
+		expect([0.925, 0.93, 0.95, 0.001, 0.999].map(percentText)).toEqual(["92.5", "93.0", "95.0", "0.1", "99.9"]);
+		expect(percentText(retentionFromPercent("92.3"))).toBe("92.3");
 	})
 
 	it("pressed Good every time, waits the learning step and then ever longer, shorter the higher the retention", () => {

@@ -47,8 +47,8 @@ const open = data => {
 describe("a deck's desired retention", () => {
 	it("on a deck at the top, follows Settings until the deck has its own", () => {
 		const view = open(deckData({ retention: null, parentRetention: 0.95, inside: 2 }));
-		expect(view.pills()).toEqual(["As in Settings (95%)", "Own"]);
-		expect(view.chosen()).toBe("As in Settings (95%)");
+		expect(view.pills()).toEqual(["As in Settings (95.0%)", "Own"]);
+		expect(view.chosen()).toBe("As in Settings (95.0%)");
 		expect(view.percent()).toBe(null);
 		expect(view.intervals()).toMatch(/^Pressing Good every time: 10m, /);
 		expect(view.button()).toBeTruthy();
@@ -57,9 +57,9 @@ describe("a deck's desired retention", () => {
 
 	it("on a deck inside another, shows its own against the one above, with nothing inside to make follow", () => {
 		const view = open(deckData({ retention: 0.9, parentRetention: 0.85, ancestors: [{ id: "p", name: "Parent", bought: false }] }));
-		expect(view.pills()[0]).toBe("Same as above (85%)");
+		expect(view.pills()[0]).toBe("Same as above (85.0%)");
 		expect(view.chosen()).toBe("Own");
-		expect(view.percent().value).toBe("90");
+		expect(view.percent().value).toBe("90.0");
 		expect(view.button()).toBeFalsy();
 		view.close();
 	})
@@ -74,13 +74,17 @@ describe("a deck's desired retention", () => {
 		view.radio("own").click();
 		flushSync();
 		await new Promise(resolve => setTimeout(resolve));
-		expect(view.sent).toEqual(["own", "85"]);
+		expect(view.sent).toEqual(["own", "85.0"]);
 		expect(view.intervals()).toBe(inherited);
 		const input = view.percent();
 		input.value = "97";
 		input.dispatchEvent(new Event("input", { bubbles: true }));
 		flushSync();
 		expect(view.intervals()).not.toBe(inherited);
+		input.value = "97";
+		input.dispatchEvent(new Event("change", { bubbles: true }));
+		flushSync();
+		expect(input.value).toBe("97.0");
 		input.value = "100";
 		input.dispatchEvent(new Event("input", { bubbles: true }));
 		flushSync();
@@ -99,7 +103,7 @@ describe("a deck's desired retention", () => {
 		props.data = { ...deckData({ retention: 0.9, parentRetention: 0.95 }), deck: { ...deckData({ retention: 0.9, parentRetention: 0.95 }).deck, id: "other" } };
 		flushSync();
 		expect(section().querySelector(".pill.selected").textContent.trim()).toBe("Own");
-		expect(section().querySelector("input[type=number]").value).toBe("90");
+		expect(section().querySelector("input[type=number]").value).toBe("90.0");
 		unmount(app);
 		target.remove();
 	})
@@ -138,13 +142,14 @@ describe("saving a deck's desired retention", () => {
 		return { result, updates: pool.query.mock.calls.filter(([sql]) => sql.startsWith("update decks set desired_retention")).map(([, params]) => params[2]) };
 	};
 
-	it("stores Own's whole percent, or nothing for the one above", async () => {
+	it("stores Own's percent to one decimal, or nothing for the one above", async () => {
 		expect((await save({ "retention-mode": "own", retention: "92" })).updates).toEqual([0.92]);
+		expect((await save({ "retention-mode": "own", retention: "92.5" })).updates).toEqual([0.925]);
 		expect((await save({ "retention-mode": "inherit" })).updates).toEqual([null]);
 	})
 
 	it("refuses anything else, the old form's bare number included, rather than reading it as the one above", async () => {
-		for (const fields of [{ retention: "0.9" }, { "retention-mode": "own", retention: "100" }, { "retention-mode": "own" }]) {
+		for (const fields of [{ retention: "0.9" }, { "retention-mode": "own", retention: "100" }, { "retention-mode": "own", retention: "92.55" }, { "retention-mode": "own" }]) {
 			const { result, updates } = await save(fields);
 			expect(result.status).toBe(400);
 			expect(updates).toEqual([]);

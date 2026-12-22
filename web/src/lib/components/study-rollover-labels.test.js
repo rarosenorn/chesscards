@@ -55,10 +55,10 @@ describe("the waits over the grade buttons", () => {
 	}
 
 	it("a step past the next rollover reads 1d; one before it keeps its minutes", async () => {
-		expect(await labels(new Date(2026, 10, 17, 3, 55))).toEqual(["1m", "1d", "1d", "3d"]);
+		expect(await labels(new Date(2026, 10, 17, 3, 55))).toEqual(["1m", "1d", "1d", "6d"]);
 	});
 
 	it("away from the rollover, steps read in minutes", async () => {
-		expect(await labels(new Date(2026, 10, 17, 15, 0))).toEqual(["1m", "6m", "10m", "3d"]);
+		expect(await labels(new Date(2026, 10, 17, 15, 0))).toEqual(["1m", "6m", "10m", "6d"]);
 	});
 });

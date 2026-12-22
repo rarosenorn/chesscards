@@ -2,17 +2,26 @@ import { fsrs, createEmptyCard, Rating } from "ts-fsrs"
 
 // Desired retention: the chance of recalling a card that FSRS aims for when it
 // comes back (Anki's "desired retention"). The user types it in Settings, and
-// a deck can have its own, in whole percents; any is allowed but 0 and 100,
-// which FSRS cannot schedule for.
-// 95% by default rather than FSRS's 90%: a half-remembered opening line is a
-// lost game, so recall is worth the extra reviews (about 1.5-2x).
-const DEFAULT_RETENTION = 0.95;
+// a deck can have its own, in percents to one decimal, as a whole percent
+// moves every interval a lot up here; any is allowed but 0 and 100, which FSRS
+// cannot schedule for.
+// 92.5% by default rather than FSRS's 90%: a half-remembered opening line is a
+// lost game, so recall is worth some extra reviews, but 95% shortened every
+// interval to 0.4 of 90%'s.
+const DEFAULT_RETENTION = 0.925;
 
-// "92" -> 0.92; null for anything but a whole percent from 1 to 99
+// "92.5" -> 0.925, "92" -> 0.92; null for anything but a percent from 0.1 to
+// 99.9 in tenths
 const retentionFromPercent = value => {
-	const percent = Number(value);
-	return value !== "" && value != null && Number.isInteger(percent) && percent >= 1 && percent <= 99 ? percent / 100 : null;
+	const text = String(value ?? "").trim();
+	if (!/^\d+(\.\d+)?$/.test(text)) return null;
+	const tenths = Number(text) * 10;
+	const whole = Math.round(tenths);
+	return Math.abs(tenths - whole) < 1e-9 && whole >= 1 && whole <= 999 ? whole / 1000 : null;
 };
+
+// 0.925 -> "92.5", 0.93 -> "93.0": always the one decimal it is typed in
+const percentText = retention => (retention * 100).toFixed(1);
 
 // The waits a new card goes through when every answer is Good, at this
 // retention, with these FSRS weights (the user's fitted ones, or FSRS's own
@@ -41,4 +50,4 @@ const shortWait = ms => {
 	return `${Math.round(days / 365 * 10) / 10}y`;
 };
 
-export { DEFAULT_RETENTION, retentionFromPercent, goodIntervals, shortWait }
+export { DEFAULT_RETENTION, retentionFromPercent, percentText, goodIntervals, shortWait }

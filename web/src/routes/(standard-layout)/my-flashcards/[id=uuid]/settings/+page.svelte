@@ -5,7 +5,7 @@
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { confirmDeckDelete } from "$lib/deck-delete.js"
-	import { retentionFromPercent } from "$lib/retention.js"
+	import { retentionFromPercent, percentText } from "$lib/retention.js"
 	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
 
 	let { data, form } = $props();
@@ -24,14 +24,19 @@
 		? `${ladder[0]} day${ladder[0] === 1 ? "" : "s"}`
 		: `${ladder.slice(0, -1).join(", ")} and ${ladder.at(-1)} days`;
 
-	const percent = retention => `${Math.round(retention * 100)}%`;
+	const percent = retention => `${percentText(retention)}%`;
 
-	// the deck's own retention, typed in whole percents, or the one above it;
+	// the deck's own retention, typed in percents to one decimal, or the one above it;
 	// Own starts from the one above. Derived, so the page turned to another
 	// deck (the switcher keeps the tab) shows that deck's; picking and typing
 	// override it until the page's data changes.
 	let retentionMode = $derived(data.deck.retention == null ? "inherit" : "own");
-	let ownPercent = $derived(Math.round((data.deck.retention ?? data.deck.parentRetention) * 100));
+	let ownPercent = $derived(percentText(data.deck.retention ?? data.deck.parentRetention));
+	// a percent typed in full, "93" or "92.50", is shown as saved: "93.0", "92.5"
+	const settleRetention = e => {
+		const retention = retentionFromPercent(e.currentTarget.value);
+		if (retention != null) ownPercent = percentText(retention);
+	};
 	// the input next to Own is drawn once Own is picked: wait for it, so the
 	// save it starts sends the number
 	const saveRetention = async e => {
@@ -212,11 +217,13 @@
 						<input
 							type="number"
 							name="retention"
-							min="1"
-							max="99"
-							step="1"
+							min="0.1"
+							max="99.9"
+							step="0.1"
 							required
-							bind:value={ownPercent}
+							value={ownPercent}
+							oninput={e => ownPercent = e.currentTarget.value}
+							onchange={settleRetention}
 							aria-label="This deck's desired retention"
 						/>%
 					</label>

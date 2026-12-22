@@ -9,7 +9,7 @@
 	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
-	import { DEFAULT_RETENTION, retentionFromPercent } from "$lib/retention.js"
+	import { DEFAULT_RETENTION, retentionFromPercent, percentText } from "$lib/retention.js"
 	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
 	import TwoFactorSettings from "$lib/components/TwoFactorSettings.svelte"
 
@@ -18,8 +18,13 @@
 	let displayName = $state(data.user.displayName ?? "");
 	let prefs = $state({ ...data.boardPrefs });
 	let rolloverHour = $state(data.rolloverHour ?? DEFAULT_ROLLOVER_HOUR);
-	// typed in whole percents; the intervals below follow it as it is typed
-	let retentionPercent = $state(Math.round((data.desiredRetention ?? DEFAULT_RETENTION) * 100));
+	// typed in percents to one decimal; the intervals below follow it as it is typed
+	let retentionPercent = $state(percentText(data.desiredRetention ?? DEFAULT_RETENTION));
+	// a percent typed in full, "93" or "92.50", is shown as saved: "93.0", "92.5"
+	const settleRetention = e => {
+		const retention = retentionFromPercent(e.currentTarget.value);
+		if (retention != null) retentionPercent = percentText(retention);
+	};
 	// 4 -> "4am", for the pills below
 	const hourLabel = hour => `${hour}am`;
 
@@ -343,11 +348,13 @@
 				<input
 					type="number"
 					name="desired-retention"
-					min="1"
-					max="99"
-					step="1"
+					min="0.1"
+					max="99.9"
+					step="0.1"
 					required
-					bind:value={retentionPercent}
+					value={retentionPercent}
+					oninput={e => retentionPercent = e.currentTarget.value}
+					onchange={settleRetention}
 					aria-labelledby="desired-retention"
 				/>%
 			</label>

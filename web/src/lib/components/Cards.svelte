@@ -1122,9 +1122,6 @@
 		flex-grow: 1;
 		min-height: 0;
 	}
-	:global(main:has(> .browse-container) > .deck-nav-container) {
-		box-shadow: none;
-	}
 	.left-pane {
 		background-color: white;
 		border-right: 1px solid #dcdcdc;

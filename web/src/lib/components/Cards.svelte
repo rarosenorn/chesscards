@@ -1121,9 +1121,11 @@
 		display: flex;
 		flex-grow: 1;
 		min-height: 0;
+		margin-top: 12px;
 	}
 	.left-pane {
 		background-color: white;
+		border-top: 1px solid #dcdcdc;
 		border-right: 1px solid #dcdcdc;
 		height: 100%;
 		width: 680px;

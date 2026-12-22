@@ -131,8 +131,8 @@ body {
 	background-color: #efefef;
 }
 /* A page's tabs as the dividers of a card-file box, standing on the lower
-   edge of their bar: the chosen one in front, with an index card's red line
-   along its top, opening into the page under the bar (--index-tabs-page) */
+   edge of their bar: the chosen one in front, its top edge in the accent
+   blue, opening into the page under the bar (--index-tabs-page) */
 .index-tabs {
 	--index-tabs-page: #efefef;
 	display: flex;
@@ -144,7 +144,7 @@ body {
 .index-tabs > a {
 	position: relative;
 	z-index: 1;
-	padding: 7px 20px 6px;
+	padding: 4px 20px 3px;
 	color: rgba(0, 0, 0, 0.6);
 	text-decoration: none;
 }
@@ -156,9 +156,7 @@ body {
 	background-color: #e3e3e3;
 	border: 1px solid #c2c2c2;
 	border-bottom: none;
-	border-radius: 6px 6px 0 0;
-	transform: perspective(32px) rotateX(4deg);
-	transform-origin: bottom;
+	border-radius: 3px 3px 0 0;
 }
 .index-tabs > a:hover {
 	color: black;
@@ -176,7 +174,7 @@ body {
 .index-tabs > a:is([aria-current="page"], [aria-current="true"])::before {
 	inset: 0;
 	background-color: var(--index-tabs-page);
-	box-shadow: inset 0 2px 0 #cf8a8a;
+	border-top: 3px solid var(--accent);
 }
 .button-row {
 	display: flex;

@@ -176,7 +176,7 @@
 			</span>
 		{/if}
 	</div>
-	<div class="tabs">
+	<div class="tabs index-tabs">
 		{#each tabs as tab}
 			<a href={tab.href} aria-current={tab.current}>
 				{tab.name}
@@ -199,37 +199,14 @@
 	}
 	.deck-nav-container {
 		display: flex;
-		box-shadow: inset 0 -4px 6px -4px rgba(0, 0, 0, 0.2);
+		border-bottom: 1px solid #c2c2c2;
 		align-items: center;
-		padding-top: 8px;
+		padding-top: 10px;
 		padding-left: 30px;
 		gap: 20px;
 	}
 	.tabs {
-		align-self: end;
 		flex: none;
-	}
-	.tabs > a {
-		display: inline-block;
-		text-decoration: none;
-		position: relative;
-		color: black;
-		background-color: white;
-		border-radius: 4px 4px 0 0;
-		cursor: pointer;
-		margin-left: 5px;
-		border: 1px solid #e3e1e1;
-		border-bottom: none;
-		padding: 0 16px;
-		padding-top: 6px;
-		padding-bottom: 3px;
-	}
-	.tabs [aria-current]:not([aria-current="false"]) {
-		color: var(--accent-text) !important;
-		background-color: var(--accent) !important;
-	}
-	.tabs > a:hover {
-		background-color: rgba(0, 0, 0, 0.05);
 	}
 	/* the card type pills' tooltip, hung under the tab */
 	.tabs .tooltip {
@@ -253,20 +230,10 @@
 		opacity: 1;
 		visibility: visible;
 	}
-	/* the :active transform below makes the tab a stacking context, which
-	   would trap the tooltip beneath the page — lift it while it can show */
-	.tabs > a:hover,
-	.tabs > a:active {
+	/* each tab is a stacking context, which would trap the tooltip beneath
+	   the page: lift it while it can show */
+	.tabs > a:hover {
 		z-index: 30;
-	}
-	/* the std-btn key press: the tab dips into its bottom edge while held */
-	.tabs > a:active {
-		transform: translateY(1px);
-		padding-bottom: 2px;
-		background-color: rgba(0, 0, 0, 0.08);
-	}
-	.tabs [aria-current]:not([aria-current="false"]):active {
-		background-color: var(--accent-hover) !important;
 	}
 	/* the crumbs give way before the tabs do: each name shrinks to an
 	   ellipsis, the arrows between them and the way home never */

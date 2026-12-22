@@ -31,6 +31,10 @@
 		justify-content: space-between;
 		align-items: center;
 	}
+	.page-heading:has(> :global(.index-tabs)) {
+		box-shadow: none;
+		border-bottom: 1px solid #c2c2c2;
+	}
 	.page-heading h1 {
 		font-size: 1.5rem;
 	}

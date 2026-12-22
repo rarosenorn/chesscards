@@ -1121,11 +1121,14 @@
 		display: flex;
 		flex-grow: 1;
 		min-height: 0;
-		margin-top: 12px;
+	}
+	:global(main:has(> .browse-container) > .deck-nav-container) {
+		position: relative;
+		z-index: 1;
+		box-shadow: 0 4px 6px -4px rgba(0, 0, 0, 0.2);
 	}
 	.left-pane {
 		background-color: white;
-		border-top: 1px solid #dcdcdc;
 		border-right: 1px solid #dcdcdc;
 		height: 100%;
 		width: 680px;
@@ -1458,10 +1461,10 @@
 	}
 	.preview-stack > :global(.flashcard) {
 		flex-grow: 1;
-		margin-top: 0;
+		margin-top: var(--card-air);
 		margin-bottom: 0;
 		--board-height-budget: calc(
-			var(--study-chrome, 102px) + var(--card-air) + 8px + var(--browse-toolbar)
+			var(--study-chrome, 102px) + 2 * var(--card-air) + 8px + var(--browse-toolbar)
 				+ var(--card-furniture) - var(--grade-row) + 14px
 		);
 	}

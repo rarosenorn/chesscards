@@ -1123,18 +1123,28 @@
 		min-height: 0;
 	}
 	:global(main:has(> .browse-container) > .deck-nav-container) {
-		position: relative;
-		z-index: 1;
-		box-shadow: 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+		box-shadow: none;
 	}
 	.left-pane {
 		background-color: white;
 		border-right: 1px solid #dcdcdc;
+		position: relative;
 		height: 100%;
 		width: 680px;
 		flex-shrink: 0;
 		display: flex;
 		flex-direction: column;
+	}
+	.left-pane::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 12px;
+		z-index: 1;
+		pointer-events: none;
+		box-shadow: inset 0 4px 6px -4px rgba(0, 0, 0, 0.2);
 	}
 	/* The search gets a band of its own: white air holds it off the grey tab
 	   strip above, and the table is ruled off below, so it belongs to neither.

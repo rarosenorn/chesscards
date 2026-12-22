@@ -29,7 +29,7 @@
 	const hourLabel = hour => `${hour}am`;
 
 	const themeLabels = {
-		"default": "Brown",
+		"default": "Brown1",
 		"chessboard-js": "Brown2",
 		"chess-club": "Brown3",
 		"wood": "Wood",

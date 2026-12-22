@@ -1735,6 +1735,7 @@
 	/* mid-pair ("1 e4 Back: d5") the following move hugs closer — a button
 	   after the marker misses the pair's own tightening rule */
 	.move-pair .move-btn + .back-divider {
+		margin-left: 2px;
 		margin-right: -2px;
 	}
 	/* where the boundary can be moved, the marker is the handle */

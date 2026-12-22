@@ -1458,10 +1458,10 @@
 	}
 	.preview-stack > :global(.flashcard) {
 		flex-grow: 1;
-		margin-top: var(--card-air);
+		margin-top: 0;
 		margin-bottom: 0;
 		--board-height-budget: calc(
-			var(--study-chrome, 110px) + 2 * var(--card-air) + 8px + var(--browse-toolbar)
+			var(--study-chrome, 110px) + var(--card-air) + 8px + var(--browse-toolbar)
 				+ var(--card-furniture) - var(--grade-row) + 14px
 		);
 	}

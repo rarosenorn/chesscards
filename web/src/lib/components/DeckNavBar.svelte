@@ -4,6 +4,7 @@
 	import { zen, zenHidden, holdBars } from "$lib/zen-state.svelte.js"
 	import { modalState } from "$lib/modals.svelte.js"
 	import ScrollArea from "$lib/components/ScrollArea.svelte";
+	import { SvelteSet } from "svelte/reactivity"
 
 	// The bar under the site's, on the pages of a deck: the way back to My
 	// flashcards and where you are, then the page's tabs.
@@ -16,8 +17,41 @@
 	// { name, href, depth, current }.
 	let { crumbs, tabs, switcher = null } = $props();
 	let switcherOpen = $state(false);
+	// The choice is the tree as Move to shows it: each deck closed, but for
+	// the way down to the deck shown and that deck itself, opened afresh each
+	// time. A plus opens a deck where you are; a name goes there.
+	let opened = $state(new SvelteSet());
+	const wayDown = options => {
+		const at = options.findIndex(option => option.current);
+		if (at < 0) return [];
+		const hrefs = [options[at].href];
+		let depth = options[at].depth;
+		for (let i = at - 1; i >= 0 && depth > 0; i--) {
+			if (options[i].depth < depth) {
+				hrefs.push(options[i].href);
+				depth = options[i].depth;
+			}
+		}
+		return hrefs;
+	}
+	// every deck is drawn, a closed one's with no height: the menu is as wide
+	// as its longest name, and stays so as decks open and close
+	let rows = $derived.by(() => {
+		const options = switcher?.options ?? [];
+		let closedAt = null;
+		return options.map((option, i) => {
+			const folded = closedAt !== null && option.depth > closedAt;
+			const holds = (options[i + 1]?.depth ?? -1) > option.depth;
+			if (!folded) closedAt = holds && !opened.has(option.href) ? option.depth : null;
+			return { option, holds, folded };
+		});
+	});
+	const toggle = href => {
+		if (!opened.delete(href)) opened.add(href);
+	}
 	// in zen mode the bars stay while the choice is open (zen-state.svelte.js)
 	const setOpen = open => {
+		if (open) opened = new SvelteSet(wayDown(switcher.options));
 		switcherOpen = open;
 		zen.choosing = open;
 	}
@@ -69,7 +103,7 @@
 		}
 		fit();
 		// the deck shown, in the middle of the list if it would be out of sight
-		const current = node.querySelector("[aria-current]");
+		const current = node.querySelector("[aria-current]")?.closest(".option");
 		const list = current?.parentElement;
 		if (current && current.offsetTop + current.offsetHeight > list.clientHeight)
 			list.scrollTop = current.offsetTop - (list.clientHeight - current.offsetHeight) / 2;
@@ -115,16 +149,26 @@
 				{#if switcherOpen}
 					<div class="switcher-menu" role="menu" {@attach fitToWindow}>
 						<ScrollArea style="padding: 4px; overscroll-behavior: contain">
-						{#each switcher.options as option (option.href)}
-							<a
-								role="menuitem"
-								href={option.href}
-								aria-current={option.current ? "true" : undefined}
-								style:padding-left="{12 + option.depth * 14}px"
-								onclick={() => { holdBars(); setOpen(false) }}
-							>
-								<span class="option-name">{option.name}</span>
-							</a>
+						{#each rows as { option, holds, folded } (option.href)}
+							<div class="option" class:folded style:padding-left="{6 + option.depth * 26}px">
+								<button
+									class="expander"
+									class:open={opened.has(option.href)}
+									class:empty={!holds}
+									aria-label={`${opened.has(option.href) ? "Hide" : "Show"} the decks inside`}
+									aria-expanded={opened.has(option.href)}
+									tabindex={holds ? 0 : -1}
+									onclick={() => toggle(option.href)}
+								></button>
+								<a
+									role="menuitem"
+									href={option.href}
+									aria-current={option.current ? "true" : undefined}
+									onclick={() => { holdBars(); setOpen(false) }}
+								>
+									<span class="option-name">{option.name}</span>
+								</a>
+							</div>
 						{/each}
 						</ScrollArea>
 					</div>
@@ -292,17 +336,67 @@
 		border-radius: 4px;
 		box-shadow: rgba(0, 0, 0, 0.15) 0 2px 8px;
 	}
+	/* a row: its plus, then its name, the whole row going to the deck but
+	   for the plus */
+	.option {
+		position: relative;
+		display: flex;
+		align-items: baseline;
+		padding-top: 4px;
+		padding-bottom: 4px;
+		padding-right: 12px;
+		border-radius: 4px;
+	}
+	.option:hover {
+		background-color: #f0f0f0;
+	}
+	.option.folded {
+		height: 0;
+		padding-top: 0;
+		padding-bottom: 0;
+		overflow: hidden;
+		visibility: hidden;
+	}
 	.breadcrumbs .switcher-menu a {
 		display: flex;
-		align-items: center;
-		gap: 6px;
-		padding: 4px 12px;
+		min-width: 0;
 		color: #404040;
 		text-decoration: none;
 	}
+	.breadcrumbs .switcher-menu a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
 	.breadcrumbs .switcher-menu a:hover {
 		color: #404040;
-		background-color: #f0f0f0;
+	}
+	.expander {
+		position: relative;
+		z-index: 1;
+		flex: none;
+		width: 16px;
+		height: 16px;
+		margin-right: 4px;
+		padding: 0;
+		border: none;
+		background: none;
+		cursor: pointer;
+		font: inherit;
+		line-height: 16px;
+		color: #404040;
+	}
+	.expander::before {
+		content: "+";
+	}
+	.expander.open::before {
+		content: "\2212";
+	}
+	.expander:hover {
+		color: black;
+	}
+	.expander.empty {
+		visibility: hidden;
 	}
 	/* the one being studied now */
 	.switcher-menu a[aria-current="true"] {

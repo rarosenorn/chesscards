@@ -17,7 +17,7 @@ const { goto } = await import("$app/navigation");
 const { confirmModal } = await import("$lib/modals.svelte.js");
 
 // "inner" sits inside "top"; inside it are one deck of the user's own and a
-// marketplace deck taken (no Add cards there)
+// marketplace deck taken (no Add cards there); beside it, a deck with one inside
 const deck = {
 	id: "inner", name: "Inner", isMarketplace: false,
 	ancestors: [{ id: "top", name: "Top", bought: false }],
@@ -26,7 +26,8 @@ const deck = {
 		{ id: "inner", name: "Inner", bought: false, level: 1 },
 		{ id: "own", name: "Own", bought: false, level: 2 },
 		{ id: "taken", name: "Taken", bought: true, level: 2 },
-		{ id: "beside", name: "Beside", bought: false, level: 1 }
+		{ id: "beside", name: "Beside", bought: false, level: 1 },
+		{ id: "under", name: "Under", bought: false, level: 2 }
 	],
 	decks: [
 		{ id: "inner", name: "Inner", position: 1, parent_id: null, in_order: true, bought: false },
@@ -53,7 +54,10 @@ const open = async path => {
 	target.querySelector(".switcher-toggle")?.click();
 	await tick();
 	const view = {
-		options: () => Object.fromEntries([...target.querySelectorAll(".switcher-menu a")].map(a => [a.textContent.trim(), a.getAttribute("href")])),
+		options: () => Object.fromEntries([...target.querySelectorAll(".switcher-menu .option:not(.folded) a")].map(a => [a.textContent.trim(), a.getAttribute("href")])),
+		expander: name => [...target.querySelectorAll(".switcher-menu .option")].find(row => row.textContent.trim() === name)?.querySelector(".expander"),
+		menu: () => target.querySelector(".switcher-menu"),
+		toggle: async () => { target.querySelector(".switcher-toggle").click(); await tick() },
 		crumb: name => [...target.querySelectorAll(".breadcrumbs a.crumb")].find(a => a.textContent.trim() === name)?.getAttribute("href"),
 		label: () => target.querySelector(".switcher-toggle")?.getAttribute("aria-label") ?? null,
 		close: () => { unmount(app); target.remove(); }
@@ -97,6 +101,25 @@ describe("the arrow beside the deck's name", () => {
 			expect(view.crumb("Top")).toBe(`/my-flashcards/top/${tab}`);
 			view.close();
 		}
+	})
+
+	it("opens on the way down to the deck shown and that deck; a plus opens and closes a deck there and then", async () => {
+		const view = await open("study");
+		expect(Object.keys(view.options())).toEqual(["Top", "Inner", "Own", "Taken", "Beside"]);
+		expect(view.expander("Own").classList.contains("empty")).toBe(true);
+		view.expander("Beside").click();
+		await tick();
+		expect(view.options().Under).toBe("/my-flashcards/under/study");
+		expect(view.menu()).not.toBe(null);
+		expect(goto).not.toHaveBeenCalled();
+		view.expander("Top").click();
+		await tick();
+		expect(Object.keys(view.options())).toEqual(["Top"]);
+		// opened again, it is as it was at the start
+		await view.toggle();
+		await view.toggle();
+		expect(Object.keys(view.options())).toEqual(["Top", "Inner", "Own", "Taken", "Beside"]);
+		view.close();
 	})
 
 	it("leads to a marketplace deck's Study where it has no such tab", async () => {
@@ -202,7 +225,7 @@ describe("the names before the deck's", () => {
 		const links = [...target.querySelectorAll(".breadcrumbs a.crumb")].map(a => a.textContent.trim());
 		target.querySelector(".switcher-toggle").click();
 		await tick();
-		const options = [...target.querySelectorAll(".switcher-menu a")].map(a => a.textContent.trim());
+		const options = [...target.querySelectorAll(".switcher-menu .option:not(.folded) a")].map(a => a.textContent.trim());
 		const maxHeight = target.querySelector(".switcher-menu").style.maxHeight;
 		unmount(app);
 		target.remove();

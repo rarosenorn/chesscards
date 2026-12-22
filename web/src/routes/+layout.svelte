@@ -107,10 +107,10 @@
 		flex-direction: column;
 		/* what main sits under, and so what it must leave out of its own
 		   height — zen hides the bar and hands the room back */
-		--top-bar-height: 64px;
+		--top-bar-height: 72px;
 		/* both bars over a study card: this one and the deck's own. What the
 		   card subtracts from the window before sizing its board. */
-		--study-chrome: 102px;
+		--study-chrome: 110px;
 	}
 	.layout.zen {
 		--top-bar-height: 0px;
@@ -123,7 +123,7 @@
 		display: none;
 	}
 	#topbar {
-		height: 64px;
+		height: 72px;
 		background-color: white;
 		border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 		display: flex;
@@ -231,7 +231,7 @@
 	main {
 		background-color: #efefef;
 		/* the window less the bar above it: a plain 100vh here made every
-		   page 64px taller than the window and gave it a scrollbar with
+		   page 72px taller than the window and gave it a scrollbar with
 		   nothing under it. Border-box, so the padding below is inside this
 		   rather than added to it. */
 		/* the +1px is deliberate: a document that fits exactly cannot be

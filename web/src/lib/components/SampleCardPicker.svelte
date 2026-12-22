@@ -210,7 +210,7 @@
 	:global(main:has(> .picker-container)) {
 		display: flex;
 		flex-direction: column;
-		height: calc(100vh - 64px);
+		height: calc(100vh - 72px);
 		min-height: 0;
 		padding-bottom: 0;
 	}

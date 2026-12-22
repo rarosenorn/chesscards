@@ -1,5 +1,5 @@
 <!-- TODO make horsey like image playing cards with 2 mirrored horses on top -->
-<svg width="41" viewBox="66 52 94 105" xmlns="http://www.w3.org/2000/svg">
+<svg width="47" viewBox="66 52 94 105" xmlns="http://www.w3.org/2000/svg">
   <!-- 2 fanned cards with Cburnett (Wikimedia) chess pieces:
        bishop (left, behind) and knight (right, on top). Each card has a large
        central piece inside a thin inner border. No corner index icons: at

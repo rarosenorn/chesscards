@@ -65,7 +65,7 @@
 		margin-top: var(--card-air);
 		margin-bottom: 0;
 		padding: 24px var(--card-side-padding) 10px var(--card-side-padding);
-		--board-height-budget: calc(var(--study-chrome, 102px) + var(--card-air) + var(--card-furniture));
-		min-height: calc(100dvh - var(--study-chrome, 102px) - 2 * var(--card-air));
+		--board-height-budget: calc(var(--study-chrome, 110px) + var(--card-air) + var(--card-furniture));
+		min-height: calc(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air));
 	}
 </style>

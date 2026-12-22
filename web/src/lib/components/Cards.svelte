@@ -1113,7 +1113,7 @@
 	:global(main:has(> .browse-container)) {
 		display: flex;
 		flex-direction: column;
-		height: calc(100vh - 72px);
+		height: calc(100vh - 64px);
 		min-height: 0;
 		padding-bottom: 0;
 	}
@@ -1461,7 +1461,7 @@
 		margin-top: 0;
 		margin-bottom: 0;
 		--board-height-budget: calc(
-			var(--study-chrome, 110px) + var(--card-air) + 8px + var(--browse-toolbar)
+			var(--study-chrome, 102px) + var(--card-air) + 8px + var(--browse-toolbar)
 				+ var(--card-furniture) - var(--grade-row) + 14px
 		);
 	}

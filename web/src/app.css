@@ -107,7 +107,7 @@
 	   846 of content: two 413 cells with the gap below between them. */
 	--flashcard-width: clamp(
 		920px,
-		100dvh - var(--study-chrome, 110px) - var(--card-air) - var(--card-furniture) + 2 * var(--solo-board-air),
+		100dvh - var(--study-chrome, 102px) - var(--card-air) - var(--card-furniture) + 2 * var(--solo-board-air),
 		1100px
 	);
 	/* A lone board's size for everything that is not a study card: browse's

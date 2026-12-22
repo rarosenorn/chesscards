@@ -1163,8 +1163,8 @@
 		align-items: center;
 		box-sizing: border-box;
 		margin-top: var(--card-air);
-		--board-height-budget: calc(var(--study-chrome, 110px) + var(--card-air) + var(--card-furniture));
-		min-height: calc(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air));
+		--board-height-budget: calc(var(--study-chrome, 102px) + var(--card-air) + var(--card-furniture));
+		min-height: calc(100dvh - var(--study-chrome, 102px) - 2 * var(--card-air));
 		/* the top is the card's rim, wider than the divider's 12px between
 		   the sides; the row below closes the card at the 10px it has always
 		   kept from the bottom edge */

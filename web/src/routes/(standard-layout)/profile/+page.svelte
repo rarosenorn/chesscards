@@ -24,18 +24,18 @@
 	const hourLabel = hour => `${hour}am`;
 
 	const themeLabels = {
-		"default": "Brown",
-		"green": "Green",
-		"meadow": "Meadow",
-		"blue": "Blue",
-		"ocean": "Ocean",
-		"slate": "Slate",
-		"lavender": "Lavender",
-		"chess-club": "Brownest",
-		"chessboard-js": "Browner",
-		"black-and-white": "Black & white",
-		"wood": "Wood",
-		"olive": "Olive"
+		"default": "Brown1",
+		"chessboard-js": "Brown2",
+		"chess-club": "Brown3",
+		"wood": "Brown4",
+		"meadow": "Green1",
+		"green": "Green2",
+		"slate": "Blue1",
+		"blue": "Blue2",
+		"ocean": "Blue3",
+		"lavender": "Purple",
+		"black-and-white": "Grey1",
+		"olive": "Grey2"
 	};
 	const pieceLabels = { "merida-alt": "Merida alt", merida: "Merida", standard: "Cburnett", mpchess: "mpchess", fantasy: "Fantasy" };
 	// the piece picker shows each set's pieces, as Lichess's does: every sprite's

@@ -1441,9 +1441,9 @@
 		border: 1px solid #262626;
 		box-sizing: border-box;
 		/* its bottom edge is the baseline the number stands on; the margin
-		   puts it in the middle of the strip */
+		   puts it a pixel below the middle of the strip, nearer its board */
 		align-self: baseline;
-		margin-top: 3px;
+		margin-top: 4px;
 	}
 	.side-to-move.black {
 		background: #262626;

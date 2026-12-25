@@ -91,7 +91,7 @@
 						{#if i < cards.length - 1}
 							<button type="button" class="std-btn turn" title="Shortcut key: Space" onclick={e => press(e, () => goToNext(card))}>Next</button>
 						{/if}
-						<button type="button" class="std-btn turn hide" title="Shortcut key: h" onclick={() => shown.delete(card.id)}>Hide</button>
+						<button type="button" class="std-btn turn" title="Shortcut key: h" onclick={() => shown.delete(card.id)}>Hide</button>
 					{/if}
 				</div>
 			{/snippet}
@@ -115,16 +115,10 @@
 	}
 	/* on the card's floor, whatever its height */
 	.foot {
-		position: relative;
+		display: flex;
+		gap: 12px;
 		margin-top: auto;
 		padding-top: 24px;
-	}
-	/* beside Next, which stands where Show did: the next card's Show comes
-	   up under the same pointer */
-	.turn + .hide {
-		position: absolute;
-		left: calc(100% + 12px);
-		bottom: 0;
 	}
 	/* over the card's left edge, a little in */
 	h3 {

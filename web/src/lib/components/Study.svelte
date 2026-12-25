@@ -380,6 +380,7 @@
 		} catch {}
 		const start = await confirmModal({
 			title: "Cram",
+			width: 460,
 			body: cramOptions,
 			confirmLabel: "Start"
 		});
@@ -1127,7 +1128,7 @@
 		font-size: 0.95rem;
 	}
 	.cram-order h3 {
-		margin: 0 0 3px 0;
+		margin: -5px 0 3px 0;
 		font-size: 0.9rem;
 		font-weight: 600;
 	}
@@ -1168,7 +1169,6 @@
 		outline-offset: 1px;
 	}
 	.cram-note {
-		text-wrap: balance;
 		margin: 13px 0 3px 0;
 		font-size: 0.85rem;
 		line-height: 1.4;

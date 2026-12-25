@@ -50,7 +50,8 @@
 	}
 
 	// study's keys: Space shows the back and then goes on to the next card, H
-	// hides it, Enter goes on from an article
+	// hides it. An article Space scrolls down as any page, and goes on from
+	// once its end is in the window.
 	const handleKey = e => {
 		if (open || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented || modalState.current) return;
 		if (e.target.isContentEditable || e.target.closest?.("input, textarea, select")) return;
@@ -60,12 +61,12 @@
 			shown.delete(card.id);
 			return;
 		}
-		if ((e.key !== " " && e.key !== "Enter") || e.target.closest?.("button, a, summary")) return;
-		if (e.key === "Enter" && turns(card)) return;
+		if (e.key !== " " || e.target.closest?.("button, a, summary")) return;
+		if (!turns(card) && sections[cards.indexOf(card)].getBoundingClientRect().bottom > window.innerHeight) return;
 		e.preventDefault();
 		if (e.repeat) return;
-		if (e.key === "Enter" || shown.has(card.id)) goToNext(card);
-		else if (turns(card)) shown.add(card.id);
+		if (turns(card) && !shown.has(card.id)) shown.add(card.id);
+		else goToNext(card);
 	}
 	// clicked, the button does not keep the focus: Space is for the card
 	// scrolled to next, not for this button again

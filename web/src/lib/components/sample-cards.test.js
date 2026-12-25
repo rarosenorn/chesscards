@@ -35,7 +35,7 @@ describe("a marketplace deck's sample cards", () => {
 		view.close();
 	});
 
-	it("study's keys, on the card in the middle of the window: Space shows, then goes on; H hides; Enter goes on from an article", async () => {
+	it("study's keys, on the card in the middle of the window: Space shows, then goes on; H hides; an article it scrolls to its end, then goes on", async () => {
 		window.matchMedia ??= () => ({ matches: true });
 		const view = await open();
 		const went = [];
@@ -55,7 +55,6 @@ describe("a marketplace deck's sample cards", () => {
 			await tick();
 		};
 		await scrollTo(1);
-		expect([await key("Enter"), view.backs(), went]).toEqual([false, [], []]);
 		expect([await key(" "), view.backs(), went]).toEqual([true, ["b"], []]);
 		expect([await key(" "), view.backs(), went]).toEqual([true, ["b"], [2]]);
 		await key("h");
@@ -66,10 +65,12 @@ describe("a marketplace deck's sample cards", () => {
 		await scrollTo(2);
 		await key(" ");
 		expect([await key(" "), view.backs(), went]).toEqual([true, ["c"], [2]]);
-		// an article: Space nothing, Enter on
+		// an article: on to the next card, but the page's own scroll while
+		// its end is below the window
 		await scrollTo(0);
-		expect([await key(" "), went]).toEqual([true, [2]]);
-		expect([await key("Enter"), went]).toEqual([true, [2, 1]]);
+		expect([await key(" "), went]).toEqual([true, [2, 1]]);
+		view.sections()[0].getBoundingClientRect = () => ({ height: 2000, top: 0, bottom: 2000 });
+		expect([await key(" "), went]).toEqual([false, [2, 1]]);
 		// not down at the cards yet: the page's own
 		await scrollTo(-3);
 		expect(await key(" ")).toBe(false);

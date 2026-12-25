@@ -13,7 +13,8 @@
 	// the last of them calls onReveal, as it turns the card in study
 	// fitted: only as tall as what is on it, for sample cards in a list; else
 	// it keeps study's height. Hidden, it holds the room its back takes, so
-	// the cards under it stay where they are when the back shows
+	// the cards under it stay where they are when the back shows: up to the
+	// height of a card in study before Show, which a longer back grows past
 	// footer: what closes the card under its sides (Add cards' preview puts
 	// study's buttons there)
 	let { card, hidden = false, onReveal = null, fitted = false, footer = null } = $props();
@@ -49,6 +50,11 @@
 
 	let frontPuzzles = $derived(countPuzzles(card.front));
 	let solvedBoards = new Set();
+
+	// a fitted card's parts, for the room its hidden back is held
+	let frontHeight = $state(0);
+	let backHeight = $state(0);
+	let footerHeight = $state(0);
 	$effect(() => { void card.id; if (hidden) solvedBoards = new Set(); });
 	const boardSolved = n => {
 		solvedBoards.add(n);
@@ -59,8 +65,6 @@
 {#snippet side(side, otherSide, boardNumberOffset, authorView, onBack = false)}
 <div
 	class="card-side"
-	class:held={onBack && hidden}
-	inert={onBack && hidden}
 	data-board-align={boardAlignment(side, otherSide)}
 >
 	{#each side as block, blockIndex (blockKey(side, blockIndex))}
@@ -117,16 +121,34 @@
 	class:text-only={frontBoardCount + countBoards(card.back) === 0}
 	bind:this={cardElement}
 >
+	{#if fitted}
+		<div class="part" bind:offsetHeight={frontHeight}>{@render side(card.front, card.back, 0, true)}</div>
+		{#if sideHasContent(card.back)}
+			<div
+				class="back-room"
+				class:held={hidden}
+				inert={hidden}
+				style:height={hidden ? `clamp(0px, var(--held-most) - ${frontHeight + footerHeight}px, ${backHeight}px)` : null}
+			>
+				<div class="part" bind:offsetHeight={backHeight}>
+					<div class="side-gap"></div>
+					{@render side(card.back, card.front, frontBoardCount, false, true)}
+				</div>
+			</div>
+		{/if}
+		<div class="part" bind:offsetHeight={footerHeight}>{@render footer?.()}</div>
+	{:else}
 	{@render side(card.front, card.back, 0, true)}
 	<!-- the divider only when the back has VISIBLE content — a card whose
 	     answer lives on the front boards' back layers gets no delimiter -->
-	{#if !hidden || fitted}
+	{#if !hidden}
 		{#if sideHasContent(card.back)}
-			<div class="side-gap" class:held={hidden}></div>
+			<div class="side-gap"></div>
 		{/if}
 		{@render side(card.back, card.front, frontBoardCount, false, true)}
 	{/if}
 	{@render footer?.()}
+	{/if}
 </div>
 {/if}
 
@@ -150,10 +172,28 @@
 		min-height: 0;
 		padding-block: 24px;
 	}
-	.held {
-		visibility: hidden;
+	.part,
+	.back-room {
+		align-self: stretch;
+		display: flex;
+		flex-direction: column;
 	}
-	.fitted > .side-gap {
+	/* most a hidden card is held to: study's card with a line of answer, less
+	   the rims here, and the wider air around the line between the sides */
+	.fitted {
+		--held-most: calc(var(--solo-board-size) + var(--card-furniture) - 48px + 40px);
+	}
+	.back-room {
+		flex: none;
+	}
+	.back-room.held {
+		visibility: hidden;
+		overflow: hidden;
+	}
+	.back-room > .part {
+		flex: none;
+	}
+	.fitted .side-gap {
 		margin-block: 24px;
 	}
 </style>

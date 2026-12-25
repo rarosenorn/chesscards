@@ -15,8 +15,8 @@ const open = async props => {
 	await tick();
 	return {
 		buttons: () => [...target.querySelectorAll("button.std-btn")].map(button => button.textContent.trim()),
-		backs: () => ["b", "c"].filter(id => [...target.querySelectorAll(".card-side:not(.held)")].some(side => side.textContent.includes(`back ${id}`))),
-		held: () => target.querySelectorAll(".card-side.held").length,
+		backs: () => ["b", "c"].filter(id => [...target.querySelectorAll(".card-side")].some(side => !side.closest(".held") && side.textContent.includes(`back ${id}`))),
+		held: () => target.querySelectorAll(".held").length,
 		press: async n => { target.querySelectorAll("button.std-btn")[n].click(); await tick(); },
 		close: () => { unmount(app); target.remove(); }
 	};

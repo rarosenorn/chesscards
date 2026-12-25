@@ -194,13 +194,14 @@
 	}
 	.actions button {
 		min-width: 84px;
-		height: 28px;
+		height: 32px;
 		padding: 0 14px;
 		border: 1px solid #d0d0d0;
-		border-radius: 4px;
+		border-radius: 6px;
 		background-color: white;
 		font: inherit;
 		font-size: 0.875rem;
+		font-weight: 500;
 		color: #333;
 		cursor: pointer;
 	}
@@ -212,7 +213,6 @@
 	}
 	.actions button.default {
 		border-color: var(--accent);
-		box-shadow: inset 0 0 0 1px var(--accent);
 	}
 	.actions button:disabled {
 		opacity: 0.5;

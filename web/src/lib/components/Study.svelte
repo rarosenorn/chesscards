@@ -1068,14 +1068,7 @@
 			<input type="checkbox" bind:checked={cramChoice.counts} />
 			Answers count
 		</label>
-		<p class="cram-note">
-			{#if cramChoice.counts}
-				New, learning and due cards are graded and scheduled as in ordinary
-				study. Cards not yet due are practice only.
-			{:else}
-				Practice only: no card's schedule changes.
-			{/if}
-		</p>
+		<p class="cram-note">If answers count, cards that are due are scheduled as normal</p>
 	</div>
 {/snippet}
 
@@ -1127,7 +1120,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: start;
-		gap: 8px;
+		gap: 3px;
 		font-size: 0.95rem;
 	}
 	.cram-options label {
@@ -1137,13 +1130,37 @@
 		cursor: pointer;
 	}
 	.cram-options input {
+		margin: 0;
 		accent-color: var(--accent);
 	}
+	/* 15px drawn in the 13px the radio buttons take, so the labels line up */
+	.cram-options input[type="checkbox"] {
+		appearance: none;
+		flex: none;
+		width: 15px;
+		height: 15px;
+		margin: -1px;
+		border: 1.5px solid #a4a4a4;
+		border-radius: 4px;
+		background: white center / 100% no-repeat;
+		cursor: pointer;
+	}
+	.cram-options input[type="checkbox"]:hover,
+	.cram-options input[type="checkbox"]:checked {
+		border-color: var(--accent);
+	}
+	.cram-options input[type="checkbox"]:checked {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%234682b4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 8.4 6.7 11.4 12.4 5'/%3E%3C/svg%3E");
+	}
+	.cram-options input[type="checkbox"]:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
 	.cram-options .counts {
-		margin-top: 6px;
+		margin-top: 10px;
 	}
 	.cram-note {
-		margin: 0;
+		margin: 5px 0 0 0;
 		font-size: 0.85rem;
 		line-height: 1.4;
 		color: rgba(0, 0, 0, 0.6);

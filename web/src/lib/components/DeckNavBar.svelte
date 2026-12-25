@@ -180,7 +180,7 @@
 		{#each tabs as tab}
 			{@const at = tab.shortcut ? tab.name.toLowerCase().indexOf(tab.shortcut) : -1}
 			<a href={tab.href} aria-current={tab.current}>
-				{#if at >= 0}{tab.name.slice(0, at)}<u>{tab.name[at]}</u>{tab.name.slice(at + 1)}{:else}{tab.name}{/if}
+				{#if at >= 0}{tab.name.slice(0, at)}<u class="shortcut-letter">{tab.name[at]}</u>{tab.name.slice(at + 1)}{:else}{tab.name}{/if}
 				<!-- the app's own tooltip, not a title: the browser places
 				     those itself and they land off the mark -->
 				{#if tab.shortcut}
@@ -226,20 +226,6 @@
 		padding: 0 20px;
 		padding-top: 7px;
 		padding-bottom: 5px;
-	}
-	/* the shortcut's line is as wide under an i as under an A */
-	.tabs u {
-		position: relative;
-		text-decoration: none;
-	}
-	.tabs u::after {
-		content: "";
-		position: absolute;
-		left: calc(50% - 4px);
-		bottom: 0;
-		width: 8px;
-		height: 1px;
-		background-color: currentColor;
 	}
 	.tabs [aria-current]:not([aria-current="false"]) {
 		color: var(--accent-text) !important;

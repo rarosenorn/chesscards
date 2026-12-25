@@ -949,7 +949,7 @@
 		title="Shortcut key: z"
 		aria-pressed={zen.on}
 		onclick={() => setZen(!zen.on)}
-	>Zen</button>
+	><u class="shortcut-letter">Z</u>en</button>
 </div>
 {/snippet}
 

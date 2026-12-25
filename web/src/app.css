@@ -574,3 +574,19 @@ html.page-loading * {
 	margin: 4px 0;
 	border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 }
+
+/* The letter of a button's or tab's name that is its shortcut. Its line is
+   drawn, not an underline, so it is as wide under an i as under an A. */
+.shortcut-letter {
+	position: relative;
+	text-decoration: none;
+}
+.shortcut-letter::after {
+	content: "";
+	position: absolute;
+	left: calc(50% - 4px);
+	bottom: 0;
+	width: 8px;
+	height: 1px;
+	background-color: currentColor;
+}

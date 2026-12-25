@@ -32,7 +32,7 @@ it("the server renders the study page without a card", () => {
 	const { body } = render(Study, {
 		context: new Map([["deck", deck], ["studyState", { turnedCardId: null, cram: null, played: null }]])
 	});
-	expect(body).toContain("Zen");
+	expect(body.replace(/<[^>]*>/g, "")).toContain("Zen");
 	expect(body).not.toContain("text-block");
 	expect(body).not.toMatch(/(First|Second|Third) card/);
 });

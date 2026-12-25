@@ -65,12 +65,17 @@ describe("a marketplace deck's sample cards", () => {
 		await scrollTo(2);
 		await key(" ");
 		expect([await key(" "), view.backs(), went]).toEqual([true, ["c"], [2]]);
-		// an article: on to the next card, but the page's own scroll while
-		// its end is below the window
+		// an article: on to the next card, but down to its end first while
+		// that is below the window
+		const scrolled = [];
+		window.scrollBy = ({ top }) => scrolled.push(top);
 		await scrollTo(0);
 		expect([await key(" "), went]).toEqual([true, [2, 1]]);
-		view.sections()[0].getBoundingClientRect = () => ({ height: 2000, top: 0, bottom: 2000 });
-		expect([await key(" "), went]).toEqual([false, [2, 1]]);
+		view.sections()[0].getBoundingClientRect = () => ({ height: 5000, top: 0, bottom: 5000 });
+		await key(" ");
+		view.sections()[0].getBoundingClientRect = () => ({ height: 5000, top: -4000, bottom: window.innerHeight + 100 });
+		await key(" ");
+		expect([scrolled, went]).toEqual([[window.innerHeight * 0.85, 116], [2, 1]]);
 		// not down at the cards yet: the page's own
 		await scrollTo(-3);
 		expect(await key(" ")).toBe(false);

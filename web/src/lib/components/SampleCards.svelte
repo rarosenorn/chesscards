@@ -39,19 +39,20 @@
 	}
 	onMount(followScroll);
 
+	const behavior = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 	// the next card, in the middle of the window, or from its top if it is
 	// taller than that
 	const goToNext = card => {
 		const next = sections[cards.indexOf(card) + 1];
 		next?.scrollIntoView({
 			block: next.getBoundingClientRect().height > window.innerHeight ? "start" : "center",
-			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+			behavior: behavior()
 		});
 	}
 
 	// study's keys: Space shows the back and then goes on to the next card, H
-	// hides it. An article Space scrolls down as any page, and goes on from
-	// once its end is in the window.
+	// hides it. An article it scrolls down a window at a time, stopping at
+	// its end, and then goes on to the next card, all of it.
 	const handleKey = e => {
 		if (open || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented || modalState.current) return;
 		if (e.target.isContentEditable || e.target.closest?.("input, textarea, select")) return;
@@ -62,8 +63,12 @@
 			return;
 		}
 		if (e.key !== " " || e.target.closest?.("button, a, summary")) return;
-		if (!turns(card) && sections[cards.indexOf(card)].getBoundingClientRect().bottom > window.innerHeight) return;
 		e.preventDefault();
+		const below = sections[cards.indexOf(card)].getBoundingClientRect().bottom - window.innerHeight;
+		if (!turns(card) && below > 0) {
+			window.scrollBy({ top: Math.min(below + 16, window.innerHeight * 0.85), behavior: behavior() });
+			return;
+		}
 		if (e.repeat) return;
 		if (turns(card) && !shown.has(card.id)) shown.add(card.id);
 		else goToNext(card);

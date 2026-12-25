@@ -148,16 +148,16 @@
 	.flashcard.fitted {
 		min-height: 0;
 		padding-block: 24px;
-		/* its lone board stops growing with the window at 434px, which with
-		   a line of answer makes the 700px below */
-		--board-height-budget: max(387.2px, 100dvh - 434px);
+		/* its lone board stops growing with the window at 484px, which with
+		   a line of answer makes the 750px below */
+		--board-height-budget: max(387.2px, 100dvh - 484px);
 	}
-	/* study's card: the height it fills in the window, but 700px at most, or
+	/* study's card: the height it fills in the window, but 750px at most, or
 	   a card with little on it is all air on a tall screen; a longer card
 	   grows past it. The button is as near its bottom edge as study's. */
 	.flashcard.footed {
 		box-sizing: border-box;
-		min-height: min(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air), 700px);
+		min-height: min(100dvh - var(--study-chrome, 110px) - 2 * var(--card-air), 750px);
 		padding-bottom: 10px;
 	}
 	.fitted .side-gap {

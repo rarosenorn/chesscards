@@ -257,7 +257,9 @@ thead > th {
 	font-weight: 600;
 	line-height: 1;
 	color: #404040;
-	margin-right: -2px;
+	/* on the bottom edge of the square beside it, whatever the font */
+	align-self: baseline;
+	margin: 3px -2px 0 0;
 }
 
 /* cm-chessboard renders a whole-pixel-wide svg (inline-block, left-aligned)

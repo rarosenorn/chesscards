@@ -1440,6 +1440,10 @@
 		   vanish into the card surface — so it is drawn, not hinted at */
 		border: 1px solid #262626;
 		box-sizing: border-box;
+		/* its bottom edge is the baseline the number stands on; the margin
+		   puts it in the middle of the strip */
+		align-self: baseline;
+		margin-top: 3px;
 	}
 	.side-to-move.black {
 		background: #262626;

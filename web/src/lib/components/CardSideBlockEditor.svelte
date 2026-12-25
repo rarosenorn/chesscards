@@ -349,7 +349,9 @@
 		font-weight: 600;
 		line-height: 1;
 		color: #404040;
-		margin-right: -2px;
+		/* on the bottom edge of the square beside it, whatever the font */
+		align-self: baseline;
+		margin: 3px -2px 0 0;
 	}
 
 	/* cursor semantics: boards drag (svelte-dnd), everything else is normal */

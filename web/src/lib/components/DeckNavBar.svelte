@@ -227,9 +227,19 @@
 		padding-top: 7px;
 		padding-bottom: 5px;
 	}
+	/* the shortcut's line is as wide under an i as under an A */
 	.tabs u {
-		text-decoration-thickness: 1px;
-		text-underline-offset: 2px;
+		position: relative;
+		text-decoration: none;
+	}
+	.tabs u::after {
+		content: "";
+		position: absolute;
+		left: calc(50% - 4px);
+		bottom: 0;
+		width: 8px;
+		height: 1px;
+		background-color: currentColor;
 	}
 	.tabs [aria-current]:not([aria-current="false"]) {
 		color: var(--accent-text) !important;

@@ -99,7 +99,8 @@
 		max-width: 300px;
 	}
 	.who {
-		padding: 3px 10px 4px 36px;
+		padding: 4px 8px;
+		line-height: 24px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;

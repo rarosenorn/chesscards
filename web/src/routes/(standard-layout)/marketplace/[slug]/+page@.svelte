@@ -215,7 +215,9 @@
 		pointer-events: none;
 	}
 	.tabs {
-		margin-top: 24px;
+		/* the line a little wider than the page's text, the tabs level with it */
+		margin: 24px -5px 0 -5px;
+		padding: 0 5px;
 		border-bottom: 1px solid #e3e1e1;
 		display: flex;
 		gap: 8px;

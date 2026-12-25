@@ -56,6 +56,13 @@
 		by Jeff Hlywa (BSD 2-clause license).
 	</p>
 
+	<h2>Icons</h2>
+	<p>
+		The Log out icon is from <a href="https://github.com/carbon-design-system/carbon/tree/main/packages/icons">Carbon</a>
+		by IBM, resized and recolored, under the
+		<a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.
+	</p>
+
 	<h2>Fonts</h2>
 	<p>
 		<a href="https://fontsource.org/fonts/manrope">Manrope</a> (SIL Open Font License).

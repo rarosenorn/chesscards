@@ -218,7 +218,7 @@
 		display: flex;
 		justify-content: center;
 		gap: 24px;
-		padding: 12px 16px;
+		padding: 10px 16px;
 		background-color: #efefef;
 		border-top: 1px solid rgba(0, 0, 0, 0.08);
 		font-size: 0.85rem;

@@ -1442,9 +1442,9 @@
 		border: 1px solid #262626;
 		box-sizing: border-box;
 		/* its bottom edge is the baseline the number stands on; the margin
-		   puts it two pixels below the middle of the strip, nearer its board */
+		   puts it a pixel below the middle of the strip, nearer its board */
 		align-self: baseline;
-		margin-top: 5px;
+		margin-top: 4px;
 	}
 	.side-to-move.black {
 		background: #262626;
@@ -1465,7 +1465,7 @@
 		padding: 0 7px;
 		/* level with the side-to-move square beside it */
 		position: relative;
-		top: 2px;
+		top: 1px;
 		border-radius: 3px;
 		background-color: var(--tag-colour);
 		color: white;

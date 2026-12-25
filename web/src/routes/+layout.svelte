@@ -3,6 +3,7 @@
 	import { afterNavigate } from "$app/navigation"
 	import { page, navigating } from "$app/state"
 	import { setupFreshPreload, forgetPreload } from "$lib/fresh-preload.js"
+	import { pageTitle } from "$lib/page-title.js"
 	import { zenHidden } from "$lib/zen-state.svelte.js"
 	import { browser } from "$app/environment"
 	import { SCHEME_KEY, FONT_KEY, readPreview, applySchemeVars, applyFontVar } from "$lib/design-preview.js"
@@ -67,6 +68,7 @@
 </script>
 
 <svelte:head>
+	<title>{pageTitle({ route: page.route.id, data: page.data, url: page.url, error: page.error, status: page.status })}</title>
 	<link rel="icon" href={favicon} />
 	{#if env.PUBLIC_UMAMI_WEBSITE_ID}
 		<script defer src="/u/s.js" data-website-id={env.PUBLIC_UMAMI_WEBSITE_ID} data-host-url="/u" data-before-send="umamiBeforeSend" data-exclude-hash="true" data-performance="true"></script>

@@ -86,4 +86,8 @@ describe("what the tracker sends from the browser", () => {
 		expect(send({ url: "/", referrer: "/login?redirect=/x" }).referrer).toBe("/login");
 		expect(send({ url: "/" }).referrer).toBeUndefined();
 	});
+
+	it("leaves out the page's title, which names people's own decks", () => {
+		expect(send({ url: "/", title: "My secret prep: Study - Chesscards" }).title).toBe("");
+	});
 });

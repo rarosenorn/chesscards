@@ -9,6 +9,7 @@
 	import StandardLayout from "$lib/components/StandardLayout.svelte"
 	import SideMenu from "$lib/components/SideMenu.svelte"
 	import { markedUrl } from "$lib/marked-url.js"
+	import { WIKI_SECTIONS, wikiSectionAt } from "$lib/wiki-sections.js"
 	import Faq from "./Faq.svelte"
 	import Editor from "./Editor.svelte"
 	import Srs from "./Srs.svelte"
@@ -17,24 +18,19 @@
 	import Shortcuts from "./Shortcuts.svelte"
 	import GoodDeck from "./GoodDeck.svelte"
 
-	const sections = [
-		{ slug: "editor", title: "Editor", component: Editor },
-		{ slug: "shortcuts", title: "Keyboard shortcuts", component: Shortcuts },
-		{ slug: "srs", title: "SRS algorithm", component: Srs },
-		{ slug: "cram", title: "Cram", component: Cram },
-		{ slug: "annotation-colors", title: "Annotation colors", component: AnnotationColors },
-		{ slug: "good-deck", title: "How to make a good flashcard deck", component: GoodDeck },
-		{ slug: "faq", title: "FAQ", component: Faq }
-	];
+	const components = {
+		"editor": Editor, "shortcuts": Shortcuts, "srs": Srs, "cram": Cram,
+		"annotation-colors": AnnotationColors, "good-deck": GoodDeck, "faq": Faq
+	};
 
-	const sectionAt = url => sections.find(s => s.slug === url.searchParams.get("section")) ?? sections[0];
-	let current = $derived(sectionAt(page.url));
-	let marked = $derived(sectionAt(markedUrl(url => url.pathname === "/wiki")));
+	let current = $derived(wikiSectionAt(page.url));
+	let Section = $derived(components[current.slug]);
+	let marked = $derived(wikiSectionAt(markedUrl(url => url.pathname === "/wiki")));
 </script>
 
 <div class="wiki-layout">
 	<div class="wiki-nav">
-		<SideMenu title="Contents" items={sections.map(section => ({
+		<SideMenu title="Contents" items={WIKI_SECTIONS.map(section => ({
 			href: `?section=${section.slug}`,
 			label: section.title,
 			current: section.slug === marked.slug
@@ -44,7 +40,7 @@
 		<StandardLayout>
 			<article class="wiki-body">
 				<h2>{current.title}</h2>
-				<current.component />
+				<Section />
 			</article>
 		</StandardLayout>
 	</div>

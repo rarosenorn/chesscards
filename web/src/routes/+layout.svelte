@@ -227,7 +227,7 @@
 		font-size: 0.9rem;
 		line-height: 1;
 		a {
-			padding: 0 12px;
+			padding: 0 9px;
 			color: rgba(0, 0, 0, 0.6);
 			text-decoration: none;
 		}

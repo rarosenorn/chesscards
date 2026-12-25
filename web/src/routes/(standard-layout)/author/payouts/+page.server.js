@@ -1,15 +1,14 @@
 import { fail } from "@sveltejs/kit"
 import * as payouts from "$lib/server/payouts.js"
 
+// the same page with no paid deck: empty, the details ready to be filled in
 export const load = async ({ locals }) => ({
-	payouts: await payouts.sellsDecks(locals.userId)
-		? { ...await payouts.getPayoutDetails(locals.userId), ...await payouts.getEarnings(locals.userId) }
-		: null
+	payouts: { ...await payouts.getPayoutDetails(locals.userId), ...await payouts.getEarnings(locals.userId) }
 })
 
 export const actions = {
 	payoutDetails: async ({ request, locals }) => {
-		if (!locals.userId || !await payouts.sellsDecks(locals.userId)) return fail(403, { failed: "payout", errors: ["Payouts are for authors of paid marketplace decks"] });
+		if (!locals.userId) return fail(403, { failed: "payout", errors: ["Log in to save your payout details"] });
 		const data = await request.formData();
 		const result = await payouts.savePayoutDetails(locals.user, {
 			email: data.get("payout-email"),

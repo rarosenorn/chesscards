@@ -9,7 +9,7 @@ const marketplace = vi.hoisted(() => ({
 	requestChanges: vi.fn(), getDeckForChanges: vi.fn(), getChangeRequest: vi.fn(), getDeckCards: vi.fn(), getListingForDeck: vi.fn()
 }));
 vi.mock("$lib/server/marketplace.js", () => marketplace);
-const payouts = vi.hoisted(() => ({ sellsDecks: vi.fn(), getPayoutDetails: vi.fn(), getEarnings: vi.fn(), savePayoutDetails: vi.fn(), getPayoutHistory: vi.fn() }));
+const payouts = vi.hoisted(() => ({ getPayoutDetails: vi.fn(), getEarnings: vi.fn(), savePayoutDetails: vi.fn(), getPayoutHistory: vi.fn() }));
 vi.mock("$lib/server/payouts.js", () => payouts);
 vi.mock("$lib/server/decks.js", () => ({ getDeck: vi.fn() }));
 
@@ -435,10 +435,17 @@ describe("Author dashboard: Sales as CSV", () => {
 });
 
 describe("Author dashboard: Payouts", () => {
-	it("no paid deck: nothing to pay out yet", async () => {
-		const view = await mountPage(PayoutsPage, { payouts: null });
-		expect(view.text()).toContain("Payouts start once you have a paid deck on the marketplace.");
-		expect(view.target.querySelector("form")).toBe(null);
+	it("no paid deck: the usual page, empty, the details ready to be filled in", async () => {
+		payouts.getPayoutDetails.mockResolvedValue({ email: null, name: null, currency: null, pendingEmail: null });
+		const { email, name, currency, pendingEmail, ...earnings } = payout;
+		payouts.getEarnings.mockResolvedValue(earnings);
+		const view = await mountPage(PayoutsPage, await payoutsServer.load({ locals: { userId: "u" } }));
+		expect(squash(view.target.querySelector("tr.summary"))).toContain("$0.00");
+		expect(squash(view.target.querySelector("tr.empty"))).toBe("No payouts");
+		expect(view.text()).toContain("How payouts work");
+		[...view.target.querySelectorAll("button")].find(button => squash(button) === "Add payout email").click();
+		await tick();
+		expect(view.target.querySelector(".payouts form")).toBeTruthy();
 		view.close();
 	});
 
@@ -478,13 +485,11 @@ describe("the author page's actions", () => {
 		expect((await post(actions.onSale, { deckId: DECK, "on-sale": "true" }, {})).status).toBe(404);
 	});
 
-	it("payout details: only from an author of a paid deck, refusals said back", async () => {
+	it("payout details: only from someone signed in, refusals said back", async () => {
 		const locals = { userId: "u", user: { id: "u" } };
 		const fields = { "payout-email": "me@example.com", "payout-name": "Me", "payout-currency": "EUR" };
-		payouts.sellsDecks.mockResolvedValue(false);
-		expect((await post(payoutsServer.actions.payoutDetails, fields, locals)).status).toBe(403);
+		expect((await post(payoutsServer.actions.payoutDetails, fields, {})).status).toBe(403);
 		expect(payouts.savePayoutDetails).not.toHaveBeenCalled();
-		payouts.sellsDecks.mockResolvedValue(true);
 		payouts.savePayoutDetails.mockResolvedValue("saved");
 		expect(await post(payoutsServer.actions.payoutDetails, fields, locals)).toEqual({ saved: "payout" });
 		expect(payouts.savePayoutDetails).toHaveBeenCalledWith(locals.user, { email: "me@example.com", name: "Me", currency: "EUR" });

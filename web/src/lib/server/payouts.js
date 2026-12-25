@@ -12,12 +12,6 @@ const EMAIL = /^[\p{L}\p{N}][^\s@,;"]*@[^\s@,;"]+\.[^\s@,;"]+$/u;
 const NAME = /^\p{L}[\p{L}\p{M}\p{N} .,'’&()-]*$/u;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const sellsDecks = async userId => {
-	const { rowCount } = await pool.query(
-		"select 1 from marketplace_decks where user_id = $1 and price > 0 limit 1", [userId]);
-	return rowCount > 0;
-}
-
 const getPayoutDetails = async userId => {
 	const { rows: [details] } = await pool.query(`
 		select email, name, currency, case when pending_expires_at > now() then pending_email end "pendingEmail"
@@ -319,6 +313,6 @@ const getEarnings = async userId => {
 }
 
 export {
-	sellsDecks, getPayoutDetails, savePayoutDetails, requestPayoutEmail, getPendingPayoutEmail, confirmPayoutEmail,
+	getPayoutDetails, savePayoutDetails, requestPayoutEmail, getPendingPayoutEmail, confirmPayoutEmail,
 	MINIMUM_CENTS, periodEndNow, monthBefore, getDue, preparePayouts, getPayouts, wiseBatchCsv, markPaid, cancelPayout, getEarnings, getPayoutHistory
 }

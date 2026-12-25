@@ -100,7 +100,7 @@
 						<td class="num">{formatCents(payout.amountCents)}</td>
 					</tr>
 				{:else}
-					<tr class="empty"><td colspan="5">No payouts yet</td></tr>
+					<tr class="empty"><td colspan="5">No payouts</td></tr>
 				{/each}
 			</tbody>
 		</table>
@@ -166,7 +166,7 @@
 			{/if}
 		</div>
 		<div class="how-box">
-			<h3 class="table-title">How payouts work (change this when you understand flow more)</h3>
+			<h3 class="table-title">How payouts work</h3>
 			<ul class="how">
 				<li>On the 1st of each month we send your share of the previous month's sales to your payout email with Wise.</li>
 				<li>Wise emails you a link where you create a free Wise account, if you don't have one, and collect the money into your bank account.</li>

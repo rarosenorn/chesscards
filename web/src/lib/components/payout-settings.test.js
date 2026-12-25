@@ -39,7 +39,7 @@ describe("payouts tab", () => {
 		view.close();
 		view = await open({ owedCents: 1234, owedSalesCents: 1234 });
 		expect(view.summary()).toEqual(["2026-12-01 - 2026-12-31", "$12.34", "$0.00", "$12.34"]);
-		expect(view.history()).toEqual([["No payouts yet"]]);
+		expect(view.history()).toEqual([["No payouts"]]);
 		expect(view.text()).toContain("Until you add your payout details, your earnings are kept for you.");
 		await view.click(".details-head .row-link");
 		expect([view.input().value, view.name().value, view.currency().value]).toEqual(["me@example.com", "", ""]);

@@ -1,15 +1,20 @@
 <script>
 	import FlashcardBrowse from "./FlashcardBrowse.svelte"
 
-	// A marketplace deck's sample cards, on the page's grey so each card stands
-	// out from the next. It fills the foot of a StandardLayout page out to its
-	// edges; boxed: set among other things instead.
-	let { cards, boxed = false } = $props();
+	// A marketplace deck's sample cards, each under its number and type and
+	// with a clear edge, so where one ends and the next begins is seen on the
+	// white page.
+	let { cards } = $props();
+
+	const TYPES = { basic: "Basic", tactic: "Tactic", article: "Article" };
 </script>
 
-<div class="sample-cards" class:boxed>
-	{#each cards as card (card.id)}
-		<FlashcardBrowse {card} fitted />
+<div class="sample-cards">
+	{#each cards as card, i (card.id)}
+		<section>
+			<h3>Sample card {i + 1} - Card type: {TYPES[card.card_type] ?? TYPES.basic}</h3>
+			<FlashcardBrowse {card} fitted />
+		</section>
 	{/each}
 </div>
 
@@ -17,18 +22,25 @@
 	.sample-cards {
 		display: flex;
 		flex-direction: column;
-		gap: 25px;
-		margin: 0 -25px -25px -25px;
-		padding: 25px;
-		background-color: #efefef;
+		gap: 32px;
+		margin-top: 25px;
 	}
-	.sample-cards.boxed {
-		margin: 0;
-		border-radius: 4px;
+	/* over the card's left edge, a little in */
+	h3 {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: var(--flashcard-width);
+		margin: 0 auto;
+		padding: 0 0 5px 4px;
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: rgba(0, 0, 0, 0.8);
 	}
 	/* the gap spaces the cards here, not the margins of their own */
-	.sample-cards > :global(.card-surface.card-surface) {
+	section > :global(.card-surface.card-surface) {
 		margin-top: 0;
 		margin-bottom: 0;
+		border: 1px solid #a9a9a9;
+		box-shadow: none;
 	}
 </style>

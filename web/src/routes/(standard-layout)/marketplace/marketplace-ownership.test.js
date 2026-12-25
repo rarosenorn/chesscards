@@ -153,6 +153,7 @@ describe("the marketplace deck page's tabs", () => {
 		const view = await open({ owned: false, inLibrary: false });
 		expect([...view.target.querySelectorAll(".tabs a.active")].map(a => a.textContent.trim())).toEqual(["Sample cards"]);
 		expect(view.target.querySelectorAll(".sample-cards .flashcard").length).toBe(1);
+		expect(view.target.querySelector(".sample-cards h3").textContent).toBe("Sample card 1 - Card type: Basic");
 		view.close();
 		page.url = new URL("http://localhost/marketplace/deck");
 	});

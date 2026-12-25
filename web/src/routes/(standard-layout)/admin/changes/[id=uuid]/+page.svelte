@@ -45,13 +45,13 @@
 		<h2>Sample cards</h2>
 		<h3>Now ({request.currentPreviewCards.length})</h3>
 		{#if request.currentPreviewCards.length}
-			<SampleCards cards={request.currentPreviewCards} boxed />
+			<SampleCards cards={request.currentPreviewCards} />
 		{:else}
 			<p>None</p>
 		{/if}
 		<h3>Asked for ({request.previewCards.length})</h3>
 		{#if request.previewCards.length}
-			<SampleCards cards={request.previewCards} boxed />
+			<SampleCards cards={request.previewCards} />
 		{:else}
 			<p>None</p>
 		{/if}

@@ -38,7 +38,7 @@
 									<ReviewCounts reviewCount={mpDeck.reviewCount} recommendCount={mpDeck.recommendCount} />
 								{/if}
 								<!-- a deck that is yours has no price to you -->
-								<span class="price" class:owned={mpDeck.owned} class:free={!mpDeck.owned && Number(mpDeck.price) === 0}>
+								<span class="price" class:owned={mpDeck.owned}>
 									{mpDeck.owned ? "Owned" : formatPrice(mpDeck.price)}
 								</span>
 							</div>
@@ -132,9 +132,6 @@
 		font-weight: 600;
 		font-size: 0.9rem;
 		color: black;
-	}
-	.price.free {
-		color: var(--accent);
 	}
 	/* the Owned label's green, without its box */
 	.price.owned {

@@ -1133,6 +1133,8 @@
 		background: white;
 		border: 1px solid #262626;
 		box-sizing: border-box;
+		align-self: baseline;
+		margin-top: 5px;
 	}
 	.side-to-move.black {
 		background: #262626;

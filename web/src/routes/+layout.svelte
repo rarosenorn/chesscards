@@ -230,16 +230,15 @@
 		margin: 0 30px;
 		padding: 13px 0;
 		background-color: #efefef;
-		border-top: 2px solid rgba(0, 0, 0, 0.2);
 		font-size: 0.9rem;
 		line-height: 1;
 		a {
 			padding: 0 9px;
-			color: rgba(0, 0, 0, 0.6);
+			color: rgba(0, 0, 0, 0.5);
 			text-decoration: none;
 		}
 		a + a {
-			border-left: 2px solid rgba(0, 0, 0, 0.3);
+			border-left: 1px solid rgba(0, 0, 0, 0.2);
 		}
 		a:hover {
 			color: rgba(0, 0, 0, 0.9);

@@ -35,10 +35,13 @@ describe("a marketplace deck's sample cards", () => {
 		view.close();
 	});
 
-	it("Space turns the card in the middle of the window, back and forth, does nothing on an article, and scrolls where there is no card", async () => {
+	it("study's keys, on the card in the middle of the window: Space shows, then goes on; H hides; Enter goes on from an article", async () => {
+		window.matchMedia ??= () => ({ matches: true });
 		const view = await open();
-		const space = async (target = document.body) => {
-			const event = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+		const went = [];
+		view.sections().forEach((section, i) => { section.scrollIntoView = () => went.push(i); });
+		const key = async (key, target = document.body) => {
+			const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
 			target.dispatchEvent(event);
 			await tick();
 			return event.defaultPrevented;
@@ -46,22 +49,30 @@ describe("a marketplace deck's sample cards", () => {
 		// the cards 500px each, the page scrolled so the nth is in the middle
 		const scrollTo = async n => {
 			view.sections().forEach((section, i) => {
-				section.getBoundingClientRect = () => ({ top: window.innerHeight / 2 - 250 + (i - n) * 500, bottom: window.innerHeight / 2 + 250 + (i - n) * 500 });
+				section.getBoundingClientRect = () => ({ height: 500, top: window.innerHeight / 2 - 250 + (i - n) * 500, bottom: window.innerHeight / 2 + 250 + (i - n) * 500 });
 			});
 			window.dispatchEvent(new Event("scroll"));
 			await tick();
 		};
 		await scrollTo(1);
-		expect([await space(), view.backs()]).toEqual([true, ["b"]]);
-		expect([await space(), view.backs()]).toEqual([true, []]);
-		await scrollTo(2);
-		expect([await space(), view.backs()]).toEqual([true, ["c"]]);
+		expect([await key("Enter"), view.backs(), went]).toEqual([false, [], []]);
+		expect([await key(" "), view.backs(), went]).toEqual([true, ["b"], []]);
+		expect([await key(" "), view.backs(), went]).toEqual([true, ["b"], [2]]);
+		await key("h");
+		expect(view.backs()).toEqual([]);
 		// a button the keyboard is on is pressed as ever
-		expect([await space(view.sections()[1].querySelector("button")), view.backs()]).toEqual([false, ["c"]]);
+		expect([await key(" ", view.sections()[1].querySelector("button")), view.backs()]).toEqual([false, []]);
+		// the last card has none after it
+		await scrollTo(2);
+		await key(" ");
+		expect([await key(" "), view.backs(), went]).toEqual([true, ["c"], [2]]);
+		// an article: Space nothing, Enter on
 		await scrollTo(0);
-		expect([await space(), view.backs()]).toEqual([true, ["c"]]);
+		expect([await key(" "), went]).toEqual([true, [2]]);
+		expect([await key("Enter"), went]).toEqual([true, [2, 1]]);
+		// not down at the cards yet: the page's own
 		await scrollTo(-3);
-		expect(await space()).toBe(false);
+		expect(await key(" ")).toBe(false);
 		view.close();
 	});
 

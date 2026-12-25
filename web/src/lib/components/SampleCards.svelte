@@ -18,8 +18,8 @@
 	const turns = card => !open && card.card_type !== "article";
 
 	// The card the keyboard is on: the one in the middle of the window as the
-	// page scrolls, or the one last clicked. Space turns it (on an article
-	// it does nothing) and the arrow keys step its board. None while the page is not yet down at the cards, where
+	// page scrolls, or the one last clicked. The keys below are for it,
+	// and the arrow keys step its board. None while the page is not yet down at the cards, where
 	// Space scrolls as ever.
 	let sections = $state([]);
 	let activeId = $state(null);
@@ -40,13 +40,33 @@
 	}
 	onMount(followScroll);
 
+	// the next card, in the middle of the window, or from its top if it is
+	// taller than that
+	const goToNext = card => {
+		const next = sections[cards.indexOf(card) + 1];
+		next?.scrollIntoView({
+			block: next.getBoundingClientRect().height > window.innerHeight ? "start" : "center",
+			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+		});
+	}
+
+	// study's keys: Space shows the back and then goes on to the next card, H
+	// hides it, Enter goes on from an article
 	const handleKey = e => {
-		if (e.key !== " " || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented || modalState.current) return;
-		if (e.target.isContentEditable || e.target.closest?.("button, a, input, textarea, select, summary")) return;
+		if (open || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented || modalState.current) return;
+		if (e.target.isContentEditable || e.target.closest?.("input, textarea, select")) return;
 		const card = cards.find(card => card.id === activeId);
-		if (!card || open) return;
+		if (!card) return;
+		if (e.key === "h") {
+			shown.delete(card.id);
+			return;
+		}
+		if ((e.key !== " " && e.key !== "Enter") || e.target.closest?.("button, a, summary")) return;
+		if (e.key === "Enter" && turns(card)) return;
 		e.preventDefault();
-		if (!e.repeat && turns(card)) toggle(card.id);
+		if (e.repeat) return;
+		if (e.key === "Enter" || shown.has(card.id)) goToNext(card);
+		else if (turns(card)) shown.add(card.id);
 	}
 	// clicked, the button does not keep the focus: Space is for the card
 	// scrolled to next, not for this button again
@@ -99,6 +119,9 @@
 		font-size: 0.875rem;
 		font-weight: 500;
 		color: rgba(0, 0, 0, 0.65);
+	}
+	section {
+		scroll-margin-top: 16px;
 	}
 	section.active > h3 {
 		color: black;

@@ -29,7 +29,6 @@
 	import { TABLE_DEFAULT, TABLE_MIN, PREVIEW_MIN, fitTable } from "$lib/browse-table.js"
 	import DeckPicker from "$lib/components/DeckPicker.svelte"
 	import { stayWith } from "$lib/menu-anchor.js"
-	import ScrollArea from "$lib/components/ScrollArea.svelte";
 
 	let deck = getContext("deck");
 	const rolloverHour = getContext("rolloverHour") ?? (() => DEFAULT_ROLLOVER_HOUR);
@@ -918,7 +917,7 @@
 			{/if}
 		</div>
 		<div class="table-container" bind:this={tableContainer}>
-		<ScrollArea bind:element={tableScroller} style="overscroll-behavior: none">
+		<div class="scroll-pane" bind:this={tableScroller} style="overscroll-behavior: none">
 		<!-- svelte-ignore a11y_autofocus -- table is the page's primary interaction target; focus enables arrow-key nav immediately -->
 		<table
 			role="grid"
@@ -1099,7 +1098,7 @@
 				{/if}
 			</tbody>
 		</table>
-		</ScrollArea>
+		</div>
 		</div>
 	</div>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -- a separator that moves is a control -->
@@ -1119,7 +1118,7 @@
 		onkeydown={resizeByKey}
 	></div>
 	<div class="selected-card-container" bind:this={cardPane}>
-		<ScrollArea style="padding: 0 24px">
+		<div class="scroll-pane" style="padding: 0 24px">
 		{#if selectedCard}
 			{#if edit}
 				<div class="card-edit">
@@ -1168,7 +1167,7 @@
 				</div>
 				</div>
 		{/if}
-		</ScrollArea>
+		</div>
 	</div>
 </div>
 
@@ -1312,6 +1311,14 @@
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
+	}
+	/* the list and the preview scroll with the browser's own scrollbar, not
+	   the drawn one that stays up (ScrollArea) */
+	.scroll-pane {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-x: hidden;
+		overflow-y: auto;
 	}
 	.table-container table {
 		table-layout: fixed;

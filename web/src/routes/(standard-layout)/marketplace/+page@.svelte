@@ -27,7 +27,7 @@
 		<StandardLayout>
 			<div class="marketplace-grid-container">
 				{#each data.mpDecks as mpDeck (mpDeck.id)}
-					<a href="/marketplace/{mpDeck.slug}" class="deck-card" class:owned={mpDeck.owned}>
+					<a href="/marketplace/{mpDeck.slug}" class="deck-card">
 						<img class="thumbnail" src="/marketplace/{mpDeck.slug}/thumbnail" alt={mpDeck.name} />
 						<div class="card-body">
 							<p class="deck-name">{mpDeck.name}</p>
@@ -99,11 +99,6 @@
 		/* a little off the top and bottom of the 3:2 picture */
 		aspect-ratio: 8 / 5;
 		object-fit: cover;
-		transition: opacity 150ms;
-	}
-	/* yours already: seen at a glance, and still a deck to open */
-	.deck-card.owned:not(:hover, :focus-visible) .thumbnail {
-		opacity: 0.55;
 	}
 	.card-body {
 		flex: 1;

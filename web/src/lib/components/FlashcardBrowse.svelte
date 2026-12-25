@@ -140,9 +140,13 @@
 		   sides — same relation as on the study card */
 		padding: 24px var(--card-side-padding);
 	}
-	/* more air over and under, as there is no spare height to give it */
+	/* each side in the middle of its half: the same air at the card's edges
+	   as at the line between them */
 	.flashcard.fitted {
 		min-height: 0;
-		padding-block: 36px;
+		padding-block: 24px;
+	}
+	.fitted > .side-gap {
+		margin-block: 24px;
 	}
 </style>

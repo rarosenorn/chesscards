@@ -17,7 +17,8 @@
 	// height of a card in study before Show, which a longer back grows past
 	// footer: what closes the card under its sides (Add cards' preview puts
 	// study's buttons there)
-	let { card, hidden = false, onReveal = null, fitted = false, footer = null } = $props();
+	// active: whether its board takes the keyboard, one card in a list of them
+	let { card, active = true, hidden = false, onReveal = null, fitted = false, footer = null } = $props();
 
 	// A move written in the card's text drives the board it names (see
 	// tiptap-move-ref.js): the click is handed to that board by number, and
@@ -98,7 +99,7 @@
 						analysis
 						minWidth="280px"
 						number={showBoardNumbers ? n : null}
-						autoFocus={n - 1 === focusBoardNumber}
+						autoFocus={active && n - 1 === focusBoardNumber}
 						aside={asides[n]}
 						onPosition={at => boardAt[n] = at}
 						lines={() => moveRefLines(cardElement, n)}

@@ -1,5 +1,7 @@
 <script>
+	import { onMount } from "svelte"
 	import { SvelteSet } from "svelte/reactivity"
+	import { modalState } from "$lib/modals.svelte.js"
 	import FlashcardBrowse from "./FlashcardBrowse.svelte"
 
 	// A marketplace deck's sample cards, each under its number and type,
@@ -13,17 +15,58 @@
 
 	let shown = new SvelteSet();
 	const toggle = id => shown.has(id) ? shown.delete(id) : shown.add(id);
+	const turns = card => !open && card.card_type !== "article";
+
+	// The card the keyboard is on: the one in the middle of the window as the
+	// page scrolls, or the one last clicked. Space turns it and the arrow keys
+	// step its board. None while the page is not yet down at the cards, where
+	// Space scrolls as ever.
+	let sections = $state([]);
+	let activeId = $state(null);
+	// its board is not given the focus while a button or link has it, or Tab
+	// would be taken off the button it had just reached
+	let boardsId = $state(null);
+	const activate = id => {
+		activeId = id;
+		if (!document.activeElement?.matches("button, a")) boardsId = id;
+	}
+	const followScroll = () => {
+		const middle = window.innerHeight / 2;
+		const at = cards.findIndex((_, i) => {
+			const box = sections[i]?.getBoundingClientRect();
+			return box && box.bottom >= middle && (box.top <= middle || (i === 0 && box.bottom <= window.innerHeight));
+		});
+		activate(at >= 0 ? cards[at].id : null);
+	}
+	onMount(followScroll);
+
+	const handleKey = e => {
+		if (e.key !== " " || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented || modalState.current) return;
+		if (e.target.isContentEditable || e.target.closest?.("button, a, input, textarea, select, summary")) return;
+		const card = cards.find(card => card.id === activeId);
+		if (!card || !turns(card)) return;
+		e.preventDefault();
+		if (!e.repeat) toggle(card.id);
+	}
+	// clicked, the button does not keep the focus: Space is for the card
+	// scrolled to next, not for this button again
+	const press = (e, id) => {
+		toggle(id);
+		if (e.detail > 0) e.currentTarget.blur();
+	}
 </script>
+
+<svelte:window onscroll={followScroll} onresize={followScroll} onkeydown={handleKey} />
 
 <div class="sample-cards">
 	{#each cards as card, i (card.id)}
-		{@const turns = !open && card.card_type !== "article"}
-		<section>
+		<!-- svelte-ignore a11y_no_static_element_interactions -- a click only says which card the keyboard is on -->
+		<section class:active={activeId === card.id} bind:this={sections[i]} onpointerdown={() => activate(card.id)}>
 			<h3>{i + 1}/{cards.length} - Card type: {TYPES[card.card_type] ?? TYPES.basic}</h3>
 			{#snippet turn()}
-				<button type="button" class="std-btn turn" onclick={() => toggle(card.id)}>{shown.has(card.id) ? "Hide" : "Show"}</button>
+				<button type="button" class="std-btn turn" onclick={e => press(e, card.id)}>{shown.has(card.id) ? "Hide" : "Show"}</button>
 			{/snippet}
-			<FlashcardBrowse {card} fitted hidden={turns && !shown.has(card.id)} onReveal={() => shown.add(card.id)} footer={turns ? turn : null} />
+			<FlashcardBrowse {card} fitted active={boardsId === card.id} hidden={turns(card) && !shown.has(card.id)} onReveal={() => shown.add(card.id)} footer={turns(card) ? turn : null} />
 		</section>
 	{/each}
 </div>
@@ -53,6 +96,9 @@
 		font-size: 0.875rem;
 		font-weight: 500;
 		color: rgba(0, 0, 0, 0.65);
+	}
+	section.active > h3 {
+		color: black;
 	}
 	/* the gap spaces the cards here, not the margins of their own */
 	section > :global(.card-surface.card-surface) {

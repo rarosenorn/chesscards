@@ -117,15 +117,22 @@
 	.layout {
 		display: flex;
 		flex-direction: column;
-		/* what main sits under, and so what it must leave out of its own
-		   height — zen hides the bar and hands the room back */
-		--top-bar-height: 72px;
+		/* the bar, main and the footer fill the window together, main taking
+		   what the others leave: on a short page the footer sits at the
+		   window's bottom. The +1px is deliberate: a document that fits
+		   exactly cannot be overscrolled, so the browser's bounce at the top
+		   and bottom never fires. */
+		min-height: calc(100dvh + 1px);
 		/* both bars over a study card: this one and the deck's own. What the
 		   card subtracts from the window before sizing its board. */
 		--study-chrome: 110px;
 	}
+	/* these size themselves to the window */
+	.layout:has(main > :global(.browse-container)),
+	.layout:has(main > :global(.picker-container)) {
+		min-height: 0;
+	}
 	.layout.zen {
-		--top-bar-height: 0px;
 		--study-chrome: 0px;
 	}
 	/* zen mode: the bar leaves the flow outright, so the page rises into the
@@ -221,7 +228,7 @@
 		display: flex;
 		justify-content: center;
 		margin: 0 30px;
-		padding: 16px 0;
+		padding: 13px 0;
 		background-color: #efefef;
 		border-top: 2px solid rgba(0, 0, 0, 0.2);
 		font-size: 0.9rem;
@@ -247,15 +254,6 @@
 	}
 	main {
 		background-color: #efefef;
-		/* the window less the bar above it: a plain 100vh here made every
-		   page 72px taller than the window and gave it a scrollbar with
-		   nothing under it. Border-box, so the padding below is inside this
-		   rather than added to it. */
-		/* the +1px is deliberate: a document that fits exactly cannot be
-		   overscrolled, so the browser's bounce at the top and bottom never
-		   fires. One pixel of scroll costs nothing (the gutter is already
-		   reserved) and gives every page that give. */
-		min-height: calc(100dvh - var(--top-bar-height) + 1px);
 		/* room under a page that scrolls anyway. The study page is sized to
 		   fit the window instead, so it takes the small version (below) —
 		   100px of empty ground under the card is exactly the scroll nobody

@@ -345,10 +345,11 @@
 	:global(.show-board-numbers) .tiptap :global(.board-header)::before {
 		counter-increment: board;
 		content: counter(board);
-		font-size: 1.05rem;
+		font-size: 0.92rem;
 		font-weight: 600;
 		line-height: 1;
 		color: #404040;
+		margin-right: -2px;
 	}
 
 	/* cursor semantics: boards drag (svelte-dnd), everything else is normal */

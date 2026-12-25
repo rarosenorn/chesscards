@@ -253,10 +253,11 @@ thead > th {
 /* sits in the strip above a board (.board-header), beside the side-to-move
    square; the strip owns the spacing */
 .board-number {
-	font-size: 1.05rem;
+	font-size: 0.92rem;
 	font-weight: 600;
 	line-height: 1;
 	color: #404040;
+	margin-right: -2px;
 }
 
 /* cm-chessboard renders a whole-pixel-wide svg (inline-block, left-aligned)

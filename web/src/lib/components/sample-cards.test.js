@@ -35,7 +35,7 @@ describe("a marketplace deck's sample cards", () => {
 		view.close();
 	});
 
-	it("Space turns the card in the middle of the window, back and forth, and scrolls where that is an article or no card", async () => {
+	it("Space turns the card in the middle of the window, back and forth, does nothing on an article, and scrolls where there is no card", async () => {
 		const view = await open();
 		const space = async (target = document.body) => {
 			const event = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
@@ -59,7 +59,7 @@ describe("a marketplace deck's sample cards", () => {
 		// a button the keyboard is on is pressed as ever
 		expect([await space(view.sections()[1].querySelector("button")), view.backs()]).toEqual([false, ["c"]]);
 		await scrollTo(0);
-		expect(await space()).toBe(false);
+		expect([await space(), view.backs()]).toEqual([true, ["c"]]);
 		await scrollTo(-3);
 		expect(await space()).toBe(false);
 		view.close();

@@ -149,12 +149,6 @@
 		min-height: 0;
 		padding-block: 24px;
 	}
-	.part,
-	.back-room {
-		align-self: stretch;
-		display: flex;
-		flex-direction: column;
-	}
 	/* study's card: the height it fills in the window, growing with a longer
 	   card, and the button as near its bottom edge */
 	.flashcard.footed {

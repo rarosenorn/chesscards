@@ -18,8 +18,8 @@
 	const turns = card => !open && card.card_type !== "article";
 
 	// The card the keyboard is on: the one in the middle of the window as the
-	// page scrolls, or the one last clicked. Space turns it and the arrow keys
-	// step its board. None while the page is not yet down at the cards, where
+	// page scrolls, or the one last clicked. Space turns it (on an article
+	// it does nothing) and the arrow keys step its board. None while the page is not yet down at the cards, where
 	// Space scrolls as ever.
 	let sections = $state([]);
 	let activeId = $state(null);
@@ -44,9 +44,9 @@
 		if (e.key !== " " || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented || modalState.current) return;
 		if (e.target.isContentEditable || e.target.closest?.("button, a, input, textarea, select, summary")) return;
 		const card = cards.find(card => card.id === activeId);
-		if (!card || !turns(card)) return;
+		if (!card || open) return;
 		e.preventDefault();
-		if (!e.repeat) toggle(card.id);
+		if (!e.repeat && turns(card)) toggle(card.id);
 	}
 	// clicked, the button does not keep the focus: Space is for the card
 	// scrolled to next, not for this button again

@@ -76,6 +76,22 @@ describe("a marketplace deck's sample cards", () => {
 		view.close();
 	});
 
+	it("shown, a card has Next and Hide, the last one Hide alone, each with its key", async () => {
+		window.matchMedia ??= () => ({ matches: true });
+		const view = await open();
+		const went = [];
+		view.sections().forEach((section, i) => { section.scrollIntoView = () => went.push(i); });
+		const titles = () => [...view.sections()[1].querySelectorAll("button.std-btn")].map(button => button.title);
+		expect(titles()).toEqual(["Shortcut key: Space"]);
+		await view.press(0);
+		expect([view.buttons(), titles()]).toEqual([["Next", "Hide", "Show"], ["Shortcut key: Space", "Shortcut key: h"]]);
+		await view.press(0);
+		expect([view.backs(), went]).toEqual([["b"], [2]]);
+		await view.press(1);
+		expect([view.buttons(), view.backs()]).toEqual([["Show", "Show"], []]);
+		view.close();
+	});
+
 	it("open, for an admin: every back there, no buttons", async () => {
 		const view = await open({ open: true });
 		expect([view.buttons(), view.backs()]).toEqual([[], ["b", "c"]]);

@@ -14,7 +14,6 @@
 	const TYPES = { basic: "Basic", tactic: "Tactic", article: "Article" };
 
 	let shown = new SvelteSet();
-	const toggle = id => shown.has(id) ? shown.delete(id) : shown.add(id);
 	const turns = card => !open && card.card_type !== "article";
 
 	// The card the keyboard is on: the one in the middle of the window as the
@@ -70,8 +69,8 @@
 	}
 	// clicked, the button does not keep the focus: Space is for the card
 	// scrolled to next, not for this button again
-	const press = (e, id) => {
-		toggle(id);
+	const press = (e, act) => {
+		act();
 		if (e.detail > 0) e.currentTarget.blur();
 	}
 </script>
@@ -84,7 +83,16 @@
 		<section class:active={activeId === card.id} bind:this={sections[i]} onpointerdown={() => activate(card.id)}>
 			<h3>{i + 1}/{cards.length} - Card type: {TYPES[card.card_type] ?? TYPES.basic}</h3>
 			{#snippet turn()}
-				<div class="foot"><button type="button" class="std-btn turn" onclick={e => press(e, card.id)}>{shown.has(card.id) ? "Hide" : "Show"}</button></div>
+				<div class="foot">
+					{#if !shown.has(card.id)}
+						<button type="button" class="std-btn turn" title="Shortcut key: Space" onclick={() => shown.add(card.id)}>Show</button>
+					{:else}
+						{#if i < cards.length - 1}
+							<button type="button" class="std-btn turn" title="Shortcut key: Space" onclick={e => press(e, () => goToNext(card))}>Next</button>
+						{/if}
+						<button type="button" class="std-btn turn hide" title="Shortcut key: h" onclick={() => shown.delete(card.id)}>Hide</button>
+					{/if}
+				</div>
 			{/snippet}
 			<FlashcardBrowse {card} fitted active={boardsId === card.id} hidden={turns(card) && !shown.has(card.id)} onReveal={() => shown.add(card.id)} footer={turns(card) ? turn : null} />
 		</section>
@@ -106,8 +114,16 @@
 	}
 	/* on the card's floor, whatever its height */
 	.foot {
+		position: relative;
 		margin-top: auto;
 		padding-top: 24px;
+	}
+	/* beside Next, which stands where Show did: the next card's Show comes
+	   up under the same pointer */
+	.turn + .hide {
+		position: absolute;
+		left: calc(100% + 12px);
+		bottom: 0;
 	}
 	/* over the card's left edge, a little in */
 	h3 {

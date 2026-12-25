@@ -3,7 +3,6 @@
 	import SideMenu from "$lib/components/SideMenu.svelte"
 	import { markedUrl } from "$lib/marked-url.js"
 	import ReviewCounts from "$lib/components/ReviewCounts.svelte"
-	import OwnedBadge from "$lib/components/OwnedBadge.svelte"
 	import { formatPrice } from "$lib/money.js"
 
 	let { data } = $props();
@@ -39,8 +38,8 @@
 									<ReviewCounts reviewCount={mpDeck.reviewCount} recommendCount={mpDeck.recommendCount} />
 								{/if}
 								<!-- a deck that is yours has no price to you -->
-								<span class="price" class:free={!mpDeck.owned && Number(mpDeck.price) === 0}>
-									{#if mpDeck.owned}<OwnedBadge />{:else}{formatPrice(mpDeck.price)}{/if}
+								<span class="price" class:owned={mpDeck.owned} class:free={!mpDeck.owned && Number(mpDeck.price) === 0}>
+									{mpDeck.owned ? "Owned" : formatPrice(mpDeck.price)}
 								</span>
 							</div>
 						</div>
@@ -75,7 +74,7 @@
 	}
 	.marketplace-grid-container {
 		display: grid;
-		grid-template-columns: repeat(3, 300px);
+		grid-template-columns: repeat(3, 306px);
 		gap: 16px;
 		align-content: start;
 	}
@@ -98,7 +97,7 @@
 	.thumbnail {
 		width: 100%;
 		/* a little off the top and bottom of the 3:2 picture */
-		aspect-ratio: 5 / 3;
+		aspect-ratio: 8 / 5;
 		object-fit: cover;
 	}
 	.card-body {
@@ -125,8 +124,6 @@
 		display: flex;
 		align-items: center;
 		gap: 14px;
-		/* as tall with a price as with the Owned label */
-		min-height: 26px;
 		font-size: 0.85rem;
 		color: rgba(0, 0, 0, 0.55);
 	}
@@ -138,5 +135,9 @@
 	}
 	.price.free {
 		color: var(--accent);
+	}
+	/* the Owned label's green, without its box */
+	.price.owned {
+		color: #5a8a2a;
 	}
 </style>

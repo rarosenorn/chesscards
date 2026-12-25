@@ -1,6 +1,5 @@
 <!-- "Owned", as Chessable marks a course you have: a plain label in a faded
-     green (the thumbs', paled), on the deck's page and on its marketplace
-     tile -->
+     green (the thumbs', paled), on the deck's marketplace page -->
 <span class="owned">Owned</span>
 
 <style>

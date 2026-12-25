@@ -13,6 +13,8 @@
 		if (modal) {
 			typed = "";
 			dialogElement.showModal();
+			// a linked title would take the focus, and Enter with it
+			if (modal.titleHref) dialogElement.querySelector(".body input:checked, .default")?.focus();
 		} else if (dialogElement.open) {
 			dialogElement.close();
 		}
@@ -41,7 +43,7 @@
 	{#if modal}
 		<div class="modal-content">
 			<div class="head">
-				<h2>{modal.title}</h2>
+				<h2>{#if modal.titleHref}<a href={modal.titleHref} target="_blank">{modal.title}</a>{:else}{modal.title}{/if}</h2>
 				<button class="close" aria-label="Close" onclick={() => settleModal(false)}>
 					<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.6" /></svg>
 				</button>
@@ -131,6 +133,14 @@
 		font-size: 0.95rem;
 		font-weight: 600;
 		color: #333;
+	}
+	h2 a {
+		color: inherit;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+	}
+	h2 a:hover {
+		color: var(--accent);
 	}
 	.close {
 		flex: none;

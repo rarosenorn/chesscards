@@ -380,6 +380,7 @@
 		} catch {}
 		const start = await confirmModal({
 			title: "Cram",
+			titleHref: "/wiki?section=cram",
 			width: 460,
 			body: cramOptions,
 			confirmLabel: "Start"

@@ -1144,7 +1144,7 @@
 		border-bottom: 1px solid #dcdcdc;
 	}
 	.search-field {
-		flex: 0 1 240px;
+		flex: 1;
 		position: relative;
 		display: flex;
 		min-width: 0;
@@ -1157,7 +1157,7 @@
 		border: 1px solid #ccc;
 		border-radius: 999px;
 		background-color: white;
-		font-size: 0.8rem;
+		font-size: 0.85rem;
 		white-space: nowrap;
 		cursor: pointer;
 	}
@@ -1176,7 +1176,7 @@
 		padding: 3px 24px 3px 26px;
 		border: 1px solid #dcdcdc;
 		border-radius: 4px;
-		font-size: 0.8rem;
+		font-size: 0.85rem;
 		background-color: white;
 		background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='4.6'/%3E%3Cpath d='M10.3 10.3 14 14'/%3E%3C/svg%3E");
 		background-repeat: no-repeat;

@@ -201,10 +201,10 @@
 		display: flex;
 		box-shadow: inset 0 -4px 6px -4px rgba(0, 0, 0, 0.2);
 		align-items: center;
-		padding-top: 8px;
+		padding-top: 5px;
 		padding-left: 30px;
 		gap: 20px;
-		font-size: 0.9rem;
+		font-size: 0.95rem;
 		line-height: 1.21rem;
 	}
 	.tabs {
@@ -222,9 +222,9 @@
 		margin-left: 5px;
 		border: 1px solid #e3e1e1;
 		border-bottom: none;
-		padding: 0 16px;
-		padding-top: 6px;
-		padding-bottom: 3px;
+		padding: 0 20px;
+		padding-top: 7px;
+		padding-bottom: 5px;
 	}
 	.tabs [aria-current]:not([aria-current="false"]) {
 		color: var(--accent-text) !important;
@@ -264,7 +264,7 @@
 	/* the std-btn key press: the tab dips into its bottom edge while held */
 	.tabs > a:active {
 		transform: translateY(1px);
-		padding-bottom: 2px;
+		padding-bottom: 4px;
 		background-color: rgba(0, 0, 0, 0.08);
 	}
 	.tabs [aria-current]:not([aria-current="false"]):active {

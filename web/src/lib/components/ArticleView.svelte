@@ -7,8 +7,9 @@
 	// the last being the title; none where it is shown as a card, in the
 	// Browse tab), a contents list once the page is long, then its text and
 	// boards. What the host puts under the page (study's Continue) is
-	// `children`.
-	let { crumbs = [], blocks = null, children } = $props();
+	// `children`. fitted: a sample card in a list, as wide as the cards around
+	// it and as far from them.
+	let { crumbs = [], blocks = null, fitted = false, children } = $props();
 
 	// each heading with its place among the page's, less the ones with no
 	// words to list
@@ -21,7 +22,7 @@
 		body?.querySelectorAll(".text-block > :is(h2, h3)")[index]?.scrollIntoView({ behavior: "smooth", block: "start" });
 </script>
 
-<article class="article card-surface">
+<article class="article card-surface" class:fitted>
 	{#if crumbs.length > 0}
 		<header>
 			{#if crumbs.length > 1}
@@ -56,6 +57,11 @@
 	.article {
 		padding: 28px 32px 24px 32px;
 		margin-top: 25px;
+	}
+	.article.fitted {
+		max-width: var(--flashcard-width);
+		margin-top: 32px;
+		margin-bottom: 40px;
 	}
 	.trail {
 		display: flex;

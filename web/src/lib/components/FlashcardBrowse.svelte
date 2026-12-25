@@ -105,7 +105,7 @@
 
 <!-- an article is a page, shown as study shows it, less its title -->
 {#if card.card_type === "article"}
-	<ArticleView blocks={card.front} />
+	<ArticleView blocks={card.front} {fitted} />
 {:else}
 <div
 	class="flashcard card-surface"

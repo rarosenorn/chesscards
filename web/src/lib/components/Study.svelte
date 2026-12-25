@@ -1130,29 +1130,32 @@
 		cursor: pointer;
 	}
 	.cram-options input {
-		margin: 0;
-		accent-color: var(--accent);
-	}
-	/* 15px drawn in the 13px the radio buttons take, so the labels line up */
-	.cram-options input[type="checkbox"] {
 		appearance: none;
 		flex: none;
-		width: 15px;
-		height: 15px;
-		margin: -1px;
+		width: 16px;
+		height: 16px;
+		margin: 0;
 		border: 1.5px solid #a4a4a4;
-		border-radius: 4px;
+		border-radius: 50%;
 		background: white center / 100% no-repeat;
 		cursor: pointer;
 	}
-	.cram-options input[type="checkbox"]:hover,
-	.cram-options input[type="checkbox"]:checked {
+	.cram-options input[type="checkbox"] {
+		border-radius: 4px;
+	}
+	.cram-options input:hover,
+	.cram-options input:checked {
 		border-color: var(--accent);
 	}
-	.cram-options input[type="checkbox"]:checked {
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%234682b4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 8.4 6.7 11.4 12.4 5'/%3E%3C/svg%3E");
+	.cram-options input:checked {
+		background-color: var(--accent-subtle);
+		background-image: radial-gradient(circle, var(--accent) 3.5px, transparent 4px);
 	}
-	.cram-options input[type="checkbox"]:focus-visible {
+	.cram-options input[type="checkbox"]:checked {
+		background-color: var(--accent);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 8.4 6.7 11.4 12.4 5'/%3E%3C/svg%3E");
+	}
+	.cram-options input:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
@@ -1160,6 +1163,7 @@
 		margin-top: 10px;
 	}
 	.cram-note {
+		text-wrap: balance;
 		margin: 5px 0 0 0;
 		font-size: 0.85rem;
 		line-height: 1.4;

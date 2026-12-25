@@ -354,7 +354,8 @@
 		align-self: baseline;
 		position: relative;
 		top: -1px;
-		margin: 3px -2px 0 0;
+		/* what hangs under the baseline does not make the strip taller */
+		margin: 3px -2px -6px 0;
 	}
 
 	/* cursor semantics: boards drag (svelte-dnd), everything else is normal */

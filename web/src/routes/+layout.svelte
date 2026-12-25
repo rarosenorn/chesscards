@@ -103,6 +103,7 @@
 		{@render children()}
 	</main>
 	<footer class:zen-hidden={zenHidden()}>
+		<a href="/contact">Contact</a>
 		<a href="/terms">Terms</a>
 		<a href="/privacy">Privacy</a>
 		<a href="/credits">Credits</a>

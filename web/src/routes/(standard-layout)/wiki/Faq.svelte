@@ -3,6 +3,12 @@
 </script>
 
 <dl>
+	<dt>How do I contact you?</dt>
+	<dd>
+		Email <a href="mailto:{page.data.supportEmail}">{page.data.supportEmail}</a> about anything:
+		questions, bugs, ideas, refunds or selling your own decks.
+	</dd>
+
 	<dt>Can I get a refund?</dt>
 	<dd>
 		Yes. Within 30 days of buying a deck, email {page.data.supportEmail} and we refund you in

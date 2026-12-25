@@ -20,6 +20,6 @@
 	{:else if name === "dashboard"}
 		<rect x="1" y="1" width="18" height="18" rx="2.5" fill="white" stroke="#6f7883" /><rect x="4" y="7" width="3" height="9" fill="#e3a23b" /><rect x="8.5" y="4" width="3" height="12" fill="#5f9e55" /><rect x="13" y="9" width="3" height="7" fill="#4682b4" />
 	{:else if name === "logout"}
-		<path d="M8 17.5H4.5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2H8M7.5 10h10M14 6.5l3.5 3.5-3.5 3.5" fill="none" stroke="#5f6873" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+		<path d="M12 6V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10a2 2 0 0 0 2-2V14M7 10h10.5M14.5 7l3 3-3 3" fill="none" stroke="#5f6873" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
 	{/if}
 </svg>

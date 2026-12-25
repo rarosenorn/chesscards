@@ -18,8 +18,12 @@
 	// The headings are found where they stand: the list and the page are the
 	// same headings in the same order — the ones in the page's own text, as
 	// articleHeadings counts them, so not one inside a list.
-	const goTo = index =>
+	// Clicked, the entry does not keep the focus: Space then scrolls on from
+	// the heading, not back to it.
+	const goTo = (e, index) => {
 		body?.querySelectorAll(".text-block > :is(h2, h3)")[index]?.scrollIntoView({ behavior: "smooth", block: "start" });
+		if (e.detail > 0) e.currentTarget.blur();
+	}
 </script>
 
 <article class="article card-surface" class:fitted>
@@ -41,7 +45,7 @@
 			<ol>
 				{#each headings as heading (heading.index)}
 					<li class:sub={heading.level > 1}>
-						<button onclick={() => goTo(heading.index)}>{heading.text}</button>
+						<button onclick={e => goTo(e, heading.index)}>{heading.text}</button>
 					</li>
 				{/each}
 			</ol>

@@ -140,6 +140,24 @@ describe("a marketplace deck's sample cards", () => {
 		view.close();
 	});
 
+	it("an article's contents entry clicked gives the focus up, so Space scrolls on; one pressed by key keeps it", async () => {
+		const heading = text => ({ type: "heading", attrs: { level: 1 }, content: [{ type: "text", text }] });
+		const article = { ...card("a", "article"), front: [{ type: "text", content: { type: "doc", content: ["One", "Two", "Three"].map(heading) } }] };
+		const view = await open({ cards: [article, card("b")] });
+		const entry = view.sections()[0].querySelectorAll("nav button")[1];
+		const went = [];
+		view.sections()[0].querySelectorAll(".text-block > h2").forEach((el, i) => { el.scrollIntoView = () => went.push(i); });
+		const click = detail => {
+			entry.focus();
+			entry.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
+		};
+		click(1);
+		expect([went, document.activeElement]).toEqual([[1], document.body]);
+		click(0);
+		expect([went, document.activeElement]).toEqual([[1, 1], entry]);
+		view.close();
+	});
+
 	it("open, for an admin: every back there, no buttons", async () => {
 		const view = await open({ open: true });
 		expect([view.buttons(), view.backs()]).toEqual([[], ["b", "c"]]);

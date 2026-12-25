@@ -204,6 +204,8 @@
 		padding-top: 8px;
 		padding-left: 30px;
 		gap: 20px;
+		font-size: 0.9rem;
+		line-height: 1.21rem;
 	}
 	.tabs {
 		align-self: end;

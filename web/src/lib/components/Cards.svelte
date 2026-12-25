@@ -1140,11 +1140,11 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		padding: 8px;
+		padding: 6px 8px;
 		border-bottom: 1px solid #dcdcdc;
 	}
 	.search-field {
-		flex: 1;
+		flex: 0 1 240px;
 		position: relative;
 		display: flex;
 		min-width: 0;
@@ -1153,11 +1153,11 @@
 	.dup-chip {
 		flex: none;
 		margin: 0;
-		padding: 4px 10px;
+		padding: 3px 10px;
 		border: 1px solid #ccc;
 		border-radius: 999px;
 		background-color: white;
-		font-size: 0.85rem;
+		font-size: 0.8rem;
 		white-space: nowrap;
 		cursor: pointer;
 	}
@@ -1168,20 +1168,20 @@
 		margin-left: 2px;
 		color: rgba(0, 0, 0, 0.55);
 	}
-	/* square like the table it heads, but a field you can see the edges of */
+	/* small and faint until used: the table is what the page is for */
 	.search-input {
 		width: 100%;
 		box-sizing: border-box;
 		margin: 0;
-		padding: 5px 26px 5px 29px;
-		border: 1px solid #ccc;
-		border-radius: 0;
-		font-size: 0.9rem;
+		padding: 3px 24px 3px 26px;
+		border: 1px solid #dcdcdc;
+		border-radius: 4px;
+		font-size: 0.8rem;
 		background-color: white;
 		background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='4.6'/%3E%3Cpath d='M10.3 10.3 14 14'/%3E%3C/svg%3E");
 		background-repeat: no-repeat;
 		background-position: left 8px center;
-		background-size: 13px 13px;
+		background-size: 12px 12px;
 	}
 	/* the accent border the text editors take on focus, and no wider, so the
 	   field never nudges the table below */

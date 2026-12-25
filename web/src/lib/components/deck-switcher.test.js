@@ -69,8 +69,9 @@ describe("the deck's tabs", () => {
 	it("mark the tab clicked at once, and not when leaving the deck", async () => {
 		state.navigating = reactiveProps({ to: null });
 		const view = await open("study");
-		const current = () => document.querySelector(".tabs a[aria-current='true']")?.firstChild.textContent.trim();
+		const current = () => document.querySelector(".tabs a[aria-current='true']")?.textContent.split("Shortcut key")[0].trim();
 		expect(current()).toBe("Study");
+		expect([...document.querySelectorAll(".tabs u")].map(u => u.textContent).join("")).toBe("SBADi");
 		state.navigating.to = { url: new URL("http://localhost/my-flashcards/inner/browse") };
 		await tick();
 		expect(current()).toBe("Browse");

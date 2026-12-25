@@ -349,8 +349,11 @@
 		font-weight: 600;
 		line-height: 1;
 		color: #404040;
-		/* on the bottom edge of the square beside it, whatever the font */
+		/* a pixel above the bottom edge of the square beside it, whatever the
+		   font */
 		align-self: baseline;
+		position: relative;
+		top: -1px;
 		margin: 3px -2px 0 0;
 	}
 

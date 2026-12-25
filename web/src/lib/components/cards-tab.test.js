@@ -83,7 +83,7 @@ describe("the Browse tab", () => {
 		const divider = view.target.querySelector(".divider");
 		const width = () => parseInt(box.style.getPropertyValue("--table-width"));
 		Object.defineProperty(box, "clientWidth", { value: 1600, configurable: true });
-		Object.defineProperty(view.target.querySelector(".left-pane"), "offsetWidth", { get: width });
+		Object.defineProperty(view.target.querySelector(".left-pane"), "offsetWidth", { get: width, configurable: true });
 		const point = async (type, clientX) => { divider.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX })); await tick(); };
 		expect(width()).toBe(680);
 
@@ -111,17 +111,31 @@ describe("the Browse tab", () => {
 		await point("pointerup", 1180);
 		expect(save).not.toHaveBeenCalled();
 
-		divider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
-		await tick();
-		expect(width()).toBe(1160);
-		await point("dblclick", 1160);
+		// a held key is saved once, as it is let go
+		const press = async (type, key) => { divider.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true })); await tick(); };
+		await press("keydown", "ArrowLeft");
+		await press("keydown", "ArrowLeft");
+		expect(width()).toBe(1140);
+		expect(save).not.toHaveBeenCalled();
+		await press("keyup", "ArrowLeft");
+		await press("keyup", "Tab");
+		expect(save.mock.calls).toEqual([[1140]]);
+		await point("dblclick", 1140);
 		expect(width()).toBe(680);
-		expect(save.mock.calls).toEqual([[1160], [680]]);
+		expect(save.mock.calls).toEqual([[1140], [680]]);
 
 		// put back in a window with no room for it, the default is what is kept
 		Object.defineProperty(box, "clientWidth", { value: 1000, configurable: true });
 		await point("dblclick", 580);
 		expect(save.mock.calls.at(-1)).toEqual([680]);
+
+		// nor does pushing it on against the end of that window's room
+		Object.defineProperty(view.target.querySelector(".left-pane"), "offsetWidth", { get: () => Math.min(width(), 580) });
+		await press("keydown", "ArrowRight");
+		await press("keyup", "ArrowRight");
+		expect(width()).toBe(680);
+		await press("keydown", "ArrowLeft");
+		expect(width()).toBe(560);
 		view.close();
 	})
 

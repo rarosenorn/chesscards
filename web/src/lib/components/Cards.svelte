@@ -40,7 +40,12 @@
 	let browseContainer = $state();
 	let leftPane = $state();
 	let resizing = $state(null);
-	const setTableWidth = width => { table.width = fitTable(width, browseContainer.clientWidth) };
+	// a push past what a narrow window has room for moves nothing, and leaves
+	// the wider list remembered for other windows as it is
+	const setTableWidth = width => {
+		const fitted = fitTable(width, browseContainer.clientWidth);
+		if (fitted !== leftPane.offsetWidth) table.width = fitted;
+	}
 	const saveTableWidth = () => rememberBrowseTableWidth(table.width).catch(() => {});
 	const startResize = e => {
 		if (e.button !== 0) return;
@@ -59,12 +64,18 @@
 		if (resizing?.moved) saveTableWidth();
 		resizing = null;
 	}
+	// a held key moves it many times over and is saved once, as it is let go
+	let movedByKey = false;
 	const resizeByKey = e => {
 		const step = { ArrowLeft: -20, ArrowRight: 20 }[e.key];
 		if (!step || e.ctrlKey || e.metaKey || e.altKey) return;
 		e.preventDefault();
 		setTableWidth(leftPane.offsetWidth + step);
-		saveTableWidth();
+		movedByKey = true;
+	}
+	const endResizeByKey = () => {
+		if (movedByKey) saveTableWidth();
+		movedByKey = false;
 	}
 	// the default itself, not what of it a narrow window has room for: that
 	// would be the width in every window after
@@ -1118,6 +1129,8 @@
 		onpointercancel={endResize}
 		ondblclick={resetTableWidth}
 		onkeydown={resizeByKey}
+		onkeyup={endResizeByKey}
+		onblur={endResizeByKey}
 	></div>
 	<div class="selected-card-container" bind:this={cardPane}>
 		<div class="scroll-pane" style="padding: 0 24px">

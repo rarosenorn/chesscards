@@ -33,7 +33,7 @@
 							<p class="deck-name">{mpDeck.name}</p>
 							<p class="deck-author">by {mpDeck.author}</p>
 							<div class="deck-meta">
-								<span>{mpDeck.cardCount} cards</span>
+								<span>{mpDeck.cardCount} {Number(mpDeck.cardCount) === 1 ? "card" : "cards"}</span>
 								{#if mpDeck.reviewCount > 0}
 									<ReviewCounts reviewCount={mpDeck.reviewCount} recommendCount={mpDeck.recommendCount} />
 								{/if}

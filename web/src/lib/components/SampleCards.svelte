@@ -12,56 +12,36 @@
 	const TYPES = { basic: "Basic", tactic: "Tactic", article: "Article" };
 
 	let shown = new SvelteSet();
-	let turnable = $derived(open ? [] : cards.filter(card => card.card_type !== "article"));
-	let allShown = $derived(turnable.every(card => shown.has(card.id)));
 	const toggle = id => shown.has(id) ? shown.delete(id) : shown.add(id);
-	const toggleAll = () => {
-		if (allShown) shown.clear();
-		else for (const card of turnable) shown.add(card.id);
-	}
 </script>
 
 <div class="sample-cards">
-	{#if turnable.length > 1}
-		<button type="button" class="std-btn all" onclick={toggleAll}>{allShown ? "Hide all" : "Show all"}</button>
-	{/if}
 	{#each cards as card, i (card.id)}
-		{@const turns = turnable.includes(card)}
+		{@const turns = !open && card.card_type !== "article"}
 		<section>
 			<h3>{i + 1}/{cards.length} - Card type: {TYPES[card.card_type] ?? TYPES.basic}</h3>
-			<FlashcardBrowse {card} fitted hidden={turns && !shown.has(card.id)} onReveal={() => shown.add(card.id)} />
-			{#if turns}
+			{#snippet turn()}
 				<button type="button" class="std-btn turn" onclick={() => toggle(card.id)}>{shown.has(card.id) ? "Hide" : "Show"}</button>
-			{/if}
+			{/snippet}
+			<FlashcardBrowse {card} fitted hidden={turns && !shown.has(card.id)} onReveal={() => shown.add(card.id)} footer={turns ? turn : null} />
 		</section>
 	{/each}
 </div>
 
 <style>
 	.sample-cards {
-		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: 40px;
+		gap: 32px;
 		/* as wide as the line under the tabs */
 		margin: 20px -5px 0 -5px;
-		padding: 30px 30px 36px 30px;
+		padding: 26px 30px 36px 30px;
 		background-color: #efefef;
-	}
-	/* on the first card's line, over its right edge */
-	.all {
-		position: absolute;
-		top: 14px;
-		right: 30px;
-	}
-	section {
-		display: flex;
-		flex-direction: column;
 	}
 	.turn {
 		align-self: center;
 		min-width: 90px;
-		margin-top: 12px;
+		margin-top: 24px;
 	}
 	/* over the card's left edge, a little in */
 	h3 {

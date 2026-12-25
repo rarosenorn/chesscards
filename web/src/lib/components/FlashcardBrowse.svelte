@@ -12,7 +12,8 @@
 	// alone, its boards' back layers hidden and its puzzles to play; playing
 	// the last of them calls onReveal, as it turns the card in study
 	// fitted: only as tall as what is on it, for sample cards in a list; else
-	// it keeps study's height
+	// it keeps study's height. Hidden, it holds the room its back takes, so
+	// the cards under it stay where they are when the back shows
 	// footer: what closes the card under its sides (Add cards' preview puts
 	// study's buttons there)
 	let { card, hidden = false, onReveal = null, fitted = false, footer = null } = $props();
@@ -58,6 +59,8 @@
 {#snippet side(side, otherSide, boardNumberOffset, authorView, onBack = false)}
 <div
 	class="card-side"
+	class:held={onBack && hidden}
+	inert={onBack && hidden}
 	data-board-align={boardAlignment(side, otherSide)}
 >
 	{#each side as block, blockIndex (blockKey(side, blockIndex))}
@@ -83,6 +86,7 @@
 					<Chessboard
 						board={chessboard}
 						revealed={!hidden}
+						holdsRoom={fitted}
 						authorView={authorView && !hidden}
 						{onBack}
 						playable={!onBack && !hidden}
@@ -116,9 +120,9 @@
 	{@render side(card.front, card.back, 0, true)}
 	<!-- the divider only when the back has VISIBLE content — a card whose
 	     answer lives on the front boards' back layers gets no delimiter -->
-	{#if !hidden}
+	{#if !hidden || fitted}
 		{#if sideHasContent(card.back)}
-			<div class="side-gap"></div>
+			<div class="side-gap" class:held={hidden}></div>
 		{/if}
 		{@render side(card.back, card.front, frontBoardCount, false, true)}
 	{/if}
@@ -145,6 +149,9 @@
 	.flashcard.fitted {
 		min-height: 0;
 		padding-block: 24px;
+	}
+	.held {
+		visibility: hidden;
 	}
 	.fitted > .side-gap {
 		margin-block: 24px;

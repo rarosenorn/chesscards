@@ -15,33 +15,22 @@ const open = async props => {
 	await tick();
 	return {
 		buttons: () => [...target.querySelectorAll("button.std-btn")].map(button => button.textContent.trim()),
-		backs: () => ["b", "c"].filter(id => target.textContent.includes(`back ${id}`)),
+		backs: () => ["b", "c"].filter(id => [...target.querySelectorAll(".card-side:not(.held)")].some(side => side.textContent.includes(`back ${id}`))),
+		held: () => target.querySelectorAll(".card-side.held").length,
 		press: async n => { target.querySelectorAll("button.std-btn")[n].click(); await tick(); },
 		close: () => { unmount(app); target.remove(); }
 	};
 }
 
 describe("a marketplace deck's sample cards", () => {
-	it("hide their backs until Show, one by one; an article has nothing to show", async () => {
+	it("hide their backs until Show, one by one, holding their room; an article has nothing to show", async () => {
 		const view = await open();
-		expect([view.buttons(), view.backs()]).toEqual([["Show all", "Show", "Show"], []]);
-		await view.press(2);
-		expect([view.buttons(), view.backs()]).toEqual([["Show all", "Show", "Hide"], ["c"]]);
-		await view.press(2);
-		expect(view.backs()).toEqual([]);
-		view.close();
-	});
-
-	it("Show all shows the rest, then is Hide all; hiding one makes it Show all again", async () => {
-		const view = await open();
+		expect([view.buttons(), view.backs()]).toEqual([["Show", "Show"], []]);
+		expect(view.held()).toBe(2);
 		await view.press(1);
-		await view.press(0);
-		expect([view.buttons(), view.backs()]).toEqual([["Hide all", "Hide", "Hide"], ["b", "c"]]);
+		expect([view.buttons(), view.backs(), view.held()]).toEqual([["Show", "Hide"], ["c"], 1]);
 		await view.press(1);
-		expect(view.buttons()[0]).toBe("Show all");
-		await view.press(0);
-		await view.press(0);
-		expect(view.backs()).toEqual([]);
+		expect([view.backs(), view.held()]).toEqual([[], 2]);
 		view.close();
 	});
 

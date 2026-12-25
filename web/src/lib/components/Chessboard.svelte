@@ -68,7 +68,7 @@
 	// it (the editors) such a board is an ordinary one. `playable` has it
 	// played with the answer on show (browse): the line is all there, and the
 	// moves can be made on the board all the same.
-	let { board, minWidth = "409px", flushBottom = false, revealed = true, authorView = false, onBack = false, number = null, autoFocus = false, inEditor = false, analysis = false, backDots = true, onSolutionFromChange = null, aside = null, onPosition = null, lines = null, onSolved = null, playable = false, recording = null, children } = $props();
+	let { board, minWidth = "409px", flushBottom = false, revealed = true, authorView = false, onBack = false, number = null, autoFocus = false, inEditor = false, analysis = false, backDots = true, onSolutionFromChange = null, aside = null, onPosition = null, lines = null, onSolved = null, playable = false, recording = null, holdsRoom = false, children } = $props();
 
 	const boardPrefs = getContext("boardPrefs") ?? (() => DEFAULT_BOARD_PREFS);
 
@@ -244,10 +244,10 @@
 	// pair is a number ("…" appended when black starts it, e.g. black moving
 	// first or repeatedly) plus its move(s); each move keeps its move index so
 	// clicking selects the position after it.
-	let moveLine = $derived.by(() => {
+	const pairsOf = moves => {
 		const pairs = [];
 		let pairOpen = false;
-		lineMoves.forEach(({ san, color }, index) => {
+		moves.forEach(({ san, color }, index) => {
 			if (color !== "b" || !pairOpen) {
 				pairs.push({ number: pairs.length + 1, ellipsis: color === "b", moves: [] });
 			}
@@ -255,7 +255,18 @@
 			pairOpen = color === "w";
 		});
 		return pairs;
-	});
+	};
+	let moveLine = $derived(pairsOf(lineMoves));
+
+	// holdsRoom: before the reveal the line is already as tall as it will be
+	// after it, so nothing under the board moves then. Read off a copy of the
+	// line, out of sight, with the answer's moves in it.
+	let heldLine = $derived(
+		holdsRoom && !revealed && lineMoves.length < replay.moveInfos.length
+			? pairsOf(replay.moveInfos).filter(pair => pair.moves.at(-1).index >= foldStart)
+			: null
+	);
+	let heldHeight = $state(0);
 
 	// The line under the board is one row to begin with (FOLD_ROWS), when it
 	// is longer than that. It is the line's last row, if the move the board
@@ -1305,7 +1316,7 @@
 	     still renders while one is being followed, for its step buttons. -->
 	{#if lineMoves.length > 0 || following}
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -- pointer-only boundary placing; the editor's own controls set it by keyboard -->
-		<div class="move-line" class:unplaced={folds && !placed} bind:this={moveLineEl} use:lineHandle>
+		<div class="move-line" class:unplaced={folds && !placed} style:min-height={heldLine ? `${heldHeight}px` : null} bind:this={moveLineEl} use:lineHandle>
 			<button
 				class="step-btn"
 				aria-label="Previous move"
@@ -1343,6 +1354,24 @@
 				{@render pairs(moveLine, false)}
 			</div>
 		{/if}
+	{:else if heldLine}
+		<div style:height="{heldHeight}px"></div>
+	{/if}
+	{#if heldLine}
+		<div class="move-line held-line" aria-hidden="true" inert bind:offsetHeight={heldHeight}>
+			<span class="step-btn">‹</span>
+			<span class="step-btn">›</span>
+			{#each heldLine as pair}
+				<span class="move-pair">
+					{#if pair.moves[0].index === solutionFrom}<span class="back-divider">Back:</span>{/if}
+					<span class="move-number">{pair.number}</span>
+					{#each pair.moves as move, i}
+						{#if i > 0 && move.index === solutionFrom}<span class="back-divider">Back:</span>{/if}
+						<button class="move-btn" tabindex="-1">{pair.ellipsis && i === 0 ? "…" + move.san : move.san}</button>
+					{/each}
+				</span>
+			{/each}
+		</div>
 	{/if}
 </div>
 
@@ -1582,8 +1611,18 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
+		align-content: flex-start;
 		column-gap: 6px;
 		padding: 4px 2px;
+	}
+	/* two rows at the most, as the line folds to once the answer is there */
+	.move-line.held-line {
+		position: absolute;
+		inset: auto 0 0 0;
+		visibility: hidden;
+		pointer-events: none;
+		max-height: 60px;
+		overflow: hidden;
 	}
 	.move-line.unplaced {
 		visibility: hidden;

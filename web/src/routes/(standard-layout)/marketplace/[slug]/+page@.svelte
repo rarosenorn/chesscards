@@ -7,7 +7,8 @@
 	import DescriptionView from "$lib/components/DescriptionView.svelte"
 	import DeckContents from "$lib/components/DeckContents.svelte"
 	import DeckReviews from "$lib/components/DeckReviews.svelte"
-	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
+	import SampleCards from "$lib/components/SampleCards.svelte"
+	import { markedUrl } from "$lib/marked-url.js"
 	import { isFree, formatPrice, formatCents } from "$lib/money.js"
 	import { confirmModal } from "$lib/modals.svelte.js"
 
@@ -20,7 +21,10 @@
 	const buying = $derived(!owned && !isFree(data.mpDeck.price));
 	const priceLabel = $derived(isFree(data.mpDeck.price) ? "Get for free" : `Buy for ${formatPrice(data.mpDeck.price)}`);
 
-	let view = $state(page.url.searchParams.get("view") === "sample-cards" ? "sample-cards" : "overview");
+	// in the URL, so a refresh, the back button and a link keep it
+	const viewAt = url => url.searchParams.get("view") === "sample-cards" ? "sample-cards" : "overview";
+	let view = $derived(viewAt(page.url));
+	let marked = $derived(viewAt(markedUrl(url => url.pathname === page.url.pathname)));
 
 	// refunds everyone and can't be undone: asked about first
 	const removeForEveryone = async event => {
@@ -111,12 +115,12 @@
 	</div>
 	<FormErrors {form} />
 	<div class="tabs">
-		<button class:active={view === "overview"} onclick={() => view = "overview"}>
+		<a class:active={marked === "overview"} href={page.url.pathname} data-sveltekit-noscroll>
 			Overview
-		</button>
-		<button class:active={view === "sample-cards"} onclick={() => view = "sample-cards"}>
+		</a>
+		<a class:active={marked === "sample-cards"} href="?view=sample-cards" data-sveltekit-noscroll>
 			Sample cards
-		</button>
+		</a>
 	</div>
 	{#if view === "overview"}
 		<DescriptionView blocks={data.mpDeck.description} />
@@ -128,12 +132,10 @@
 			isAuthor={data.mpDeck.isAuthor}
 			isAdmin={data.isAdmin}
 		/>
+	{:else if data.previewCards.length}
+		<SampleCards cards={data.previewCards} />
 	{:else}
-		{#each data.previewCards as card (card.id)}
-			<FlashcardBrowse {card} fitted />
-		{:else}
-			<p class="no-preview">No preview cards</p>
-		{/each}
+		<p class="no-preview">No preview cards</p>
 	{/if}
 </StandardLayout>
 
@@ -218,22 +220,20 @@
 		display: flex;
 		gap: 8px;
 	}
-	.tabs > button {
-		border: none;
-		background: none;
-		cursor: pointer;
+	.tabs > a {
+		text-decoration: none;
 		color: rgba(0, 0, 0, 0.6);
 		font-weight: 500;
 		padding: 8px 12px;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;
 	}
-	.tabs > button:hover {
+	.tabs > a:hover {
 		color: black;
 		background-color: rgba(0, 0, 0, 0.03);
 		border-radius: 4px 4px 0 0;
 	}
-	.tabs > button.active {
+	.tabs > a.active {
 		color: black;
 		font-weight: 600;
 		border-bottom-color: var(--accent);

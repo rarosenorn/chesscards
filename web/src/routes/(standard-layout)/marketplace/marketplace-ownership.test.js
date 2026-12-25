@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { mount, unmount, tick } from "svelte"
 
 const page = vi.hoisted(() => ({ url: new URL("http://localhost/marketplace/deck"), form: null, data: {} }));
-vi.mock("$app/state", () => ({ page }));
+vi.mock("$app/state", () => ({ page, navigating: { to: null } }));
 vi.mock("$app/forms", () => ({ deserialize: JSON.parse }));
 vi.mock("$app/navigation", () => ({ invalidateAll: async () => {}, goto: async () => {} }));
 const modals = vi.hoisted(() => ({ confirmModal: vi.fn() }));
@@ -138,26 +138,21 @@ describe("the marketplace deck's buy button", () => {
 });
 
 describe("the marketplace deck page's tabs", () => {
-	const tab = (target, text) => [...target.querySelectorAll(".tabs button")].find(b => b.textContent.trim() === text);
+	const tab = (target, text) => [...target.querySelectorAll(".tabs a")].find(b => b.textContent.trim() === text);
 
-	it("opens on Overview; Sample cards swaps in the sample cards on the same page", async () => {
+	it("opens on Overview; each tab is a link to the page with its own address", async () => {
 		const view = await open({ owned: false, inLibrary: false });
-		expect([tab(view.target, "Overview").classList.contains("active"), view.target.querySelectorAll(".tabs a").length]).toEqual([true, 0]);
-		expect(view.target.querySelector(".no-preview")).toBe(null);
-		tab(view.target, "Sample cards").click();
-		await tick();
-		expect(tab(view.target, "Sample cards").classList.contains("active")).toBe(true);
-		expect(view.target.querySelectorAll(".tabs button.active").length).toBe(1);
-		tab(view.target, "Overview").click();
-		await tick();
 		expect(tab(view.target, "Overview").classList.contains("active")).toBe(true);
+		expect([...view.target.querySelectorAll(".tabs a")].map(a => a.getAttribute("href"))).toEqual(["/marketplace/deck", "?view=sample-cards"]);
+		expect(view.target.querySelector(".sample-cards")).toBe(null);
 		view.close();
 	});
 
 	it("?view=sample-cards opens on Sample cards", async () => {
 		page.url = new URL("http://localhost/marketplace/deck?view=sample-cards");
 		const view = await open({ owned: false, inLibrary: false });
-		expect(tab(view.target, "Sample cards").classList.contains("active")).toBe(true);
+		expect([...view.target.querySelectorAll(".tabs a.active")].map(a => a.textContent.trim())).toEqual(["Sample cards"]);
+		expect(view.target.querySelectorAll(".sample-cards .flashcard").length).toBe(1);
 		view.close();
 		page.url = new URL("http://localhost/marketplace/deck");
 	});

@@ -1,7 +1,7 @@
 <script>
 	import StandardLayout from "$lib/components/StandardLayout.svelte"
 	import FormErrors from "$lib/components/FormErrors.svelte"
-	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
+	import SampleCards from "$lib/components/SampleCards.svelte"
 	import DescriptionView from "$lib/components/DescriptionView.svelte"
 
 	let { data, form } = $props();
@@ -73,9 +73,7 @@
 	{:else if previewCards.length === 0}
 		<p class="no-preview">No preview cards</p>
 	{:else}
-		{#each previewCards as card (card.id)}
-			<FlashcardBrowse {card} fitted />
-		{/each}
+		<SampleCards cards={previewCards} />
 	{/if}
 </StandardLayout>
 

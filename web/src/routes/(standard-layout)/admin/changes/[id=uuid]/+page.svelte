@@ -1,7 +1,7 @@
 <script>
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import DescriptionView from "$lib/components/DescriptionView.svelte"
-	import FlashcardBrowse from "$lib/components/FlashcardBrowse.svelte"
+	import SampleCards from "$lib/components/SampleCards.svelte"
 
 	let { data, form } = $props();
 	let request = $derived(data.request);
@@ -44,17 +44,17 @@
 	<section>
 		<h2>Sample cards</h2>
 		<h3>Now ({request.currentPreviewCards.length})</h3>
-		{#each request.currentPreviewCards as card (card.id)}
-			<FlashcardBrowse {card} fitted />
+		{#if request.currentPreviewCards.length}
+			<SampleCards cards={request.currentPreviewCards} boxed />
 		{:else}
 			<p>None</p>
-		{/each}
+		{/if}
 		<h3>Asked for ({request.previewCards.length})</h3>
-		{#each request.previewCards as card (card.id)}
-			<FlashcardBrowse {card} fitted />
+		{#if request.previewCards.length}
+			<SampleCards cards={request.previewCards} boxed />
 		{:else}
 			<p>None</p>
-		{/each}
+		{/if}
 	</section>
 {/if}
 

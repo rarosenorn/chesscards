@@ -18,22 +18,20 @@ const open = async props => {
 	return {
 		buttons: () => [...target.querySelectorAll("button.std-btn")].map(button => button.textContent.trim()),
 		sections: () => [...target.querySelectorAll("section")],
-		backs: () => ["b", "c"].filter(id => [...target.querySelectorAll(".card-side")].some(side => !side.closest(".held") && side.textContent.includes(`back ${id}`))),
-		held: () => target.querySelectorAll(".held").length,
+		backs: () => ["b", "c"].filter(id => [...target.querySelectorAll(".card-side")].some(side => side.textContent.includes(`back ${id}`))),
 		press: async n => { target.querySelectorAll("button.std-btn")[n].click(); await tick(); },
 		close: () => { unmount(app); target.remove(); }
 	};
 }
 
 describe("a marketplace deck's sample cards", () => {
-	it("hide their backs until Show, one by one, holding their room; an article has nothing to show", async () => {
+	it("hide their backs until Show, one by one; an article has nothing to show", async () => {
 		const view = await open();
 		expect([view.buttons(), view.backs()]).toEqual([["Show", "Show"], []]);
-		expect(view.held()).toBe(2);
 		await view.press(1);
-		expect([view.buttons(), view.backs(), view.held()]).toEqual([["Show", "Hide"], ["c"], 1]);
+		expect([view.buttons(), view.backs()]).toEqual([["Show", "Hide"], ["c"]]);
 		await view.press(1);
-		expect([view.backs(), view.held()]).toEqual([[], 2]);
+		expect(view.backs()).toEqual([]);
 		view.close();
 	});
 

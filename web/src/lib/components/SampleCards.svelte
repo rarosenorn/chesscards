@@ -64,7 +64,7 @@
 		<section class:active={activeId === card.id} bind:this={sections[i]} onpointerdown={() => activate(card.id)}>
 			<h3>{i + 1}/{cards.length} - Card type: {TYPES[card.card_type] ?? TYPES.basic}</h3>
 			{#snippet turn()}
-				<button type="button" class="std-btn turn" onclick={e => press(e, card.id)}>{shown.has(card.id) ? "Hide" : "Show"}</button>
+				<div class="foot"><button type="button" class="std-btn turn" onclick={e => press(e, card.id)}>{shown.has(card.id) ? "Hide" : "Show"}</button></div>
 			{/snippet}
 			<FlashcardBrowse {card} fitted active={boardsId === card.id} hidden={turns(card) && !shown.has(card.id)} onReveal={() => shown.add(card.id)} footer={turns(card) ? turn : null} />
 		</section>
@@ -82,9 +82,12 @@
 		background-color: #efefef;
 	}
 	.turn {
-		align-self: center;
 		min-width: 90px;
-		margin-top: 24px;
+	}
+	/* on the card's floor, whatever its height */
+	.foot {
+		margin-top: auto;
+		padding-top: 24px;
 	}
 	/* over the card's left edge, a little in */
 	h3 {

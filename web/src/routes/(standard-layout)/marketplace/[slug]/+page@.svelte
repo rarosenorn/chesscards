@@ -130,7 +130,7 @@
 		/>
 	{:else}
 		{#each data.previewCards as card (card.id)}
-			<FlashcardBrowse {card} />
+			<FlashcardBrowse {card} fitted />
 		{:else}
 			<p class="no-preview">No preview cards</p>
 		{/each}

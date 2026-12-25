@@ -45,13 +45,13 @@
 		<h2>Sample cards</h2>
 		<h3>Now ({request.currentPreviewCards.length})</h3>
 		{#each request.currentPreviewCards as card (card.id)}
-			<FlashcardBrowse {card} />
+			<FlashcardBrowse {card} fitted />
 		{:else}
 			<p>None</p>
 		{/each}
 		<h3>Asked for ({request.previewCards.length})</h3>
 		{#each request.previewCards as card (card.id)}
-			<FlashcardBrowse {card} />
+			<FlashcardBrowse {card} fitted />
 		{:else}
 			<p>None</p>
 		{/each}

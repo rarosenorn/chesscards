@@ -74,7 +74,7 @@
 		<p class="no-preview">No preview cards</p>
 	{:else}
 		{#each previewCards as card (card.id)}
-			<FlashcardBrowse {card} />
+			<FlashcardBrowse {card} fitted />
 		{/each}
 	{/if}
 </StandardLayout>

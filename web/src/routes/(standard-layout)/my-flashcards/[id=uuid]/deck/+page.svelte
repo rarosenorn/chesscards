@@ -202,7 +202,7 @@
 			{/if}
 		{:else}
 			{#each data.sampleCards as card (card.id)}
-				<FlashcardBrowse {card} />
+				<FlashcardBrowse {card} fitted />
 			{:else}
 				<p class="empty">No sample cards</p>
 			{/each}

@@ -124,12 +124,12 @@
 		<ScrollArea style="padding: 0 24px">
 		{#each previewIds as id (id)}
 			<div class="stack-item" bind:this={cardElements[id]}>
-				<FlashcardBrowse card={cardById(id)} />
+				<FlashcardBrowse card={cardById(id)} fitted />
 			</div>
 		{/each}
 		{#if candidateId}
 			<div class="candidate" bind:this={candidateElement}>
-				<FlashcardBrowse card={cardById(candidateId)} />
+				<FlashcardBrowse card={cardById(candidateId)} fitted />
 				<div class="candidate-actions">
 					<button type="button" class="std-btn" onclick={() => candidateId = null}>Cancel</button>
 					<button type="button" class="std-btn add-btn" onclick={addCandidate}>Add to preview</button>

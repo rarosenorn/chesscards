@@ -1067,11 +1067,11 @@
 				</label>
 			{/each}
 		</div>
-		<p class="cram-note">If answers count, cards that are due are scheduled as normal</p>
-		<label>
-			<input type="checkbox" bind:checked={cramChoice.counts} />
+		<label class="counts">
+			<input type="checkbox" bind:checked={cramChoice.counts} aria-describedby="cram-counts-note" />
 			Answers count
 		</label>
+		<p class="cram-note" id="cram-counts-note">If answers count, cards that are due are scheduled as normal</p>
 	</div>
 {/snippet}
 
@@ -1128,7 +1128,7 @@
 		font-size: 0.95rem;
 	}
 	.cram-order h3 {
-		margin: -5px 0 3px 0;
+		margin: -8px 0 3px 0;
 		font-size: 0.9rem;
 		font-weight: 600;
 	}
@@ -1168,8 +1168,11 @@
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
+	.cram-options .counts {
+		margin-top: 13px;
+	}
 	.cram-note {
-		margin: 13px 0 3px 0;
+		margin: 2px 0 0 0;
 		font-size: 0.85rem;
 		line-height: 1.4;
 		color: rgba(0, 0, 0, 0.6);

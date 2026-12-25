@@ -17,25 +17,36 @@
 	const turns = card => !open && card.card_type !== "article";
 
 	// The card the keyboard is on: the one in the middle of the window as the
-	// page scrolls, or the one last clicked. The keys below are for it,
-	// and the arrow keys step its board. None while the page is not yet down at the cards, where
-	// Space scrolls as ever.
+	// page scrolls (the one above, with a gap there), or the one last clicked
+	// or tabbed into. The keys below are for it, and the arrow keys step its
+	// board. None while the page is not yet down at the cards, where Space
+	// scrolls as ever.
 	let sections = $state([]);
 	let activeId = $state(null);
 	// its board is not given the focus while a button or link has it, or Tab
-	// would be taken off the button it had just reached
+	// would be taken off what it had just reached
 	let boardsId = $state(null);
 	const activate = id => {
 		activeId = id;
-		if (!document.activeElement?.matches("button, a")) boardsId = id;
+		const focused = document.activeElement;
+		const board = focused?.closest(".board-wrapper");
+		const elsewhere = board && board.closest("section") !== sections[cards.findIndex(card => card.id === id)];
+		const box = elsewhere && board.getBoundingClientRect();
+		const gone = box && (box.bottom <= 0 || box.top >= window.innerHeight);
+		// (a board focused by anything but Tab is marked so)
+		const tabbed = focused === board ? board && !board.classList.contains("pointer-focus") : focused?.matches("button, a");
+		if (tabbed && !gone) return;
+		// or the arrows would step a board scrolled past, not the page
+		if (elsewhere) focused.blur();
+		boardsId = id;
 	}
 	const followScroll = () => {
 		const middle = window.innerHeight / 2;
-		const at = cards.findIndex((_, i) => {
-			const box = sections[i]?.getBoundingClientRect();
-			return box && box.bottom >= middle && (box.top <= middle || (i === 0 && box.bottom <= window.innerHeight));
-		});
-		activate(at >= 0 ? cards[at].id : null);
+		const boxes = cards.map((_, i) => sections[i].getBoundingClientRect());
+		const at = boxes.at(-1)?.bottom >= middle ? boxes.findLastIndex(box => box.top <= middle) : -1;
+		// the first is taken as soon as all of it is in the window
+		if (at < 0 && boxes[0]?.top > middle && boxes[0].bottom <= window.innerHeight) activate(cards[0].id);
+		else activate(cards[at]?.id ?? null);
 	}
 	onMount(followScroll);
 
@@ -54,15 +65,18 @@
 	// hides it. An article it scrolls down a window at a time, stopping at
 	// its end, and then goes on to the next card, all of it.
 	const handleKey = e => {
-		if (open || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented || modalState.current) return;
+		if (open || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || modalState.current) return;
 		if (e.target.isContentEditable || e.target.closest?.("input, textarea, select")) return;
 		const card = cards.find(card => card.id === activeId);
 		if (!card) return;
-		if (e.key === "h") {
+		if (e.key === "h" || e.key === "H") {
 			shown.delete(card.id);
 			return;
 		}
-		if (e.key !== " " || e.target.closest?.("button, a, summary")) return;
+		if (e.key !== " " || e.shiftKey) return;
+		// a button the keyboard is on is pressed as ever, but not a board's:
+		// one of its moves was clicked, and Space is the card's, as in study
+		if (e.target.closest?.("button, a, summary") && !e.target.closest(".board-wrapper")) return;
 		e.preventDefault();
 		const below = sections[cards.indexOf(card)].getBoundingClientRect().bottom - window.innerHeight;
 		if (!turns(card) && below > 0) {
@@ -86,7 +100,7 @@
 <div class="sample-cards">
 	{#each cards as card, i (card.id)}
 		<!-- svelte-ignore a11y_no_static_element_interactions -- a click only says which card the keyboard is on -->
-		<section class:active={activeId === card.id} bind:this={sections[i]} onpointerdown={() => activate(card.id)}>
+		<section class:active={activeId === card.id} data-boards-idle={activeId === card.id ? undefined : ""} bind:this={sections[i]} onpointerdown={() => activate(card.id)} onfocusin={() => activeId = card.id}>
 			<h3>{i + 1}/{cards.length} - Card type: {TYPES[card.card_type] ?? TYPES.basic}</h3>
 			{#snippet turn()}
 				<div class="foot">

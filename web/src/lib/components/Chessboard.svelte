@@ -5,8 +5,9 @@
 	// the card arrives
 	let lastBoard = null;
 	const autoBoards = new Set();
-	// a board out of sight (Study's card while it is in its editor) takes none
-	const takesStray = el => el?.isConnected && el.tabIndex === 0 && !el.closest("[hidden]");
+	// a board out of sight (Study's card while it is in its editor) takes
+	// none, nor one on a sample card other than the one scrolled to
+	const takesStray = el => el?.isConnected && el.tabIndex === 0 && !el.closest("[hidden], [data-boards-idle]");
 	const strayArrowBoard = () => {
 		if (takesStray(lastBoard)) return lastBoard;
 		for (const el of autoBoards) if (takesStray(el)) return el;
@@ -1462,6 +1463,9 @@
 		font-size: 0.8rem;
 		line-height: 1.3;
 		padding: 0 7px;
+		/* level with the side-to-move square beside it */
+		position: relative;
+		top: 1px;
 		border-radius: 3px;
 		background-color: var(--tag-colour);
 		color: white;

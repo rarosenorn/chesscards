@@ -82,7 +82,7 @@ describe("the Browse tab", () => {
 		const box = view.target.querySelector(".browse-container");
 		const divider = view.target.querySelector(".divider");
 		const width = () => parseInt(box.style.getPropertyValue("--table-width"));
-		Object.defineProperty(box, "clientWidth", { value: 1600 });
+		Object.defineProperty(box, "clientWidth", { value: 1600, configurable: true });
 		Object.defineProperty(view.target.querySelector(".left-pane"), "offsetWidth", { get: width });
 		const point = async (type, clientX) => { divider.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX })); await tick(); };
 		expect(width()).toBe(680);
@@ -117,6 +117,11 @@ describe("the Browse tab", () => {
 		await point("dblclick", 1160);
 		expect(width()).toBe(680);
 		expect(save.mock.calls).toEqual([[1160], [680]]);
+
+		// put back in a window with no room for it, the default is what is kept
+		Object.defineProperty(box, "clientWidth", { value: 1000, configurable: true });
+		await point("dblclick", 580);
+		expect(save.mock.calls.at(-1)).toEqual([680]);
 		view.close();
 	})
 

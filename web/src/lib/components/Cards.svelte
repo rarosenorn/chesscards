@@ -66,8 +66,10 @@
 		setTableWidth(leftPane.offsetWidth + step);
 		saveTableWidth();
 	}
+	// the default itself, not what of it a narrow window has room for: that
+	// would be the width in every window after
 	const resetTableWidth = () => {
-		setTableWidth(TABLE_DEFAULT);
+		table.width = TABLE_DEFAULT;
 		saveTableWidth();
 	}
 

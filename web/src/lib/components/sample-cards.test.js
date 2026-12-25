@@ -82,6 +82,48 @@ describe("a marketplace deck's sample cards", () => {
 		view.close();
 	});
 
+	it("Space is for the card above when the middle of the window is in a gap, for the card tabbed into, and over a board's own buttons; H hides as h does", async () => {
+		window.matchMedia ??= () => ({ matches: true });
+		const view = await open();
+		const key = async (key, target = document.body, more = {}) => {
+			const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...more });
+			target.dispatchEvent(event);
+			await tick();
+			return event.defaultPrevented;
+		};
+		const middle = window.innerHeight / 2;
+		[[-900, -400], [-380, -10], [10, 400]].forEach(([top, bottom], i) => {
+			view.sections()[i].getBoundingClientRect = () => ({ height: bottom - top, top: middle + top, bottom: middle + bottom });
+		});
+		window.dispatchEvent(new Event("scroll"));
+		expect([await key(" "), view.backs()]).toEqual([true, ["b"]]);
+		await key("H", document.body, { shiftKey: true });
+		expect(view.backs()).toEqual([]);
+
+		view.sections()[2].querySelector("button").focus();
+		await key(" ");
+		expect(view.backs()).toEqual(["c"]);
+
+		// a move clicked keeps the focus; Space is the card's all the same
+		const board = document.createElement("div");
+		board.className = "board-wrapper";
+		const move = board.appendChild(document.createElement("button"));
+		view.sections()[1].append(board);
+		move.focus();
+		expect([await key(" ", move), view.backs()]).toEqual([true, ["b", "c"]]);
+
+		// scrolled past, its board gives the keyboard up, and is marked idle
+		board.getBoundingClientRect = () => ({ top: -500, bottom: -100 });
+		[[-1300, -900], [-880, -100], [-50, 400]].forEach(([top, bottom], i) => {
+			view.sections()[i].getBoundingClientRect = () => ({ height: bottom - top, top: middle + top, bottom: middle + bottom });
+		});
+		window.dispatchEvent(new Event("scroll"));
+		await tick();
+		expect(document.activeElement).toBe(document.body);
+		expect(view.sections().map(section => section.matches("[data-boards-idle]"))).toEqual([true, true, false]);
+		view.close();
+	});
+
 	it("shown, a card has Next and Hide, the last one Hide alone, each with its key", async () => {
 		window.matchMedia ??= () => ({ matches: true });
 		const view = await open();

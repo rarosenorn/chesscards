@@ -92,7 +92,7 @@
 	}
 	.menu {
 		position: absolute;
-		top: calc(100% + 23.5px);
+		top: calc(100% + 4px);
 		right: 0;
 		z-index: 30;
 		min-width: 220px;

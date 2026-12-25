@@ -221,9 +221,9 @@
 		display: flex;
 		justify-content: center;
 		margin: 0 30px;
-		padding: 16px 0 12px 0;
+		padding: 16px 0;
 		background-color: #efefef;
-		border-top: 1px solid rgba(0, 0, 0, 0.2);
+		border-top: 2px solid rgba(0, 0, 0, 0.2);
 		font-size: 0.9rem;
 		line-height: 1;
 		a {

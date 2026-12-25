@@ -232,7 +232,7 @@
 			text-decoration: none;
 		}
 		a + a {
-			border-left: 1px solid rgba(0, 0, 0, 0.3);
+			border-left: 2px solid rgba(0, 0, 0, 0.3);
 		}
 		a:hover {
 			color: rgba(0, 0, 0, 0.9);

@@ -218,9 +218,10 @@
 		display: flex;
 		justify-content: center;
 		gap: 24px;
-		padding: 10px 16px;
+		margin: 0 30px;
+		padding: 10px 0;
 		background-color: #efefef;
-		border-top: 1px solid rgba(0, 0, 0, 0.08);
+		border-top: 1px solid rgba(0, 0, 0, 0.2);
 		font-size: 0.85rem;
 		a {
 			color: rgba(0, 0, 0, 0.55);

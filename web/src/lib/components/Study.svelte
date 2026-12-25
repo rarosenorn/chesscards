@@ -380,7 +380,6 @@
 		} catch {}
 		const start = await confirmModal({
 			title: "Cram",
-			message: "Go through every card here once, whether it is due or not.",
 			body: cramOptions,
 			confirmLabel: "Start"
 		});
@@ -1058,17 +1057,20 @@
 			settleModal(true);
 		}}
 	>
-		{#each CRAM_ORDERS as option}
-			<label>
-				<input type="radio" name="cram-order" value={option.value} bind:group={cramChoice.order} />
-				{option.label}
-			</label>
-		{/each}
-		<label class="counts">
+		<div class="cram-order" role="radiogroup" aria-labelledby="cram-order-heading">
+			<h3 id="cram-order-heading">Card order</h3>
+			{#each CRAM_ORDERS as option}
+				<label>
+					<input type="radio" name="cram-order" value={option.value} bind:group={cramChoice.order} />
+					{option.label}
+				</label>
+			{/each}
+		</div>
+		<p class="cram-note">If answers count, cards that are due are scheduled as normal</p>
+		<label>
 			<input type="checkbox" bind:checked={cramChoice.counts} />
 			Answers count
 		</label>
-		<p class="cram-note">If answers count, cards that are due are scheduled as normal</p>
 	</div>
 {/snippet}
 
@@ -1116,12 +1118,18 @@
 		color: rgba(0, 0, 0, 0.75);
 	}
 	/* the choices in the modal that starts a cram session */
-	.cram-options {
+	.cram-options,
+	.cram-order {
 		display: flex;
 		flex-direction: column;
 		align-items: start;
 		gap: 3px;
 		font-size: 0.95rem;
+	}
+	.cram-order h3 {
+		margin: 0 0 3px 0;
+		font-size: 0.9rem;
+		font-weight: 600;
 	}
 	.cram-options label {
 		display: flex;
@@ -1159,12 +1167,9 @@
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
-	.cram-options .counts {
-		margin-top: 10px;
-	}
 	.cram-note {
 		text-wrap: balance;
-		margin: 5px 0 0 0;
+		margin: 13px 0 3px 0;
 		font-size: 0.85rem;
 		line-height: 1.4;
 		color: rgba(0, 0, 0, 0.6);

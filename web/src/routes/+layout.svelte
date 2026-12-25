@@ -75,7 +75,7 @@
 	{/if}
 </svelte:head>
 
-<div class="layout" class:zen={zenHidden()}>
+<div class="layout" class:zen={zenHidden()} class:footer-below={page.url.pathname === "/my-flashcards"}>
 	<div id="topbar" class:zen-hidden={zenHidden()}>
 		<div class="left-nav">
 			<a id="logo-anchor-tag" href="/"><Logo /><span class="wordmark">Chesscards</span></a>
@@ -131,6 +131,11 @@
 	.layout:has(main > :global(.browse-container)),
 	.layout:has(main > :global(.picker-container)) {
 		min-height: 0;
+	}
+	/* My flashcards fills the window under the bar (72px) by itself: the
+	   footer is there on scrolling down */
+	.layout.footer-below main {
+		min-height: calc(100dvh - 72px);
 	}
 	.layout.zen {
 		--study-chrome: 0px;

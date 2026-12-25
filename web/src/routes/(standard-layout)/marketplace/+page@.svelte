@@ -33,19 +33,14 @@
 						<div class="card-body">
 							<p class="deck-name">{mpDeck.name}</p>
 							<p class="deck-author">by {mpDeck.author}</p>
-							<p class="deck-meta">
+							<div class="deck-meta">
 								<span>{mpDeck.cardCount} cards</span>
 								{#if mpDeck.reviewCount > 0}
 									<ReviewCounts reviewCount={mpDeck.reviewCount} recommendCount={mpDeck.recommendCount} />
 								{/if}
-							</p>
-							<div class="card-footer">
-								<span class="theme-chip">{mpDeck.theme}</span>
-								{#if mpDeck.owned}
-									<span class="owned-badge"><OwnedBadge /></span>
-								{/if}
-								<span class="price" class:free={Number(mpDeck.price) === 0} class:owned={mpDeck.owned}>
-									{formatPrice(mpDeck.price)}
+								<!-- a deck that is yours has no price to you -->
+								<span class="price" class:free={!mpDeck.owned && Number(mpDeck.price) === 0}>
+									{#if mpDeck.owned}<OwnedBadge />{:else}{formatPrice(mpDeck.price)}{/if}
 								</span>
 							</div>
 						</div>
@@ -102,15 +97,15 @@
 	}
 	.thumbnail {
 		width: 100%;
-		aspect-ratio: 3 / 2;
+		/* a little off the top and bottom of the 3:2 picture */
+		aspect-ratio: 5 / 3;
 		object-fit: cover;
 	}
 	.card-body {
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
-		padding: 10px 12px 12px 12px;
+		padding: 9px 12px;
 	}
 	.deck-name {
 		font-weight: 600;
@@ -128,42 +123,20 @@
 	}
 	.deck-meta {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
-		gap: 5px;
+		gap: 14px;
+		/* as tall with a price as with the Owned label */
+		min-height: 26px;
 		font-size: 0.85rem;
 		color: rgba(0, 0, 0, 0.55);
 	}
-	.card-footer {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-top: auto;
-		padding-top: 8px;
-	}
-	.theme-chip {
-		font-size: 0.75rem;
-		font-weight: 500;
-		text-transform: capitalize;
-		color: #35618e;
-		background-color: var(--accent-subtle);
-		border-radius: 999px;
-		padding: 2px 10px;
-	}
-	/* the deck is yours already: the label, pushed over to the price */
-	.owned-badge {
-		margin-left: auto;
-		margin-right: 10px;
-	}
 	.price {
+		margin-left: auto;
 		font-weight: 600;
 		font-size: 0.9rem;
+		color: black;
 	}
 	.price.free {
 		color: var(--accent);
-	}
-	/* no longer a price to you */
-	.price.owned {
-		color: rgba(0, 0, 0, 0.4);
 	}
 </style>

@@ -1132,21 +1132,10 @@
 		display: flex;
 		flex-direction: column;
 	}
-	.left-pane::after {
-		content: "";
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 12px;
-		z-index: 1;
-		pointer-events: none;
-		box-shadow: inset 0 4px 6px -4px rgba(0, 0, 0, 0.2);
-	}
-	/* The search gets a band of its own: white air holds it off the grey tab
-	   strip above, and the table is ruled off below, so it belongs to neither.
-	   Without it the field was white on white, flush against the tabs. */
+	/* The search sits on the page's grey, as the tab strip above does, and the
+	   white starts at the table: white here ran into the white tabs. */
 	.search-row {
+		background-color: #efefef;
 		flex: none;
 		display: flex;
 		align-items: center;
@@ -1167,7 +1156,7 @@
 		padding: 4px 10px;
 		border: 1px solid #ccc;
 		border-radius: 999px;
-		background-color: #f2f2f2;
+		background-color: white;
 		font-size: 0.85rem;
 		white-space: nowrap;
 		cursor: pointer;

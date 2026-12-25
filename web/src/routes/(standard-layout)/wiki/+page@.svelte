@@ -16,11 +16,13 @@
 	import Cram from "./Cram.svelte"
 	import AnnotationColors from "./AnnotationColors.svelte"
 	import Shortcuts from "./Shortcuts.svelte"
+	import Contact from "./Contact.svelte"
 	import GoodDeck from "./GoodDeck.svelte"
 
 	const components = {
 		"editor": Editor, "shortcuts": Shortcuts, "srs": Srs, "cram": Cram,
-		"annotation-colors": AnnotationColors, "good-deck": GoodDeck, "faq": Faq
+		"annotation-colors": AnnotationColors, "good-deck": GoodDeck, "faq": Faq,
+		"contact": Contact
 	};
 
 	let current = $derived(wikiSectionAt(page.url));

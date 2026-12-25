@@ -7,7 +7,8 @@ const WIKI_SECTIONS = [
 	{ slug: "cram", title: "Cram" },
 	{ slug: "annotation-colors", title: "Annotation colors" },
 	{ slug: "good-deck", title: "How to make a good flashcard deck" },
-	{ slug: "faq", title: "FAQ" }
+	{ slug: "faq", title: "FAQ" },
+	{ slug: "contact", title: "Contact" }
 ];
 
 const wikiSectionAt = url => WIKI_SECTIONS.find(section => section.slug === url.searchParams.get("section")) ?? WIKI_SECTIONS[0];

@@ -103,10 +103,10 @@
 		{@render children()}
 	</main>
 	<footer class:zen-hidden={zenHidden()}>
-		<a href="/contact">Contact</a>
 		<a href="/terms">Terms</a>
 		<a href="/privacy">Privacy</a>
 		<a href="/credits">Credits</a>
+		<a href="/wiki?section=contact">Contact</a>
 	</footer>
 </div>
 <ModalHost />
@@ -220,15 +220,19 @@
 	footer {
 		display: flex;
 		justify-content: center;
-		gap: 24px;
 		margin: 0 30px;
-		padding: 10px 0;
+		padding: 16px 0 12px 0;
 		background-color: #efefef;
 		border-top: 1px solid rgba(0, 0, 0, 0.2);
-		font-size: 0.85rem;
+		font-size: 0.9rem;
+		line-height: 1;
 		a {
-			color: rgba(0, 0, 0, 0.55);
+			padding: 0 12px;
+			color: rgba(0, 0, 0, 0.6);
 			text-decoration: none;
+		}
+		a + a {
+			border-left: 1px solid rgba(0, 0, 0, 0.3);
 		}
 		a:hover {
 			color: rgba(0, 0, 0, 0.9);

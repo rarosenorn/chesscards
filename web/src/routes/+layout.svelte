@@ -14,6 +14,7 @@
 	import PageLoading from "$lib/components/PageLoading.svelte"
 	import AccountMenu from "$lib/components/AccountMenu.svelte"
 	import { DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
+	import { TABLE_DEFAULT } from "$lib/browse-table.js"
 	import { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE } from "$lib/rollover.js"
 	import "../reset.css"
 	import "../app.css"
@@ -32,6 +33,14 @@
 	// The hour a study day begins, read wherever a due date is (study, and the
 	// deck list's counts on the server).
 	setContext("rolloverHour", () => data.rolloverHour ?? DEFAULT_ROLLOVER_HOUR);
+
+	// How wide the Browse tab's list is. The divider sets it here, above the
+	// decks, so the next deck opened has it before the server is asked again.
+	let browseTableWidth = $derived(data.browseTableWidth ?? TABLE_DEFAULT);
+	setContext("browseTable", {
+		get width() { return browseTableWidth },
+		set width(width) { browseTableWidth = width }
+	});
 
 	// ...and the zone it is read in, which only the browser knows. The server
 	// renders the deck list's counts and has no one to ask, so the browser

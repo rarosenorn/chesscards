@@ -11,7 +11,8 @@ const remote = vi.hoisted(() => ({
 		{ id: "other", name: "Other", level: 0 }, { id: "o1", name: "Other inside", level: 1 },
 		{ id: "deck", name: "The deck", level: 0 }, { id: "a", name: "First", level: 1 }, { id: "a1", name: "Inner", level: 2 }
 	]),
-	copyCards: vi.fn()
+	copyCards: vi.fn(),
+	rememberBrowseTableWidth: vi.fn(async () => {})
 }));
 vi.mock("$lib/deck.remote.js", () => remote);
 vi.mock("$app/state", () => ({ page: { url: new URL("http://localhost/my-flashcards/deck/browse"), params: { id: "deck" } } }));
@@ -73,6 +74,51 @@ describe("the Browse tab", () => {
 			close: () => { unmount(app); target.remove(); }
 		};
 	}
+
+	it("has a divider that sizes the list, by drag, arrow key and double click, and saves where it is left", async () => {
+		const save = remote.rememberBrowseTableWidth;
+		save.mockClear();
+		const view = await open(deckOf());
+		const box = view.target.querySelector(".browse-container");
+		const divider = view.target.querySelector(".divider");
+		const width = () => parseInt(box.style.getPropertyValue("--table-width"));
+		Object.defineProperty(box, "clientWidth", { value: 1600 });
+		Object.defineProperty(view.target.querySelector(".left-pane"), "offsetWidth", { get: width });
+		const point = async (type, clientX) => { divider.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX })); await tick(); };
+		expect(width()).toBe(680);
+
+		await point("pointerdown", 680);
+		await point("pointermove", 780);
+		await point("pointermove", 800);
+		expect(width()).toBe(800);
+		expect(save).not.toHaveBeenCalled();
+		await point("pointerup", 800);
+		expect(save.mock.calls).toEqual([[800]]);
+		await point("pointermove", 900);
+		expect(width()).toBe(800);
+
+		// neither pane is squeezed away
+		await point("pointerdown", 800);
+		await point("pointermove", 10);
+		expect(width()).toBe(480);
+		await point("pointermove", 1590);
+		expect(width()).toBe(1180);
+		await point("pointerup", 1590);
+
+		// a plain click saves nothing
+		save.mockClear();
+		await point("pointerdown", 1180);
+		await point("pointerup", 1180);
+		expect(save).not.toHaveBeenCalled();
+
+		divider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
+		await tick();
+		expect(width()).toBe(1160);
+		await point("dblclick", 1160);
+		expect(width()).toBe(680);
+		expect(save.mock.calls).toEqual([[1160], [680]]);
+		view.close();
+	})
 
 	it("lists the deck's own cards first, then each deck inside under its header, numbered by its place", async () => {
 		const view = await open(deckOf());

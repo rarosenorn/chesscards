@@ -711,4 +711,8 @@ const createReviewLog = async (userId, cardId, log) => {
 	`, [userId, cardId, log.rating, log.state, log.due, log.stability, log.difficulty, log.elapsed_days, log.last_elapsed_days, log.scheduled_days, log.learning_steps, log.review])
 }
 
-export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, setInOrder, setReviewsInOrder, setTacticLadder, followTacticLadder, setRetention, followRetention, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog }
+const rememberBrowseTableWidth = async (userId, width) => {
+	await pool.query('update "user" set "browseTableWidth" = $1 where id = $2', [width, userId]);
+}
+
+export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, setInOrder, setReviewsInOrder, setTacticLadder, followTacticLadder, setRetention, followRetention, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }

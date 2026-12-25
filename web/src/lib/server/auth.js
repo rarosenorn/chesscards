@@ -155,7 +155,8 @@ export const auth = betterAuth({
 			animationDuration: { type: "number", defaultValue: 150, input: false },
 			rolloverHour: { type: "number", defaultValue: 4, input: false },
 			desiredRetention: { type: "number", defaultValue: DEFAULT_RETENTION, input: false },
-			salesRange: { type: "string", defaultValue: "month-to-date", input: false }
+			salesRange: { type: "string", defaultValue: "month-to-date", input: false },
+			browseTableWidth: { type: "number", defaultValue: 680, input: false }
 		},
 		deleteUser: {
 			enabled: true,

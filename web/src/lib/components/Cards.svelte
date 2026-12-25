@@ -1,6 +1,5 @@
 <script>
 	import MenuIcon from "$lib/components/MenuIcon.svelte"
-	// TODO paneforge for reziing with slit
 	// TODO align paragraph depending on lines
 	// if single line: center 
 	// if multiple line: left align
@@ -26,13 +25,53 @@
 	import { deckOutline } from "$lib/deck-tree.js"
 	import { confirmModal } from "$lib/modals.svelte.js"
 	import { updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
-	import { moveCards, listDecks, copyCards } from "$lib/deck.remote.js"
+	import { moveCards, listDecks, copyCards, rememberBrowseTableWidth } from "$lib/deck.remote.js"
+	import { TABLE_DEFAULT, TABLE_MIN, PREVIEW_MIN, fitTable } from "$lib/browse-table.js"
 	import DeckPicker from "$lib/components/DeckPicker.svelte"
 	import { stayWith } from "$lib/menu-anchor.js"
 	import ScrollArea from "$lib/components/ScrollArea.svelte";
 
 	let deck = getContext("deck");
 	const rolloverHour = getContext("rolloverHour") ?? (() => DEFAULT_ROLLOVER_HOUR);
+	// --- the divider between the list and the preview ---
+	// Dragged, or moved with the arrow keys; a double click puts it back. The
+	// width is the account's (the root layout holds it), saved once let go.
+	const unsavedTable = $state({ width: TABLE_DEFAULT });
+	const table = getContext("browseTable") ?? unsavedTable;
+	let browseContainer = $state();
+	let leftPane = $state();
+	let resizing = $state(null);
+	const setTableWidth = width => { table.width = fitTable(width, browseContainer.clientWidth) };
+	const saveTableWidth = () => rememberBrowseTableWidth(table.width).catch(() => {});
+	const startResize = e => {
+		if (e.button !== 0) return;
+		e.preventDefault();
+		e.currentTarget.setPointerCapture?.(e.pointerId);
+		// from the width on screen, which a narrow window may hold below the
+		// one remembered
+		resizing = { x: e.clientX, width: leftPane.offsetWidth, moved: false };
+	}
+	const resize = e => {
+		if (!resizing || (!resizing.moved && e.clientX === resizing.x)) return;
+		resizing.moved = true;
+		setTableWidth(resizing.width + e.clientX - resizing.x);
+	}
+	const endResize = () => {
+		if (resizing?.moved) saveTableWidth();
+		resizing = null;
+	}
+	const resizeByKey = e => {
+		const step = { ArrowLeft: -20, ArrowRight: 20 }[e.key];
+		if (!step || e.ctrlKey || e.metaKey || e.altKey) return;
+		e.preventDefault();
+		setTableWidth(leftPane.offsetWidth + step);
+		saveTableWidth();
+	}
+	const resetTableWidth = () => {
+		setTableWidth(TABLE_DEFAULT);
+		saveTableWidth();
+	}
+
 	// A marketplace deck can only be viewed, not edited: the whole page when
 	// it is one (or a deck inside one), and its cards when it sits inside a
 	// deck of the user's own.
@@ -844,8 +883,16 @@
 	</div>
 {/if}
 
-<div class="browse-container" class:reordering={!!reorderDrag?.started}>
-	<div class="left-pane">
+<div
+	class="browse-container"
+	class:reordering={!!reorderDrag?.started}
+	class:resizing={!!resizing}
+	bind:this={browseContainer}
+	style:--table-width="{table.width}px"
+	style:--table-min="{TABLE_MIN}px"
+	style:--preview-min="{PREVIEW_MIN}px"
+>
+	<div class="left-pane" bind:this={leftPane}>
 		<div class="search-row">
 			<div class="search-field">
 				<input
@@ -1055,6 +1102,22 @@
 		</ScrollArea>
 		</div>
 	</div>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -- a separator that moves is a control -->
+	<div
+		class="divider"
+		role="separator"
+		tabindex="0"
+		aria-orientation="vertical"
+		aria-label="Card list width"
+		aria-valuenow={table.width}
+		aria-valuemin={TABLE_MIN}
+		onpointerdown={startResize}
+		onpointermove={resize}
+		onpointerup={endResize}
+		onpointercancel={endResize}
+		ondblclick={resetTableWidth}
+		onkeydown={resizeByKey}
+	></div>
 	<div class="selected-card-container" bind:this={cardPane}>
 		<ScrollArea style="padding: 0 24px">
 		{#if selectedCard}
@@ -1127,10 +1190,45 @@
 		border-right: 1px solid #dcdcdc;
 		position: relative;
 		height: 100%;
-		width: 680px;
+		box-sizing: border-box;
+		width: var(--table-width);
+		max-width: max(var(--table-min), 100% - var(--preview-min));
 		flex-shrink: 0;
 		display: flex;
 		flex-direction: column;
+	}
+	/* drawn by the list's own edge line; what takes the pointer is wider,
+	   and lies over the preview's empty margin so it covers no scrollbar */
+	.divider {
+		position: relative;
+		z-index: 2;
+		flex: none;
+		width: 9px;
+		margin-right: -9px;
+		cursor: col-resize;
+		touch-action: none;
+	}
+	.divider::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 -2px;
+		width: 3px;
+		background-color: transparent;
+		transition: background-color 110ms ease;
+	}
+	.divider:hover::before,
+	.divider:focus-visible::before,
+	.resizing .divider::before {
+		background-color: var(--accent);
+	}
+	.divider:focus-visible {
+		outline: none;
+	}
+	/* the cursor stays while the pointer runs ahead of the divider */
+	.browse-container.resizing,
+	.browse-container.resizing * {
+		cursor: col-resize;
+		user-select: none;
 	}
 	/* The search sits on the page's grey, as the tab strip above does, and the
 	   white starts at the table: white here ran into the white tabs. */

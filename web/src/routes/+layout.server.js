@@ -28,7 +28,8 @@ const load = async ({ locals }) => {
 			animationDuration: user.animationDuration
 		},
 		// the hour a study day begins; the zone it is read in is the browser's
-		rolloverHour: user.rolloverHour
+		rolloverHour: user.rolloverHour,
+		browseTableWidth: user.browseTableWidth
 	}
 }
 

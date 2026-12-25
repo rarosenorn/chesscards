@@ -1,6 +1,7 @@
 import { getRequestEvent, command } from "$app/server"
 import { error } from "@sveltejs/kit"
 import { createEmptyCard } from "ts-fsrs"
+import { fitTable } from "$lib/browse-table.js"
 import * as decks from "$lib/server/decks.js"
 import { checkIds, checkIdList, checkIndex } from "$lib/server/ids.js"
 import { deckOutline } from "$lib/deck-tree.js"
@@ -52,4 +53,13 @@ export const listDecks =
 		const { locals } = getRequestEvent();
 		const own = (await decks.getLibrary(locals.userId)).filter(deck => !deck.bought);
 		return deckOutline(own).map(({ deck, level }) => ({ id: deck.id, name: deck.name, level }));
+	})
+
+// how wide the Browse tab's divider was left, for every deck and device
+export const rememberBrowseTableWidth =
+	command("unchecked", async width => {
+		const { locals } = getRequestEvent();
+		if (!locals.userId) error(403, "Unauthorized");
+		if (!Number.isFinite(width)) error(400, "Bad request");
+		await decks.rememberBrowseTableWidth(locals.userId, fitTable(width));
 	})

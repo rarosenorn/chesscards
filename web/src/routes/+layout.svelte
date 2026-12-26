@@ -168,17 +168,16 @@
 				position: relative;
 				bottom: 2px;
 
-				/* the wordmark alone wears Albert Sans: close to the app face, a
-				   little softer. It sits 1px low: centred by its box it looks
-				   high next to the mark. */
+				/* the wordmark wears Inter bold, shipped with the app (app.css). It
+				   sits 1px low: centred by its box it looks high next to the mark. */
 				.wordmark {
-					margin-left: 8px;
+					margin-left: 7px;
 					position: relative;
 					top: 1px;
-					font-family: "Albert Sans", sans-serif;
+					font-family: "Inter Wordmark", sans-serif;
 					font-weight: 700;
 					letter-spacing: -0.02em;
-					font-size: 1.7rem;
+					font-size: 1.65rem;
 				}
 			}
 		}

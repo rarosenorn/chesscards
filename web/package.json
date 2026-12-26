@@ -25,7 +25,7 @@
 		"vitest": "^4.1.10"
 	},
 	"dependencies": {
-		"@fontsource/albert-sans": "^6.0.0",
+		"@fontsource/inter": "^6.0.0",
 		"@fontsource/manrope": "^5.3.2",
 		"@open-spaced-repetition/binding": "0.6.1",
 		"@tiptap/core": "^3.24.0",

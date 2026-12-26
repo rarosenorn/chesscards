@@ -1,5 +1,14 @@
 @import "@fontsource/manrope/600.css";
-@import "@fontsource/albert-sans/latin-700.css";
+
+/* Inter bold for the wordmark, so it looks the same on computers without
+   Inter. Its own family name keeps it there: a face called "Inter" would
+   replace the installed one, and all text would go bold. */
+@font-face {
+	font-family: "Inter Wordmark";
+	font-weight: 700;
+	font-display: swap;
+	src: url("@fontsource/inter/files/inter-latin-700-normal.woff2") format("woff2");
+}
 
 :root {
 	font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;

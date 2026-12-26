@@ -483,13 +483,18 @@
 	// A right move wears a green frame on the square it landed on — the wrong
 	// move's red one, answered. It is the position's, not the moment's: the
 	// board shows it whenever it stands on a move the player found, stepped
-	// to as much as just played, and on no other position.
+	// to as much as just played, and on the reply to one, until the next move
+	// is tried. A reply that takes the piece takes the frame with it.
 	const FRAME_RIGHT = { class: "marker-frame-right", slice: "markerFrame" };
-	let rightSquare = $derived(
-		asidePly == null && displayIndex > 0 && foundAs(displayIndex - 1)
-			? moveSquares(replay.fens[displayIndex - 1], normalized.moves[displayIndex - 1])?.to ?? null
-			: null
-	);
+	let rightSquare = $derived.by(() => {
+		if (asidePly != null) return null;
+		const found = [displayIndex - 1, displayIndex - 2].find(index => index >= 0 && foundAs(index));
+		if (found == null) return null;
+		const to = moveSquares(replay.fens[found], normalized.moves[found])?.to ?? null;
+		if (to == null || found === displayIndex - 1) return to;
+		if (missed && displayIndex === frontier) return null;
+		return looseChess(replay.fens[displayIndex]).get(to)?.color === solver ? to : null;
+	});
 	// A wrong move is made all the same, stands for a moment with a red frame
 	// on the square it went to, and is then taken back — as Lichess does it.
 	let takeBackTimer = null;
@@ -817,7 +822,7 @@
 		const fen = displayFen;
 		const front = frontAnnotation;
 		const back = backAnnotation;
-		void lastMove; void gameEnd; void rightSquare;
+		void lastMove; void gameEnd;
 		if (!cmBoard) return;
 		// Only a step animates, and only within the board it stepped on: study
 		// and browse reuse this component across cards, and tweening one
@@ -841,13 +846,20 @@
 		renderedBoard = normalized;
 		showAnnotations(cmBoard, front, back, backDots);
 		placeEndBadges();
-		cmBoard.removeMarkers(FRAME_RIGHT);
-		if (rightSquare) cmBoard.addMarker(FRAME_RIGHT, rightSquare);
 		cmBoard.removeMarkers(LAST_MOVE);
 		if (lastMove) {
 			cmBoard.addMarker(LAST_MOVE, lastMove.from);
 			cmBoard.addMarker(LAST_MOVE, lastMove.to);
 		}
+	})
+	// apart from the pieces: a wrong move ends the frame, and drawing the
+	// position again then would take that move back at once
+	$effect(() => {
+		const square = rightSquare;
+		void normalized;
+		if (!cmBoard) return;
+		cmBoard.removeMarkers(FRAME_RIGHT);
+		if (square) cmBoard.addMarker(FRAME_RIGHT, square);
 	})
 
 	onMount(() => {

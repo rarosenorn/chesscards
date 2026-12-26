@@ -168,17 +168,16 @@
 				position: relative;
 				bottom: 2px;
 
-				/* the wordmark alone wears Fraunces, an old-style serif that goes
-				   with the playing cards in the mark. It sits 1px low: centred
-				   by its box it looks high next to the mark. Semibold, as bold
-				   overpowers the mark's thin lines. */
+				/* the wordmark alone wears Albert Sans: close to the app face, a
+				   little softer. It sits 1px low: centred by its box it looks
+				   high next to the mark. */
 				.wordmark {
 					margin-left: 8px;
 					position: relative;
 					top: 1px;
-					font-family: "Fraunces", serif;
-					font-weight: 600;
-					letter-spacing: -0.01em;
+					font-family: "Albert Sans", sans-serif;
+					font-weight: 700;
+					letter-spacing: -0.02em;
 					font-size: 1.7rem;
 				}
 			}

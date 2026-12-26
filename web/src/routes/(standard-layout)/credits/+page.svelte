@@ -66,7 +66,7 @@
 	<h2>Fonts</h2>
 	<p>
 		<a href="https://fontsource.org/fonts/manrope">Manrope</a> and
-		<a href="https://fontsource.org/fonts/fraunces">Fraunces</a> (SIL Open Font License).
+		<a href="https://fontsource.org/fonts/albert-sans">Albert Sans</a> (SIL Open Font License).
 	</p>
 
 	<h2>Software</h2>

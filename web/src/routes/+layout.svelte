@@ -170,15 +170,16 @@
 
 				/* the wordmark alone wears Fraunces, an old-style serif that goes
 				   with the playing cards in the mark. It sits 1px low: centred
-				   by its box it looks high next to the mark. */
+				   by its box it looks high next to the mark. Semibold, as bold
+				   overpowers the mark's thin lines. */
 				.wordmark {
-					margin-left: 5px;
+					margin-left: 8px;
 					position: relative;
 					top: 1px;
 					font-family: "Fraunces", serif;
-					font-weight: 700;
+					font-weight: 600;
 					letter-spacing: -0.01em;
-					font-size: 1.85rem;
+					font-size: 1.7rem;
 				}
 			}
 		}

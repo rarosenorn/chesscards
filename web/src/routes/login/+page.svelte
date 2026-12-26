@@ -105,7 +105,7 @@
 			>
 				{useBackupCode ? "Use the authenticator app" : "Use a backup code"}
 			</button>
-			<button type="submit" disabled={submitting}>Log in</button>
+			<button class="std-btn" type="submit" disabled={submitting}>Log in</button>
 		</form>
 	{:else}
 		<form onsubmit={e => { e.preventDefault(); submit(); }}>
@@ -118,7 +118,7 @@
 				<input name="password" id="password" type="password" bind:value={password} required autocomplete="current-password">
 			</label>
 			<a class="forgot" href="/forgot-password">Forgot password?</a>
-			<button type="submit" disabled={submitting}>Log in</button>
+			<button class="std-btn" type="submit" disabled={submitting}>Log in</button>
 		</form>
 	{/if}
 </div>
@@ -178,7 +178,7 @@
 
 			input {
 				border: 1px solid rgba(0, 0, 0, 0.25);
-				border-radius: 6px;
+				border-radius: 4px;
 				padding: 9px 10px;
 				font-size: 1rem;
 			}
@@ -205,16 +205,8 @@
 
 			button[type="submit"] {
 				margin-top: 8px;
-				padding: 10px 0;
-				border: 1px solid var(--accent);
-				border-radius: 6px;
-				background-color: var(--accent);
-				color: white;
+				padding: 9px 0;
 				font-size: 1rem;
-				cursor: pointer;
-			}
-			button[type="submit"]:hover:enabled {
-				background-color: var(--accent-hover);
 			}
 			button[type="submit"]:disabled {
 				opacity: 0.7;

@@ -19,7 +19,7 @@
 </script>
 
 <div class="social-buttons">
-	<button type="button" class="google-btn" onclick={google}>
+	<button type="button" class="std-btn google-btn" onclick={google}>
 		<span class="logo">
 			<svg viewBox="0 0 48 48" aria-hidden="true">
 				<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -32,7 +32,7 @@
 	</button>
 	<button
 		type="button"
-		class="icon-btn"
+		class="std-btn icon-btn"
 		title="{verb} with Lichess"
 		aria-label="{verb} with Lichess"
 		onclick={lichess}
@@ -41,7 +41,7 @@
 	</button>
 	<button
 		type="button"
-		class="icon-btn chesscom"
+		class="std-btn icon-btn chesscom"
 		disabled
 		title="Chess.com sign-in coming soon"
 		aria-label="Chess.com sign-in coming soon"
@@ -66,21 +66,19 @@
 		align-items: center;
 		justify-content: center;
 		gap: 10px;
-		border: 1px solid rgba(0, 0, 0, 0.25);
-		border-radius: 6px;
-		background-color: white;
 		font-size: 1rem;
-		cursor: pointer;
-	}
-	.social-buttons button:hover:enabled {
-		background-color: #f4f4f4;
 	}
 	.icon-btn {
 		width: 42px;
+		padding: 0;
 		flex-shrink: 0;
 	}
+	/* off for now: no hover or press */
 	.icon-btn:disabled {
-		cursor: default;
+		transform: none;
+		border-color: lightgrey lightgrey darkgrey;
+		background-color: #f5f5f5;
+		box-shadow: none;
 	}
 	.logo {
 		display: flex;

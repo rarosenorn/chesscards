@@ -95,7 +95,7 @@
 				<AccountMenu email={data.user.email} />
 			{:else}
 				<a class="nav-link" class:pending={goingTo("/login")} href="/login">Log in</a>
-				<a class="primary-btn" href="/register">Register</a>
+				<a class="std-btn register" href="/register">Register</a>
 			{/if}
 		</div>
 	</div>
@@ -197,18 +197,9 @@
 				color: rgba(0, 0, 0, 0.9);
 				text-decoration: underline;
 			}
-			.primary-btn {
-				padding: 7px 16px;
-				border-radius: 5px;
-				font-size: 1rem;
+			.register {
+				color: inherit;
 				text-decoration: none;
-				cursor: pointer;
-				background-color: var(--accent);
-				border: 1px solid var(--accent);
-				color: var(--accent-text);
-			}
-			.primary-btn:hover {
-				background-color: var(--accent-hover);
 			}
 		}
 		nav {

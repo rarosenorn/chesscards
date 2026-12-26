@@ -51,7 +51,7 @@
 				Confirm password
 				<input id="confirm-password" type="password" bind:value={confirmPassword} required autocomplete="new-password" />
 			</label>
-			<button disabled={submitting}>Set password</button>
+			<button class="std-btn" disabled={submitting}>Set password</button>
 		</form>
 	{/if}
 </div>
@@ -105,7 +105,7 @@
 
 			input {
 				border: 1px solid rgba(0, 0, 0, 0.25);
-				border-radius: 6px;
+				border-radius: 4px;
 				padding: 9px 10px;
 				font-size: 1rem;
 			}
@@ -116,16 +116,8 @@
 
 			button {
 				margin-top: 8px;
-				padding: 10px 0;
-				border: 1px solid var(--accent);
-				border-radius: 6px;
-				background-color: var(--accent);
-				color: white;
+				padding: 9px 0;
 				font-size: 1rem;
-				cursor: pointer;
-			}
-			button:hover:enabled {
-				background-color: var(--accent-hover);
 			}
 		}
 	}

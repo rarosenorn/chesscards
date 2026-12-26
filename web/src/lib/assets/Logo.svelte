@@ -1,4 +1,4 @@
-<svg width="47" viewBox="66 52 94 105" xmlns="http://www.w3.org/2000/svg">
+<svg height="56" viewBox="76 54 81 101" xmlns="http://www.w3.org/2000/svg">
   <!-- Two fanned cards, a knight on the front one. The knight is the Fantasy
        set's by Maurizio Monge, redrawn in black with white lines.
        Copyright Maurizio Monge, MIT license: see

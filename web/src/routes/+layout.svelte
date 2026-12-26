@@ -173,10 +173,10 @@
 				   a display font. The /design font tryout dresses only the menu
 				   links. */
 				.wordmark {
-					margin-left: 10px;
+					margin-left: 7px;
 					font-weight: 700;
 					letter-spacing: -0.02em;
-					font-size: 1.6rem;
+					font-size: 1.85rem;
 				}
 			}
 		}

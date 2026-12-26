@@ -221,9 +221,6 @@
 	.actions button:active:enabled {
 		background-color: var(--accent-subtle-strong);
 	}
-	.actions button.default {
-		border-color: var(--accent);
-	}
 	.actions button:disabled {
 		opacity: 0.5;
 		cursor: default;

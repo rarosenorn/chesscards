@@ -35,7 +35,7 @@
 
 	<h2>Logo</h2>
 	<p>
-		The knight in the logo is from the Fantasy pieces by
+		The knight and bishop in the logo are from the Fantasy pieces by
 		<a href="https://github.com/maurimo/chess-art">Maurizio Monge</a>, redrawn in black, under the
 		<a href="https://github.com/maurimo/chess-art/blob/main/LICENSE">MIT license</a>.
 	</p>

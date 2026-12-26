@@ -35,9 +35,9 @@
 
 	<h2>Logo</h2>
 	<p>
-		The bishop and knight in the logo are Colin M.L. Burnett's, from
-		<a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard">Wikimedia Commons</a>,
-		under the <a href="https://opensource.org/license/bsd-3-clause">BSD license</a>.
+		The knight in the logo is from the Fantasy pieces by
+		<a href="https://github.com/maurimo/chess-art">Maurizio Monge</a>, redrawn in black, under the
+		<a href="https://github.com/maurimo/chess-art/blob/main/LICENSE">MIT license</a>.
 	</p>
 
 	<h2>Board</h2>

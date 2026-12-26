@@ -168,14 +168,16 @@
 				position: relative;
 				bottom: 2px;
 
-				/* the wordmark wears the app face, bold and tight-set to match
-				   the mark's ink — unity comes from weight/size/alignment, not
-				   a display font. The /design font tryout dresses only the menu
-				   links. */
+				/* the wordmark alone wears Fraunces, an old-style serif that goes
+				   with the playing cards in the mark. It sits 1px low: centred
+				   by its box it looks high next to the mark. */
 				.wordmark {
-					margin-left: 7px;
+					margin-left: 5px;
+					position: relative;
+					top: 1px;
+					font-family: "Fraunces", serif;
 					font-weight: 700;
-					letter-spacing: -0.02em;
+					letter-spacing: -0.01em;
 					font-size: 1.85rem;
 				}
 			}

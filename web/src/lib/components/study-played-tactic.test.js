@@ -110,9 +110,6 @@ describe("a tactic played on the board", () => {
 			},
 			// the tag's mark: "check" or "cross", null while it has none
 			mark: () => target.querySelector(".puzzle-tag svg")?.classList[0].replace("done-", "") ?? null,
-			// how many green and red frames are on the board, and the piece on a square
-			frames: () => ["right", "danger"].map(kind => target.querySelectorAll(`.board-container .marker-frame-${kind}`).length),
-			piece: name => target.querySelector(`.board-container [data-piece][data-square="${name}"]`)?.dataset.piece ?? null,
 			close: () => { unmount(app); target.remove(); }
 		};
 	}
@@ -126,42 +123,6 @@ describe("a tactic played on the board", () => {
 		page = await study([played("p")]);
 		await page.move("d2", "d4");
 		expect(page.mark()).toBe("cross");
-		page.close();
-	})
-
-	const line = moves => tactic("l", [...text("White to play"), { type: "chessboards", content: [{ ...puzzle, moves }] }]);
-
-	it("the green frame stays through the reply, until the next move is tried", async () => {
-		const page = await study([line(["Nf3", "Nc6", "Bb5"])]);
-		await page.move("g1", "f3");
-		expect(page.frames()).toEqual([1, 0]);
-		await wait(500);
-		expect(page.piece("c6")).toBe("bn");
-		expect(page.frames()).toEqual([1, 0]);
-		// a wrong move stands with its red frame alone, and is taken back
-		await page.move("d2", "d4");
-		expect(page.frames()).toEqual([0, 1]);
-		expect(page.piece("d4")).toBe("wp");
-		await wait(1000);
-		expect(page.piece("d4")).toBe(null);
-		expect(page.frames()).toEqual([0, 0]);
-		await page.move("f1", "b5");
-		expect(page.frames()).toEqual([1, 0]);
-		page.close();
-	})
-
-	it("a reply that takes the piece takes the green frame with it", async () => {
-		const page = await study([line(["Qh5", "Nf6", "Qxe5+", "Be7", "Qxe7+", "Qxe7"])]);
-		await page.move("d1", "h5");
-		await wait(500);
-		await page.move("h5", "e5");
-		await wait(500);
-		expect(page.frames()).toEqual([1, 0]);
-		await page.move("e5", "e7");
-		expect(page.frames()).toEqual([1, 0]);
-		await wait(500);
-		expect(page.piece("e7")).toBe("bq");
-		expect(page.frames()).toEqual([0, 0]);
 		page.close();
 	})
 

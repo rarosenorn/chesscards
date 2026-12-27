@@ -68,7 +68,7 @@ describe("study with the next deck locked", () => {
 	it("congratulates, and the button opens that deck only", async () => {
 		const { target, button, close } = await study(true);
 		expect(target.textContent).toContain("Congratulations you finished this deck for now!");
-		expect(target.textContent.replace(/\s+/g, " ")).toContain("B unlocks when A passes: 1 of 1 seen, 0 of 1 graduated.");
+		expect(target.textContent.replace(/\s+/g, " ")).toContain("Current deck progression: Cards seen 100% | Cards in review state 0%");
 		button().click();
 		await vi.waitFor(() => expect(target.textContent).toContain("Question 2"));
 		expect(unlockDeck.mock.calls).toEqual([[{ deckId: "b" }]]);

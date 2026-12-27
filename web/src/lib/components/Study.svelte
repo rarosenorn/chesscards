@@ -712,26 +712,18 @@
 	// nothing to study because nothing is there, which is not being done
 	let emptyNote = $derived(studyCards.length > 0 ? null : "Deck is empty");
 
-	// When the queue runs dry against a locked deck, say what unlocks it: the
-	// first locked deck and how far what holds it shut has to go — the deck
-	// before it, with everything inside it, or the cards of the deck it sits
-	// in, which come first. A deck is said by the names down to it from the
-	// deck studied.
+	// When the queue runs dry against a locked deck, say how far what holds it
+	// shut has come: the deck before it, with everything inside it, or the
+	// cards of the deck it sits in, which come first. Rounded down, so neither
+	// share reads as reached before it is.
 	let lockedNote = $derived.by(() => {
 		const first = firstLockedDeck(deck.decks, deck.cards);
 		if (!first) return null;
-		const name = id => {
-			const trail = deckTrail(deck.decks, id);
-			return (trail.length > 1 ? trail.slice(1) : trail).join(" › ");
-		};
-		return {
-			id: first.locked.id,
-			locked: name(first.locked.id),
-			before: first.own ? `the cards of ${name(first.before.id)}` : name(first.before.id),
-			progress: deckProgress(first.own
-				? deck.cards.filter(card => card.deck_id === first.before.id)
-				: cardsUnder(deck.decks, deck.cards, first.before.id))
-		};
+		const { seen, graduated, total } = deckProgress(first.own
+			? deck.cards.filter(card => card.deck_id === first.before.id)
+			: cardsUnder(deck.decks, deck.cards, first.before.id));
+		const percent = count => Math.floor(100 * count / total);
+		return { id: first.locked.id, seen: percent(seen), inReview: percent(graduated) };
 	});
 
 	// the locked deck opened ahead of its turn, for good: its new cards come
@@ -1049,9 +1041,7 @@
 		{/if}
 		{#if lockedNote && !cram && !emptyNote}
 			<p class="next-review">
-				{lockedNote.locked} unlocks when {lockedNote.before} passes:
-				{lockedNote.progress.seen} of {lockedNote.progress.total} seen,
-				{lockedNote.progress.graduated} of {lockedNote.progress.graduatedNeeded} graduated.
+				Current deck progression: Cards seen {lockedNote.seen}% | Cards in review state {lockedNote.inReview}%
 			</p>
 			<button class="std-btn again-btn" onclick={unlockNext}>Unlock next deck</button>
 		{/if}

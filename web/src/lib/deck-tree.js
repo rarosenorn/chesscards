@@ -258,11 +258,10 @@ const deckListing = (decks, stats) => {
 		({ deck, level, holdsDecks, locked: !open.has(deck.id), ...sums.get(deck.id) }));
 }
 
-// how far along a deck is toward passing, for the "unlocks at" note
+// how far along a deck is toward passing, for the note when study runs out
 const deckProgress = cards => ({
 	seen: cards.filter(isSeen).length,
 	graduated: cards.filter(isGraduated).length,
-	graduatedNeeded: Math.ceil(GRADUATED_SHARE * cards.length),
 	total: cards.length
 });
 

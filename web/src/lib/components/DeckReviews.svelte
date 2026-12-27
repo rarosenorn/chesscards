@@ -528,7 +528,7 @@
 	}
 	/* Reddit's arrows, each with how many chose it: buttons on someone else's
 	   review, the bare counts on your own. The one that is your vote is
-	   bold and green or red, its arrow filled. */
+	   bold, its arrow filled with green or red. */
 	.vote {
 		display: inline-flex;
 		align-items: center;
@@ -555,14 +555,12 @@
 	button.vote.active {
 		font-weight: 600;
 	}
-	button.vote.up.active {
-		color: #5c8a1c;
+	/* the thumbs' green and red */
+	button.vote.up.active :global(svg) {
+		fill: #9ccb3b;
 	}
-	button.vote.down.active {
-		color: #d4352a;
-	}
-	button.vote.active :global(svg) {
-		fill: currentColor;
+	button.vote.down.active :global(svg) {
+		fill: #ee3b2f;
 	}
 	.link-btn {
 		font-size: 0.8rem;

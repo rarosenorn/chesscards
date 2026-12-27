@@ -483,6 +483,16 @@
 	.thumb-box.down {
 		background-color: #f9cfca;
 	}
+	/* the fist weighs more than the thumb: moved so that it looks centered */
+	.thumb-box :global(svg) {
+		position: relative;
+	}
+	.thumb-box.up :global(svg) {
+		bottom: 2px;
+	}
+	.thumb-box.down :global(svg) {
+		top: 2px;
+	}
 	.thumb {
 		display: inline-flex;
 		font-size: 1.3rem;

@@ -197,9 +197,20 @@
 				color: rgba(0, 0, 0, 0.9);
 				text-decoration: underline;
 			}
+			/* the logo's black: the one button new visitors should notice */
 			.register {
-				color: inherit;
+				border-color: #222 #222 #000;
+				background-color: #222;
+				color: white;
 				text-decoration: none;
+			}
+			.register:hover {
+				border-color: #3a3a3a #3a3a3a #000;
+				background-color: #3a3a3a;
+			}
+			.register:active {
+				border-color: #111;
+				background-color: #111;
 			}
 		}
 		nav {

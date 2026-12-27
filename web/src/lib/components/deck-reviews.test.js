@@ -49,17 +49,17 @@ it("filters by verdict, with the one in use marked", async () => {
 		buttons.find(button => button.getAttribute("aria-pressed") === "true").textContent,
 		[...target.querySelectorAll(".review-body")].map(body => body.textContent).sort().join()
 	];
-	expect(buttons.map(button => button.textContent)).toEqual(["All 3", "Recommended 2", "Not recommended 1"]);
-	expect(state()).toEqual(["All 3", "No,Sure,Yes"]);
+	expect(buttons.map(button => button.textContent)).toEqual(["All (3)", "Recommended (2)", "Not recommended (1)"]);
+	expect(state()).toEqual(["All (3)", "No,Sure,Yes"]);
 	buttons[1].click();
 	await tick();
-	expect(state()).toEqual(["Recommended 2", "Sure,Yes"]);
+	expect(state()).toEqual(["Recommended (2)", "Sure,Yes"]);
 	buttons[2].click();
 	await tick();
-	expect(state()).toEqual(["Not recommended 1", "No"]);
+	expect(state()).toEqual(["Not recommended (1)", "No"]);
 	buttons[0].click();
 	await tick();
-	expect(state()).toEqual(["All 3", "No,Sure,Yes"]);
+	expect(state()).toEqual(["All (3)", "No,Sure,Yes"]);
 });
 
 it("sends the admin's reason with a removal", async () => {

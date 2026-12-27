@@ -317,8 +317,9 @@
 		<h3>Reviews</h3>
 		{#if reviews.length > 0}
 			<div class="filter">
-				{#each filters as { verdict, label, count }}
-					<button type="button" class:active={only === verdict} aria-pressed={only === verdict} onclick={() => only = verdict}>{label} {count}</button>
+				{#each filters as { verdict, label, count }, i}
+					{#if i > 0}<span class="divider"></span>{/if}
+					<button type="button" class:active={only === verdict} aria-pressed={only === verdict} onclick={() => only = verdict}>{label} ({count})</button>
 				{/each}
 			</div>
 		{/if}
@@ -427,6 +428,13 @@
 	}
 	.sort {
 		margin-left: auto;
+	}
+	/* as between the footer's links */
+	.divider {
+		align-self: center;
+		width: 1px;
+		height: 0.9em;
+		background-color: #ccc;
 	}
 	/* the heading row's text buttons: the filter and the sorts */
 	.filter button,

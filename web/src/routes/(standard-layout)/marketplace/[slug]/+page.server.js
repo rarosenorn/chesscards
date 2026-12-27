@@ -3,6 +3,8 @@ import { pool } from "$lib/server/pool.js"
 import * as marketplace from "$lib/server/marketplace.js"
 import * as payments from "$lib/server/payments.js"
 import { sendMail, supportEmail } from "$lib/server/mail.js"
+import { takeReport } from "$lib/server/report-limit.js"
+import { z } from "zod"
 
 export const load = async ({ params, locals, url }) => {
 	const found = await marketplace.findDeckBySlug(params.slug);
@@ -39,7 +41,6 @@ export const load = async ({ params, locals, url }) => {
 		previewCards: await marketplace.getDeckPreviewCards(found.id),
 		reviews: await marketplace.getReviews(found.id, locals.userId),
 		isAdmin: locals.isAdmin,
-		supportEmail: supportEmail(),
 		unrefunded: locals.isAdmin && mpDeck.removed ? await marketplace.getUnrefunded(found.id) : [],
 		// the page is the deck's: its name is the title
 		pageTitle: mpDeck.name
@@ -68,7 +69,7 @@ const tell = async (email, subject, message) => {
 		subject,
 		text: message,
 		html: message.split("\n\n").map(line => `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("")
-	}).catch(err => console.error("takedown email failed", err));
+	}).catch(err => console.error("moderation email failed", err));
 }
 
 const tellAuthor = (deck, message) => tell(deck.authorEmail, `Your marketplace deck: ${deck.name}`, message);
@@ -195,6 +196,44 @@ export const actions = {
 		if (!deleted) {
 			return fail(404, { errors: ["You have no review of this deck"] });
 		}
+	},
+
+	// A report of a review, or of the author's response to one: emailed to
+	// support, who answer by replying. Needs no account, as EU law lets anyone
+	// report illegal content.
+	report: async ({ request, params, locals, url, getClientAddress }) => {
+		const data = await request.formData();
+		const what = data.get("what") === "response" ? "response" : "review";
+		const problem = text(data.get("problem"));
+		if (!problem) return fail(400, { errors: [`Write what is wrong with the ${what}`] });
+		if (problem.length > 5000) return fail(400, { errors: ["A report can be at most 5000 characters"] });
+		const email = locals.user?.email ?? text(data.get("email"));
+		if (!z.email().safeParse(email).success) return fail(400, { errors: ["Write your email, so we can answer you"] });
+
+		const deck = await deckOf(params);
+		const reviewId = data.get("reviewId")?.toString() ?? "";
+		const review = UUID.test(reviewId) && await marketplace.getReportedReview(deck.id, reviewId);
+		const said = what === "response" ? review?.authorResponse : review?.body;
+		if (!said) return fail(404, { errors: [`The ${what} is no longer there`] });
+		if (!takeReport([locals.userId ?? getClientAddress(), email.toLowerCase()])) {
+			return fail(429, { errors: ["You have sent several reports in the last hour. Please try again later."] });
+		}
+
+		const about = what === "response" ? `the author's response to ${review.author}'s review` : `${review.author}'s review`;
+		try {
+			await sendMail({
+				to: supportEmail(),
+				replyTo: email,
+				subject: `Report: a ${what} on ${review.deckName}`,
+				text: `${email} reports ${about} of "${review.deckName}":\n\n${problem}\n\nThe ${what} says:\n\n${said}\n\n${url.origin}${deckPage(deck)}#review-${reviewId}`
+			});
+		} catch (err) {
+			console.error("report email failed", err);
+			return fail(500, { errors: ["The report could not be sent. Please try again."] });
+		}
+		// without their own words: the address is unchecked, and mustn't carry
+		// a stranger's text to someone else
+		await tell(email, "We have received your report", `Thank you for reporting a ${what} on Chesscards. We will look at it and email you what we decide.`);
 	},
 
 	// moderation: an admin takes down anyone's review, or the author's

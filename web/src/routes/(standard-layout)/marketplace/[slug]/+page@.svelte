@@ -131,7 +131,6 @@
 			canReview={owned && !data.mpDeck.isAuthor}
 			isAuthor={data.mpDeck.isAuthor}
 			isAdmin={data.isAdmin}
-			supportEmail={data.supportEmail}
 		/>
 	{:else if data.previewCards.length}
 		<SampleCards cards={data.previewCards} />

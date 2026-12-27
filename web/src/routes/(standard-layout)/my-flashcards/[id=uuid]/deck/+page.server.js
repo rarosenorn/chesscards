@@ -1,4 +1,3 @@
-import { supportEmail } from "$lib/server/mail.js"
 import { error, fail } from "@sveltejs/kit"
 import * as decks from "$lib/server/decks.js"
 import * as marketplace from "$lib/server/marketplace.js"
@@ -35,7 +34,6 @@ export const load = async ({ locals, params, parent }) => {
 			? await marketplace.getReviews(listing.marketplaceDeckId, locals.userId)
 			: null,
 		isAdmin: locals.isAdmin,
-		supportEmail: supportEmail(),
 		themes: marketplace.themes
 	}
 }

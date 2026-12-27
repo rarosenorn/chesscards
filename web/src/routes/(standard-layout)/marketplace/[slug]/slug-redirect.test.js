@@ -7,7 +7,7 @@ const marketplace = vi.hoisted(() => ({
 }));
 vi.mock("$lib/server/marketplace.js", () => marketplace);
 vi.mock("$lib/server/payments.js", () => ({}));
-vi.mock("$lib/server/mail.js", () => ({ supportEmail: () => "s@x" }));
+vi.mock("$lib/server/mail.js", () => ({}));
 const pool = vi.hoisted(() => ({ query: vi.fn() }));
 vi.mock("$lib/server/pool.js", () => ({ pool }));
 

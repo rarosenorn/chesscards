@@ -14,7 +14,7 @@
 	// has the deck and did not write it. isAuthor: they wrote it, and answer
 	// its reviews instead. isAdmin: they moderate, and can take down what
 	// others wrote.
-	let { slug, reviews, canReview = false, isAuthor = false, isAdmin = false, supportEmail } = $props();
+	let { slug, reviews, canReview = false, isAuthor = false, isAdmin = false } = $props();
 
 	// the viewer's own review leads the list, whatever the order of the rest
 	let myReview = $derived(reviews.find(review => review.mine));
@@ -157,11 +157,21 @@
 		rowErrors = await post("respond", { reviewId: review.id, response: "" });
 	}
 
-	// An email to support that says which review it is about, by a link to it
-	const reportHref = (review, what) => {
-		const link = `${page.url.origin}/marketplace/${encodeURIComponent(slug)}#review-${review.id}`;
-		const lines = [`I want to report this ${what}:`, link, "", "What is wrong with it:", ""];
-		return `mailto:${supportEmail}?subject=${encodeURIComponent(`Report a ${what}`)}&body=${encodeURIComponent(lines.join("\r\n"))}`;
+	// Reports go to support by email. What didn't go through opens the popup
+	// again, with what was written.
+	let problem = $state("");
+	let email = $state("");
+	let reportErrors = $state([]);
+	let reported = $state([]);
+	const report = async (review, what) => {
+		problem = "";
+		reportErrors = [];
+		do {
+			const sending = await confirmModal({ title: `Report ${what}`, body: reportFields, confirmLabel: "Send" });
+			if (!sending) return;
+			reportErrors = await post("report", { reviewId: review.id, what, problem, email });
+		} while (reportErrors.length > 0);
+		reported.push(`${what} ${review.id}`);
 	}
 
 	// Moderation. Asked about first, unlike your own deletes: it is someone
@@ -205,6 +215,29 @@
 		return { destroy: () => node.removeEventListener("input", fit) };
 	}
 </script>
+
+{#snippet reportFields()}
+	<label class="report-field">
+		What is wrong with it?
+		<!-- svelte-ignore a11y_autofocus -->
+		<textarea use:autoGrow bind:value={problem} maxlength="5000" autofocus></textarea>
+	</label>
+	{#if !page.data.user}
+		<label class="report-field">
+			Your email
+			<input class="reason" type="email" autocomplete="email" bind:value={email}>
+		</label>
+	{/if}
+	{@render errorList(reportErrors)}
+{/snippet}
+
+{#snippet reportLink(review, what)}
+	{#if reported.includes(`${what} ${review.id}`)}
+		<span role="status">Thanks, we'll look at it and email you what we decide</span>
+	{:else}
+		<button type="button" class="link-btn" onclick={() => report(review, what)}>Report</button>
+	{/if}
+{/snippet}
 
 {#snippet reasonField()}
 	<input class="reason" bind:value={reason} aria-label="Reason" placeholder="Reason, emailed to whoever wrote it">
@@ -282,7 +315,7 @@
 				{#if isAdmin}
 					<button type="button" class="link-btn" onclick={() => removeReview(review)}>Remove</button>
 				{:else}
-					<a class="link-btn" href={reportHref(review, "review")}>Report</a>
+					{@render reportLink(review, "review")}
 				{/if}
 			{/if}
 		</div>
@@ -316,7 +349,7 @@
 					</div>
 				{:else}
 					<div class="review-foot">
-						<a class="link-btn" href={reportHref(review, "response")}>Report</a>
+						{@render reportLink(review, "response")}
 					</div>
 				{/if}
 			</div>
@@ -574,6 +607,12 @@
 	}
 	.link-btn:hover {
 		color: black;
+	}
+	.report-field {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		font-size: 0.9rem;
 	}
 	.reason {
 		border: 1px solid #d0d0d0;

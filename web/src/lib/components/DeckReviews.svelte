@@ -172,7 +172,7 @@
 			reportErrors = await post("report", { reviewId: review.id, what, problem, email });
 		} while (reportErrors.length > 0);
 		reported.push(`${what} ${review.id}`);
-		await noticeModal({ title: "Report sent", message: "Thanks for helping regulate the app" });
+		await noticeModal({ title: "Report sent", message: "Thanks for letting us know" });
 	}
 
 	// Moderation. Asked about first, unlike your own deletes: it is someone

@@ -55,7 +55,7 @@ it("reports from a popup, which comes back with the text if it didn't go through
 	expect(host.querySelector("textarea").value).toBe("Spam");
 	fill(host.querySelector("input"), "me@x.test");
 	host.querySelector("button.default").click();
-	await vi.waitFor(() => expect(host.textContent).toContain("Thanks for helping regulate the app"));
+	await vi.waitFor(() => expect(host.textContent).toContain("Thanks for letting us know"));
 	expect([...host.querySelectorAll(".actions button")].map(button => button.textContent.trim())).toEqual(["OK"]);
 	expect(document.activeElement).toBe(host.querySelector("button.default"));
 	host.querySelector("button.default").click();

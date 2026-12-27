@@ -514,6 +514,8 @@
 		align-items: center;
 		gap: 2px;
 		margin-right: 6px;
+		font-size: 0.8rem;
+		color: black;
 	}
 	/* Reddit's arrows, each with how many chose it: buttons on someone else's
 	   review, the bare counts on your own. Grey; the one that is your vote is
@@ -576,6 +578,9 @@
 	.author-response {
 		padding-left: 12px;
 		border-left: 2px solid #e3e1e1;
+	}
+	.response-label + .review-body {
+		margin-top: 4px;
 	}
 	.response-label strong {
 		font-weight: 600;

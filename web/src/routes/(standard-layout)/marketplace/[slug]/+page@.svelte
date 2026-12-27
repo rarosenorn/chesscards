@@ -205,6 +205,8 @@
 		align-items: center;
 	}
 	.guarantee {
+		/* closer to the buy button than the row's gap */
+		margin-top: -6px;
 		font-size: 0.85rem;
 		color: rgba(0, 0, 0, 0.6);
 	}

@@ -632,6 +632,8 @@
 	/* with the space before it, about 10px from what it follows */
 	.date {
 		margin-left: 6px;
+		font-size: 0.8rem;
+		color: black;
 	}
 	.review-form,
 	.response-form {

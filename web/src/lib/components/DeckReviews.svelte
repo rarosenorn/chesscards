@@ -532,7 +532,6 @@
 	.vote {
 		display: inline-flex;
 		align-items: center;
-		gap: 1px;
 		border: none;
 		background: none;
 		padding: 2px;

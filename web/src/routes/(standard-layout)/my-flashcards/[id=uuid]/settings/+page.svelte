@@ -83,60 +83,6 @@
 			<button class="std-btn">Rename</button>
 		</form>
 	</section>
-
-	<section>
-		<h3>Marketplace</h3>
-		{#if data.uploadRequest?.status === "pending"}
-			<p class="status status-pending">
-				Upload request for "{data.uploadRequest.name}" is pending review ({data.uploadRequest.theme}).
-			</p>
-		{:else if data.listing}
-			{#if data.listing.takenDownReason}
-				<p class="section-note">
-					"{data.listing.name}" was {data.listing.removed ? "removed for everyone" : "taken down"} by Chesscards: {data.listing.takenDownReason}
-				</p>
-			{:else if data.listing.onSale}
-				<p class="status status-approved">
-					This deck is on the marketplace as "{data.listing.name}".
-				</p>
-			{:else}
-				<p class="section-note">
-					"{data.listing.name}" is unpublished: only those who have it can see it on the marketplace.
-				</p>
-			{/if}
-			{#if data.listing.changes?.status === "pending"}
-				<p class="section-note">Changes to the {listed(data.listing.changes.parts)} are waiting for review.</p>
-			{:else if data.listing.changes?.status === "rejected"}
-				<p class="section-note">
-					Changes to the {listed(data.listing.changes.parts)} were rejected: "{data.listing.changes.rejectionReason}"
-				</p>
-			{/if}
-			<div class="listing-actions">
-				<a class="std-btn upload-btn" href="/my-flashcards/{data.deck.id}/request-changes">Request changes</a>
-				<a class="std-btn upload-btn" href="/author">Author dashboard</a>
-			</div>
-		{:else if data.uploadRequest?.status === "approved"}
-			<p class="status status-approved">
-				This deck is on the marketplace as "{data.uploadRequest.name}" ({data.uploadRequest.theme}).
-			</p>
-		{:else if data.holdsTaken}
-			<p class="section-note">
-				A marketplace deck sits inside this deck, so it cannot be shared:
-				only what is your own can go on the marketplace.
-			</p>
-		{:else}
-			{#if data.uploadRequest?.status === "rejected"}
-				<p class="status status-rejected">
-					Your upload request was rejected{data.uploadRequest.rejectionReason ? `: "${data.uploadRequest.rejectionReason}"` : ""}.
-					You can request again.
-				</p>
-			{/if}
-			<p class="section-note">Share this deck on the marketplace for others to use.</p>
-			<a class="std-btn upload-btn" href="/my-flashcards/{data.deck.id}/request-upload">
-				Request upload to marketplace
-			</a>
-		{/if}
-	</section>
 	{/if}
 
 	<!-- said at the top of the list only: everything inside follows it -->
@@ -283,6 +229,62 @@
 			{/if}
 		{/if}
 	</section>
+
+	{#if !data.deck.isMarketplace}
+	<section>
+		<h3>Marketplace</h3>
+		{#if data.uploadRequest?.status === "pending"}
+			<p class="status status-pending">
+				Upload request for "{data.uploadRequest.name}" is pending review ({data.uploadRequest.theme}).
+			</p>
+		{:else if data.listing}
+			{#if data.listing.takenDownReason}
+				<p class="section-note">
+					"{data.listing.name}" was {data.listing.removed ? "removed for everyone" : "taken down"} by Chesscards: {data.listing.takenDownReason}
+				</p>
+			{:else if data.listing.onSale}
+				<p class="status status-approved">
+					This deck is on the marketplace as "{data.listing.name}".
+				</p>
+			{:else}
+				<p class="section-note">
+					"{data.listing.name}" is unpublished: only those who have it can see it on the marketplace.
+				</p>
+			{/if}
+			{#if data.listing.changes?.status === "pending"}
+				<p class="section-note">Changes to the {listed(data.listing.changes.parts)} are waiting for review.</p>
+			{:else if data.listing.changes?.status === "rejected"}
+				<p class="section-note">
+					Changes to the {listed(data.listing.changes.parts)} were rejected: "{data.listing.changes.rejectionReason}"
+				</p>
+			{/if}
+			<div class="listing-actions">
+				<a class="std-btn upload-btn" href="/my-flashcards/{data.deck.id}/request-changes">Request changes</a>
+				<a class="std-btn upload-btn" href="/author">Author dashboard</a>
+			</div>
+		{:else if data.uploadRequest?.status === "approved"}
+			<p class="status status-approved">
+				This deck is on the marketplace as "{data.uploadRequest.name}" ({data.uploadRequest.theme}).
+			</p>
+		{:else if data.holdsTaken}
+			<p class="section-note">
+				A marketplace deck sits inside this deck, so it cannot be shared:
+				only what is your own can go on the marketplace.
+			</p>
+		{:else}
+			{#if data.uploadRequest?.status === "rejected"}
+				<p class="status status-rejected">
+					Your upload request was rejected{data.uploadRequest.rejectionReason ? `: "${data.uploadRequest.rejectionReason}"` : ""}.
+					You can request again.
+				</p>
+			{/if}
+			<p class="section-note">Share this deck on the marketplace for others to use.</p>
+			<a class="std-btn upload-btn" href="/my-flashcards/{data.deck.id}/request-upload">
+				Request upload to marketplace
+			</a>
+		{/if}
+	</section>
+	{/if}
 
 	<!-- the danger zone is the one section a marketplace deck also gets:
 	     resetting the progress is the studier's, and a deck taken can be

@@ -146,7 +146,8 @@
 		<p class="section-note">
 			Determines whether due cards in review state are shown in the order of
 			their position in the deck or in random order. (New cards are always shown
-			in order, learning cards immediately when due.)
+			in order. A learning card goes to the front of the queue when due, behind
+			any other learning cards already due.)
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/reviewsInOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>

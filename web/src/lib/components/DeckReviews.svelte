@@ -509,7 +509,7 @@
 		color: rgba(0, 0, 0, 0.55);
 	}
 	.review-body {
-		margin-top: 12px;
+		margin-top: 6px;
 		max-width: 80ch;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;

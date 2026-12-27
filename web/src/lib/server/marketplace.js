@@ -954,6 +954,7 @@ const getReviews = async (marketplaceDeckId, userId) => {
 		select r.id, r.recommended, r.body, u.name author,
 			r.created_at "createdAt",
 			r.author_response "authorResponse", r.author_response_at "authorResponseAt",
+			coalesce(du.name, md.author_name) "deckAuthor",
 			coalesce(r.user_id = $2::uuid, false) mine,
 			case when r.user_id = $2::uuid
 				then greatest(0, extract(epoch from r.created_at + ${EDIT_WINDOW} - now()) * 1000)::int
@@ -968,6 +969,8 @@ const getReviews = async (marketplaceDeckId, userId) => {
 				where i.user_id = r.user_id and i.marketplace_deck_id = r.marketplace_deck_id)::int "cardsStudied"
 		from marketplace_reviews r
 		join "user" u on u.id = r.user_id
+		join marketplace_decks md on md.id = r.marketplace_deck_id
+		left join "user" du on du.id = md.user_id
 		where r.marketplace_deck_id = $1
 		order by coalesce((select sum(v.value) from marketplace_review_votes v where v.review_id = r.id), 0) desc,
 			r.created_at desc`,

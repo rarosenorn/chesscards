@@ -34,7 +34,7 @@ const answer = (...results) => {
 	vi.stubGlobal("fetch", fetch);
 	return fetch;
 }
-const answered = { authorResponse: "Thanks", authorResponseAt: "2026-12-02" };
+const answered = { deckAuthor: "Bo", authorResponse: "Thanks", authorResponseAt: "2026-12-02" };
 
 afterEach(() => {
 	for (const [component, target] of mounted) { unmount(component); target.remove(); }
@@ -47,6 +47,7 @@ it("reports from a popup, which comes back with the text if it didn't go through
 	const fetch = answer({ type: "failure", data: { errors: ["Write your email, so we can answer you"] } }, { type: "success" });
 	const host = openHost();
 	const target = show({ reviews: [review("r1", answered)] });
+	expect(target.querySelector(".response-label").textContent).toContain("Bo (author)");
 	reports(target)[0].click();
 	await tick();
 	fill(host.querySelector("textarea"), "Spam");

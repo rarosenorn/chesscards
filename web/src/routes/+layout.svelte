@@ -197,20 +197,20 @@
 				color: rgba(0, 0, 0, 0.9);
 				text-decoration: underline;
 			}
-			/* the logo's black: the one button new visitors should notice */
+			/* a soft black, after the logo: the one button new visitors should notice */
 			.register {
-				border-color: #222 #222 #000;
-				background-color: #222;
+				border-color: #3a3a3a #3a3a3a #111;
+				background-color: #3a3a3a;
 				color: white;
 				text-decoration: none;
 			}
 			.register:hover {
-				border-color: #3a3a3a #3a3a3a #000;
-				background-color: #3a3a3a;
+				border-color: #525252 #525252 #222;
+				background-color: #525252;
 			}
 			.register:active {
-				border-color: #111;
-				background-color: #111;
+				border-color: #2c2c2c;
+				background-color: #2c2c2c;
 			}
 		}
 		nav {

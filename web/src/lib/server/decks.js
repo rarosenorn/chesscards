@@ -85,20 +85,20 @@ const BOUGHT_DECK = "coalesce(mc.subdeck_id, i.id)";
 const getLibrary = async (userId, client = pool) => {
 	const { rows } = await client.query(`
 		select d.id, d.parent_id, d.name, d.position, d.in_order, d.reviews_in_order, d.tactic_ladder, false bought, null::uuid instance_id,
-			d.desired_retention retention
+			d.desired_retention retention, d.unlocked
 		from decks d where d.user_id = $1
 		union all
 		select i.id, i.parent_id, md.name, i.position,
 			coalesce((i.in_order_overrides ->> i.id::text)::boolean, md.in_order),
 			coalesce(i.reviews_in_order, md.reviews_in_order), md.tactic_ladder, true, i.id,
-			(i.retention_overrides ->> i.id::text)::double precision
+			(i.retention_overrides ->> i.id::text)::double precision, i.id = any(i.unlocked_decks)
 		from marketplace_deck_instances i
 		join marketplace_decks md on md.id = i.marketplace_deck_id
 		where i.user_id = $1
 		union all
 		select ms.id, coalesce(ms.parent_id, i.id), ms.name, ms.position,
 			coalesce((i.in_order_overrides ->> ms.id::text)::boolean, ms.in_order), false, ms.tactic_ladder, true, i.id,
-			(i.retention_overrides ->> ms.id::text)::double precision
+			(i.retention_overrides ->> ms.id::text)::double precision, ms.id = any(i.unlocked_decks)
 		from marketplace_subdecks ms
 		join marketplace_deck_instances i on i.marketplace_deck_id = ms.marketplace_deck_id
 		where i.user_id = $1`, [userId]);
@@ -360,6 +360,21 @@ const setInOrder = async (userId, id, inOrder) => {
 	return true;
 }
 
+// A deck opened ahead of its turn, whatever progression says of the ones
+// before it (lib/deck-tree.js). In a marketplace deck taken it is kept on the
+// studier's copy.
+const unlock = async (userId, id) => {
+	const { rowCount } = await pool.query(
+		"update decks set unlocked = true where id = $2 and user_id = $1", [userId, id]);
+	if (rowCount === 1) return true;
+	const deck = (await getLibrary(userId)).find(entry => entry.id === id && entry.bought);
+	if (!deck) return false;
+	await pool.query(`
+		update marketplace_deck_instances set unlocked_decks = array_append(unlocked_decks, $3::uuid)
+		where id = $2 and user_id = $1 and $3::uuid <> all(unlocked_decks)`, [userId, deck.instance_id, id]);
+	return true;
+}
+
 // How the cards due for review come, said on a deck at the top of the list:
 // on a deck of the user's own, its own setting; on a marketplace deck taken,
 // the studier's choice beside the author's.
@@ -427,8 +442,9 @@ const setTacticLadder = async (userId, id, ladder) => {
 
 // Every card under a deck back to new, its type kept (that is content, not
 // progress), the marketplace decks taken inside it as well: an article is
-// unread again. Review history is untouched: it lives in review_logs, keyed
-// by card.
+// unread again. The decks unlocked ahead of their turn, it and those inside
+// it, wait for it again. Review history is untouched: it lives in
+// review_logs, keyed by card.
 const reset = async (userId, id, FSRSValues) => {
 	const library = await getLibrary(userId);
 	if (!library.some(entry => entry.id === id)) return 0;
@@ -454,6 +470,11 @@ const reset = async (userId, id, FSRSValues) => {
 		pool.query(boughtCards(basicSet, "basic"), [userId, inside, ...FSRSValues]),
 		pool.query(boughtCards(unscheduledSet, "unscheduled"), [userId, inside])
 	]);
+	await pool.query("update decks set unlocked = false where user_id = $1 and unlocked and id = any($2::uuid[])", [userId, own]);
+	await pool.query(`
+		update marketplace_deck_instances
+		set unlocked_decks = array(select id from unnest(unlocked_decks) id where id <> all($2::uuid[]))
+		where user_id = $1 and unlocked_decks && $2::uuid[]`, [userId, inside]);
 	return counts.reduce((sum, result) => sum + result.rowCount, 0);
 }
 
@@ -715,4 +736,4 @@ const rememberBrowseTableWidth = async (userId, width) => {
 	await pool.query('update "user" set "browseTableWidth" = $1 where id = $2', [width, userId]);
 }
 
-export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, setInOrder, setReviewsInOrder, setTacticLadder, followTacticLadder, setRetention, followRetention, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }
+export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, setInOrder, unlock, setReviewsInOrder, setTacticLadder, followTacticLadder, setRetention, followRetention, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }

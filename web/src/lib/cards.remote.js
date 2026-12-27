@@ -8,7 +8,8 @@ import { checkIds, checkIdList } from "$lib/server/ids.js"
 import { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE } from "$lib/rollover.js"
 
 // What is done to a card from wherever it is shown: study grades it, and
-// study and the Browse tab both edit and delete it.
+// study and the Browse tab both edit and delete it. And the one thing study
+// does to a deck: unlock it.
 
 export const updateCardStudyStateAndAddLog =
 	command("unchecked", async ({ card, log }) => {
@@ -41,6 +42,14 @@ export const markArticleRead =
 			? await marketplace.markInstanceArticleRead(locals.userId, cardId)
 			: await decks.markArticleRead(locals.userId, cardId);
 		if (!read) error(403, "Unauthorized");
+	})
+
+// a deck progression still holds shut, opened ahead of its turn
+export const unlockDeck =
+	command("unchecked", async ({ deckId }) => {
+		const { locals } = getRequestEvent();
+		checkIds(deckId);
+		if (!await decks.unlock(locals.userId, deckId)) error(403, "Unauthorized");
 	})
 
 // an answer given as practice in a cram session: it changes nothing about

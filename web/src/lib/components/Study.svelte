@@ -20,7 +20,7 @@
 	import { PRACTICE_AGAIN_MS, startCram, answerCounts, backAt, takeNext, settle, forget, cardsLeft, resumeCram } from "$lib/cram.js"
 	import { zen, zenActive, restoreZen, setZen, peekAt } from "$lib/zen-state.svelte.js"
 	import { cardEdits, keepUnchangedBoards } from "$lib/card-edits.svelte.js"
-	import { updateCardStudyStateAndAddLog, markArticleRead, logPractice, completeCramSession, updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
+	import { updateCardStudyStateAndAddLog, unlockDeck, markArticleRead, logPractice, completeCramSession, updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
 
 	// The deck studied, with every deck inside it (deck.decks, it first) and
 	// all their cards: studying a deck studies everything under it. A card
@@ -725,6 +725,7 @@
 			return (trail.length > 1 ? trail.slice(1) : trail).join(" › ");
 		};
 		return {
+			id: first.locked.id,
 			locked: name(first.locked.id),
 			before: first.own ? `the cards of ${name(first.before.id)}` : name(first.before.id),
 			progress: deckProgress(first.own
@@ -732,6 +733,22 @@
 				: cardsUnder(deck.decks, deck.cards, first.before.id))
 		};
 	});
+
+	// the locked deck opened ahead of its turn, for good: its new cards come
+	// at once, and the deck after it still waits
+	let unlocking = $state(false);
+	const unlockNext = async () => {
+		if (unlocking) return;
+		unlocking = true;
+		const { id } = lockedNote;
+		try {
+			await unlockDeck({ deckId: id });
+			advanceQueueClock();
+			deck.decks.find(entry => entry.id === id).unlocked = true;
+		} finally {
+			unlocking = false;
+		}
+	}
 
 	// Zen mode: the page's two bars step aside while a card is up (the store
 	// carries it to the layouts that own them; the counters and Edit stay).
@@ -1024,18 +1041,19 @@
 			<button class="std-btn again-btn" onclick={chooseCram}>Go again?</button>
 		{:else if emptyNote}
 			<p>{emptyNote}</p>
-		{:else if lockedNote}
-			<p>All caught up here for now.</p>
-			<p class="next-review">
-				{lockedNote.locked} unlocks when {lockedNote.before} passes:
-				{lockedNote.progress.seen} of {lockedNote.progress.total} seen,
-				{lockedNote.progress.graduated} of {lockedNote.progress.graduatedNeeded} graduated.
-			</p>
 		{:else}
 			<p>Congratulations you finished this deck for now! <span class="party"><PartyPopper /></span></p>
 		{/if}
 		{#if nextDue && !cram}
 			<p class="next-review">Next review: {formatNextReview(nextDue)}</p>
+		{/if}
+		{#if lockedNote && !cram && !emptyNote}
+			<p class="next-review">
+				{lockedNote.locked} unlocks when {lockedNote.before} passes:
+				{lockedNote.progress.seen} of {lockedNote.progress.total} seen,
+				{lockedNote.progress.graduated} of {lockedNote.progress.graduatedNeeded} graduated.
+			</p>
+			<button class="std-btn again-btn" onclick={unlockNext}>Unlock next deck</button>
 		{/if}
 	</div>
 {/if}

@@ -10,7 +10,7 @@
 
 	let { data, form } = $props();
 
-	// whether there are decks inside it to take by progression (inOrder) or open
+	// whether there are decks inside it to unlock in turn (inOrder) or have open
 	let holdsDecks = $derived(data.deck.decks.length > 1);
 	// decks of the user's own inside it, the ones that can take its tactic ladder
 	let holdsOwnDecks = $derived(data.deck.decks.some(entry => !entry.bought && entry.id !== data.deck.id));
@@ -142,15 +142,15 @@
 	<!-- nothing to order without decks inside, so the choice only appears with them -->
 	{#if holdsDecks}
 	<section>
-		<h3>Decks inside</h3>
+		<h3>Subdeck progression</h3>
 		<p class="section-note">
-			Progression: Next deck unlocks when all cards in current deck have been
+			Unlock: Next deck unlocks when all cards in current deck have been
 			seen and 80% are in review state.
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
 			<div class="pills">
-				{#each [{ value: "in-order", label: "Progression" }, { value: "mixed", label: "Open" }] as option}
+				{#each [{ value: "in-order", label: "Unlock" }, { value: "mixed", label: "Open" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.inOrder}
 					<label class="pill" class:selected={chosen}>
 						<input type="radio" name="value" value={option.value} checked={chosen} />
@@ -165,7 +165,7 @@
 	<!-- said at the top of the list only: everything inside follows it -->
 	{#if data.deck.ancestors.length === 0}
 	<section>
-		<h3>Due cards</h3>
+		<h3>Review order</h3>
 		<p class="section-note">
 			Mixed: cards due for review come shuffled.
 			In order: they come in the order new cards do, for lines best seen in

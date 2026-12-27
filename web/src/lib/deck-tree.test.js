@@ -51,6 +51,23 @@ describe("decks in order", () => {
 	})
 })
 
+describe("a deck unlocked ahead of its turn", () => {
+	const decks = [deck("top", 1), deck("a", 1, "top"), { ...deck("b", 2, "top"), unlocked: true }, deck("c", 3, "top")];
+
+	it("is open whatever stands before it, and only it", () => {
+		expect(open(decks, [learning("a"), fresh("b"), fresh("c")])).toEqual(["a", "b", "top"]);
+		expect(open(decks, [fresh("top"), fresh("a"), fresh("b"), fresh("c")])).toEqual(["b", "top"]);
+	})
+
+	it("leaves the deck after it waiting for every deck before", () => {
+		const cards = [learning("a"), learned("b"), fresh("c")];
+		expect(open(decks, cards)).toEqual(["a", "b", "top"]);
+		const { locked, before } = firstLockedDeck(decks, cards);
+		expect([locked.id, before.id]).toEqual(["c", "a"]);
+		expect(open(decks, [learned("a"), learned("b"), fresh("c")])).toEqual(["a", "b", "c", "top"]);
+	})
+})
+
 describe("mixed decks", () => {
 	it("open every deck inside at once", () => {
 		const decks = [mixed("top", 1), deck("a", 1, "top"), deck("b", 2, "top")];

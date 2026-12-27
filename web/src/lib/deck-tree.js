@@ -9,10 +9,12 @@
 // first) or mixed (all open, new cards taken from each in turn). That is the
 // deck's own say, wherever study starts from.
 //
-// Progression is computed from card state alone: no stored unlock flag, so
-// resetting a deck locks its later decks again by itself. A deck passes when
-// every card under it has been seen and at least GRADUATED_SHARE of them have
-// graduated. Graduated means proved once — Review or Relearning, never
+// Progression is computed from card state, so resetting a deck locks its
+// later decks again by itself. The one thing stored is a deck the studier
+// unlocked ahead of its turn (unlocked): it is open whatever stands before
+// it, until it is reset; the decks after it still wait for all before them.
+// A deck passes when every card under it has been seen and at least
+// GRADUATED_SHARE of them have graduated. Graduated means proved once — Review or Relearning, never
 // Learning: a lapse (Review -> Relearning) cannot lock a deck already passed,
 // and short of a reset no card returns to Learning or New. Progression gates
 // only new cards: a card already seen keeps coming round whatever its deck.
@@ -168,17 +170,15 @@ const walkProgression = (decks, stats, rootId = null) => {
 			for (const child of inside) open(child);
 			return;
 		}
-		if (inside.length && !statsPass(own(deck.id))) {
-			firstLocked ??= { locked: inside[0], before: deck, own: true };
-			return;
-		}
-		for (const [index, child] of inside.entries()) {
-			open(child);
-			if (!statsPass(under(child.id))) {
-				const next = inside[index + 1];
-				if (next) firstLocked ??= { locked: next, before: child, own: false };
-				return;
+		// the first of those before that has not passed, which holds the rest
+		let holding = statsPass(own(deck.id)) ? null : { before: deck, own: true };
+		for (const child of inside) {
+			if (holding && !child.unlocked) {
+				firstLocked ??= { locked: child, ...holding };
+				continue;
 			}
+			open(child);
+			if (!holding && !statsPass(under(child.id))) holding = { before: child, own: false };
 		}
 	}
 	const roots = rootId ? decks.filter(deck => deck.id === rootId) : children.get(null) ?? [];

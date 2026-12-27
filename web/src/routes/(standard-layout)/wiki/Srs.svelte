@@ -17,14 +17,14 @@
 <h3>Subdeck progression</h3>
 
 <p>
-	A deck with decks inside is set to <strong>Unlock</strong> or
-	<strong>Open</strong> under its <strong>Settings</strong>. With
-	Unlock, a long course introduces itself chapter by chapter instead of
+	A deck with decks inside is set to <strong>Open</strong> or
+	<strong>Progression</strong> under its <strong>Settings</strong>. With
+	Progression, a long course introduces itself chapter by chapter instead of
 	all at once: each deck inside unlocks once the one before it is learned
 	(the deck's own cards count as the first). With Open, every deck inside is
 	open from the start and new cards come from each in turn, for studying
 	separate decks together. Each deck keeps its own choice wherever you start
-	studying from, so a course set to Unlock keeps it inside an open deck. On a deck taken from the marketplace the choice
+	studying from, so a course set to Progression keeps it inside an open deck. On a deck taken from the marketplace the choice
 	is yours; it starts as the author's.
 </p>
 
@@ -41,7 +41,7 @@
 </ul>
 
 <p>
-	With Unlock, decks open <strong>cumulatively</strong>: the first is always
+	With Progression, decks open <strong>cumulatively</strong>: the first is always
 	open, and each next one opens once every one before it has passed. So a
 	deck is locked while any earlier one is still short of the bar, and study
 	says which one is holding it and how far along that one is. A locked deck

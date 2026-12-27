@@ -176,7 +176,7 @@
 		</p>
 		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
 			<div class="pills">
-				{#each [{ value: "in-order", label: "Unlock" }, { value: "mixed", label: "Open" }] as option}
+				{#each [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.inOrder}
 					<label class="pill" class:selected={chosen}>
 						<input type="radio" name="value" value={option.value} checked={chosen} />

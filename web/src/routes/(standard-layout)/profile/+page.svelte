@@ -468,7 +468,7 @@
 		color: rgba(0, 0, 0, 0.6);
 	}
 	h3 + .section-note {
-		margin-top: -4px;
+		margin-top: -6px;
 	}
 	.board-form {
 		align-self: stretch;

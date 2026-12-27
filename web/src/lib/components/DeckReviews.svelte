@@ -334,7 +334,7 @@
 			</div>
 		{:else if review.authorResponse}
 			<div class="author-response">
-				<p class="response-label">{review.deckAuthor} (author) · {dateOf(review.authorResponseAt)}</p>
+				<p class="response-label">{review.deckAuthor} · {dateOf(review.authorResponseAt)}</p>
 				<p class="review-body">{review.authorResponse}</p>
 				{#if isAuthor}
 					<div class="review-foot">

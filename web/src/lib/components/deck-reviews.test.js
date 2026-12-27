@@ -42,6 +42,26 @@ it("shows the author's name on their response", () => {
 	expect(target.querySelector(".response-label").textContent).toMatch(/^Bo Dec 2/);
 });
 
+it("filters by verdict, with the one in use marked", async () => {
+	const target = show({ reviews: [review("r1", { body: "Yes" }), review("r2", { recommended: false, body: "No" }), review("r3", { body: "Sure" })] });
+	const buttons = [...target.querySelectorAll(".filter button")];
+	const state = () => [
+		buttons.find(button => button.getAttribute("aria-pressed") === "true").textContent,
+		[...target.querySelectorAll(".review-body")].map(body => body.textContent).sort().join()
+	];
+	expect(buttons.map(button => button.textContent)).toEqual(["All 3", "Recommended 2", "Not recommended 1"]);
+	expect(state()).toEqual(["All 3", "No,Sure,Yes"]);
+	buttons[1].click();
+	await tick();
+	expect(state()).toEqual(["Recommended 2", "Sure,Yes"]);
+	buttons[2].click();
+	await tick();
+	expect(state()).toEqual(["Not recommended 1", "No"]);
+	buttons[0].click();
+	await tick();
+	expect(state()).toEqual(["All 3", "No,Sure,Yes"]);
+});
+
 it("sends the admin's reason with a removal", async () => {
 	const fetch = answer({ type: "success" });
 	const host = openHost();

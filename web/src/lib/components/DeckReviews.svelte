@@ -33,12 +33,14 @@
 
 	let recommendCount = $derived(reviews.filter(review => review.recommended).length);
 
-	// Only the reviews that recommend the deck, or only those that don't: a
-	// click on that half of the overview line, and another to see all again.
+	// All the reviews (null), only those that recommend the deck, or only
+	// those that don't.
 	let only = $state(null);
-	const showOnly = verdict => {
-		only = only === verdict ? null : verdict;
-	}
+	const filters = $derived([
+		{ verdict: null, label: "All", count: reviews.length },
+		{ verdict: true, label: "Recommended", count: recommendCount },
+		{ verdict: false, label: "Not recommended", count: reviews.length - recommendCount }
+	]);
 	const shown = review => only === null || review.recommended === only;
 
 	// By helpfulness or by date, most helpful and newest first; a second click
@@ -314,14 +316,11 @@
 	<div class="reviews-heading">
 		<h3>Reviews</h3>
 		{#if reviews.length > 0}
-			<p class="overview">
-				<button type="button" class:active={only === true} aria-pressed={only === true} onclick={() => showOnly(true)}>
-					Recommended by {recommendCount}
-				</button>
-				<button type="button" class:active={only === false} aria-pressed={only === false} onclick={() => showOnly(false)}>
-					Not recommended by {reviews.length - recommendCount}
-				</button>
-			</p>
+			<div class="filter">
+				{#each filters as { verdict, label, count }}
+					<button type="button" class:active={only === verdict} aria-pressed={only === verdict} onclick={() => only = verdict}>{label} {count}</button>
+				{/each}
+			</div>
 		{/if}
 		{#if reviews.length - (myReview ? 1 : 0) > 1}
 			<div class="sort">
@@ -417,21 +416,20 @@
 	h3 {
 		font-size: 1.1rem;
 	}
-	.overview,
+	.filter,
 	.sort {
 		font-size: 0.9rem;
 	}
-	.overview {
-		color: rgba(0, 0, 0, 0.6);
-	}
+	.filter,
 	.sort {
 		display: flex;
 		gap: 4px;
+	}
+	.sort {
 		margin-left: auto;
 	}
-	/* the heading row's text buttons: the two halves of the overview, which
-	   filter, and the sorts */
-	.overview button,
+	/* the heading row's text buttons: the filter and the sorts */
+	.filter button,
 	.sort button {
 		border: none;
 		background: none;
@@ -440,22 +438,12 @@
 		border-radius: 4px;
 		color: rgba(0, 0, 0, 0.6);
 	}
-	.overview {
-		display: flex;
-		align-items: baseline;
-		gap: 6px;
-	}
-	.overview button {
-		padding: 2px 4px;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.overview button:hover,
+	.filter button:hover,
 	.sort button:hover {
 		color: black;
 		background-color: rgba(0, 0, 0, 0.05);
 	}
-	.overview button.active,
+	.filter button.active,
 	.sort button.active {
 		color: black;
 		font-weight: 600;

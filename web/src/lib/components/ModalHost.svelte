@@ -13,8 +13,9 @@
 		if (modal) {
 			typed = "";
 			dialogElement.showModal();
-			// a linked title would take the focus, and Enter with it
-			if (modal.titleHref) dialogElement.querySelector(".body input:checked, .default")?.focus();
+			// a linked title would take the focus, and Enter with it; a notice
+			// has only its OK to press
+			if (modal.titleHref || modal.kind === "notice") dialogElement.querySelector(".body input:checked, .default")?.focus();
 		} else if (dialogElement.open) {
 			dialogElement.close();
 		}
@@ -70,7 +71,9 @@
 				</div>
 			{/if}
 			<div class="actions">
-				<button onclick={() => settleModal(false)}>{modal.cancelLabel}</button>
+				{#if modal.kind !== "notice"}
+					<button onclick={() => settleModal(false)}>{modal.cancelLabel}</button>
+				{/if}
 				<button
 					class="default"
 					disabled={confirmDisabled}

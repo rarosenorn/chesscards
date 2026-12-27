@@ -3,7 +3,7 @@
 	import { goto, invalidateAll } from "$app/navigation"
 	import { page } from "$app/state"
 	import { tick } from "svelte"
-	import { confirmModal } from "$lib/modals.svelte.js"
+	import { confirmModal, noticeModal } from "$lib/modals.svelte.js"
 	import ThumbUp from "$lib/icons/ThumbUp.svelte"
 	import ThumbDown from "$lib/icons/ThumbDown.svelte"
 	import ArrowUp from "$lib/icons/ArrowUp.svelte"
@@ -172,6 +172,7 @@
 			reportErrors = await post("report", { reviewId: review.id, what, problem, email });
 		} while (reportErrors.length > 0);
 		reported.push(`${what} ${review.id}`);
+		await noticeModal({ title: "Thanks for reporting", message: "We'll look at it and email you what we decide." });
 	}
 
 	// Moderation. Asked about first, unlike your own deletes: it is someone
@@ -230,7 +231,7 @@
 
 {#snippet reportLink(review, what)}
 	{#if reported.includes(`${what} ${review.id}`)}
-		<span role="status">Thanks, we'll look at it and email you what we decide</span>
+		<span>Reported</span>
 	{:else}
 		<button type="button" class="link-btn" onclick={() => report(review, what)}>Report</button>
 	{/if}

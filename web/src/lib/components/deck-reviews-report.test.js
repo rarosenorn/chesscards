@@ -55,7 +55,13 @@ it("reports from a popup, which comes back with the text if it didn't go through
 	expect(host.querySelector("textarea").value).toBe("Spam");
 	fill(host.querySelector("input"), "me@x.test");
 	host.querySelector("button.default").click();
-	await vi.waitFor(() => expect(target.textContent).toContain("Thanks, we'll look at it"));
+	await vi.waitFor(() => expect(host.textContent).toContain("Thanks for reporting"));
+	expect([...host.querySelectorAll(".actions button")].map(button => button.textContent.trim())).toEqual(["OK"]);
+	expect(document.activeElement).toBe(host.querySelector("button.default"));
+	host.querySelector("button.default").click();
+	await tick();
+	expect(host.querySelector(".modal-content")).toBe(null);
+	expect(target.textContent).toContain("Reported");
 	const [url, { body }] = fetch.mock.calls[1];
 	expect(url).toBe("/marketplace/alpha?/report");
 	expect(Object.fromEntries(body)).toEqual({ reviewId: "r1", what: "review", problem: "Spam", email: "me@x.test" });

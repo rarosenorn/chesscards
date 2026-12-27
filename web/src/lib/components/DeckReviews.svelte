@@ -512,8 +512,7 @@
 	.helpful {
 		display: inline-flex;
 		align-items: center;
-		gap: 2px;
-		margin-right: 6px;
+		margin-right: 8px;
 		font-size: 0.8rem;
 		color: black;
 	}
@@ -526,13 +525,13 @@
 		gap: 1px;
 		border: none;
 		background: none;
-		padding: 2px 4px 2px 2px;
+		padding: 2px;
 		border-radius: 4px;
 		color: inherit;
 		font-variant-numeric: tabular-nums;
 	}
 	.vote.up {
-		margin-left: 3px;
+		margin-left: 5px;
 	}
 	.vote :global(svg) {
 		font-size: 1.1rem;

@@ -318,7 +318,6 @@
 				<button type="button" class:active={only === true} aria-pressed={only === true} onclick={() => showOnly(true)}>
 					Recommended by {recommendCount}
 				</button>
-				·
 				<button type="button" class:active={only === false} aria-pressed={only === false} onclick={() => showOnly(false)}>
 					Not recommended by {reviews.length - recommendCount}
 				</button>
@@ -441,8 +440,15 @@
 		border-radius: 4px;
 		color: rgba(0, 0, 0, 0.6);
 	}
+	.overview {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+	}
 	.overview button {
 		padding: 2px 4px;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 	.overview button:hover,
 	.sort button:hover {

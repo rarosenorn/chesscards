@@ -144,11 +144,8 @@
 	<section>
 		<h3>Decks inside</h3>
 		<p class="section-note">
-			Progression: new cards come from one deck at a time, and the next deck
-			unlocks once the one before is learned (the cards of this deck itself
-			come first).<br />
-			Open: every deck inside is open from the start, and new cards come
-			from each in turn.
+			Progression: Next deck unlocks when all cards in current deck have been
+			seen and 80% are in review state.
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>

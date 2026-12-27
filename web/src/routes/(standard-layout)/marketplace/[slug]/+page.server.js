@@ -204,8 +204,7 @@ export const actions = {
 	report: async ({ request, params, locals, url, getClientAddress }) => {
 		const data = await request.formData();
 		const what = data.get("what") === "response" ? "response" : "review";
-		const problem = text(data.get("problem"));
-		if (!problem) return fail(400, { errors: [`Write what is wrong with the ${what}`] });
+		const problem = text(data.get("problem")) || "No reason given.";
 		if (problem.length > 5000) return fail(400, { errors: ["A report can be at most 5000 characters"] });
 		const email = locals.user?.email ?? text(data.get("email"));
 		if (!z.email().safeParse(email).success) return fail(400, { errors: ["Write your email, so we can answer you"] });
@@ -214,7 +213,7 @@ export const actions = {
 		const reviewId = data.get("reviewId")?.toString() ?? "";
 		const review = UUID.test(reviewId) && await marketplace.getReportedReview(deck.id, reviewId);
 		const said = what === "response" ? review?.authorResponse : review?.body;
-		if (!said) return fail(404, { errors: [`The ${what} is no longer there`] });
+		if (!said) return fail(404, { errors: ["The comment is no longer there"] });
 		if (!takeReport([locals.userId ?? getClientAddress(), email.toLowerCase()])) {
 			return fail(429, { errors: ["You have sent several reports in the last hour. Please try again later."] });
 		}

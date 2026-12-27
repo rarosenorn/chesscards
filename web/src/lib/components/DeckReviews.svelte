@@ -167,7 +167,7 @@
 		problem = "";
 		reportErrors = [];
 		do {
-			const sending = await confirmModal({ title: `Report ${what}`, body: reportFields, confirmLabel: "Send" });
+			const sending = await confirmModal({ title: "Report comment", body: reportFields, confirmLabel: "Send" });
 			if (!sending) return;
 			reportErrors = await post("report", { reviewId: review.id, what, problem, email });
 		} while (reportErrors.length > 0);
@@ -217,11 +217,8 @@
 </script>
 
 {#snippet reportFields()}
-	<label class="report-field">
-		What is wrong with it?
-		<!-- svelte-ignore a11y_autofocus -->
-		<textarea use:autoGrow bind:value={problem} maxlength="5000" autofocus></textarea>
-	</label>
+	<!-- svelte-ignore a11y_autofocus -->
+	<textarea use:autoGrow bind:value={problem} aria-label="Reason (optional)" placeholder="Reason (optional)" maxlength="5000" autofocus></textarea>
 	{#if !page.data.user}
 		<label class="report-field">
 			Your email

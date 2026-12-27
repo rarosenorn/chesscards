@@ -33,13 +33,17 @@ it("emails support, with a reply going to the reporter, and confirms without the
 	expect(receipt.text).not.toContain("Spam");
 });
 
+it("needs no reason", async () => {
+	expect(await post({ problem: " " })).toBe(undefined);
+	expect(mail.sendMail.mock.calls[0][0].text).toContain("No reason given.");
+});
+
 it("takes the account's email over one sent along", async () => {
 	await post({ email: "other@site.test" }, { userId: "u", user: { email: "mine@site.test" } });
 	expect(mail.sendMail.mock.calls.map(call => call[0].to)).toEqual(["s@x", "mine@site.test"]);
 });
 
-it("refuses a report with nothing written, a bad email, or about nothing there", async () => {
-	expect((await post({ problem: " " })).status).toBe(400);
+it("refuses a report with a bad email or about nothing there", async () => {
 	expect((await post({ email: "" })).status).toBe(400);
 	expect((await post({ email: "a@site.test, b@site.test" })).status).toBe(400);
 	expect((await post({ what: "response" })).status).toBe(404);

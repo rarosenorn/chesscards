@@ -169,8 +169,8 @@
 	<section>
 		<h3>Subdeck progression</h3>
 		<p class="section-note">
-			Determines whether all subdecks are open from the start, or the next
-			subdeck unlocks once some proficiency in the current deck is achieved
+			Determines whether all subdecks are open from the start, or if the next
+			subdeck unlocks once some proficiency in the previous one is achieved
 			(100% of cards seen and 80% graduated to review state).
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>

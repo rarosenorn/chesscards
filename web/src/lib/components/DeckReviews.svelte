@@ -222,10 +222,10 @@
 				<p class="verdict">
 					<strong>{review.recommended ? "Recommended" : "Not recommended"}</strong>
 					by {review.mine ? "you" : review.author}
+					<span class="date">{dateOf(review.createdAt)}</span>
 				</p>
 				<p class="review-meta">
 					{review.cardsStudied} {review.cardsStudied === 1 ? "card" : "cards"} studied
-					<span class="date">{dateOf(review.createdAt)}</span>
 				</p>
 			</div>
 		</div>

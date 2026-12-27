@@ -185,7 +185,6 @@
 			display: flex;
 			align-items: center;
 			gap: 6px;
-			/* on the menu's line */
 			.nav-link,
 			.register {
 				position: relative;
@@ -220,6 +219,8 @@
 		nav {
 			display: flex;
 			gap: 6px;
+			position: relative;
+			bottom: 2px;
 			a {
 				padding: 12px 8px;
 				color: rgba(0, 0, 0, 0.65);

@@ -507,7 +507,7 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		margin-top: 12px;
+		margin-top: 6px;
 	}
 	.helpful {
 		display: inline-flex;

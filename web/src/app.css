@@ -200,6 +200,10 @@ body {
 	align-items: center;
 	gap: 6px 18px;
 }
+/* under a setting's description: as far from it as from the line below */
+section > form > .radio-choices {
+	margin-top: 5px;
+}
 .radio-choice {
 	display: flex;
 	align-items: center;

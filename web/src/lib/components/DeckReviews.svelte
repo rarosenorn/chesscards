@@ -231,7 +231,7 @@
 
 {#snippet reportLink(review, what)}
 	{#if reported.includes(`${what} ${review.id}`)}
-		<span>Reported</span>
+		<span class="reported">Reported</span>
 	{:else}
 		<button type="button" class="link-btn" onclick={() => report(review, what)}>Report</button>
 	{/if}
@@ -551,13 +551,14 @@
 	.review-foot {
 		display: flex;
 		align-items: center;
-		gap: 16px;
+		gap: 10px;
 		margin-top: 12px;
 	}
 	.helpful {
 		display: inline-flex;
 		align-items: center;
 		gap: 2px;
+		margin-right: 6px;
 	}
 	/* Reddit's arrows, each with how many chose it: buttons on someone else's
 	   review, the bare counts on your own. Grey; the one that is your vote is
@@ -594,6 +595,10 @@
 	}
 	button.vote.active :global(svg) {
 		fill: currentColor;
+	}
+	.link-btn,
+	.reported {
+		font-size: 0.8rem;
 	}
 	.link-btn {
 		border: none;

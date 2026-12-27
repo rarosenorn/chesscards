@@ -1015,21 +1015,34 @@ const deleteReview = async (userId, marketplaceDeckId) => {
 // Moderation: an admin takes anyone's review down, votes and response with
 // it, or only the author's response to it. The callers check for the admin.
 const removeReview = async (marketplaceDeckId, reviewId) => {
-	const { rowCount } = await pool.query(
-		"delete from marketplace_reviews where id = $2 and marketplace_deck_id = $1",
+	const { rows } = await pool.query(`
+		delete from marketplace_reviews r
+		using "user" u, marketplace_decks md
+		where r.id = $2 and r.marketplace_deck_id = $1 and u.id = r.user_id and md.id = r.marketplace_deck_id
+		returning u.email, r.body text, md.name "deckName"`,
 		[marketplaceDeckId, reviewId]
 	);
 
-	return rowCount === 1;
+	return rows[0];
 }
 
 const removeReviewResponse = async (marketplaceDeckId, reviewId) => {
-	const { rowCount } = await pool.query(
-		"update marketplace_reviews set author_response = null, author_response_at = null where id = $2 and marketplace_deck_id = $1",
+	const { rows } = await pool.query(`
+		with removed as (
+			select r.id, r.author_response, md.name, u.email
+			from marketplace_reviews r
+			join marketplace_decks md on md.id = r.marketplace_deck_id
+			left join "user" u on u.id = md.user_id
+			where r.id = $2 and r.marketplace_deck_id = $1 and r.author_response is not null
+			for update of r
+		)
+		update marketplace_reviews r set author_response = null, author_response_at = null
+		from removed where r.id = removed.id
+		returning removed.email, removed.author_response text, removed.name "deckName"`,
 		[marketplaceDeckId, reviewId]
 	);
 
-	return rowCount === 1;
+	return rows[0];
 }
 
 // The user's helpful (1) / not helpful (-1) vote on someone else's review of

@@ -39,6 +39,7 @@ export const load = async ({ params, locals, url }) => {
 		previewCards: await marketplace.getDeckPreviewCards(found.id),
 		reviews: await marketplace.getReviews(found.id, locals.userId),
 		isAdmin: locals.isAdmin,
+		supportEmail: supportEmail(),
 		unrefunded: locals.isAdmin && mpDeck.removed ? await marketplace.getUnrefunded(found.id) : [],
 		// the page is the deck's: its name is the title
 		pageTitle: mpDeck.name
@@ -59,16 +60,25 @@ const deckOf = async params => {
 
 const deckPage = deck => `/marketplace/${encodeURIComponent(deck.slug)}`;
 
-const tellAuthor = async (deck, message) => {
-	if (!deck.authorEmail) return;
+const tell = async (email, subject, message) => {
+	if (!email) return;
 	await sendMail({
-		to: deck.authorEmail,
+		to: email,
 		replyTo: supportEmail(),
-		subject: `Your marketplace deck: ${deck.name}`,
+		subject,
 		text: message,
 		html: message.split("\n\n").map(line => `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("")
 	}).catch(err => console.error("takedown email failed", err));
 }
+
+const tellAuthor = (deck, message) => tell(deck.authorEmail, `Your marketplace deck: ${deck.name}`, message);
+
+// whoever wrote a removed review or response is sent why, and what it said
+const tellWriter = (removed, what, reason) => tell(
+	removed.email,
+	`Your ${what} "${removed.deckName}"`,
+	`We have removed your ${what} "${removed.deckName}" from Chesscards: ${reason}\n\nIt said: ${removed.text}\n\nIf you think this is wrong, reply to this email.`
+);
 
 // the review actions are also posted to from the Deck tab of someone who has
 // the deck (DeckReviews), which shows the same reviews
@@ -191,16 +201,24 @@ export const actions = {
 	// response to one
 	removeReview: async ({ request, params, locals }) => {
 		if (!locals.isAdmin) return fail(403, { errors: ["Only an admin can remove a review"] });
-		const reviewId = (await request.formData()).get("reviewId")?.toString() ?? "";
+		const data = await request.formData();
+		const reason = text(data.get("reason"));
+		if (!reason) return fail(400, { errors: ["Write why the review is removed; whoever wrote it is sent it"] });
+		const reviewId = data.get("reviewId")?.toString() ?? "";
 		const removed = UUID.test(reviewId) && await marketplace.removeReview((await deckOf(params)).id, reviewId);
 		if (!removed) return fail(404, { errors: ["No such review"] });
+		await tellWriter(removed, "review of", reason);
 	},
 
 	removeResponse: async ({ request, params, locals }) => {
 		if (!locals.isAdmin) return fail(403, { errors: ["Only an admin can remove a response"] });
-		const reviewId = (await request.formData()).get("reviewId")?.toString() ?? "";
+		const data = await request.formData();
+		const reason = text(data.get("reason"));
+		if (!reason) return fail(400, { errors: ["Write why the response is removed; the author is sent it"] });
+		const reviewId = data.get("reviewId")?.toString() ?? "";
 		const removed = UUID.test(reviewId) && await marketplace.removeReviewResponse((await deckOf(params)).id, reviewId);
-		if (!removed) return fail(404, { errors: ["No such review"] });
+		if (!removed) return fail(404, { errors: ["No such response"] });
+		await tellWriter(removed, "response to a review of", reason);
 	},
 
 	vote: async ({ request, params, locals, url }) => {

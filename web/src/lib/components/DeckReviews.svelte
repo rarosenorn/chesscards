@@ -1,6 +1,7 @@
 <script>
 	import { deserialize } from "$app/forms"
 	import { goto, invalidateAll } from "$app/navigation"
+	import { page } from "$app/state"
 	import { tick } from "svelte"
 	import { confirmModal } from "$lib/modals.svelte.js"
 	import ThumbUp from "$lib/icons/ThumbUp.svelte"
@@ -13,7 +14,7 @@
 	// has the deck and did not write it. isAuthor: they wrote it, and answer
 	// its reviews instead. isAdmin: they moderate, and can take down what
 	// others wrote.
-	let { slug, reviews, canReview = false, isAuthor = false, isAdmin = false } = $props();
+	let { slug, reviews, canReview = false, isAuthor = false, isAdmin = false, supportEmail } = $props();
 
 	// the viewer's own review leads the list, whatever the order of the rest
 	let myReview = $derived(reviews.find(review => review.mine));
@@ -156,26 +157,39 @@
 		rowErrors = await post("respond", { reviewId: review.id, response: "" });
 	}
 
+	// An email to support that says which review it is about, by a link to it
+	const reportHref = (review, what) => {
+		const link = `${page.url.origin}/marketplace/${encodeURIComponent(slug)}#review-${review.id}`;
+		const lines = [`I want to report this ${what}:`, link, "", "What is wrong with it:", ""];
+		return `mailto:${supportEmail}?subject=${encodeURIComponent(`Report a ${what}`)}&body=${encodeURIComponent(lines.join("\r\n"))}`;
+	}
+
 	// Moderation. Asked about first, unlike your own deletes: it is someone
-	// else's writing, and there is no posting it again.
+	// else's writing, and there is no posting it again. The reason is emailed
+	// to whoever wrote it.
+	let reason = $state("");
 	const removeReview = async review => {
+		reason = "";
 		const confirmed = await confirmModal({
 			title: "Remove review",
 			message: `This permanently removes ${review.author}'s review, with its votes and the author's response.`,
+			body: reasonField,
 			confirmLabel: "Remove",
 			danger: true
 		});
-		if (confirmed) rowErrors = await post("removeReview", { reviewId: review.id });
+		if (confirmed) rowErrors = await post("removeReview", { reviewId: review.id, reason });
 	}
 
 	const removeResponse = async review => {
+		reason = "";
 		const confirmed = await confirmModal({
 			title: "Remove response",
 			message: `This permanently removes the author's response to ${review.author}'s review.`,
+			body: reasonField,
 			confirmLabel: "Remove",
 			danger: true
 		});
-		if (confirmed) rowErrors = await post("removeResponse", { reviewId: review.id });
+		if (confirmed) rowErrors = await post("removeResponse", { reviewId: review.id, reason });
 	}
 
 	const dateOf = date => new Date(date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -192,6 +206,10 @@
 	}
 </script>
 
+{#snippet reasonField()}
+	<input class="reason" bind:value={reason} aria-label="Reason" placeholder="Reason, emailed to whoever wrote it">
+{/snippet}
+
 {#snippet errorList(list)}
 	{#if list.length > 0}
 		<ul class="errors">
@@ -203,7 +221,7 @@
 {/snippet}
 
 {#snippet reviewRow(review)}
-	<article class="review">
+	<article class="review" id="review-{review.id}">
 		<div class="review-head">
 			<span class="thumb-box" class:up={review.recommended} class:down={!review.recommended}>
 				{#if review.recommended}<ThumbUp />{:else}<ThumbDown />{/if}
@@ -263,6 +281,8 @@
 				{/if}
 				{#if isAdmin}
 					<button type="button" class="link-btn" onclick={() => removeReview(review)}>Remove</button>
+				{:else}
+					<a class="link-btn" href={reportHref(review, "review")}>Report</a>
 				{/if}
 			{/if}
 		</div>
@@ -293,6 +313,10 @@
 				{:else if isAdmin}
 					<div class="review-foot">
 						<button type="button" class="link-btn" onclick={() => removeResponse(review)}>Remove</button>
+					</div>
+				{:else}
+					<div class="review-foot">
+						<a class="link-btn" href={reportHref(review, "response")}>Report</a>
 					</div>
 				{/if}
 			</div>
@@ -550,6 +574,12 @@
 	}
 	.link-btn:hover {
 		color: black;
+	}
+	.reason {
+		border: 1px solid #d0d0d0;
+		border-radius: 4px;
+		background-color: white;
+		padding: 6px 8px;
 	}
 	.author-response,
 	.response-form {

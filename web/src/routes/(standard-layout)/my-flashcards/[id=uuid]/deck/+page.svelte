@@ -201,6 +201,7 @@
 					canReview={!data.listing.isAuthor}
 					isAuthor={data.listing.isAuthor}
 					isAdmin={data.isAdmin}
+					supportEmail={data.supportEmail}
 				/>
 			{/if}
 		{:else if data.sampleCards.length}

@@ -229,4 +229,15 @@ describe.skipIf(!reachable)("removing a marketplace deck for everyone", () => {
 		expect(await listed(FREE)).toEqual([]);
 		expect(await listed(AUTHOR)).toEqual([{ id: MP }]);
 	});
+
+	it("removing a review or a response gives who wrote it and what it said, once", async () => {
+		await pool.query("delete from marketplace_reviews");
+		const { rows: [{ id }] } = await pool.query(`
+			insert into marketplace_reviews(marketplace_deck_id, user_id, recommended, body, author_response, author_response_at)
+			values ($1, $2, true, 'Good', 'Thanks', now()) returning id`, [MP, FREE]);
+		expect(await m.removeReviewResponse(MP, id)).toEqual({ email: "author@x", text: "Thanks", deckName: "Copied Deck" });
+		expect(await m.removeReviewResponse(MP, id)).toBe(undefined);
+		expect(await m.removeReview(MP, id)).toEqual({ email: "free@x", text: "Good", deckName: "Copied Deck" });
+		expect(await m.removeReview(MP, id)).toBe(undefined);
+	});
 });

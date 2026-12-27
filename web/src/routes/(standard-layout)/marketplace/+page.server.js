@@ -16,7 +16,7 @@ export const load = async ({ url, locals }) => {
 		where ($1::deck_theme is null or md.theme = $1)
 			and (${marketplace.FOR_SALE} or $3 or md.user_id = $2::uuid or ${marketplace.OWNS("$2::uuid", "md.id")})
 		group by md.id, md.name, md.theme, md.price, u.name, md.author_name
-		order by md.listed_at desc, md.name`,
+		order by "recommendCount" desc, md.listed_at desc, md.name`,
 		[theme, locals.userId ?? null, locals.isAdmin ?? false]
 	);
 

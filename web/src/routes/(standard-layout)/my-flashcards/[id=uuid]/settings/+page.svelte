@@ -169,8 +169,9 @@
 	<section>
 		<h3>Subdeck progression</h3>
 		<p class="section-note">
-			Unlock: Next deck unlocks when all cards in current deck have been
-			seen and 80% are in review state.
+			Determines whether all subdecks are open from the start, or the next
+			subdeck unlocks once some proficiency in the current deck is achieved
+			(100% of cards seen and 80% graduated to review state).
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>

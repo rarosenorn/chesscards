@@ -31,8 +31,8 @@ const open = data => {
 	flushSync();
 	const section = [...target.querySelectorAll("section")].find(s => s.querySelector("h3")?.textContent === "Desired retention");
 	return {
-		pills: () => [...section.querySelectorAll(".pill")].map(p => p.textContent.trim().replace(/\s+/g, " ")),
-		chosen: () => section.querySelector(".pill.selected").textContent.trim().replace(/\s+/g, " "),
+		pills: () => [...section.querySelectorAll(".radio-choice")].map(p => p.textContent.trim().replace(/\s+/g, " ")),
+		chosen: () => section.querySelector(".radio-choice:has(input:checked)").textContent.trim().replace(/\s+/g, " "),
 		percent: () => section.querySelector("input[type=number]"),
 		intervals: () => section.querySelector(".intervals")?.textContent,
 		form: () => section.querySelector("form"),
@@ -99,10 +99,10 @@ describe("a deck's desired retention", () => {
 		const app = mount(Settings, { target, props });
 		flushSync();
 		const section = () => [...target.querySelectorAll("section")].find(s => s.querySelector("h3")?.textContent === "Desired retention");
-		expect(section().querySelector(".pill.selected").textContent.trim()).toMatch(/^As in Settings/);
+		expect(section().querySelector(".radio-choice:has(input:checked)").textContent.trim()).toMatch(/^As in Settings/);
 		props.data = { ...deckData({ retention: 0.9, parentRetention: 0.95 }), deck: { ...deckData({ retention: 0.9, parentRetention: 0.95 }).deck, id: "other" } };
 		flushSync();
-		expect(section().querySelector(".pill.selected").textContent.trim()).toBe("Own");
+		expect(section().querySelector(".radio-choice:has(input:checked)").textContent.trim()).toBe("Own");
 		expect(section().querySelector("input[type=number]").value).toBe("90.0");
 		unmount(app);
 		target.remove();

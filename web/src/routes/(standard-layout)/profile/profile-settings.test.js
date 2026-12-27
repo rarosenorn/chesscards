@@ -102,7 +102,7 @@ describe("Settings' board", () => {
 	it("demos a piece animation pill by moving the knight, and a highlight pill only by its tint", async () => {
 		const view = open();
 		await tick();
-		const pills = name => [...group(view.target, name).querySelectorAll(".pill")];
+		const pills = name => [...group(view.target, name).querySelectorAll(".radio-choice")];
 		pills("Highlight last move")[1].click();
 		await new Promise(resolve => setTimeout(resolve, 600));
 		expect(moved).toEqual([]);
@@ -117,16 +117,16 @@ describe("Settings' board", () => {
 		const view = open();
 		await tick();
 		const fieldset = group(view.target, "Highlight last move");
-		const pills = () => [...fieldset.querySelectorAll(".pill")].map(pill => pill.textContent.trim());
+		const pills = () => [...fieldset.querySelectorAll(".radio-choice")].map(pill => pill.textContent.trim());
 		expect(pills()).toEqual(["Where the board opens", "On every move", "Never"]);
-		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Where the board opens");
+		expect(fieldset.querySelector(".radio-choice:has(input:checked)").textContent.trim()).toBe("Where the board opens");
 		const form = fieldset.closest("form");
 		form.requestSubmit = vi.fn();
 		fieldset.querySelectorAll("input")[2].click();
 		await tick();
 		expect(form.requestSubmit).toHaveBeenCalled();
 		expect(new FormData(form).get("highlight")).toBe("never");
-		expect(fieldset.querySelector(".pill.selected").textContent.trim()).toBe("Never");
+		expect(fieldset.querySelector(".radio-choice:has(input:checked)").textContent.trim()).toBe("Never");
 		fieldset.querySelectorAll("input")[1].click();
 		await tick();
 		expect(new FormData(form).get("highlight")).toBe("every");

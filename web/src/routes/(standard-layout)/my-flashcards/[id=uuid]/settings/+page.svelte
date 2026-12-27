@@ -151,10 +151,10 @@
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/reviewsInOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
-			<div class="pills">
+			<div class="radio-choices">
 				{#each [{ value: "in-order", label: "In order" }, { value: "mixed", label: "Random" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.reviewsInOrder}
-					<label class="pill" class:selected={chosen}>
+					<label class="radio-choice">
 						<input type="radio" name="value" value={option.value} checked={chosen} />
 						{option.label}
 					</label>
@@ -175,10 +175,10 @@
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
-			<div class="pills">
+			<div class="radio-choices">
 				{#each [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.inOrder}
-					<label class="pill" class:selected={chosen}>
+					<label class="radio-choice">
 						<input type="radio" name="value" value={option.value} checked={chosen} />
 						{option.label}
 					</label>
@@ -203,12 +203,12 @@
 			use:enhance={() => async ({ update }) => update({ reset: false })}
 			onchange={saveRetention}
 		>
-			<div class="pills" role="radiogroup" aria-labelledby="deck-retention">
-				<label class="pill" class:selected={retentionMode === "inherit"}>
+			<div class="radio-choices" role="radiogroup" aria-labelledby="deck-retention">
+				<label class="radio-choice">
 					<input type="radio" name="retention-mode" value="inherit" bind:group={retentionMode} />
 					{data.deck.ancestors.length ? "Same as above" : "As in Settings"} ({percent(data.deck.parentRetention)})
 				</label>
-				<label class="pill" class:selected={retentionMode === "own"}>
+				<label class="radio-choice">
 					<input type="radio" name="retention-mode" value="own" bind:group={retentionMode} />
 					Own
 				</label>
@@ -330,6 +330,10 @@
 		align-items: center;
 		gap: 4px;
 	}
+	/* no taller than the choices beside it, so picking Own moves nothing */
+	.radio-choices .percent {
+		margin-block: -7px;
+	}
 	.percent input {
 		width: 4.5em;
 		padding: 4px 6px;
@@ -399,38 +403,6 @@
 		gap: 8px;
 	}
 	/* the in order / mixed choice, as the profile draws its choices */
-	.pills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-	.pill {
-		border: 1px solid rgba(0, 0, 0, 0.25);
-		border-radius: 16px;
-		padding: 4px 12px;
-		cursor: pointer;
-		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.75);
-	}
-	.pill:hover {
-		background-color: gainsboro;
-	}
-	.pill.selected {
-		background-color: var(--accent);
-		border-color: var(--accent);
-		color: var(--accent-text);
-	}
-	/* the radio itself is visually hidden; keyboard focus shows on the pill */
-	.pill input {
-		position: absolute;
-		opacity: 0;
-		width: 0;
-		height: 0;
-	}
-	.pill:has(input:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
 	.follow-row {
 		display: flex;
 		align-items: center;

@@ -25,7 +25,7 @@
 		const retention = retentionFromPercent(e.currentTarget.value);
 		if (retention != null) retentionPercent = percentText(retention);
 	};
-	// 4 -> "4am", for the pills below
+	// 4 -> "4am", for the choices below
 	const hourLabel = hour => `${hour}am`;
 
 	const themeLabels = {
@@ -95,8 +95,8 @@
 		}
 	};
 
-	// every click on an animation pill requests a demo, re-clicks included; a
-	// highlight pill shows only its tint, on the rebuilt board
+	// every click on an animation choice requests a demo, re-clicks included; a
+	// highlight choice shows only its tint, on the rebuilt board
 	let demoRequest = $state(0);
 	let playedDemoRequest = 0;
 
@@ -125,7 +125,7 @@
 		};
 	});
 
-	// keep the bound state authoritative: a reset would visually deselect pills
+	// keep the bound state authoritative: a reset would visually deselect the choices
 	const keepState = () => async ({ update }) => update({ reset: false });
 
 	const logout = async () => {
@@ -258,10 +258,10 @@
 					</div>
 					<fieldset>
 						<legend>Piece animation</legend>
-						<div class="pills">
+						<div class="radio-choices">
 							{#each ANIMATION_DURATIONS as duration}
 								<!-- onfocus: keyboard navigation (tab / arrow keys) demos too -->
-								<label class="pill" class:selected={prefs.animationDuration === duration} onclick={() => demoRequest++}>
+								<label class="radio-choice" onclick={() => demoRequest++}>
 									<input
 										type="radio"
 										name="animation-duration"
@@ -276,9 +276,9 @@
 					</fieldset>
 					<fieldset>
 						<legend>Highlight last move</legend>
-						<div class="pills">
+						<div class="radio-choices">
 							{#each HIGHLIGHT_STYLES as style}
-								<label class="pill" class:selected={highlight === style}>
+								<label class="radio-choice">
 									<input
 										type="radio"
 										name="highlight"
@@ -317,9 +317,9 @@
 			use:enhance={keepState}
 			onchange={e => e.currentTarget.requestSubmit()}
 		>
-			<div class="pills" role="radiogroup" aria-labelledby="new-day">
+			<div class="radio-choices" role="radiogroup" aria-labelledby="new-day">
 				{#each ROLLOVER_HOURS as hour}
-					<label class="pill" class:selected={rolloverHour === hour}>
+					<label class="radio-choice">
 						<input type="radio" name="rollover-hour" value={hour} bind:group={rolloverHour} />
 						{hourLabel(hour)}
 					</label>
@@ -504,19 +504,11 @@
 		margin: 0;
 	}
 
-	/* group labels start where the first pill's left rounding ends, so the
-	   label text lines up with the pills' visual body */
 	legend {
 		padding: 0;
 		margin-bottom: 6px;
-		margin-left: 6px;
 		font-size: 0.95rem;
 		color: rgba(0, 0, 0, 0.75);
-	}
-	.pills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
 	}
 	/* the hidden sprites the piece picker's <use> elements point into; not
 	   display: none, which would stop the Merida pieces' shading rendering */
@@ -655,33 +647,6 @@
 	.piece-set:has(input:focus-visible),
 	.board-swatch:has(input:focus-visible),
 	.tile:has(input:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.pill {
-		border: 1px solid rgba(0, 0, 0, 0.25);
-		border-radius: 16px;
-		padding: 4px 12px;
-		cursor: pointer;
-		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.75);
-	}
-	.pill:hover {
-		background-color: gainsboro;
-	}
-	.pill.selected {
-		background-color: var(--accent);
-		border-color: var(--accent);
-		color: var(--accent-text);
-	}
-	/* the radio itself is visually hidden; keyboard focus shows on the pill */
-	.pill input {
-		position: absolute;
-		opacity: 0;
-		width: 0;
-		height: 0;
-	}
-	.pill:has(input:focus-visible) {
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}

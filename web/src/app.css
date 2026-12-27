@@ -192,6 +192,44 @@ body {
 	padding: 6px 12px;
 	border-radius: 4px;
 }
+/* one of a few, side by side, as radio buttons in the Cram popup's look
+   (Study.svelte): a deck's settings and the profile's */
+.radio-choices {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 18px;
+}
+.radio-choice {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.95rem;
+	cursor: pointer;
+}
+.radio-choice input {
+	appearance: none;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	border: 1.5px solid #a4a4a4;
+	border-radius: 50%;
+	background: white center / 100% no-repeat;
+	cursor: pointer;
+}
+.radio-choice input:hover,
+.radio-choice input:checked {
+	border-color: var(--accent);
+}
+.radio-choice input:checked {
+	background-color: var(--accent-subtle);
+	background-image: radial-gradient(circle, var(--accent) 3.5px, transparent 4px);
+}
+.radio-choice input:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
 .white-btn {
 	align-items: center;
 	background-color: #FFFFFF;

@@ -492,6 +492,7 @@
 	}
 	.thumb-box.down :global(svg) {
 		top: 2px;
+		right: 1px;
 	}
 	.thumb {
 		display: inline-flex;
@@ -527,7 +528,7 @@
 	}
 	/* Reddit's arrows, each with how many chose it: buttons on someone else's
 	   review, the bare counts on your own. The one that is your vote is
-	   bold, its arrow filled. */
+	   bold and green or red, its arrow filled. */
 	.vote {
 		display: inline-flex;
 		align-items: center;
@@ -543,7 +544,7 @@
 		margin-left: 1px;
 	}
 	.vote :global(svg) {
-		font-size: 1.1rem;
+		font-size: 1.25rem;
 	}
 	button.vote {
 		cursor: pointer;
@@ -553,6 +554,12 @@
 	}
 	button.vote.active {
 		font-weight: 600;
+	}
+	button.vote.up.active {
+		color: #5c8a1c;
+	}
+	button.vote.down.active {
+		color: #d4352a;
 	}
 	button.vote.active :global(svg) {
 		fill: currentColor;

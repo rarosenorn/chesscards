@@ -753,7 +753,7 @@
 	}
 
 
-	const stateNames = ["New", "Learning", "Review", "Relearning"];
+	const stateNames = ["new", "learning", "review", "relearning"];
 	const typeNames = { basic: "Basic", tactic: "Tactic", article: "Article" };
 
 	// the day the card arrives, which for a day-scale card is its rollover
@@ -764,8 +764,8 @@
 	const formatDue = card => {
 		if (card.finished_at) return null;
 		if (card.card_type !== "basic")
-			return Date.parse(card.due) > Date.now() ? dueDay(card) : "New";
-		return card.state === 0 ? "New" : dueDay(card);
+			return Date.parse(card.due) > Date.now() ? dueDay(card) : "new";
+		return card.state === 0 ? "new" : dueDay(card);
 	}
 
 	// The keys the page claims (e, Up/Down, Delete) belong to a focused field

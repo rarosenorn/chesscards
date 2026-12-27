@@ -298,7 +298,7 @@ describe("the Browse tab", () => {
 		expect(row.querySelector(".type-select").value).toBe("article");
 		expect([...row.querySelectorAll(".type-select option")].map(option => option.textContent)).toEqual(["Basic", "Tactic", "Article"]);
 		// due as an unseen tactic is, no reps, no FSRS state
-		expect(row.children[3].textContent.trim()).toBe("New");
+		expect(row.children[3].textContent.trim()).toBe("new");
 		expect(row.children[4].textContent.trim()).toBe("-");
 		expect(row.children[5].textContent.trim()).toBe("-");
 		// the first card is the one previewed: the page, not a card's two sides

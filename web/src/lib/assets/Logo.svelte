@@ -1,4 +1,4 @@
-<svg width="45" height="56" viewBox="76 54 81 101" xmlns="http://www.w3.org/2000/svg">
+<svg width="42" height="52" viewBox="76 54 81 101" xmlns="http://www.w3.org/2000/svg">
   <!-- Two fanned cards: a knight on the front one, with small knights in its
        corners, and a bishop in the corner of the one behind. The inner
        rectangle is tilted 0.7 degrees more than its card on purpose: exactly

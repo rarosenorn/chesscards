@@ -185,6 +185,12 @@
 			display: flex;
 			align-items: center;
 			gap: 6px;
+			/* on the menu's line */
+			.nav-link,
+			.register {
+				position: relative;
+				top: 2px;
+			}
 			.nav-link {
 				padding: 8px;
 				color: rgba(0, 0, 0, 0.65);
@@ -197,20 +203,18 @@
 				color: rgba(0, 0, 0, 0.9);
 				text-decoration: underline;
 			}
-			/* a soft black, after the logo: the one button new visitors should notice */
+			/* the accent with the darker bottom edge of the grey buttons: the one
+			   button new visitors should notice */
 			.register {
-				border-color: #2d2d2d #2d2d2d #0a0a0a;
-				background-color: #2d2d2d;
-				color: white;
+				border-color: var(--accent);
+				border-bottom: 2px solid #2f5b80;
+				background-color: var(--accent);
+				color: var(--accent-text);
 				text-decoration: none;
 			}
 			.register:hover {
-				border-color: #444 #444 #1a1a1a;
-				background-color: #444;
-			}
-			.register:active {
-				border-color: #222;
-				background-color: #222;
+				border-color: var(--accent-hover) var(--accent-hover) #274d6d;
+				background-color: var(--accent-hover);
 			}
 		}
 		nav {

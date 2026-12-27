@@ -219,7 +219,7 @@
 		}
 		nav {
 			display: flex;
-			gap: 6px;
+			gap: 4px;
 			position: relative;
 			bottom: 1px;
 			a {

@@ -14,7 +14,7 @@ export const load = async ({ locals, params, parent }) => {
 	const listing = own && await marketplace.getListingForDeck(locals.userId, params.id);
 
 	return {
-		pageTitle: "Settings",
+		pageTitle: "Deck settings",
 		uploadRequest: own && await marketplace.getUploadRequestForDeck(locals.userId, params.id),
 		// with the changes to its page asked for, waiting or turned down
 		listing: listing && { ...listing, changes: await marketplace.getChangeRequest(listing.id) },

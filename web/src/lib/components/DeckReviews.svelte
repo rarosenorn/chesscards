@@ -1,9 +1,8 @@
 <script>
 	import { deserialize } from "$app/forms"
 	import { goto, invalidateAll } from "$app/navigation"
-	import { page } from "$app/state"
 	import { tick } from "svelte"
-	import { confirmModal, noticeModal } from "$lib/modals.svelte.js"
+	import { confirmModal } from "$lib/modals.svelte.js"
 	import ThumbUp from "$lib/icons/ThumbUp.svelte"
 	import ThumbDown from "$lib/icons/ThumbDown.svelte"
 	import ArrowUp from "$lib/icons/ArrowUp.svelte"
@@ -157,24 +156,6 @@
 		rowErrors = await post("respond", { reviewId: review.id, response: "" });
 	}
 
-	// Reports go to support by email. What didn't go through opens the popup
-	// again, with what was written.
-	let problem = $state("");
-	let email = $state("");
-	let reportErrors = $state([]);
-	let reported = $state([]);
-	const report = async (review, what) => {
-		problem = "";
-		reportErrors = [];
-		do {
-			const sending = await confirmModal({ title: "Report comment", body: reportFields, confirmLabel: "Send" });
-			if (!sending) return;
-			reportErrors = await post("report", { reviewId: review.id, what, problem, email });
-		} while (reportErrors.length > 0);
-		reported.push(`${what} ${review.id}`);
-		await noticeModal({ title: "Report sent", message: "Thanks for letting us know" });
-	}
-
 	// Moderation. Asked about first, unlike your own deletes: it is someone
 	// else's writing, and there is no posting it again. The reason is emailed
 	// to whoever wrote it.
@@ -217,26 +198,6 @@
 	}
 </script>
 
-{#snippet reportFields()}
-	<!-- svelte-ignore a11y_autofocus -->
-	<textarea use:autoGrow bind:value={problem} aria-label="Reason (optional)" placeholder="Reason (optional)" maxlength="5000" autofocus></textarea>
-	{#if !page.data.user}
-		<label class="report-field">
-			Your email
-			<input class="reason" type="email" autocomplete="email" bind:value={email}>
-		</label>
-	{/if}
-	{@render errorList(reportErrors)}
-{/snippet}
-
-{#snippet reportLink(review, what)}
-	{#if reported.includes(`${what} ${review.id}`)}
-		<span class="reported">Reported</span>
-	{:else}
-		<button type="button" class="link-btn" onclick={() => report(review, what)}>Report</button>
-	{/if}
-{/snippet}
-
 {#snippet reasonField()}
 	<input class="reason" bind:value={reason} aria-label="Reason" placeholder="Reason, emailed to whoever wrote it">
 {/snippet}
@@ -252,7 +213,7 @@
 {/snippet}
 
 {#snippet reviewRow(review)}
-	<article class="review" id="review-{review.id}">
+	<article class="review">
 		<div class="review-head">
 			<span class="thumb-box" class:up={review.recommended} class:down={!review.recommended}>
 				{#if review.recommended}<ThumbUp />{:else}<ThumbDown />{/if}
@@ -312,8 +273,6 @@
 				{/if}
 				{#if isAdmin}
 					<button type="button" class="link-btn" onclick={() => removeReview(review)}>Remove</button>
-				{:else}
-					{@render reportLink(review, "review")}
 				{/if}
 			{/if}
 		</div>
@@ -344,10 +303,6 @@
 				{:else if isAdmin}
 					<div class="review-foot">
 						<button type="button" class="link-btn" onclick={() => removeResponse(review)}>Remove</button>
-					</div>
-				{:else}
-					<div class="review-foot">
-						{@render reportLink(review, "response")}
 					</div>
 				{/if}
 			</div>
@@ -596,11 +551,8 @@
 	button.vote.active :global(svg) {
 		fill: currentColor;
 	}
-	.link-btn,
-	.reported {
-		font-size: 0.8rem;
-	}
 	.link-btn {
+		font-size: 0.8rem;
 		border: none;
 		background: none;
 		padding: 0;
@@ -610,12 +562,6 @@
 	}
 	.link-btn:hover {
 		color: black;
-	}
-	.report-field {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		font-size: 0.9rem;
 	}
 	.reason {
 		border: 1px solid #d0d0d0;

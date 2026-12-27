@@ -236,7 +236,6 @@ describe.skipIf(!reachable)("removing a marketplace deck for everyone", () => {
 			insert into marketplace_reviews(marketplace_deck_id, user_id, recommended, body, author_response, author_response_at)
 			values ($1, $2, true, 'Good', 'Thanks', now()) returning id`, [MP, FREE]);
 		expect(await m.getReviews(MP, null)).toMatchObject([{ author: "Free", authorResponse: "Thanks", deckAuthor: "Author" }]);
-		expect(await m.getReportedReview(MP, id)).toEqual({ body: "Good", authorResponse: "Thanks", author: "Free", deckName: "Copied Deck" });
 		expect(await m.removeReviewResponse(MP, id)).toEqual({ email: "author@x", text: "Thanks", deckName: "Copied Deck" });
 		expect(await m.removeReviewResponse(MP, id)).toBe(undefined);
 		expect(await m.removeReview(MP, id)).toEqual({ email: "free@x", text: "Good", deckName: "Copied Deck" });

@@ -23,13 +23,9 @@ const confirmModal = ({ title, titleHref, message, body, width, tall = false, co
 const typedConfirmModal = ({ title, message, requiredText, confirmLabel = "Delete", cancelLabel = "Cancel" }) =>
 	open({ kind: "typed", title, message, requiredText, confirmLabel, cancelLabel, danger: true });
 
-// Something to know, with only OK to answer it.
-const noticeModal = ({ title, message }) =>
-	open({ kind: "notice", title, message, confirmLabel: "OK" });
-
 const settleModal = result => {
 	modalState.current?.resolve(result);
 	modalState.current = null;
 };
 
-export { modalState, confirmModal, typedConfirmModal, noticeModal, settleModal }
+export { modalState, confirmModal, typedConfirmModal, settleModal }

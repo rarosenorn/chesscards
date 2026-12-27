@@ -1015,20 +1015,6 @@ const deleteReview = async (userId, marketplaceDeckId) => {
 	return rowCount === 1;
 }
 
-// A review as support is sent it with a report
-const getReportedReview = async (marketplaceDeckId, reviewId) => {
-	const { rows } = await pool.query(`
-		select r.body, r.author_response "authorResponse", u.name author, md.name "deckName"
-		from marketplace_reviews r
-		join "user" u on u.id = r.user_id
-		join marketplace_decks md on md.id = r.marketplace_deck_id
-		where r.id = $2 and r.marketplace_deck_id = $1`,
-		[marketplaceDeckId, reviewId]
-	);
-
-	return rows[0];
-}
-
 // Moderation: an admin takes anyone's review down, votes and response with
 // it, or only the author's response to it. The callers check for the admin.
 const removeReview = async (marketplaceDeckId, reviewId) => {
@@ -1099,4 +1085,4 @@ const setReviewResponse = async (userId, marketplaceDeckId, reviewId, response) 
 	return rowCount === 1;
 }
 
-export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, rememberSalesRange, getReviews, saveReview, deleteReview, getReportedReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, getRecentPurchase, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }
+export { themes, REVIEW_COUNTS, findDeckBySlug, requestChanges, getChangeRequest, getPendingChangeRequests, getChangeRequestForReview, getChangeRequestImage, approveChangeRequest, rejectChangeRequest, getDeckCards, getDeckForChanges, getAuthorDecks, getAuthorSales, rememberSalesRange, getReviews, saveReview, deleteReview, removeReview, removeReviewResponse, setReviewVote, setReviewResponse, getUploadRequestForDeck, createUploadRequest, getPendingUploadRequests, getUploadRequestWithCards, getUploadRequestImage, getDeckPreviewCards, getDeckContents, getDeckImage, approveUploadRequest, rejectUploadRequest, FOR_SALE, OWNS, getOwnership, getListingForDeck, setOnSale, setTakenDown, markRemoved, getDeckInstances, getUnrefunded, getDeckForSale, getRecentPurchase, createDeckInstance, restoreAuthorDeck, recordPaidPurchase, getInstanceListing, updateInstanceCardStudyState, markInstanceArticleRead, createInstanceReviewLog }

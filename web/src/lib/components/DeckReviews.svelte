@@ -491,7 +491,7 @@
 		left: 1px;
 	}
 	.thumb-box.down :global(svg) {
-		top: 2px;
+		top: 1px;
 		right: 1px;
 	}
 	.thumb {

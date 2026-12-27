@@ -144,7 +144,7 @@
 	<section>
 		<h3>Review order</h3>
 		<p class="section-note">
-			Determines whether due cards in review state are shown in the same order as
+			Determines whether due cards in review state are shown in the order of
 			their position in the deck or in random order.
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>

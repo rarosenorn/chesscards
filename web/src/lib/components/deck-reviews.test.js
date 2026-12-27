@@ -62,6 +62,34 @@ it("filters by verdict, with the one in use marked", async () => {
 	expect(state()).toEqual(["All (3)", "No,Sure,Yes"]);
 });
 
+it("the author responds in a popup, which keeps the text when closed or refused", async () => {
+	const fetch = answer({ type: "failure", data: { errors: ["No"] } }, { type: "success" });
+	const host = openHost();
+	const target = show({ reviews: [review("r1"), review("r2", { deckAuthor: "Bo", authorResponse: "Thanks", authorResponseAt: "2026-12-02" })], isAuthor: true });
+	const press = async (root, label) => {
+		[...root.querySelectorAll("button")].find(button => button.textContent.trim() === label).click();
+		await tick();
+	}
+	await press(target, "Respond");
+	expect(host.querySelector("h2").textContent).toBe("Respond to Ann");
+	fill(host.querySelector("textarea"), "Glad you like it");
+	await press(host, "Cancel");
+	await press(target, "Respond");
+	expect(host.querySelector("textarea").value).toBe("Glad you like it");
+	await press(host, "Save");
+	await vi.waitFor(() => expect(host.textContent).toContain("No"));
+	expect(host.querySelector("textarea").value).toBe("Glad you like it");
+	await press(host, "Save");
+	await vi.waitFor(() => expect(host.querySelector("textarea")).toBe(null));
+	expect(fetch.mock.calls[1][0]).toBe("/marketplace/alpha?/respond");
+	expect(Object.fromEntries(fetch.mock.calls[1][1].body)).toEqual({ reviewId: "r1", response: "Glad you like it" });
+
+	await press(target, "Edit");
+	expect(host.querySelector("h2").textContent).toBe("Edit response");
+	expect(host.querySelector("textarea").value).toBe("Thanks");
+	await press(host, "Cancel");
+});
+
 it("sends the admin's reason with a removal", async () => {
 	const fetch = answer({ type: "success" });
 	const host = openHost();

@@ -79,7 +79,8 @@
 		}
 	}
 
-	// the author's reply, written under one review at a time
+	// The author's reply, written in a popup. Closed without saving, it is
+	// still there when the same one is opened again.
 	let respondingTo = $state(null);
 	let response = $state("");
 	let responseErrors = $state([]);
@@ -142,19 +143,27 @@
 		rowErrors = await post("vote", { reviewId: review.id, value: review.myVote === value ? 0 : value });
 	}
 
-	const startResponding = review => {
-		response = review.authorResponse ?? "";
-		responseErrors = [];
+	// saved empty, the response is taken down; what didn't go through opens
+	// the popup again
+	const respond = async review => {
+		if (respondingTo !== review.id) response = review.authorResponse ?? "";
 		respondingTo = review.id;
-	}
-
-	// saved empty, the response is taken down
-	const saveResponse = async () => {
-		responseErrors = await post("respond", { reviewId: respondingTo, response });
-		if (responseErrors.length === 0) respondingTo = null;
+		responseErrors = [];
+		do {
+			const saving = await confirmModal({
+				title: review.authorResponse ? "Edit response" : `Respond to ${review.author}`,
+				body: responseField,
+				width: 560,
+				confirmLabel: "Save"
+			});
+			if (!saving) return;
+			responseErrors = await post("respond", { reviewId: review.id, response });
+		} while (responseErrors.length > 0);
+		respondingTo = null;
 	}
 
 	const deleteResponse = async review => {
+		respondingTo = null;
 		rowErrors = await post("respond", { reviewId: review.id, response: "" });
 	}
 
@@ -195,10 +204,18 @@
 			node.style.height = `${node.scrollHeight + node.offsetHeight - node.clientHeight}px`;
 		}
 		fit();
+		// in a popup there is nothing to measure until it is open
+		tick().then(fit);
 		node.addEventListener("input", fit);
 		return { destroy: () => node.removeEventListener("input", fit) };
 	}
 </script>
+
+{#snippet responseField()}
+	<!-- svelte-ignore a11y_autofocus -->
+	<textarea use:autoGrow bind:value={response} aria-label="Your response" maxlength="5000" autofocus></textarea>
+	{@render errorList(responseErrors)}
+{/snippet}
 
 {#snippet reasonField()}
 	<input class="reason" bind:value={reason} aria-label="Reason" placeholder="Reason, emailed to whoever wrote it">
@@ -270,36 +287,23 @@
 					<button type="button" class="link-btn" onclick={deleteReview}>Delete</button>
 				{/if}
 			{:else}
-				{#if isAuthor && !review.authorResponse && respondingTo !== review.id}
-					<button type="button" class="link-btn" onclick={() => startResponding(review)}>Respond</button>
-				{/if}
 				{#if isAdmin}
 					<button type="button" class="link-btn" onclick={() => removeReview(review)}>Remove</button>
 				{/if}
 			{/if}
 		</div>
-		{#if respondingTo === review.id}
-			<div class="response-form">
-				<textarea
-					use:autoGrow
-					bind:value={response}
-					aria-label="Your response"
-					placeholder="Your response, as the deck's author"
-					maxlength="5000"
-				></textarea>
-				{@render errorList(responseErrors)}
-				<div class="form-actions">
-					<button type="button" class="std-btn" onclick={() => respondingTo = null}>Cancel</button>
-					<button type="button" class="std-btn" onclick={saveResponse}>Save</button>
-				</div>
+		{#if isAuthor && !review.authorResponse}
+			<div class="review-foot">
+				<button type="button" class="link-btn" onclick={() => respond(review)}>Respond</button>
 			</div>
-		{:else if review.authorResponse}
+		{/if}
+		{#if review.authorResponse}
 			<div class="author-response">
 				<p class="response-label"><strong>{review.deckAuthor}</strong> <span class="date">{dateOf(review.authorResponseAt)}</span></p>
 				<p class="review-body">{review.authorResponse}</p>
 				{#if isAuthor}
 					<div class="review-foot">
-						<button type="button" class="link-btn" onclick={() => startResponding(review)}>Edit</button>
+						<button type="button" class="link-btn" onclick={() => respond(review)}>Edit</button>
 						<button type="button" class="link-btn" onclick={() => deleteResponse(review)}>Delete</button>
 					</div>
 				{:else if isAdmin}
@@ -584,8 +588,7 @@
 		background-color: white;
 		padding: 6px 8px;
 	}
-	.author-response,
-	.response-form {
+	.author-response {
 		margin: 12px 0 0 24px;
 	}
 	.author-response {
@@ -594,6 +597,9 @@
 	}
 	.response-label + .review-body {
 		margin-top: 4px;
+	}
+	.author-response .review-foot {
+		margin-top: 2px;
 	}
 	.response-label strong {
 		font-weight: 600;
@@ -604,8 +610,7 @@
 		font-size: 0.8rem;
 		color: black;
 	}
-	.review-form,
-	.response-form {
+	.review-form {
 		display: flex;
 		flex-direction: column;
 		align-items: start;

@@ -543,6 +543,9 @@
 	.vote.up {
 		margin-left: 1px;
 	}
+	.vote.down {
+		margin-left: -1px;
+	}
 	.vote :global(svg) {
 		font-size: 1.175rem;
 	}

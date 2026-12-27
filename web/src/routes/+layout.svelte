@@ -199,18 +199,18 @@
 			}
 			/* a soft black, after the logo: the one button new visitors should notice */
 			.register {
-				border-color: #3a3a3a #3a3a3a #111;
-				background-color: #3a3a3a;
+				border-color: #2d2d2d #2d2d2d #0a0a0a;
+				background-color: #2d2d2d;
 				color: white;
 				text-decoration: none;
 			}
 			.register:hover {
-				border-color: #525252 #525252 #222;
-				background-color: #525252;
+				border-color: #444 #444 #1a1a1a;
+				background-color: #444;
 			}
 			.register:active {
-				border-color: #2c2c2c;
-				background-color: #2c2c2c;
+				border-color: #222;
+				background-color: #222;
 			}
 		}
 		nav {

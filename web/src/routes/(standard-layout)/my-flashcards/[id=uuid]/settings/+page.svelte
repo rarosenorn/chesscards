@@ -139,29 +139,6 @@
 	</section>
 	{/if}
 
-	<!-- nothing to order without decks inside, so the choice only appears with them -->
-	{#if holdsDecks}
-	<section>
-		<h3>Subdeck progression</h3>
-		<p class="section-note">
-			Unlock: Next deck unlocks when all cards in current deck have been
-			seen and 80% are in review state.
-			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
-		</p>
-		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
-			<div class="pills">
-				{#each [{ value: "in-order", label: "Unlock" }, { value: "mixed", label: "Open" }] as option}
-					{@const chosen = (option.value === "in-order") === data.deck.inOrder}
-					<label class="pill" class:selected={chosen}>
-						<input type="radio" name="value" value={option.value} checked={chosen} />
-						{option.label}
-					</label>
-				{/each}
-			</div>
-		</form>
-	</section>
-	{/if}
-
 	<!-- said at the top of the list only: everything inside follows it -->
 	{#if data.deck.ancestors.length === 0}
 	<section>
@@ -176,6 +153,29 @@
 			<div class="pills">
 				{#each [{ value: "in-order", label: "In order" }, { value: "mixed", label: "Mixed" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.reviewsInOrder}
+					<label class="pill" class:selected={chosen}>
+						<input type="radio" name="value" value={option.value} checked={chosen} />
+						{option.label}
+					</label>
+				{/each}
+			</div>
+		</form>
+	</section>
+	{/if}
+
+	<!-- nothing to order without decks inside, so the choice only appears with them -->
+	{#if holdsDecks}
+	<section>
+		<h3>Subdeck progression</h3>
+		<p class="section-note">
+			Unlock: Next deck unlocks when all cards in current deck have been
+			seen and 80% are in review state.
+			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
+		</p>
+		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
+			<div class="pills">
+				{#each [{ value: "in-order", label: "Unlock" }, { value: "mixed", label: "Open" }] as option}
+					{@const chosen = (option.value === "in-order") === data.deck.inOrder}
 					<label class="pill" class:selected={chosen}>
 						<input type="radio" name="value" value={option.value} checked={chosen} />
 						{option.label}

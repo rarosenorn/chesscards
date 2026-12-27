@@ -261,6 +261,7 @@
 	}
 	footer.zen-hidden,
 	.layout:has(main :global(.flashcard-btn-row)) footer,
+	.layout:has(main :global(.deck-done)) footer,
 	.layout:has(main > :global(.browse-container)) footer,
 	.layout:has(main > :global(.picker-container)) footer {
 		display: none;

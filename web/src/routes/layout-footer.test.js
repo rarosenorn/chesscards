@@ -12,6 +12,8 @@ const hidingRule = () => {
 describe("the footer", () => {
 	it("is hidden on a study page", () => {
 		expect(hidingRule()).toMatch(/\.flashcard-btn-row\) footer/);
+		// out of cards: the congratulations, or a cram that is through
+		expect(hidingRule()).toMatch(/\.deck-done\) footer/);
 	})
 
 	// Browse and the sample card picker fill the window with their own scroller

@@ -483,9 +483,14 @@
 	.thumb-box.down {
 		background-color: #f9cfca;
 	}
-	/* upside down it looks too high: lowered to look centered */
-	.thumb-box.down :global(svg) {
+	/* moved a little to look centered */
+	.thumb-box :global(svg) {
 		position: relative;
+	}
+	.thumb-box.up :global(svg) {
+		left: 1px;
+	}
+	.thumb-box.down :global(svg) {
 		top: 2px;
 	}
 	.thumb {

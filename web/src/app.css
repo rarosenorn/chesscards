@@ -204,6 +204,9 @@ body {
 section > form > .radio-choices {
 	margin-top: 5px;
 }
+section > form:last-child > .radio-choices {
+	margin-bottom: -3px;
+}
 .radio-choice {
 	display: flex;
 	align-items: center;

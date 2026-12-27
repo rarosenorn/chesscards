@@ -544,7 +544,7 @@
 		margin-left: 1px;
 	}
 	.vote :global(svg) {
-		font-size: 1.25rem;
+		font-size: 1.175rem;
 	}
 	button.vote {
 		cursor: pointer;

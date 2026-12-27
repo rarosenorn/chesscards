@@ -351,7 +351,7 @@
 	}
 	.section-note {
 		margin: 0;
-		max-width: 50ch;
+		max-width: 70ch;
 		font-size: 0.9rem;
 		color: rgba(0, 0, 0, 0.6);
 	}

@@ -514,11 +514,10 @@
 		align-items: center;
 		margin-right: 8px;
 		font-size: 0.8rem;
-		color: black;
 	}
 	/* Reddit's arrows, each with how many chose it: buttons on someone else's
-	   review, the bare counts on your own. Grey; the one that is your vote is
-	   black, its arrow filled. */
+	   review, the bare counts on your own. The one that is your vote is
+	   bold, its arrow filled. */
 	.vote {
 		display: inline-flex;
 		align-items: center;
@@ -527,11 +526,11 @@
 		background: none;
 		padding: 2px;
 		border-radius: 4px;
-		color: inherit;
+		color: black;
 		font-variant-numeric: tabular-nums;
 	}
 	.vote.up {
-		margin-left: 5px;
+		margin-left: 1px;
 	}
 	.vote :global(svg) {
 		font-size: 1.1rem;
@@ -541,10 +540,6 @@
 	}
 	button.vote:hover {
 		background-color: rgba(0, 0, 0, 0.06);
-	}
-	button.vote:hover,
-	button.vote.active {
-		color: black;
 	}
 	button.vote.active {
 		font-weight: 600;

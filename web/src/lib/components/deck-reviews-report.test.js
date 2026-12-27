@@ -47,7 +47,7 @@ it("reports from a popup, which comes back with the text if it didn't go through
 	const fetch = answer({ type: "failure", data: { errors: ["Write your email, so we can answer you"] } }, { type: "success" });
 	const host = openHost();
 	const target = show({ reviews: [review("r1", answered)] });
-	expect(target.querySelector(".response-label").textContent).toMatch(/^Bo · /);
+	expect(target.querySelector(".response-label").textContent).toMatch(/^Bo Dec 2/);
 	reports(target)[0].click();
 	await tick();
 	fill(host.querySelector("textarea"), "Spam");

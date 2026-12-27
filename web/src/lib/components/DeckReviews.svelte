@@ -264,7 +264,7 @@
 				</p>
 				<p class="review-meta">
 					{review.cardsStudied} {review.cardsStudied === 1 ? "card" : "cards"} studied
-					· {dateOf(review.createdAt)}
+					<span class="date">{dateOf(review.createdAt)}</span>
 				</p>
 			</div>
 		</div>
@@ -334,7 +334,7 @@
 			</div>
 		{:else if review.authorResponse}
 			<div class="author-response">
-				<p class="response-label">{review.deckAuthor} · {dateOf(review.authorResponseAt)}</p>
+				<p class="response-label"><strong>{review.deckAuthor}</strong> <span class="date">{dateOf(review.authorResponseAt)}</span></p>
 				<p class="review-body">{review.authorResponse}</p>
 				{#if isAuthor}
 					<div class="review-foot">
@@ -626,8 +626,12 @@
 		padding-left: 12px;
 		border-left: 2px solid #e3e1e1;
 	}
-	.response-label {
+	.response-label strong {
 		font-weight: 600;
+	}
+	/* with the space before it, about 10px from what it follows */
+	.date {
+		margin-left: 6px;
 	}
 	.review-form,
 	.response-form {

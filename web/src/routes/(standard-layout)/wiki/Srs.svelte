@@ -14,18 +14,18 @@
 	but nothing can go inside it.
 </p>
 
-<h3>In order or mixed</h3>
+<h3>Progression or open</h3>
 
 <p>
-	A deck with decks inside takes them <strong>in order</strong> or
-	<strong>mixed</strong>, chosen from its wheel or under its
-	<strong>Settings</strong>. In order, a long course introduces itself
-	chapter by chapter instead of all at once: each deck inside opens once the
-	one before it is learned (the deck's own cards count as the first). Mixed,
-	every deck inside is open from the start and new cards come from each in
-	turn, for studying separate decks together. Each deck keeps its own
-	choice wherever you start studying from, so a course in order stays in
-	order inside a mixed deck. On a deck taken from the marketplace the choice
+	A deck with decks inside is set to <strong>Progression</strong> or
+	<strong>Open</strong> under its <strong>Settings</strong>. With
+	Progression, a long course introduces itself chapter by chapter instead of
+	all at once: each deck inside unlocks once the one before it is learned
+	(the deck's own cards count as the first). With Open, every deck inside is
+	open from the start and new cards come from each in turn, for studying
+	separate decks together. Each deck keeps its own choice wherever you start
+	studying from, so a course set to Progression keeps it inside an open
+	deck. On a deck taken from the marketplace the choice
 	is yours; it starts as the author's.
 </p>
 

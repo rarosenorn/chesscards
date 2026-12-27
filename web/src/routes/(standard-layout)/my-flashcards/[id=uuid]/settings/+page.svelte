@@ -10,7 +10,7 @@
 
 	let { data, form } = $props();
 
-	// whether there are decks inside it to take in order or mixed
+	// whether there are decks inside it to take by progression (inOrder) or open
 	let holdsDecks = $derived(data.deck.decks.length > 1);
 	// decks of the user's own inside it, the ones that can take its tactic ladder
 	let holdsOwnDecks = $derived(data.deck.decks.some(entry => !entry.bought && entry.id !== data.deck.id));
@@ -144,15 +144,16 @@
 	<section>
 		<h3>Decks inside</h3>
 		<p class="section-note">
-			In order: new cards arrive deck by deck, and the next deck opens once the
-			one before is learned (the cards of this deck itself come first).
-			Mixed: every deck inside is open from the start, and new cards come
+			Progression: new cards come from one deck at a time, and the next deck
+			unlocks once the one before is learned (the cards of this deck itself
+			come first).<br />
+			Open: every deck inside is open from the start, and new cards come
 			from each in turn.
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
 			<div class="pills">
-				{#each [{ value: "in-order", label: "In order" }, { value: "mixed", label: "Mixed" }] as option}
+				{#each [{ value: "in-order", label: "Progression" }, { value: "mixed", label: "Open" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.inOrder}
 					<label class="pill" class:selected={chosen}>
 						<input type="radio" name="value" value={option.value} checked={chosen} />

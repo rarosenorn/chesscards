@@ -135,7 +135,7 @@ describe("logging in with two-factor", () => {
 		await view.type("#code", "123456");
 		await view.submit();
 		expect(authClient.twoFactor.verifyTotp).toHaveBeenCalledWith({ code: "123456" });
-		expect(goto).toHaveBeenCalledWith("/admin", { invalidateAll: true });
+		expect(goto).toHaveBeenCalledWith("/admin", { invalidateAll: true, replaceState: true });
 		view.close();
 	});
 
@@ -172,7 +172,7 @@ describe("logging in with two-factor", () => {
 		await view.type("#email", "a@b.test");
 		await view.type("#password", "pw");
 		await view.submit();
-		expect(goto).toHaveBeenCalledWith("/admin", { invalidateAll: true });
+		expect(goto).toHaveBeenCalledWith("/admin", { invalidateAll: true, replaceState: true });
 		view.close();
 	});
 });

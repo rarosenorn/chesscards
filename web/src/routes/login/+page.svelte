@@ -15,6 +15,9 @@
 
 	const redirectTo = $derived(page.url.searchParams.get("redirect_to") ?? "/my-flashcards");
 
+	// in place of this page, so the back button doesn't lead to it
+	const enter = () => goto(redirectTo, { invalidateAll: true, replaceState: true });
+
 	const submit = async () => {
 		errors = [];
 		unverified = false;
@@ -26,7 +29,7 @@
 			return;
 		}
 		if (!error) {
-			await goto(redirectTo, { invalidateAll: true });
+			await enter();
 			return;
 		}
 		if (error.status === 403) {
@@ -44,7 +47,7 @@
 		const { error } = await verify({ code: code.trim() });
 		submitting = false;
 		if (!error) {
-			await goto(redirectTo, { invalidateAll: true });
+			await enter();
 			return;
 		}
 		if (error.code === "INVALID_CODE" || error.code === "INVALID_BACKUP_CODE") {

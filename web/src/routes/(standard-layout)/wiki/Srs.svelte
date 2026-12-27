@@ -42,7 +42,7 @@
 </ul>
 
 <p>
-	Decks in order open <strong>cumulatively</strong>: the first is always
+	With Progression, decks unlock <strong>cumulatively</strong>: the first is always
 	open, and each next one opens once every one before it has passed. So a
 	deck is locked while any earlier one is still short of the bar, and study
 	says which one is holding it and how far along that one is. A locked deck

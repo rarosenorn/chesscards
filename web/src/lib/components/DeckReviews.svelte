@@ -532,7 +532,6 @@
 	.vote {
 		display: inline-flex;
 		align-items: center;
-		gap: 1px;
 		border: none;
 		background: none;
 		padding: 2px;
@@ -544,7 +543,7 @@
 		margin-left: 1px;
 	}
 	.vote.down {
-		margin-left: -3px;
+		margin-left: -1px;
 	}
 	.vote :global(svg) {
 		font-size: 1.175rem;

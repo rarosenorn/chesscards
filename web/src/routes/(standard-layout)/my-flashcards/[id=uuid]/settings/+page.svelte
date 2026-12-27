@@ -144,15 +144,15 @@
 	<section>
 		<h3>Review order</h3>
 		<p class="section-note">
-			Determines whether due cards in review state are shown in the order of
-			their position in the deck or in random order. (New cards are always shown
+			Determines whether due cards in review state are shown in random order or
+			in the order of their position in the deck. (New cards are always shown
 			in order. A learning card goes to the front of the queue when due, behind
 			any other learning cards already due.)
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/reviewsInOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
 			<div class="radio-choices">
-				{#each [{ value: "in-order", label: "In order" }, { value: "mixed", label: "Random" }] as option}
+				{#each [{ value: "mixed", label: "Random" }, { value: "in-order", label: "In order" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.reviewsInOrder}
 					<label class="radio-choice">
 						<input type="radio" name="value" value={option.value} checked={chosen} />

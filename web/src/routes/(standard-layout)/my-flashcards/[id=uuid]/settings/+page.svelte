@@ -144,14 +144,13 @@
 	<section>
 		<h3>Review order</h3>
 		<p class="section-note">
-			Mixed: cards due for review come shuffled.
-			In order: they come in the order new cards do, for lines best seen in
-			sequence, like openings. Every deck inside this one follows it.
+			Determines whether due cards in review state are shown in the same order as
+			their position in the deck or in random order.
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
 		<form method="POST" action="?/reviewsInOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
 			<div class="pills">
-				{#each [{ value: "in-order", label: "In order" }, { value: "mixed", label: "Mixed" }] as option}
+				{#each [{ value: "in-order", label: "In order" }, { value: "mixed", label: "Random" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.reviewsInOrder}
 					<label class="pill" class:selected={chosen}>
 						<input type="radio" name="value" value={option.value} checked={chosen} />

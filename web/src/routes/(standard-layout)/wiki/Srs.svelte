@@ -73,7 +73,7 @@
 <h3>Review order</h3>
 
 <p>
-	Cards due for review come <strong>shuffled</strong>, unless the deck at
+	Cards due for review come in <strong>random</strong> order, unless the deck at
 	the top of the list is set under its <strong>Settings</strong> to take its
 	due cards <strong>in order</strong>: then they come in the order new cards
 	do, for lines best seen in sequence, like openings. Every deck inside it

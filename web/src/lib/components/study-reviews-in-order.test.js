@@ -83,9 +83,11 @@ describe("due cards", () => {
 		expect(await session(deckOf({ reviewsInOrder: true, inOrder: false }))).toEqual(["a1", "a2", "b1", "b2"]);
 	})
 
-	it("of each deck in order stay together in a random one", async () => {
-		const order = await session(deckOf({ reviewsInOrder: false, inside: true }));
-		expect([["a1", "a2", "b1", "b2"], ["b1", "b2", "a1", "a2"]]).toContainEqual(order);
+	it("of decks in order inside a random one are drawn from each at random, each deck's in its order", async () => {
+		// drawn for a1, a2, b1, b2 as they are first ranked
+		const draws = [0.1, 0.6, 0.3, 0.8];
+		vi.spyOn(Math, "random").mockImplementation(() => draws.shift() ?? 0.5);
+		expect(await session(deckOf({ reviewsInOrder: false, inside: true }))).toEqual(["a1", "b1", "a2", "b2"]);
 	})
 
 	// a card left on its 10m learning step, graded `ago` ms back

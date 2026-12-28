@@ -217,27 +217,29 @@ const newCardRanks = (decks, cards) => {
 }
 
 // The order cards due for review come in, as a rank for each of `cards` (card
-// id -> 0..n-1), by each deck's own review order. A deck in order gives its
-// own cards and then each deck inside it, one finished before the next,
-// whether or not they unlock in turn. A random one shuffles its own cards
-// together with those of the random decks inside it, and a deck in order
-// inside it stays together, in its order, at a random place among them.
-// shuffleKey: a card's or deck's id -> its random number, the same each time
-// it is asked, so the order holds still through a visit.
+// id -> 0..n-1), by each deck's own review order, which decides at its own
+// level only. A deck in order gives its own cards and then each deck inside
+// it, one finished before the next, whether or not they unlock in turn. A
+// random one draws from its own cards and the decks inside it at random, every
+// card as likely, and a deck drawn gives the next card in its own order.
+// shuffleKey: a card's id -> its random number, the same each time it is
+// asked, so the same cards always rank the same.
 const reviewRanks = (decks, cards, shuffleKey) => {
 	const children = childrenByParent(decks);
 	const ownCards = new Map(decks.map(deck => [deck.id, []]));
 	for (const card of [...cards].sort((a, b) => a.position - b.position)) ownCards.get(card.deck_id)?.push(card);
-	// what a random deck shuffles: { key, cards }, one card or a deck in order
-	const pieces = deck => deck.reviews_in_order
-		? [{ key: shuffleKey(deck.id), cards: sequence(deck) }]
-		: [
-			...ownCards.get(deck.id).map(card => ({ key: shuffleKey(card.id), cards: [card] })),
-			...(children.get(deck.id) ?? []).flatMap(pieces)
-		];
-	const sequence = deck => deck.reviews_in_order
-		? [...ownCards.get(deck.id), ...(children.get(deck.id) ?? []).flatMap(sequence)]
-		: pieces(deck).sort((a, b) => a.key - b.key).flatMap(piece => piece.cards);
+	// a deck's cards in its order take the places their random numbers drew
+	const drawn = sequence => {
+		const keys = sequence.map(card => shuffleKey(card.id)).sort((a, b) => a - b);
+		return sequence.map((card, i) => ({ card, key: keys[i] }));
+	}
+	const sequence = deck => {
+		const own = ownCards.get(deck.id);
+		const inside = (children.get(deck.id) ?? []).map(sequence);
+		if (deck.reviews_in_order) return [...own, ...inside.flat()];
+		return [...own.map(card => ({ card, key: shuffleKey(card.id) })), ...inside.flatMap(drawn)]
+			.sort((a, b) => a.key - b.key).map(({ card }) => card);
+	}
 	const ranked = (children.get(null) ?? []).flatMap(sequence);
 	return new Map(ranked.map((card, rank) => [card.id, rank]));
 }

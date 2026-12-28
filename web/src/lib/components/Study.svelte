@@ -181,8 +181,14 @@
 	// the same order over every card, for an unread article, which comes
 	// before every card after it
 	let orderRanks = $derived(newCardRanks(deck.decks, deck.cards));
-	// the order reviews come in, by each deck's own review order
-	let reviewOrder = $derived(reviewRanks(deck.decks, deck.cards, shuffleKey));
+	// The order the reviews due come in, by each deck's own review order.
+	// Those already gone from the queue are ranked along, so the ones left
+	// hold their places.
+	const queuedReviews = new Set();
+	const reviewOrder = reviews => {
+		for (const card of reviews) queuedReviews.add(card.id);
+		return reviewRanks(deck.decks, deck.cards.filter(card => queuedReviews.has(card.id)), shuffleKey);
+	};
 	// the decks whose cards have a place to keep: in order, or inside one that is
 	let inOrderDecks = $derived.by(() => {
 		const byId = new Map(deck.decks.map(entry => [entry.id, entry]));
@@ -280,7 +286,8 @@
 		if (learning.length) return learning.reduce(byDueTime);
 		const reviews = due.filter(card => isReviewState(card) || leftOver(card));
 		if (reviews.length) {
-			const key = card => reviewOrder.get(card.id) ?? Infinity;
+			const ranks = reviewOrder(reviews);
+			const key = card => ranks.get(card.id) ?? Infinity;
 			return reviews.reduce((min, card) => key(card) < key(min) ? card : min);
 		}
 		if (due.length) {

@@ -82,9 +82,9 @@
 	<li><strong>In order:</strong> the deck's own cards come first, by position,
 		then each subdeck in turn, one finished before the next. A random subdeck
 		waits for its turn and is shuffled within itself.</li>
-	<li><strong>Random:</strong> the deck's own cards are shuffled together with
-		the cards of its random subdecks. A subdeck set to In order stays
-		together, in its order, at a random place among the others.</li>
+	<li><strong>Random:</strong> each card is drawn at random from the deck's own
+		cards and its subdecks. A subdeck set to In order gives its next card in
+		order each time it is drawn.</li>
 </ul>
 <p>
 	The same rules apply at every level, whichever deck you choose to study.

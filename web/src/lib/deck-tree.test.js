@@ -247,7 +247,7 @@ describe("the outline", () => {
 describe("the order reviews come in", () => {
 	const deckOf = (id, position, parent_id, reviews_in_order) => ({ id, name: id, position, parent_id, in_order: false, reviews_in_order });
 	const cardsOf = (...ids) => ids.map(id => ({ id, deck_id: id.slice(0, -1), position: +id.at(-1) }));
-	// every id's random number, as given; 0 otherwise
+	// every card's random number, as given; 0 otherwise
 	const order = (decks, cards, keys = {}) => {
 		const ranks = reviewRanks(decks, cards, id => keys[id] ?? 0);
 		return cards.map(card => card.id).sort((a, b) => ranks.get(a) - ranks.get(b));
@@ -263,15 +263,14 @@ describe("the order reviews come in", () => {
 		expect(order(decks, cardsOf("a1", "b1", "b2", "b3", "c1"), { b1: 0.5, b2: 0.9, b3: 0.1 })).toEqual(["a1", "b3", "b1", "b2", "c1"]);
 	});
 
-	it("random: its own cards and its random decks' shuffled together, one in order staying together at its place", () => {
+	it("random: drawn from its own cards and the decks inside, one in order giving its next each time", () => {
 		const decks = [deckOf("top", 1, null, false), deckOf("a", 1, "top", false), deckOf("b", 2, "top", true)];
-		expect(order(decks, cardsOf("top1", "top2", "a1", "a2", "b1", "b2"), { top1: 0.8, top2: 0.1, a1: 0.9, a2: 0.2, b: 0.5, b1: 0, b2: 1 }))
-			.toEqual(["top2", "a2", "b1", "b2", "top1", "a1"]);
+		expect(order(decks, cardsOf("top1", "a1", "a2", "b1", "b2", "b3"), { top1: 0.8, a1: 0.9, a2: 0.2, b1: 0.95, b2: 0.1, b3: 0.5 }))
+			.toEqual(["b1", "a2", "b2", "top1", "a1", "b3"]);
 	});
 
-	it("holds at every level: in order inside random inside random is still one piece of the whole", () => {
-		const decks = [deckOf("top", 1, null, false), deckOf("a", 1, "top", false), deckOf("c", 1, "a", true), deckOf("d", 1, "c", false)];
-		expect(order(decks, cardsOf("top1", "a1", "c1", "d1", "d2"), { top1: 0.6, a1: 0.1, c: 0.3, d1: 0.9, d2: 0.2 }))
-			.toEqual(["a1", "c1", "d2", "d1", "top1"]);
+	it("holds at every level: in order inside random inside random keeps its order through both", () => {
+		const decks = [deckOf("top", 1, null, false), deckOf("a", 1, "top", false), deckOf("c", 1, "a", true)];
+		expect(order(decks, cardsOf("top1", "a1", "c1", "c2"), { top1: 0.6, a1: 0.7, c1: 0.9, c2: 0.1 })).toEqual(["c1", "top1", "a1", "c2"]);
 	});
 });

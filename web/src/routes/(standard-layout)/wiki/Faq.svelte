@@ -53,7 +53,7 @@
 
 	<dt>Different card types?</dt>
 	<dd>
-		They are built the same way, but tactic cards come back on a fixed
+		They are built the same way, but puzzle cards come back on a fixed
 		ladder of waits (14, 60 and 180 days, unless the deck's settings say
 		otherwise) and retire after the last; basic cards follow fsrs scheduling
 	</dd>

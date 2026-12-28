@@ -76,7 +76,7 @@
                 "orientation": "b",
                 "openAt": 1,
                 "solutionFrom": 1,
-                "puzzle": true,
+                "interactive": true,
                 "arrows": {
                   "11": [
                     [
@@ -139,7 +139,7 @@
                 "orientation": "b",
                 "openAt": 1,
                 "solutionFrom": 1,
-                "puzzle": true,
+                "interactive": true,
                 "arrows": {
                   "11": [
                     [
@@ -212,7 +212,7 @@
                 "orientation": "b",
                 "openAt": 1,
                 "solutionFrom": 1,
-                "puzzle": true,
+                "interactive": true,
                 "arrows": {
                   "11": [
                     [
@@ -275,7 +275,7 @@
                 "orientation": "b",
                 "openAt": 1,
                 "solutionFrom": 1,
-                "puzzle": true,
+                "interactive": true,
                 "arrows": {
                   "11": [
                     [
@@ -390,7 +390,7 @@
                     "orientation": "b",
                     "openAt": 11,
                     "solutionFrom": 11,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -804,7 +804,7 @@
                     "orientation": "b",
                     "openAt": 17,
                     "solutionFrom": 17,
-                    "puzzle": true,
+                    "interactive": true,
                     "solutionArrows": {
                       "17": [
                         [
@@ -939,7 +939,7 @@
                     "orientation": "b",
                     "openAt": 19,
                     "solutionFrom": 19,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -1085,7 +1085,7 @@
                     "orientation": "b",
                     "openAt": 27,
                     "solutionFrom": 27,
-                    "puzzle": true,
+                    "interactive": true,
                     "solutionArrows": {
                       "27": [
                         [
@@ -1206,7 +1206,7 @@
                     "orientation": "b",
                     "openAt": 29,
                     "solutionFrom": 29,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -1393,7 +1393,7 @@
                     "orientation": "b",
                     "openAt": 37,
                     "solutionFrom": 37,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -1545,7 +1545,7 @@
                     "orientation": "b",
                     "openAt": 45,
                     "solutionFrom": 45,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -1611,7 +1611,7 @@
                     "orientation": "b",
                     "openAt": 45,
                     "solutionFrom": 45,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -1667,7 +1667,7 @@
                     "orientation": "b",
                     "openAt": 37,
                     "solutionFrom": 37,
-                    "puzzle": true,
+                    "interactive": true,
                     "solutionArrows": {
                       "37": [
                         [
@@ -1726,7 +1726,7 @@
                     "orientation": "b",
                     "openAt": 29,
                     "solutionFrom": 29,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -1774,7 +1774,7 @@
                     "orientation": "b",
                     "openAt": 27,
                     "solutionFrom": 27,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -1865,7 +1865,7 @@
                     "orientation": "b",
                     "openAt": 11,
                     "solutionFrom": 11,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -1973,7 +1973,7 @@
                     "orientation": "b",
                     "openAt": 15,
                     "solutionFrom": 15,
-                    "puzzle": true,
+                    "interactive": true,
                     "solutionArrows": {
                       "15": [
                         [
@@ -2020,7 +2020,7 @@
                     "orientation": "b",
                     "openAt": 17,
                     "solutionFrom": 17,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -2176,7 +2176,7 @@
                     "orientation": "b",
                     "openAt": 21,
                     "solutionFrom": 21,
-                    "puzzle": true,
+                    "interactive": true,
                     "solutionArrows": {
                       "21": [
                         [
@@ -2229,7 +2229,7 @@
                     "orientation": "b",
                     "openAt": 23,
                     "solutionFrom": 23,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -2322,7 +2322,7 @@
                     "orientation": "b",
                     "openAt": 11,
                     "solutionFrom": 11,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -2439,7 +2439,7 @@
                     "orientation": "b",
                     "openAt": 17,
                     "solutionFrom": 17,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -2718,7 +2718,7 @@
                     "orientation": "b",
                     "openAt": 25,
                     "solutionFrom": 25,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -2830,7 +2830,7 @@
                     "orientation": "b",
                     "openAt": 29,
                     "solutionFrom": 29,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -2888,7 +2888,7 @@
                     "orientation": "b",
                     "openAt": 37,
                     "solutionFrom": 37,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -2956,7 +2956,7 @@
                     "orientation": "b",
                     "openAt": 41,
                     "solutionFrom": 41,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -3006,7 +3006,7 @@
                     "orientation": "b",
                     "openAt": 29,
                     "solutionFrom": 29,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -3107,7 +3107,7 @@
                     "orientation": "b",
                     "openAt": 25,
                     "solutionFrom": 25,
-                    "puzzle": true,
+                    "interactive": true,
                     "solutionArrows": {
                       "25": [
                         [
@@ -3154,7 +3154,7 @@
                     "orientation": "b",
                     "openAt": 17,
                     "solutionFrom": 17,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -3243,7 +3243,7 @@
                     "orientation": "b",
                     "openAt": 11,
                     "solutionFrom": 11,
-                    "puzzle": true,
+                    "interactive": true,
                     "solutionArrows": {
                       "11": [
                         [
@@ -3327,7 +3327,7 @@
                     "orientation": "b",
                     "openAt": 13,
                     "solutionFrom": 13,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -3480,7 +3480,7 @@
                     "orientation": "b",
                     "openAt": 17,
                     "solutionFrom": 17,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },
@@ -3564,7 +3564,7 @@
                     "orientation": "b",
                     "openAt": 17,
                     "solutionFrom": 17,
-                    "puzzle": true
+                    "interactive": true
                   }
                 ]
               },

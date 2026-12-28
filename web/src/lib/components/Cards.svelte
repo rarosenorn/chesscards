@@ -133,7 +133,7 @@
 	let isEditingSelected = $derived(edit != null);
 
 	// With the back hidden each card comes up front only, until Show (or
-	// Space, or its puzzles played through) turns it. An article has no back.
+	// Space, or its interactive boards played through) turns it. An article has no back.
 	let shown = $state(false);
 	$effect(() => { void selectedCard?.id; void draft.hideBack; shown = false; });
 	let hidingBack = $derived(draft.hideBack && !shown && selectedCard?.card_type !== "article");
@@ -222,7 +222,7 @@
 	const sortValues = {
 		order: card => deckIndex.get(card.deck_id) * 100000 + card.position,
 		front: card => frontLabel(card.front, card.back)?.toLowerCase() ?? null,
-		type: card => ["basic", "tactic", "article"].indexOf(card.card_type),
+		type: card => ["basic", "puzzle", "article"].indexOf(card.card_type),
 		// the due date itself, so ascending is soonest-due first — the order
 		// study takes them in — with cards finished for good last
 		due: card => (card.finished_at ? null : Date.parse(card.due)),
@@ -754,7 +754,7 @@
 
 
 	const stateNames = ["new", "learning", "review", "relearning"];
-	const typeNames = { basic: "Basic", tactic: "Tactic", article: "Article" };
+	const typeNames = { basic: "Basic", puzzle: "Puzzle", article: "Article" };
 
 	// the day the card arrives, which for a day-scale card is its rollover
 	// day — a card due at 2am belongs to the day that began at 4am the
@@ -1038,7 +1038,7 @@
 								onchange={e => changeCardType(card, e.currentTarget.value)}
 							>
 								<option value="basic">Basic</option>
-								<option value="tactic">Tactic</option>
+								<option value="puzzle">Puzzle</option>
 								<option value="article">Article</option>
 							</select>
 						{/if}

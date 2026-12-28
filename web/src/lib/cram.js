@@ -30,7 +30,7 @@ const cramOrder = (cards, order, random = Math.random) => {
 	}
 	if (order === "due") {
 		// what has no due date to speak of follows the cards that do: those
-		// never studied, then the tactics finished for good
+		// never studied, then the puzzles finished for good
 		const rank = card => card.finished_at ? 2 : isSeen(card) ? 0 : 1;
 		return cards
 			.map((card, index) => ({ card, index, rank: rank(card) }))
@@ -53,11 +53,11 @@ const startCram = (cards, { order, counts }, random = Math.random) => ({
 // Whether an answer to the card is a review like any other, saved and
 // scheduled from, when the session counts its answers: a new card and one on
 // its (re)learning steps always, as ordinary study reaches for those; a card
-// on a real schedule only once it is due. A tactic counts while it is due
+// on a real schedule only once it is due. A puzzle counts while it is due
 // and not finished. Any other answer is practice and leaves the card as it
 // was.
 const answerCounts = (card, now, rolloverHour) =>
-	card.card_type === "tactic"
+	card.card_type === "puzzle"
 		? !card.finished_at && isDueAt(card, now, rolloverHour)
 		: card.state !== 2 || isDueAt(card, now, rolloverHour);
 
@@ -66,7 +66,7 @@ const answerCounts = (card, now, rolloverHour) =>
 // finishes it here (null), whatever steps it has left: those are ordinary
 // study's to ask for, and the one answer has been saved for them.
 const backAt = (card, again) =>
-	again && card.card_type !== "tactic" ? Date.parse(card.due) : null;
+	again && card.card_type !== "puzzle" ? Date.parse(card.due) : null;
 
 // The card that comes next, taken out of where it waited and put on screen:
 // a card whose wait is over (the longest over first), else the next not yet

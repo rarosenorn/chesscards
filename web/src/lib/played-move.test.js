@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
-import { tryMove } from "./puzzle.js"
+import { tryMove } from "./played-move.js"
 
-describe("a move on a puzzle board", () => {
+describe("a move on an interactive board", () => {
 	const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
 	it("is right when it is the line's move", () => {

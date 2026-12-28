@@ -10,7 +10,7 @@ export const castleSquare = (chess, from, to) => {
 	return chess.moves({ square: from, verbose: true }).find(move => move.flags.includes(side))?.to ?? to;
 }
 
-// A move made on a puzzle board, against the move the line has there.
+// A move made on an interactive board, against the move the line has there.
 // Lichess's rule: it is right if it is the line's move, or if it mates —
 // a mate the line does not have is a win all the same. A promotion is taken
 // to be to the piece the line promotes to (a queen where the line has none).

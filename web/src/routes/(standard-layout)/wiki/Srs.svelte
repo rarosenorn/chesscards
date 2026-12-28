@@ -35,7 +35,7 @@
 	<li>at least <strong>80%</strong> have <strong>graduated</strong>: proved
 		once, meaning they have reached Review. A card that lapses back to
 		Relearning still counts: it was proved, and a lapse does not un-prove
-		it. A tactic card graduates the first time you get it right, and
+		it. A puzzle card graduates the first time you get it right, and
 		a later miss does not take that back.</li>
 </ul>
 <p>
@@ -107,13 +107,13 @@
 </p>
 <p>
 	Changing it does not move cards already scheduled. Each card gets its new
-	interval the next time you review it. Tactic cards do not use it.
+	interval the next time you review it. Puzzle cards do not use it.
 </p>
 
-<h3>Tactic card intervals</h3>
+<h3>Puzzle card intervals</h3>
 
 <p>
-	A tactic card is solved again rather than remembered, so it comes back at
+	A puzzle card is solved again rather than remembered, so it comes back at
 	fixed intervals. With 14, 60, 180, it comes back 14 days after the first
 	solve, 60 days after the second and 180 days after the third. Solved a fourth
 	time, it is retired and does not come back. If an attempt is incorrect, the
@@ -134,7 +134,7 @@
 <h3>Where a deck's settings come from</h3>
 
 <p>
-	Review order, subdeck progression, desired retention and tactic card
+	Review order, subdeck progression, desired retention and puzzle card
 	intervals are set on each deck. A new deck starts with the ones in your
 	<strong>Settings</strong>, and a new subdeck with those of the deck it is made
 	in. After that they are its own: changing your Settings or the deck above, or

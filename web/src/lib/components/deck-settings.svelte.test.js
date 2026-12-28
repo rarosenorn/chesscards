@@ -11,7 +11,7 @@ vi.mock("$lib/modals.svelte.js", () => modals);
 
 const { default: DeckSettings } = await import("./DeckSettings.svelte");
 
-const SETTINGS = { reviewsInOrder: false, inOrder: true, retention: 0.9, tacticLadder: [14, 60, 180] };
+const SETTINGS = { reviewsInOrder: false, inOrder: true, retention: 0.9, puzzleLadder: [14, 60, 180] };
 
 const open = (settings, options = {}) => {
 	const target = document.createElement("div");
@@ -35,11 +35,11 @@ describe("the settings of a deck", () => {
 
 	it("are all there with their own values, on a deck without subdecks too, where the buttons are disabled", () => {
 		const view = open({});
-		expect(view.headings()).toEqual(["Review order", "Subdeck progression", "Desired retention", "Tactic card intervals"]);
+		expect(view.headings()).toEqual(["Review order", "Subdeck progression", "Desired retention", "Puzzle card intervals"]);
 		expect(view.chosen("Review order")).toBe("Random");
 		expect(view.chosen("Subdeck progression")).toBe("Progression");
 		expect(view.section("Desired retention").querySelector("input").value).toBe("90.0");
-		expect(view.section("Tactic card intervals").querySelector("input").value).toBe("14, 60, 180");
+		expect(view.section("Puzzle card intervals").querySelector("input").value).toBe("14, 60, 180");
 		expect(view.buttons()).toEqual(Array(4).fill(["Overwrite in subdecks", true]));
 		view.close();
 	});
@@ -58,8 +58,8 @@ describe("the settings of a deck", () => {
 
 	it("on a marketplace deck are all the studier's own to change", () => {
 		const view = open({}, { taken: true, subdecks: true });
-		expect(view.section("Tactic card intervals").textContent).toContain("it starts as the author's");
-		expect(view.section("Tactic card intervals").querySelector("input").value).toBe("14, 60, 180");
+		expect(view.section("Puzzle card intervals").textContent).toContain("it starts as the author's");
+		expect(view.section("Puzzle card intervals").querySelector("input").value).toBe("14, 60, 180");
 		expect(view.buttons()).toHaveLength(4);
 		view.close();
 	});
@@ -68,7 +68,7 @@ describe("the settings of a deck", () => {
 		const view = open({}, { subdecks: true });
 		for (const [name, action, field, value, shown] of [
 			["Review order", "?/reviewsInOrder", "value", "mixed", "Random"], ["Subdeck progression", "?/inOrder", "value", "in-order", "Progression"],
-			["Desired retention", "?/retention", "retention", "90.0", "90.0%"], ["Tactic card intervals", "?/tacticLadder", "ladder", "14, 60, 180", "14, 60, 180"]
+			["Desired retention", "?/retention", "retention", "90.0", "90.0%"], ["Puzzle card intervals", "?/puzzleLadder", "ladder", "14, 60, 180", "14, 60, 180"]
 		]) {
 			const button = view.button(name);
 			expect(button.form.getAttribute("action")).toBe(action);
@@ -89,7 +89,7 @@ describe("the settings of a deck", () => {
 			expect(presses).toEqual([true]);
 			expect(sent()).toBe(false);
 			expect([...button.form.elements].filter(el => el.type === "submit").map(el => el.textContent))
-				.toEqual(name === "Tactic card intervals" ? ["Save"] : []);
+				.toEqual(name === "Puzzle card intervals" ? ["Save"] : []);
 		}
 		view.close();
 	});
@@ -100,9 +100,9 @@ describe("the settings of a deck", () => {
 		flushSync();
 		expect(view.section("Desired retention").textContent).toContain("All subdecks have this now.");
 		expect(view.section("Review order").textContent).not.toContain("All subdecks");
-		view.props.form = { setting: "tacticLadder", settingErrors: ["Whole days"] };
+		view.props.form = { setting: "puzzleLadder", settingErrors: ["Whole days"] };
 		flushSync();
-		expect(view.section("Tactic card intervals").querySelector("li").textContent).toBe("Whole days");
+		expect(view.section("Puzzle card intervals").querySelector("li").textContent).toBe("Whole days");
 		expect(view.section("Desired retention").querySelector("li")).toBe(null);
 		view.close();
 	});
@@ -127,18 +127,18 @@ describe("the settings of a deck", () => {
 
 	it("show the next deck's when the switcher turns the page to it", () => {
 		const view = open({});
-		view.props.settings = { reviewsInOrder: true, inOrder: false, retention: 0.85, tacticLadder: [3, 10] };
+		view.props.settings = { reviewsInOrder: true, inOrder: false, retention: 0.85, puzzleLadder: [3, 10] };
 		flushSync();
 		expect(view.chosen("Review order")).toBe("In order");
 		expect(view.chosen("Subdeck progression")).toBe("Open");
 		expect(view.section("Desired retention").querySelector("input").value).toBe("85.0");
-		expect(view.section("Tactic card intervals").querySelector("input").value).toBe("3, 10");
+		expect(view.section("Puzzle card intervals").querySelector("input").value).toBe("3, 10");
 		view.close();
 	});
 
-	it("show the tactic days as saved, even when what was typed changes nothing", async () => {
+	it("show the puzzle days as saved, even when what was typed changes nothing", async () => {
 		const view = open({});
-		const field = view.section("Tactic card intervals").querySelector("input");
+		const field = view.section("Puzzle card intervals").querySelector("input");
 		field.value = "14 60 180";
 		field.dispatchEvent(new Event("input", { bubbles: true }));
 		flushSync();

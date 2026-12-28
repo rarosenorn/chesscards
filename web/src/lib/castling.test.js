@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { possibleCastling } from "./castling.js"
 import { pgnFromBoard, boardFromPgn } from "./pgn.js"
-import { tryMove } from "./puzzle.js"
+import { tryMove } from "./played-move.js"
 import { isPositionFinished } from "./board-utils.js"
 
 describe("castling rights a position cannot hold", () => {
@@ -12,7 +12,7 @@ describe("castling rights a position cannot hold", () => {
 		expect(possibleCastling("4k3/8/8/8/8/8/8/4K3 b - - 3 9")).toBe("4k3/8/8/8/8/8/8/4K3 b - - 3 9");
 	})
 
-	it("no longer stop the board's other uses: a puzzle move, a mate, a PGN copied out or pasted in", () => {
+	it("no longer stop the board's other uses: a move played on an interactive board, a mate, a PGN copied out or pasted in", () => {
 		const fen = "K7/1R6/6k1/7p/8/8/8/8 w KQ - 0 1";
 		expect(tryMove(fen, "Rb5", "b7", "b5")).toMatchObject({ san: "Rb5", theMove: true });
 		expect(isPositionFinished("7k/8/6K1/8/8/8/8/R7 b KQ - 0 1")).toBe(false);

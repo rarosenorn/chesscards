@@ -92,7 +92,7 @@ export const updateCardType =
 	command("unchecked", async ({ cardId, cardType }) => {
 		const { locals } = getRequestEvent();
 		checkIds(cardId);
-		const type = ["tactic", "article"].includes(cardType) ? cardType : "basic";
+		const type = ["puzzle", "article"].includes(cardType) ? cardType : "basic";
 		const card = await decks.updateCardType(locals.userId, cardId, type, Object.values(createEmptyCard()));
 		if (!card) error(403, "Unauthorized");
 		return card;

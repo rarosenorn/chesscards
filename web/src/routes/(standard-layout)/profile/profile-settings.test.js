@@ -20,7 +20,7 @@ const open = ({ form = null } = {}) => {
 	document.body.append(target);
 	const app = mount(Page, { target, props: { form, data: {
 		user: { displayName: "Me", email: "me@example.com" }, boardPrefs: DEFAULT_BOARD_PREFS, rolloverHour: 4,
-		deckSettings: { reviewsInOrder: false, inOrder: true, retention: 0.9, tacticLadder: [14, 60, 180] },
+		deckSettings: { reviewsInOrder: false, inOrder: true, retention: 0.9, puzzleLadder: [14, 60, 180] },
 		hasPublished: false, payouts: null, twoFactor: { required: false }
 	} } });
 	return { target, close: () => { unmount(app); target.remove(); } };
@@ -30,7 +30,7 @@ describe("Settings' sections", () => {
 	it("are headed as the deck's are, from the name down to the danger zone", async () => {
 		const view = open();
 		expect([...view.target.querySelectorAll(".container > section > h3")].map(h => h.textContent.trim()))
-			.toEqual(["Display name", "Board", "Next day starts at", "Review order", "Subdeck progression", "Desired retention", "Tactic card intervals", "Danger zone"]);
+			.toEqual(["Display name", "Board", "Next day starts at", "Review order", "Subdeck progression", "Desired retention", "Puzzle card intervals", "Danger zone"]);
 		expect(view.target.querySelector("#display-name").labels[0].textContent).toBe("Display name");
 		view.close();
 	})

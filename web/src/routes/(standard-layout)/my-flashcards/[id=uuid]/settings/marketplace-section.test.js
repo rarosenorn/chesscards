@@ -15,7 +15,7 @@ const open = ({ listing = null, uploadRequest = null, holdsTaken = false }) => {
 	document.body.append(target);
 	const data = {
 		deck: {
-			id: "d", name: "Deck", inOrder: true, reviewsInOrder: false, tacticLadder: [14, 60, 180],
+			id: "d", name: "Deck", inOrder: true, reviewsInOrder: false, puzzleLadder: [14, 60, 180],
 			retention: 0.9, isMarketplace: false, instanceId: null, ancestors: [], decks: [{ id: "d" }]
 		},
 		listing, uploadRequest, holdsTaken

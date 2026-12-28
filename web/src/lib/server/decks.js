@@ -1,11 +1,11 @@
 import { pool } from "./pool.js"
-import { DEFAULT_TACTIC_LADDER, childrenByParent, deckSubtree, readingOrder, byReadingOrder, deckListing, deckOutline } from "../deck-tree.js"
+import { DEFAULT_PUZZLE_LADDER, childrenByParent, deckSubtree, readingOrder, byReadingOrder, deckListing, deckOutline } from "../deck-tree.js"
 import { LEARN_AHEAD_MS } from "../rollover.js"
 
 // A user's decks nest, as Anki's do (see lib/deck-tree.js for the tree and
 // sql/init.sql for the tables). Their library is one tree of three kinds of
 // deck, all shaped alike ({ id, parent_id, name, position, in_order,
-// reviews_in_order, tactic_ladder, retention, bought, instance_id }):
+// reviews_in_order, puzzle_ladder, retention, bought, instance_id }):
 // - their own (decks),
 // - the marketplace decks they have taken (marketplace_deck_instances: the
 //   instance's id is the deck's, and it may sit inside a deck of their own),
@@ -51,7 +51,7 @@ const dueSoon = c => `(${c}.finished_at is null
 	and ${c}.due <= now() + make_interval(secs => ${LEARN_AHEAD_MS / 1000}))`;
 
 // What is seen of a card (alias c) — the SQL twin of isSeen (lib/deck-tree.js).
-// A tactic card or an article carries no FSRS state, so its last_review
+// A puzzle card or an article carries no FSRS state, so its last_review
 // stands in (an article read is finished as well).
 const seen = c => `case when ${c}.card_type = 'basic'
 	then ${c}.state <> 0
@@ -59,7 +59,7 @@ const seen = c => `case when ${c}.card_type = 'basic'
 
 // The list's raw numbers for a group of cards (alias c): what progression
 // goes by — the SQL twins of isSeen and isGraduated — and what is due, in
-// anki's three columns. A tactic card never answered is new, otherwise it is
+// anki's three columns. A puzzle card never answered is new, otherwise it is
 // a card coming round again (no learning step). An article is read, not
 // studied: it is in no column (Study's counts leave it out the same way).
 const listCounts = c => `
@@ -78,15 +78,15 @@ const BOUGHT_DECK = "coalesce(mc.subdeck_id, i.id)";
 
 // --- the library ---
 
-// the studier's own tactic ladder on a bought deck, null without one
-const chosenLadder = deckId => `case when i.tactic_ladder_overrides ? ${deckId}::text
-	then array(select jsonb_array_elements_text(i.tactic_ladder_overrides -> ${deckId}::text)::int) end`;
+// the studier's own puzzle ladder on a bought deck, null without one
+const chosenLadder = deckId => `case when i.puzzle_ladder_overrides ? ${deckId}::text
+	then array(select jsonb_array_elements_text(i.puzzle_ladder_overrides -> ${deckId}::text)::int) end`;
 
 // Every deck of the user's, of the three kinds, without cards.
 const getLibrary = async (userId, client = pool) => {
 	const { rows } = await client.query(`
 		select d.id, d.parent_id, d.name, d.position, d.in_order, d.reviews_in_order,
-			coalesce(d.tactic_ladder, u."tacticLadder") tactic_ladder, false bought, null::uuid instance_id,
+			coalesce(d.puzzle_ladder, u."puzzleLadder") puzzle_ladder, false bought, null::uuid instance_id,
 			coalesce(d.desired_retention, u."desiredRetention") retention, d.unlocked
 		from decks d join "user" u on u.id = d.user_id
 		where d.user_id = $1
@@ -94,7 +94,7 @@ const getLibrary = async (userId, client = pool) => {
 		select i.id, i.parent_id, md.name, i.position,
 			coalesce((i.in_order_overrides ->> i.id::text)::boolean, md.in_order),
 			coalesce((i.review_order_overrides ->> i.id::text)::boolean, i.reviews_in_order, md.reviews_in_order),
-			coalesce(${chosenLadder("i.id")}, md.tactic_ladder, '{${DEFAULT_TACTIC_LADDER}}'), true, i.id,
+			coalesce(${chosenLadder("i.id")}, md.puzzle_ladder, '{${DEFAULT_PUZZLE_LADDER}}'), true, i.id,
 			coalesce((i.retention_overrides ->> i.id::text)::double precision, u."desiredRetention"), i.id = any(i.unlocked_decks)
 		from marketplace_deck_instances i
 		join "user" u on u.id = i.user_id
@@ -104,7 +104,7 @@ const getLibrary = async (userId, client = pool) => {
 		select ms.id, coalesce(ms.parent_id, i.id), ms.name, ms.position,
 			coalesce((i.in_order_overrides ->> ms.id::text)::boolean, ms.in_order),
 			coalesce((i.review_order_overrides ->> ms.id::text)::boolean, ms.reviews_in_order, md.reviews_in_order),
-			coalesce(${chosenLadder("ms.id")}, ms.tactic_ladder, md.tactic_ladder, '{${DEFAULT_TACTIC_LADDER}}'), true, i.id,
+			coalesce(${chosenLadder("ms.id")}, ms.puzzle_ladder, md.puzzle_ladder, '{${DEFAULT_PUZZLE_LADDER}}'), true, i.id,
 			coalesce((i.retention_overrides ->> ms.id::text)::double precision, u."desiredRetention"), ms.id = any(i.unlocked_decks)
 		from marketplace_subdecks ms
 		join marketplace_decks md on md.id = ms.marketplace_deck_id
@@ -196,7 +196,7 @@ const getDeck = async (userId, id) => {
 		name: deck.name,
 		inOrder: deck.in_order,
 		reviewsInOrder: deck.reviews_in_order,
-		tacticLadder: deck.tactic_ladder,
+		puzzleLadder: deck.puzzle_ladder,
 		retention: deck.retention,
 		isMarketplace: deck.bought,
 		instanceId: deck.instance_id,
@@ -253,9 +253,9 @@ const create = (userId, name, parentId = null) => inTransaction(async client => 
 	if (parentId && !library.some(entry => entry.id === parentId && !entry.bought)) throw new Error("Unauthorized");
 	const siblings = childrenByParent(library).get(parentId) ?? [];
 	const { rows: [deck] } = await client.query(`
-		insert into decks(user_id, name, parent_id, position, in_order, reviews_in_order, tactic_ladder, desired_retention)
+		insert into decks(user_id, name, parent_id, position, in_order, reviews_in_order, puzzle_ladder, desired_retention)
 		select u.id, $2, p.id, $4, coalesce(p.in_order, u."subdeckProgression"), coalesce(p.reviews_in_order, u."reviewsInOrder"),
-			coalesce(p.tactic_ladder, u."tacticLadder"), coalesce(p.desired_retention, u."desiredRetention")
+			coalesce(p.puzzle_ladder, u."puzzleLadder"), coalesce(p.desired_retention, u."desiredRetention")
 		from "user" u left join decks p on p.id = $3
 		where u.id = $1
 		returning id, name`, [userId, name, parentId, siblings.length + 1]);
@@ -354,7 +354,7 @@ const SETTINGS = {
 	inOrder: { type: "boolean", column: "in_order", user: "subdeckProgression", taken: "in_order_overrides" },
 	reviewsInOrder: { type: "boolean", column: "reviews_in_order", user: "reviewsInOrder", taken: "review_order_overrides" },
 	retention: { type: "double precision", column: "desired_retention", user: "desiredRetention", taken: "retention_overrides" },
-	tacticLadder: { type: "int[]", column: "tactic_ladder", user: "tacticLadder", taken: "tactic_ladder_overrides" }
+	puzzleLadder: { type: "int[]", column: "puzzle_ladder", user: "puzzleLadder", taken: "puzzle_ladder_overrides" }
 };
 
 const getUserSettings = async userId => {
@@ -404,7 +404,7 @@ const restoreAuthorSettings = async (userId, id) => {
 		update marketplace_deck_instances set
 			in_order_overrides = in_order_overrides - $3::text[],
 			review_order_overrides = review_order_overrides - $3::text[],
-			tactic_ladder_overrides = tactic_ladder_overrides - $3::text[],
+			puzzle_ladder_overrides = puzzle_ladder_overrides - $3::text[],
 			reviews_in_order = case when id::text = any($3::text[]) then null else reviews_in_order end
 		where id = $2 and user_id = $1`, [userId, deck.instance_id, [...deckSubtree(library, id)]]);
 	return true;
@@ -559,7 +559,7 @@ const normalizeCard = card => ({
 });
 
 // the scheduling columns of a card of this type, in the order the queries
-// below list them: a tactic card or an article is due immediately and
+// below list them: a puzzle card or an article is due immediately and
 // carries no FSRS state (the only_basic_cards_have_fsrs_state constraint
 // holds it to that)
 const scheduleValues = (cardType, FSRSValues) => cardType === "basic"
@@ -603,7 +603,7 @@ const addCards = (userId, deckId, cards, FSRSValues) => inTransaction(async clie
 });
 
 // Switching type restarts the card: the types keep incompatible scheduling
-// (a tactic card or an article has no FSRS state at all), so there is nothing to
+// (a puzzle card or an article has no FSRS state at all), so there is nothing to
 // carry across — the review history in review_logs stays, the card's own
 // progress does not.
 const updateCardType = async (userId, cardId, cardType, FSRSValues) => {

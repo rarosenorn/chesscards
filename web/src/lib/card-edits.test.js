@@ -48,12 +48,12 @@ describe("the browser's copy of the edits", () => {
 		const edits = await tab("browse", "reload");
 		edits.start(card("x1"));
 		edits.start(card("x2"));
-		edits.get("x1").cardType = "tactic";
+		edits.get("x1").cardType = "puzzle";
 		edits.get("x1").session.frontDoc = doc("edited");
 		edits.changed("x1");
 		const reloaded = await tab("browse", "reload");
 		expect(reloaded.last).toBe("x1");
-		expect(reloaded.get("x1").cardType).toBe("tactic");
+		expect(reloaded.get("x1").cardType).toBe("puzzle");
 		expect(reloaded.get("x1").session.frontDoc).toEqual(doc("edited"));
 		expect(reloaded.get("x2").session.frontDoc).toBe(null);
 		reloaded.end(["x1", "x2"]);

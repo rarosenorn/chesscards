@@ -95,7 +95,7 @@
 	<section>
 		<h3>Author's settings</h3>
 		<p class="section-note">
-			Sets review order, subdeck progression and tactic card intervals in this
+			Sets review order, subdeck progression and puzzle card intervals in this
 			deck{data.deck.decks.length > 1 ? " and its subdecks" : ""} back to what the author chose.
 			Your desired retention stays.
 		</p>

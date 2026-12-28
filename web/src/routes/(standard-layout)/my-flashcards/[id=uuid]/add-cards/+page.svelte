@@ -23,7 +23,7 @@
 	import CardTypeSegments from "$lib/components/CardTypeSegments.svelte"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { createTabTrap } from "$lib/tab-trap.js"
-	import { docSideJsonBlocks, docToSideBlocks, canonicalSideJson, docHasContentBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage } from "$lib/card-utils.js"
+	import { docSideJsonBlocks, docToSideBlocks, canonicalSideJson, docHasContentBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage, docInteractiveWithoutBackBlocks, interactiveWithoutBackMessage } from "$lib/card-utils.js"
 
 	// the shared deck context (layout); new cards are pushed into it so
 	// browse/study see them without a reload
@@ -42,7 +42,7 @@
 	// article, whose back is hidden.
 	let previewCard = $state(null);
 	// Hide in the preview turns it back to the question, as in study, and
-	// Show (or playing its puzzles) turns it again; each preview opens turned
+	// Show (or playing its interactive boards) turns it again; each preview opens turned
 	let previewHidden = $state(false);
 	const togglePreview = async () => {
 		previewHidden = false;
@@ -168,7 +168,7 @@
 	const handleDocChanged = () => {
 		formAttemptedAndInvalid = false;
 		invalidFenNumbers = [];
-		emptyPuzzleNumbers = [];
+		emptyInteractiveNumbers = [];
 		clearTimeout(saveTimer);
 		saveTimer = setTimeout(persistDraft, 250);
 	}
@@ -290,7 +290,7 @@
 	// v1's invalid-FEN gating: shown after a blocked submit, cleared as the
 	// docs change
 	let invalidFenNumbers = $state([]);
-	let emptyPuzzleNumbers = $state([]);
+	let emptyInteractiveNumbers = $state([]);
 
 	// --- tab trap ---
 	// Tab cycles the three card-editing stops only — front text, back text,
@@ -481,8 +481,8 @@
 	{#if invalidFenNumbers.length > 0}
 		<p style="color: red; margin-left: 16px; margin-top: 4px; margin-bottom: 4px;">{invalidFenMessage(invalidFenNumbers)}</p>
 	{/if}
-	{#if emptyPuzzleNumbers.length > 0}
-		<p style="color: red; margin-left: 16px; margin-top: 4px; margin-bottom: 4px;">{puzzleWithoutBackMessage(emptyPuzzleNumbers)}</p>
+	{#if emptyInteractiveNumbers.length > 0}
+		<p style="color: red; margin-left: 16px; margin-top: 4px; margin-bottom: 4px;">{interactiveWithoutBackMessage(emptyInteractiveNumbers)}</p>
 	{/if}
 	<div class="editor-wrap" class:article-wrap={article} class:show-board-numbers={frontBoards + (article ? 0 : backBoards) > 1} class:boards-solo={!frontPair} class:boards-left={frontPair} style="--board-offset: 0">
 	<CardSideBlockEditor
@@ -536,11 +536,11 @@
 				...docInvalidBoardNumbersBlocks(front, 0, boardUi),
 				...(article ? [] : docInvalidBoardNumbersBlocks(back, frontCount, boardUi))
 			];
-			emptyPuzzleNumbers = [
-				...docPuzzlesWithoutBackBlocks(front, 0),
-				...(article ? [] : docPuzzlesWithoutBackBlocks(back, frontCount))
+			emptyInteractiveNumbers = [
+				...docInteractiveWithoutBackBlocks(front, 0),
+				...(article ? [] : docInteractiveWithoutBackBlocks(back, frontCount))
 			];
-			if (invalidFenNumbers.length > 0 || emptyPuzzleNumbers.length > 0) {
+			if (invalidFenNumbers.length > 0 || emptyInteractiveNumbers.length > 0) {
 				cancel();
 				return;
 			}

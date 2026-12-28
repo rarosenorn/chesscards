@@ -33,7 +33,7 @@
 	import { normalizeBoard } from "$lib/card-utils.js"
 	import { replayMoves, showAnnotations, isPositionFinished, moveSquares, looseChess } from "$lib/board-utils.js"
 	import { playMoveSound } from "$lib/sounds.js"
-	import { tryMove, castleSquare } from "$lib/puzzle.js"
+	import { tryMove, castleSquare } from "$lib/played-move.js"
 	import { DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache } from "$lib/board-prefs.js"
 	import { modalState } from "$lib/modals.svelte.js"
 
@@ -62,7 +62,7 @@
 	// (move-recording.svelte.js): the board stands where its moves have got
 	// to and takes the next one, which it hands back to the panel — or, stepped
 	// back onto its own line, takes the first move of a line starting there.
-	// `onSolved` makes a board marked `puzzle` one to be played: until the
+	// `onSolved` makes a board marked `interactive` one to be played: until the
 	// reveal, the back moves of the side to move are made on the board, the
 	// other side's replies play themselves, and onSolved is called when the
 	// line is through, with true if no move of it took a second try. Without
@@ -81,8 +81,8 @@
 			? null
 			: Math.min(normalized.solutionFrom, replay.moveInfos.length)
 	);
-	// how many of the back moves a puzzle has had played so far: they join
-	// the line as they are found (never moves on while the board is no puzzle)
+	// how many of the back moves an interactive board has had played so far: they join
+	// the line as they are found (never moves on while the board is not interactive)
 	let solved = $state(0);
 	// a board recording shows its whole line: the panel may write off a move
 	// the eye is hiding
@@ -126,7 +126,7 @@
 	let stepping = false;
 	// a different board (e.g. next flashcard) starts back at its own question,
 	// with nothing followed off it
-	const toQuestion = () => { currentIndex = openAt; following = null; asidePly = null; linePlies = new Map(); openedBefore = false; openedAfter = false; resetPuzzle(); };
+	const toQuestion = () => { currentIndex = openAt; following = null; asidePly = null; linePlies = new Map(); openedBefore = false; openedAfter = false; resetInteractive(); };
 	$effect(() => { void board; toQuestion(); });
 	let displayIndex = $derived(Math.min(currentIndex, positions.length - 1));
 
@@ -231,7 +231,7 @@
 			: { from: displayIndex, moves: "", at: 0 });
 	});
 
-	// Whose move it is in the position the board OPENS on — the puzzle's
+	// Whose move it is in the position the board OPENS on — the line's
 	// premise, which the position alone cannot show and a card's text may not
 	// say. Deliberately not the position on screen: it is a property of the
 	// diagram, and a marker flipping as you step would pull the eye. The
@@ -412,34 +412,34 @@
 		if (cutAfter && at > foldEnd) openedAfter = true;
 	});
 
-	// A puzzle board, played. The move asked for is the next back move; the
+	// An interactive board, played. The move asked for is the next back move; the
 	// player makes it on the board. Lichess's rule for what counts: the move
 	// the line has, or any move that mates. A right move joins the line —
 	// green if it was found at once, orange after a wrong try — and the other
 	// side's reply plays itself; a wrong one goes back where it came from.
 	// Once the line is through the host is told, and turns the card.
 	let finds = $state({});
-	// a wrong move stands unanswered. One wrong move marks the whole puzzle:
+	// a wrong move stands unanswered. One wrong move marks the whole line:
 	// the tag is red, with a cross, from then on — only the move itself turns
 	// orange with its check once it is found
 	let missed = $state(false);
 	let anyMiss = $derived(missed || Object.values(finds).includes("late"));
 	// played through to the end: "clean", or "late" if any move took a
 	// second try. Not set by Show — that is the answer given, not found.
-	let puzzleDone = $state(null);
-	let puzzleTimer = null;
-	const resetPuzzle = () => {
-		clearTimeout(puzzleTimer);
+	let interactiveDone = $state(null);
+	let interactiveTimer = null;
+	const resetInteractive = () => {
+		clearTimeout(interactiveTimer);
 		clearTimeout(takeBackTimer);
 		cmBoard?.removeMarkers?.(PIECE_MARKER.frameDanger);
 		solved = 0;
 		finds = {};
 		missed = false;
-		puzzleDone = null;
+		interactiveDone = null;
 	}
 	// A card turned back over (study's Hide) is the question again, as it
 	// first came: every board back where it opened, off any line the text
-	// had it follow, and a puzzle started over from the first move.
+	// had it follow, and an interactive board started over from the first move.
 	let wasRevealed = false;
 	$effect(() => {
 		const now = revealed;
@@ -449,8 +449,8 @@
 	// How a move of the line shows: as the player found it. A move only shown
 	// (the card turned before it was played) is a plain move.
 	const foundAs = index => finds[index] ?? null;
-	let puzzling = $derived(
-		!!normalized.puzzle && !inEditor && (playable || (!!onSolved && !revealed && !authorView))
+	let interacting = $derived(
+		!!normalized.interactive && !inEditor && (playable || (!!onSolved && !revealed && !authorView))
 			&& solutionFrom != null && solutionFrom < replay.moveInfos.length
 	);
 	let solver = $derived(solutionFrom != null ? replay.fens[solutionFrom]?.split(" ")[1] : null);
@@ -459,25 +459,25 @@
 	// to make
 	let frontier = $derived(solutionFrom + solved);
 	let awaiting = $derived(
-		puzzling && !puzzleDone && asidePly == null && displayIndex === frontier
+		interacting && !interactiveDone && asidePly == null && displayIndex === frontier
 			&& frontier < replay.moveInfos.length
 			&& positions[displayIndex]?.split(" ")[1] === solver
 	);
 	// at once — but not inside the board's own handling of the move that
 	// finished it, which has still to put the piece down
-	const markDone = () => puzzleDone = Object.values(finds).includes("late") ? "late" : "clean";
-	const finishPuzzle = () => {
+	const markDone = () => interactiveDone = Object.values(finds).includes("late") ? "late" : "clean";
+	const finishInteractive = () => {
 		const clean = markDone() === "clean";
-		puzzleTimer = setTimeout(() => onSolved?.(clean), 0);
+		interactiveTimer = setTimeout(() => onSolved?.(clean), 0);
 	}
 	// the other side's reply, a beat after the player's move; if the line
-	// ends on the player's move, or on this reply, the puzzle is done
+	// ends on the player's move, or on this reply, the line is done
 	const afterFind = () => {
-		if (solutionFrom + solved >= replay.moveInfos.length) return finishPuzzle();
-		puzzleTimer = setTimeout(() => {
+		if (solutionFrom + solved >= replay.moveInfos.length) return finishInteractive();
+		interactiveTimer = setTimeout(() => {
 			solved += 1;
 			goTo(solutionFrom + solved);
-			if (solutionFrom + solved >= replay.moveInfos.length) finishPuzzle();
+			if (solutionFrom + solved >= replay.moveInfos.length) finishInteractive();
 		}, 450);
 	}
 	// A right move wears a green frame on the square it landed on — the wrong
@@ -507,7 +507,7 @@
 	// set by a castle made by putting the king on its rook, for the length of
 	// the event that made it
 	let castledOntoRook = false;
-	const handlePuzzleInput = event => {
+	const handleInteractiveInput = event => {
 		// the square a piece is lifted from is tinted while it is in the hand,
 		// as on Lichess
 		if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
@@ -559,7 +559,7 @@
 			// a mate the line does not have: won all the same. The board is put
 			// back on the line's own position as the card turns.
 			const clean = markDone() === "clean";
-			puzzleTimer = setTimeout(() => { snapTo(displayFen); onSolved?.(clean); }, 0);
+			interactiveTimer = setTimeout(() => { snapTo(displayFen); onSolved?.(clean); }, 0);
 			return !ontoRook;
 		}
 		if (ontoRook && byClick) stepping = true;
@@ -568,9 +568,9 @@
 		afterFind();
 		return !ontoRook;
 	}
-	// the pieces can be moved exactly while a move is awaited: the puzzle's
+	// the pieces can be moved exactly while a move is awaited: the line's
 	// next, or the next of an aside being recorded
-	let inputMode = $derived(awaiting ? "puzzle" : recordingOn ? "record" : null);
+	let inputMode = $derived(awaiting ? "interactive" : recordingOn ? "record" : null);
 	let inputOn = null;
 	$effect(() => {
 		const mode = inputMode;
@@ -582,11 +582,11 @@
 			clickMoving = false;
 			hoverPiece = false;
 		}
-		if (mode === "puzzle") cmBoard.enableMoveInput(handlePuzzleInput, solver);
+		if (mode === "interactive") cmBoard.enableMoveInput(handleInteractiveInput, solver);
 		if (mode === "record") cmBoard.enableMoveInput(handleRecordInput);
 		inputOn = mode;
 	});
-	// the side whose pieces move: the puzzle's solver, or whoever is to move
+	// the side whose pieces move: the one who solves it, or whoever is to move
 	// in a position being recorded on
 	let mover = $derived(inputMode === "record" ? displayFen?.split(" ")[1] : solver);
 
@@ -1020,7 +1020,7 @@
 	let dragGap = $state(null);
 	const splitEditable = $derived(!!onSolutionFromChange && authorView && lineMoves.length > 0);
 	const shownGap = $derived(dragGap ?? solutionFrom ?? lineMoves.length);
-	// It is there from the first answer move played on a puzzle, too, not
+	// It is there from the first answer move played on an interactive board, too, not
 	// only once the card is turned: put in afterwards, it widened the pair it
 	// stands in and sent it onto the next row under the player's eyes.
 	const markerAt = g => (authorView || solved > 0) && (splitEditable ? shownGap === g : solutionFrom === g);
@@ -1272,8 +1272,8 @@
 				aria-label={blackToMove ? "Black to move" : "White to move"}
 			></span>
 		{/if}
-		{#if normalized.puzzle}
-			<span class="puzzle-tag" class:done={puzzleDone === "clean"} class:missed={anyMiss}>{#if anyMiss}<svg class="done-cross" viewBox="0.4 0.6 9.1 9.1" aria-hidden="true"><path d="M2.4 1.0 C4.6 2.4 7.6 5.6 9.4 9.0 C7.0 6.6 4.0 4.6 1.2 2.9 C0.5 2.4 0.4 1.5 1.0 1.0 C1.4 0.6 2.0 0.7 2.4 1.0 Z M0.9 7.6 C2.6 5.2 5.6 2.4 9.5 0.6 C6.6 3.0 4.2 6.0 2.6 9.0 C2.2 9.6 1.3 9.7 0.8 9.1 C0.4 8.6 0.5 8.0 0.9 7.6 Z" fill="currentColor" /></svg>{:else if puzzleDone}<svg class="done-check" viewBox="1.8 3.3 12.3 9.4" aria-hidden="true"><path d="M2.05 8 C1.9 7.1 2.5 6.75 3 6.75 C3.6 6.75 4 7.15 4.2 7.75 L4.85 9.7 C8 7 11.6 4.3 13.95 3.5 L5.9 11.7 C5.3 12.3 4.6 12.55 4 12.5 C3.6 12.5 3.4 12.3 3.3 12 Z" fill="currentColor" /></svg>{/if}Interactive</span>
+		{#if normalized.interactive}
+			<span class="interactive-tag" class:done={interactiveDone === "clean"} class:missed={anyMiss}>{#if anyMiss}<svg class="done-cross" viewBox="0.4 0.6 9.1 9.1" aria-hidden="true"><path d="M2.4 1.0 C4.6 2.4 7.6 5.6 9.4 9.0 C7.0 6.6 4.0 4.6 1.2 2.9 C0.5 2.4 0.4 1.5 1.0 1.0 C1.4 0.6 2.0 0.7 2.4 1.0 Z M0.9 7.6 C2.6 5.2 5.6 2.4 9.5 0.6 C6.6 3.0 4.2 6.0 2.6 9.0 C2.2 9.6 1.3 9.7 0.8 9.1 C0.4 8.6 0.5 8.0 0.9 7.6 Z" fill="currentColor" /></svg>{:else if interactiveDone}<svg class="done-check" viewBox="1.8 3.3 12.3 9.4" aria-hidden="true"><path d="M2.05 8 C1.9 7.1 2.5 6.75 3 6.75 C3.6 6.75 4 7.15 4.2 7.75 L4.85 9.7 C8 7 11.6 4.3 13.95 3.5 L5.9 11.7 C5.3 12.3 4.6 12.55 4 12.5 C3.6 12.5 3.4 12.3 3.3 12 Z" fill="currentColor" /></svg>{/if}Interactive</span>
 		{/if}
 		{#if analysis}
 			<a class="analysis-link" href={analysisUrl} target="_blank" rel="noopener noreferrer">Analyse</a>
@@ -1452,10 +1452,10 @@
 	/* out at the header's far end, quiet until pointed at: it leaves the card
 	   rather than acting on it */
 	/* says the board is one to be played, wherever the board is shown */
-	/* a filled tag: grey while the puzzle is still to be played, red with a
+	/* a filled tag: grey while the line is still to be played, red with a
 	   cross from the first wrong move on, green with the check when the line
 	   is played through without one */
-	.puzzle-tag {
+	.interactive-tag {
 		--tag-colour: #757575;
 		display: inline-flex;
 		align-items: center;
@@ -1470,8 +1470,8 @@
 		background-color: var(--tag-colour);
 		color: white;
 	}
-	.puzzle-tag.done,
-	.puzzle-tag.missed {
+	.interactive-tag.done,
+	.interactive-tag.missed {
 		/* the same room either side of what it holds */
 		padding: 0 7px 0 6px;
 	}
@@ -1491,10 +1491,10 @@
 		height: 0.8em;
 		flex: none;
 	}
-	.puzzle-tag.done {
+	.interactive-tag.done {
 		--tag-colour: #2e9e5b;
 	}
-	.puzzle-tag.missed {
+	.interactive-tag.missed {
 		--tag-colour: #c0392b;
 	}
 	/* the end-of-game marks, as Lichess has them: a disc in the top right
@@ -1653,7 +1653,7 @@
 		flex-wrap: nowrap;
 		width: max-content;
 	}
-	/* a puzzle's moves as the player found them, by colour: green found at
+	/* an interactive board's moves as the player found them, by colour: green found at
 	   once, orange after a miss. On the move the board stands on the colour
 	   is kept as it is: the pill itself is the green or the orange, in place
 	   of the blue, and the move reads white on it. */

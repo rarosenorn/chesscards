@@ -226,7 +226,7 @@ course's line.
 **Trap and refutation cards** — "White has just played X, which loses a pawn —
 how?". Card the punishment for the natural mistake, not every sideline.
 
-**Tactic cards** (`card_type: "tactic"`) bypass FSRS: Correct climbs a fixed
+**Puzzle cards** (`card_type: "puzzle"`) bypass FSRS: Correct climbs a fixed
 ladder (1 week, 1 month, 3 months, 1 year, then finished), Incorrect drops a
 rung and comes back the next day. Use them for puzzles solved afresh each time
 (mate patterns, drills), never for repertoire knowledge.

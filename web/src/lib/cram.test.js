@@ -11,7 +11,7 @@ const learning = (id, minutes) => ({ id, state: 1, due: at(minutes), last_review
 
 describe("the order a cram session takes its cards in", () => {
 	const cards = [review("late", 3 * DAY), fresh("new"), review("overdue", -2 * DAY), learning("step", 4),
-		{ id: "solved", card_type: "tactic", state: null, due: at(-DAY), last_review: at(-DAY), finished_at: at(-DAY) }];
+		{ id: "solved", card_type: "puzzle", state: null, due: at(-DAY), last_review: at(-DAY), finished_at: at(-DAY) }];
 
 	it("is the reading order when in order", () => {
 		expect(cramOrder(cards, "in-order")).toEqual(["late", "new", "overdue", "step", "solved"]);
@@ -40,11 +40,11 @@ describe("whether an answer counts", () => {
 		expect(answerCounts(review("b", 3 * DAY), NOW, 4)).toBe(false);
 	})
 
-	it("for a tactic while it is due and not finished", () => {
-		const tactic = { id: "t", card_type: "tactic", state: null, due: at(-60), last_review: null, finished_at: null };
-		expect(answerCounts(tactic, NOW, 4)).toBe(true);
-		expect(answerCounts({ ...tactic, due: at(5 * DAY), last_review: at(-DAY) }, NOW, 4)).toBe(false);
-		expect(answerCounts({ ...tactic, finished_at: at(-DAY) }, NOW, 4)).toBe(false);
+	it("for a puzzle while it is due and not finished", () => {
+		const puzzle = { id: "t", card_type: "puzzle", state: null, due: at(-60), last_review: null, finished_at: null };
+		expect(answerCounts(puzzle, NOW, 4)).toBe(true);
+		expect(answerCounts({ ...puzzle, due: at(5 * DAY), last_review: at(-DAY) }, NOW, 4)).toBe(false);
+		expect(answerCounts({ ...puzzle, finished_at: at(-DAY) }, NOW, 4)).toBe(false);
 	})
 })
 
@@ -136,7 +136,7 @@ describe("when a card graded for real comes back", () => {
 		expect(backAt(review("a", 3 * DAY), false)).toBe(null);
 	})
 
-	it("is never for a tactic, which comes back as practice instead", () => {
-		expect(backAt({ id: "t", card_type: "tactic", state: null, due: at(DAY) }, true)).toBe(null);
+	it("is never for a puzzle, which comes back as practice instead", () => {
+		expect(backAt({ id: "t", card_type: "puzzle", state: null, due: at(DAY) }, true)).toBe(null);
 	})
 })

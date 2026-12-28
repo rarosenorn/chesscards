@@ -296,8 +296,8 @@ describe("the Browse tab", () => {
 		});
 		const row = view.row("p1");
 		expect(row.querySelector(".type-select").value).toBe("article");
-		expect([...row.querySelectorAll(".type-select option")].map(option => option.textContent)).toEqual(["Basic", "Tactic", "Article"]);
-		// due as an unseen tactic is, no reps, no FSRS state
+		expect([...row.querySelectorAll(".type-select option")].map(option => option.textContent)).toEqual(["Basic", "Puzzle", "Article"]);
+		// due as an unseen puzzle is, no reps, no FSRS state
 		expect(row.children[3].textContent.trim()).toBe("new");
 		expect(row.children[4].textContent.trim()).toBe("-");
 		expect(row.children[5].textContent.trim()).toBe("-");

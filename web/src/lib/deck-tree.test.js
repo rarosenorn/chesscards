@@ -34,11 +34,11 @@ describe("decks in order", () => {
 		expect(open(decks, [...many(9, learned, "a"), fresh("a"), fresh("b")])).toEqual(["a", "top"]);
 	})
 
-	it("counts a tactic card solved once for good, missed later or not", () => {
-		const tactic = fields => ({ ...card("a", null), card_type: "tactic", last_review: "2026-12-01", reps: 0, ...fields });
-		expect(open(decks, [tactic({}), fresh("b")])).toEqual(["a", "top"]);
-		expect(open(decks, [tactic({ reps: 1 }), fresh("b")])).toEqual(["a", "b", "top"]);
-		expect(open(decks, [tactic({ solved: true }), fresh("b")])).toEqual(["a", "b", "top"]);
+	it("counts a puzzle card solved once for good, missed later or not", () => {
+		const puzzle = fields => ({ ...card("a", null), card_type: "puzzle", last_review: "2026-12-01", reps: 0, ...fields });
+		expect(open(decks, [puzzle({}), fresh("b")])).toEqual(["a", "top"]);
+		expect(open(decks, [puzzle({ reps: 1 }), fresh("b")])).toEqual(["a", "b", "top"]);
+		expect(open(decks, [puzzle({ solved: true }), fresh("b")])).toEqual(["a", "b", "top"]);
 	})
 
 	it("lets an empty deck pass without holding the next one shut", () => {

@@ -108,13 +108,13 @@ describe("an edit in Study", () => {
 		expect(question(view)).toBe("Front one");
 		await view.key("e");
 		await view.type(" edited");
-		await view.press("Tactic");
+		await view.press("Puzzle");
 		view.close();
 
 		deck.cards.find(c => c.id === "one").position = 3;
 		view = await study(deck);
 		expect(view.editing()).toBe("Front one edited");
-		expect(view.chosenType()).toBe("Tactic");
+		expect(view.chosenType()).toBe("Puzzle");
 
 		await view.press("Cancel");
 		expect(view.editing()).toBe(null);
@@ -130,18 +130,18 @@ describe("an edit in Study", () => {
 		let view = await study(deck);
 		await view.key("e");
 		await view.type(" edited");
-		await view.press("Tactic");
+		await view.press("Puzzle");
 		view.close();
 
 		reloadAs("study", "deck", "reloaded");
 		const reloaded = reactiveProps(deckOf("reloaded", [card("one", 1)]));
 		view = await study(reloaded);
 		expect(view.editing()).toBe("Front one edited");
-		expect(view.chosenType()).toBe("Tactic");
+		expect(view.chosenType()).toBe("Puzzle");
 
 		await view.press("Save");
 		expect(updateCardContent).toHaveBeenCalledOnce();
-		expect(updateCardType).toHaveBeenCalledWith({ cardId: "one", cardType: "tactic" });
+		expect(updateCardType).toHaveBeenCalledWith({ cardId: "one", cardType: "puzzle" });
 		expect(view.editing()).toBe(null);
 		expect(keptUnder("study", "reloaded")).toEqual([]);
 		view.close();
@@ -205,12 +205,12 @@ describe("an edit in Browse", () => {
 		await select(view, "x2");
 		await view.press("Edit card");
 		await view.type(" edited");
-		await view.press("Tactic");
+		await view.press("Puzzle");
 		view.close();
 
 		view = await browse(deck);
 		expect(view.editing()).toBe("Front x2 edited");
-		expect(view.chosenType()).toBe("Tactic");
+		expect(view.chosenType()).toBe("Puzzle");
 		view.close();
 
 		reloadAs("browse", "browse-back", "browse-reloaded");

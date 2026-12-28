@@ -147,7 +147,7 @@ const cards = [
 		],
 	},
 	{
-		type: "tactic",
+		type: "puzzle",
 		front: [
 			textBlock(doc(p("White mates in one."))),
 			boardBlock(board("4k3/8/4K3/8/8/8/8/7R w - - 0 1")),
@@ -155,7 +155,7 @@ const cards = [
 		back: [boardBlock(board("4k3/8/4K3/8/8/8/8/7R w - - 0 1", { moves: ["Rh8#"] }))],
 	},
 	{
-		type: "tactic",
+		type: "puzzle",
 		front: [
 			textBlock(doc(p("White mates in one."))),
 			boardBlock(board("k7/8/1K6/8/8/8/8/7R w - - 0 1")),
@@ -163,7 +163,7 @@ const cards = [
 		back: [boardBlock(board("k7/8/1K6/8/8/8/8/7R w - - 0 1", { moves: ["Rh8#"] }))],
 	},
 	{
-		type: "tactic",
+		type: "puzzle",
 		front: [
 			textBlock(doc(p("White mates in one — the edge isn’t always the back rank."))),
 			boardBlock(board("8/8/8/k1K5/8/8/8/7R w - - 0 1")),
@@ -171,7 +171,7 @@ const cards = [
 		back: [boardBlock(board("8/8/8/k1K5/8/8/8/7R w - - 0 1", { moves: ["Ra1#"] }))],
 	},
 	{
-		type: "tactic",
+		type: "puzzle",
 		front: [
 			textBlock(doc(p("One rook move mates, another draws on the spot. Find both."))),
 			boardBlock(board("k7/6R1/1K6/8/8/8/8/8 w - - 0 1")),
@@ -213,13 +213,13 @@ try {
 	const { rows: [deck] } = await client.query(
 		"insert into decks(user_id, name) values($1, $2) returning id", [user.id, DECK_NAME])
 	for (const card of cards) {
-		const isTactic = card.type === "tactic"
+		const isPuzzle = card.type === "puzzle"
 		await client.query(`
 			insert into cards(deck_id, front, back, card_type, due, stability, difficulty,
 				elapsed_days, scheduled_days, reps, lapses, learning_steps, state, last_review)
 			values($1, $2, $3, $4, now(), $5, $6, $7, $8, $9, $10, $11, $12, null)`,
 			[deck.id, cleanSide(card.front), cleanSide(card.back), card.type,
-				...(isTactic ? [null, null, null, null, null, null, null, null]
+				...(isPuzzle ? [null, null, null, null, null, null, null, null]
 					: [0, 0, 0, 0, 0, 0, 0, 0])]
 		)
 	}

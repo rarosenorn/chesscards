@@ -20,12 +20,13 @@ const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const [A, OTHER, MP, SUB, INNER, TAKEN, OTHERS, TOP, MID, LOW, SOLO] = Array.from({ length: 11 }, (_, i) => id(i + 1));
 
 const people = db => db.query(`insert into "user"(id, name, email, "emailVerified", "desiredRetention") values ($1, 'A', 'a@x', true, 0.91), ($2, 'Other', 'c@x', true, 0.94)`, [A, OTHER]);
-const market = async db => {
+// the ladder's column was tactic_ladder until 0013
+const market = async (db, ladder = "puzzle_ladder") => {
 	await db.query(`
-		insert into marketplace_decks(id, user_id, name, slug, description, price, theme, image, image_type, in_order, reviews_in_order, tactic_ladder)
+		insert into marketplace_decks(id, user_id, name, slug, description, price, theme, image, image_type, in_order, reviews_in_order, ${ladder})
 		values ($1, $2, 'Alpha', 'alpha', '[]', 0, 'openings', '\\x01', 'image/png', true, true, '{3,9}')`, [MP, OTHER]);
 	await db.query(`
-		insert into marketplace_subdecks(id, marketplace_deck_id, parent_id, name, position, in_order, tactic_ladder) values
+		insert into marketplace_subdecks(id, marketplace_deck_id, parent_id, name, position, in_order, ${ladder}) values
 			($1, $3, null, 'Sub', 1, false, null), ($2, $3, $1, 'Inner', 1, true, '{5}')`, [SUB, INNER, MP]);
 }
 
@@ -33,7 +34,7 @@ let decks, marketplace, pool, before;
 
 // deck id -> [review order, progression, retention, ladder], one line each
 const settings = async userId => Object.fromEntries((await decks.getLibrary(userId)).map(deck => [deck.name,
-	`${deck.reviews_in_order ? "in order" : "random"}, ${deck.in_order ? "progression" : "open"}, ${deck.retention}, ${deck.tactic_ladder}`]));
+	`${deck.reviews_in_order ? "in order" : "random"}, ${deck.in_order ? "progression" : "open"}, ${deck.retention}, ${deck.puzzle_ladder}`]));
 
 describe.skipIf(!reachable)("the settings of each deck", () => {
 	beforeAll(async () => {
@@ -48,7 +49,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		for (const file of readdirSync(all)) if (file < "0010") copyFileSync(new URL(file, all), join(earlier, file));
 		await migrate(setup, { dir: pathToFileURL(earlier + "/") });
 		await people(setup);
-		await market(setup);
+		await market(setup, "tactic_ladder");
 		await setup.query(`
 			insert into decks(id, user_id, parent_id, name, position, in_order, reviews_in_order, tactic_ladder, desired_retention) values
 				($1, $5, null, 'Top', 1, false, true, '{7}', null), ($2, $5, $1, 'Mid', 1, true, false, null, 0.8),
@@ -99,7 +100,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		await decks.saveUserSetting(A, "inOrder", false);
 		const top = await decks.create(A, "Top");
 		await decks.saveSetting(A, top.id, "reviewsInOrder", true);
-		await decks.saveSetting(A, top.id, "tacticLadder", [2, 4]);
+		await decks.saveSetting(A, top.id, "puzzleLadder", [2, 4]);
 		const sub = await decks.create(A, "Sub", top.id);
 		expect(await settings(A)).toEqual({ Top: "in order, open, 0.91, 2,4", Sub: "in order, open, 0.91, 2,4" });
 
@@ -107,7 +108,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		await decks.saveSetting(A, top.id, "reviewsInOrder", false);
 		await decks.move(A, sub.id, null, 0);
 		expect((await settings(A)).Sub).toBe("in order, open, 0.91, 2,4");
-		expect(await decks.getUserSettings(A)).toEqual({ inOrder: false, reviewsInOrder: false, retention: 0.88, tacticLadder: [14, 60, 180] });
+		expect(await decks.getUserSettings(A)).toEqual({ inOrder: false, reviewsInOrder: false, retention: 0.88, puzzleLadder: [14, 60, 180] });
 	});
 
 	it("on a marketplace deck taken are the author's, with the studier's retention at that moment", async () => {
@@ -127,7 +128,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		await decks.saveSetting(A, top.id, "reviewsInOrder", false, { inside: true });
 		await decks.saveSetting(A, top.id, "inOrder", false, { inside: true });
 		await decks.saveSetting(A, top.id, "retention", 0.7, { inside: true });
-		await decks.saveSetting(A, top.id, "tacticLadder", [1], { inside: true });
+		await decks.saveSetting(A, top.id, "puzzleLadder", [1], { inside: true });
 		expect(await settings(A)).toEqual({
 			Top: "random, open, 0.7, 1", Child: "random, open, 0.7, 1", Beside: "random, progression, 0.91, 14,60,180",
 			Alpha: "random, open, 0.7, 1", Sub: "random, open, 0.7, 1", Inner: "random, open, 0.7, 1"
@@ -143,7 +144,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		await marketplace.createDeckInstance(A, MP);
 		await decks.create(OTHER, "Theirs");
 		await decks.saveUserSetting(A, "retention", 0.75, { everywhere: true });
-		await decks.saveUserSetting(A, "tacticLadder", [8], { everywhere: true });
+		await decks.saveUserSetting(A, "puzzleLadder", [8], { everywhere: true });
 		expect(await settings(A)).toEqual({
 			Mine: "random, progression, 0.75, 8", Alpha: "in order, progression, 0.75, 8",
 			Sub: "in order, open, 0.75, 8", Inner: "in order, progression, 0.75, 8"
@@ -156,7 +157,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		const taken = await marketplace.createDeckInstance(A, MP);
 		const mine = await decks.create(A, "Mine");
 		const overwrite = async () => {
-			for (const [name, value] of [["inOrder", false], ["reviewsInOrder", false], ["retention", 0.7], ["tacticLadder", [1]]]) {
+			for (const [name, value] of [["inOrder", false], ["reviewsInOrder", false], ["retention", 0.7], ["puzzleLadder", [1]]]) {
 				await decks.saveUserSetting(A, name, value, { everywhere: true });
 			}
 		};
@@ -175,7 +176,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		const taken = await marketplace.createDeckInstance(A, MP);
 		expect(await decks.saveSetting(OTHER, top.id, "retention", 0.5)).toBe(false);
 		await marketplace.createDeckInstance(OTHER, MP);
-		expect(await decks.saveSetting(A, taken, "tacticLadder", [10, 2, 30])).toBe(true);
+		expect(await decks.saveSetting(A, taken, "puzzleLadder", [10, 2, 30])).toBe(true);
 		expect((await settings(A)).Alpha).toBe("in order, progression, 0.91, 10,2,30");
 		expect((await settings(A)).Sub).toBe("in order, open, 0.91, 3,9");
 		expect((await settings(OTHER)).Alpha).toBe("in order, progression, 0.94, 3,9");

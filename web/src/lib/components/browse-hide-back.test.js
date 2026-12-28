@@ -15,9 +15,9 @@ const { default: Cards } = await import("./Cards.svelte");
 
 const text = words => [{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } }];
 // after 1.e4 e5, White to find 2.Nf3
-const puzzle = {
+const interactive = {
 	fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
-	moves: ["Nf3"], annotations: {}, orientation: "w", openAt: 0, solutionFrom: 0, puzzle: true
+	moves: ["Nf3"], annotations: {}, orientation: "w", openAt: 0, solutionFrom: 0, interactive: true
 };
 const card = (id, position, extra = {}) => ({
 	...createEmptyCard(new Date(Date.now() - 1000)),
@@ -131,8 +131,8 @@ describe("the Browse preview with the back hidden", () => {
 		view.close();
 	})
 
-	it("hides a front board's back moves, and turns the card once its puzzle is played", async () => {
-		const view = await open([card("p", 1, { card_type: "tactic", front: [...text("White to play"), { type: "chessboards", content: [puzzle] }], back: text("Develop.") })]);
+	it("hides a front board's back moves, and turns the card once its interactive board is played", async () => {
+		const view = await open([card("p", 1, { card_type: "puzzle", front: [...text("White to play"), { type: "chessboards", content: [interactive] }], back: text("Develop.") })]);
 		expect(view.preview()).toContain("Nf3");
 		await view.press("Toggle hide");
 		expect(view.preview()).not.toContain("Nf3");

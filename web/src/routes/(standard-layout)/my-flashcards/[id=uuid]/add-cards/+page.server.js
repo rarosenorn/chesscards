@@ -12,7 +12,7 @@ const load = async ({ parent }) => {
 const actions = {
 	default: async ({ params, request, locals }) => {
 		const data = await request.formData();
-		const cardType = ["tactic", "article"].includes(data.get("cardType")) ? data.get("cardType") : "basic";
+		const cardType = ["puzzle", "article"].includes(data.get("cardType")) ? data.get("cardType") : "basic";
 		const FSRSValues = Object.values(createEmptyCard());
 		// returned so the client can add it to the shared deck context, making
 		// it visible in browse/study without a reload

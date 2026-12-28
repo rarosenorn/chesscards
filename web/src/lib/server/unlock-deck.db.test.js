@@ -80,13 +80,13 @@ describe.skipIf(!reachable)("a deck unlocked ahead of its turn", () => {
 		expect(await unlocked(A)).toEqual([]);
 	});
 
-	it("a tactic solved and missed later still counts, in the list and in study, until the deck is reset", async () => {
+	it("a puzzle solved and missed later still counts, in the list and in study, until the deck is reset", async () => {
 		const { rows: [{ id: own }] } = await pool.query(
-			"insert into cards(deck_id, position, front, card_type, due) values ($1, 1, '[]', 'tactic', now()) returning id", [CHILD]);
-		await pool.query("insert into marketplace_cards(marketplace_deck_id, subdeck_id, position, front, card_type) values ($1, $2, 1, '[]', 'tactic')", [MP, SUB]);
+			"insert into cards(deck_id, position, front, card_type, due) values ($1, 1, '[]', 'puzzle', now()) returning id", [CHILD]);
+		await pool.query("insert into marketplace_cards(marketplace_deck_id, subdeck_id, position, front, card_type) values ($1, $2, 1, '[]', 'puzzle')", [MP, SUB]);
 		const { rows: [{ id: taken }] } = await pool.query(`
 			insert into marketplace_card_instances(marketplace_deck_instance_id, marketplace_card_id, card_type, due)
-			select $1, id, 'tactic', now() from marketplace_cards returning id`, [TAKEN]);
+			select $1, id, 'puzzle', now() from marketplace_cards returning id`, [TAKEN]);
 		const market = await import("./marketplace.js");
 		const answer = (id, fields) => ({ id, due: new Date(), last_review: new Date(), finished_at: null, ...fields });
 		const solved = async () => [(await m.getDeck(A, MINE)).cards[0].solved, (await m.getDeck(A, TAKEN)).cards[0].solved];

@@ -18,7 +18,7 @@ const review = (id, words) => ({
 	last_review: new Date(Date.now() - 4 * 864e5).toISOString(), due: new Date(Date.now() - 864e5).toISOString(),
 	front: [
 		{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } },
-		{ type: "chessboards", content: [{ fen: START, moves: ["d4", "d5"], orientation: "b", openAt: 1, solutionFrom: 1, puzzle: true }] }
+		{ type: "chessboards", content: [{ fen: START, moves: ["d4", "d5"], orientation: "b", openAt: 1, solutionFrom: 1, interactive: true }] }
 	],
 	back: []
 });

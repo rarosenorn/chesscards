@@ -2,14 +2,14 @@
 	import { alignByWrap } from "$lib/text-block-wrap.js"
 	import { boardAlignment } from "$lib/side-alignment.js"
 	import { ttGenerateHTML } from "../tiptap-utility.js"
-	import { countBoards, boardsBefore, sideHasContent, countPuzzles, blockKey } from "../card-utils.js"
+	import { countBoards, boardsBefore, sideHasContent, countInteractive, blockKey } from "../card-utils.js"
 	import Chessboard from "./Chessboard.svelte"
 	import ArticleView from "./ArticleView.svelte"
 	import { parseMoveRef, markMoveRefs, moveRefLines } from "$lib/tiptap-move-ref.js"
 	import { withMoveLines, numberedBoards, defaultBoard, firstSteppableBoard } from "$lib/move-lines.js"
 
 	// hidden: the card shown as study shows it before the reveal — the front
-	// alone, its boards' back layers hidden and its puzzles to play; playing
+	// alone, its boards' back layers hidden and its interactive ones to play; playing
 	// the last of them calls onReveal, as it turns the card in study
 	// fitted: only as tall as what is on it, for sample cards in a list; else
 	// it keeps study's height. With a footer it is at least as tall as a card
@@ -48,12 +48,12 @@
 	// board numbers are only shown when the card has several boards to reference
 	let showBoardNumbers = $derived(frontBoardCount + countBoards(card.back) > 1);
 
-	let frontPuzzles = $derived(countPuzzles(card.front));
+	let frontInteractive = $derived(countInteractive(card.front));
 	let solvedBoards = new Set();
 	$effect(() => { void card.id; if (hidden) solvedBoards = new Set(); });
 	const boardSolved = n => {
 		solvedBoards.add(n);
-		if (hidden && solvedBoards.size >= frontPuzzles) onReveal?.();
+		if (hidden && solvedBoards.size >= frontInteractive) onReveal?.();
 	}
 </script>
 

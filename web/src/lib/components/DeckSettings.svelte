@@ -14,7 +14,7 @@
 
 	// what is typed, until the page's data changes
 	let percent = $derived(percentText(settings.retention));
-	let ladder = $derived(settings.tacticLadder.join(", "));
+	let ladder = $derived(settings.puzzleLadder.join(", "));
 
 	// a percent typed in full, "93" or "92.50", is shown as saved: "93.0", "92.5"
 	const settleRetention = e => {
@@ -47,7 +47,7 @@
 		if (overwriting) formData.set("overwrite", "yes");
 		return async ({ update, result }) => {
 			await update({ reset: false });
-			if (formData.has("ladder") && result.type === "success") ladder = settings.tacticLadder.join(", ");
+			if (formData.has("ladder") && result.type === "success") ladder = settings.puzzleLadder.join(", ");
 		};
 	};
 	const save = e => e.currentTarget.requestSubmit();
@@ -137,21 +137,21 @@
 </section>
 
 <section>
-	<h3 id="tactic-cards">Tactic card intervals</h3>
+	<h3 id="puzzle-cards">Puzzle card intervals</h3>
 	<p class="section-note">
-		Each number is the number of days in the future a solved tactic card is
+		Each number is the number of days in the future a solved puzzle card is
 		scheduled for at each level. If set to 14, 60, 180, a card is scheduled for 14
 		days after the first solve, 60 days after the second solve etc. A card is
 		therefore shown 4 times. If an attempt is incorrect, the card is reset
 		and scheduled for the next day.
 		{#if taken}This is your own choice; it starts as the author's.{/if}
 	</p>
-	{@render errors("tacticLadder")}
-	<form id="setting-tacticLadder" method="POST" action="?/tacticLadder" class="ladder-form" use:enhance={keep}>
-		<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="tactic-cards" />
+	{@render errors("puzzleLadder")}
+	<form id="setting-puzzleLadder" method="POST" action="?/puzzleLadder" class="ladder-form" use:enhance={keep}>
+		<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="puzzle-cards" />
 		<button class="std-btn">Save</button>
 	</form>
-	{@render overwrite("tacticLadder", "tactic card intervals")}
+	{@render overwrite("puzzleLadder", "puzzle card intervals")}
 </section>
 
 <style>

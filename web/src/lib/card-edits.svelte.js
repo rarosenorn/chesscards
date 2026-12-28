@@ -1,7 +1,7 @@
 import { SvelteMap } from "svelte/reactivity"
 import { normalizeBoard, boardForJson } from "$lib/card-utils.js"
 
-const CARD_TYPES = ["basic", "tactic", "article"];
+const CARD_TYPES = ["basic", "puzzle", "article"];
 const open = new Map();
 
 const freshSession = (frontDoc = null, backDoc = null) => ({

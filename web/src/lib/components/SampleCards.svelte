@@ -7,11 +7,11 @@
 	// A marketplace deck's sample cards, each under its number and type,
 	// on a grey panel inside the white page: a card looks as it does in study,
 	// and where one ends and the next begins is seen. As in study its back is
-	// hidden until Show, or until its puzzle is solved; an article has no back.
+	// hidden until Show, or until its interactive boards are played; an article has no back.
 	// open: every back there from the start, for an admin reading them all
 	let { cards, open = false } = $props();
 
-	const TYPES = { basic: "Basic", tactic: "Tactic", article: "Article" };
+	const TYPES = { basic: "Basic", puzzle: "Puzzle", article: "Article" };
 
 	let shown = new SvelteSet();
 	const turns = card => !open && card.card_type !== "article";

@@ -190,7 +190,7 @@
 	<div class="type-segments" role="radiogroup" aria-labelledby="card-type-label">
 		{#each [
 			["basic", "Basic"],
-			["tactic", "Tactic"]
+			["puzzle", "Puzzle"]
 		] as [value, label]}
 			<button
 				class="std-btn"

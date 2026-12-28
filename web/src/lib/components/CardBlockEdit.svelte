@@ -6,7 +6,7 @@
 	import { defaultBoardAt, insertLine } from "$lib/tiptap-move-lines.js"
 	import { insertChessboardBlock, insertBoardAtCaret } from "$lib/tiptap-chessboard-block/index.js"
 	import { createTabTrap } from "$lib/tab-trap.js"
-	import { sideToDoc, docSideJsonBlocks, docHasContentBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage } from "$lib/card-utils.js"
+	import { sideToDoc, docSideJsonBlocks, docHasContentBlocks, docCountBoardsBlocks, docHasBoardPairBlocks, docBoardsBlocks, docInvalidBoardNumbersBlocks, invalidFenMessage, docInteractiveWithoutBackBlocks, interactiveWithoutBackMessage } from "$lib/card-utils.js"
 
 	// The add-cards editing surface for an EXISTING card: both sides as
 	// block-editor documents initialized from the stored card, sharing one
@@ -120,10 +120,10 @@
 
 	let invalidFenNumbers = $state([]);
 	let noContentAttempted = $state(false);
-	let emptyPuzzleNumbers = $state([]);
+	let emptyInteractiveNumbers = $state([]);
 	const clearErrors = () => {
 		invalidFenNumbers = [];
-		emptyPuzzleNumbers = [];
+		emptyInteractiveNumbers = [];
 		noContentAttempted = false;
 	}
 	const docChanged = () => {
@@ -145,11 +145,11 @@
 			...docInvalidBoardNumbersBlocks(front, 0, boardUi),
 			...(article ? [] : docInvalidBoardNumbersBlocks(back, frontCount, boardUi))
 		];
-		emptyPuzzleNumbers = [
-			...docPuzzlesWithoutBackBlocks(front, 0),
-			...(article ? [] : docPuzzlesWithoutBackBlocks(back, frontCount))
+		emptyInteractiveNumbers = [
+			...docInteractiveWithoutBackBlocks(front, 0),
+			...(article ? [] : docInteractiveWithoutBackBlocks(back, frontCount))
 		];
-		if (invalidFenNumbers.length > 0 || emptyPuzzleNumbers.length > 0) return;
+		if (invalidFenNumbers.length > 0 || emptyInteractiveNumbers.length > 0) return;
 		if (!docHasContentBlocks(front) && (article || !docHasContentBlocks(back))) {
 			noContentAttempted = true;
 			return;
@@ -229,8 +229,8 @@
 {#if invalidFenNumbers.length > 0}
 	<p class="edit-error">{invalidFenMessage(invalidFenNumbers)}</p>
 {/if}
-{#if emptyPuzzleNumbers.length > 0}
-	<p class="edit-error">{puzzleWithoutBackMessage(emptyPuzzleNumbers)}</p>
+{#if emptyInteractiveNumbers.length > 0}
+	<p class="edit-error">{interactiveWithoutBackMessage(emptyInteractiveNumbers)}</p>
 {/if}
 {#if noContentAttempted}
 	<p class="edit-error">The card must have atleast 1 non-empty text field or 1 chessboard</p>

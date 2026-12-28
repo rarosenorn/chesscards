@@ -22,7 +22,7 @@
 
 const GRADUATED_SHARE = 0.8;
 
-// a tactic card carries no FSRS state; its grades stamp last_review
+// a puzzle card carries no FSRS state; its grades stamp last_review
 // (seen), reps (its ladder rung) and solved (once, for good, short of a
 // reset). It graduates on its first solve, as finishing the ladder takes
 // months, too long to hold a deck shut, and a later miss, which starts the
@@ -37,10 +37,10 @@ const isGraduated = card => card.card_type === "basic"
 	? card.state === 2 || card.state === 3
 	: card.finished_at != null || !!card.solved || (card.reps ?? 0) > 0;
 
-// A tactic card's ladder: the days a solve waits, step by step; one more
+// A puzzle card's ladder: the days a solve waits, step by step; one more
 // solve after the last retires the card. Each deck has its own; this is what
 // a new account's decks start with.
-const DEFAULT_TACTIC_LADDER = [14, 60, 180];
+const DEFAULT_PUZZLE_LADDER = [14, 60, 180];
 
 // what progression needs to know of a set of cards, and its verdict on them.
 // (The My flashcards list has only such counts, per deck, to go on.)
@@ -297,4 +297,4 @@ const deckProgress = cards => ({
 	total: cards.length
 });
 
-export { GRADUATED_SHARE, DEFAULT_TACTIC_LADDER, isSeen, isGraduated, cardStats, statsPass, childrenByParent, deckOutline, readingOrder, byReadingOrder, deckTrail, deckPath, deckSubtree, cardsUnder, deckChoices, unlockedDeckIds, firstLockedDeck, newCardRanks, reviewRanks, deckListing, deckProgress }
+export { GRADUATED_SHARE, DEFAULT_PUZZLE_LADDER, isSeen, isGraduated, cardStats, statsPass, childrenByParent, deckOutline, readingOrder, byReadingOrder, deckTrail, deckPath, deckSubtree, cardsUnder, deckChoices, unlockedDeckIds, firstLockedDeck, newCardRanks, reviewRanks, deckListing, deckProgress }

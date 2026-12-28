@@ -64,7 +64,7 @@
 						},
 						{
 							"id": "ex-781",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "You are in check. Defend by picking the right square for the king.",
 								"boards": [
@@ -75,7 +75,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -85,7 +85,7 @@
 						},
 						{
 							"id": "ex-784",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "You are in check. Defend.",
 								"boards": [
@@ -96,7 +96,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -146,7 +146,7 @@
 						},
 						{
 							"id": "ex-786",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend by trading the attacker.",
 								"boards": [
@@ -157,7 +157,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -167,7 +167,7 @@
 						},
 						{
 							"id": "ex-793",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend.",
 								"boards": [
@@ -178,7 +178,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -224,7 +224,7 @@
 						},
 						{
 							"id": "ex-798",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend by pinning the attacker.",
 								"boards": [
@@ -235,7 +235,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -245,7 +245,7 @@
 						},
 						{
 							"id": "ex-806",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend.",
 								"boards": [
@@ -256,7 +256,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -302,7 +302,7 @@
 						},
 						{
 							"id": "ex-971",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend by blocking a line.",
 								"boards": [
@@ -313,7 +313,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -323,7 +323,7 @@
 						},
 						{
 							"id": "ex-968",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend.",
 								"boards": [
@@ -334,7 +334,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -380,7 +380,7 @@
 						},
 						{
 							"id": "ex-788",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend the critical square.",
 								"boards": [
@@ -391,7 +391,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -401,7 +401,7 @@
 						},
 						{
 							"id": "ex-985",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend.",
 								"boards": [
@@ -412,7 +412,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -458,7 +458,7 @@
 						},
 						{
 							"id": "ex-782",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend by creating an escape square.",
 								"boards": [
@@ -469,7 +469,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -479,7 +479,7 @@
 						},
 						{
 							"id": "ex-799",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "Mate is threatened. Defend.",
 								"boards": [
@@ -490,7 +490,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -545,7 +545,7 @@
 						},
 						{
 							"id": "ex-879",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend by picking the right square for it.",
 								"boards": [
@@ -556,7 +556,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -566,7 +566,7 @@
 						},
 						{
 							"id": "ex-884",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend.",
 								"boards": [
@@ -577,7 +577,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -627,7 +627,7 @@
 						},
 						{
 							"id": "ex-886",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend by trading the attacker.",
 								"boards": [
@@ -640,7 +640,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -650,7 +650,7 @@
 						},
 						{
 							"id": "ex-910",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend.",
 								"boards": [
@@ -663,7 +663,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -713,7 +713,7 @@
 						},
 						{
 							"id": "ex-989",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend by pinning the attacker.",
 								"boards": [
@@ -724,7 +724,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -734,7 +734,7 @@
 						},
 						{
 							"id": "ex-905",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend.",
 								"boards": [
@@ -747,7 +747,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -793,7 +793,7 @@
 						},
 						{
 							"id": "ex-888",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend the critical square.",
 								"boards": [
@@ -804,7 +804,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -814,7 +814,7 @@
 						},
 						{
 							"id": "ex-964",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend.",
 								"boards": [
@@ -827,7 +827,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -877,7 +877,7 @@
 						},
 						{
 							"id": "ex-881",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend by protecting it.",
 								"boards": [
@@ -888,7 +888,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -898,7 +898,7 @@
 						},
 						{
 							"id": "ex-898",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend.",
 								"boards": [
@@ -909,7 +909,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -959,7 +959,7 @@
 						},
 						{
 							"id": "ex-906",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend with a counterattack.",
 								"boards": [
@@ -972,7 +972,7 @@
 										],
 										"orientation": "w",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},
@@ -982,7 +982,7 @@
 						},
 						{
 							"id": "ex-978",
-							"type": "tactic",
+							"type": "puzzle",
 							"front": {
 								"text": "One of your pieces is in danger. Defend.",
 								"boards": [
@@ -995,7 +995,7 @@
 										],
 										"orientation": "b",
 										"solutionFrom": 0,
-										"puzzle": true
+										"interactive": true
 									}
 								]
 							},

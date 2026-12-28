@@ -5,8 +5,8 @@
 	import { fsrs, Rating, StrategyMode, GenSeedStrategyWithCardId } from "ts-fsrs"
 	import { boardAlignment } from "$lib/side-alignment.js"
 	import { ttGenerateHTML } from "$lib/tiptap-utility.js"
-	import { countBoards, boardsBefore, sideHasContent, countPuzzles, blockKey } from "$lib/card-utils.js"
-	import { DEFAULT_TACTIC_LADDER, isSeen, readingOrder, byReadingOrder, cardsUnder, unlockedDeckIds, firstLockedDeck, newCardRanks, reviewRanks, deckProgress, deckTrail } from "$lib/deck-tree.js"
+	import { countBoards, boardsBefore, sideHasContent, countInteractive, blockKey } from "$lib/card-utils.js"
+	import { DEFAULT_PUZZLE_LADDER, isSeen, readingOrder, byReadingOrder, cardsUnder, unlockedDeckIds, firstLockedDeck, newCardRanks, reviewRanks, deckProgress, deckTrail } from "$lib/deck-tree.js"
 	import { isDueAt, isDueSoonAt, availableAt, dayStart, DAY_MS, DEFAULT_ROLLOVER_HOUR, LEARN_AHEAD_MS } from "$lib/rollover.js"
 	import { DEFAULT_RETENTION } from "$lib/retention.js"
 	import Chessboard from "$lib/components/Chessboard.svelte"
@@ -148,7 +148,7 @@
 	// reshuffle what's left), or in order, as each deck's own review order says
 	// (reviewRanks), with learning cards left from an earlier day sorted in
 	// among them where it is in order; then new cards, in the order the decks they sit
-	// in give them (in order or mixed: newCardRanks). A tactic
+	// in give them (in order or mixed: newCardRanks). A puzzle
 	// has no FSRS state: unseen it queues as new, seen-but-unfinished it
 	// queues with the reviews.
 	const shuffleKeys = new Map();
@@ -156,7 +156,7 @@
 		if (!shuffleKeys.has(id)) shuffleKeys.set(id, Math.random());
 		return shuffleKeys.get(id);
 	}
-	const isReviewState = card => card.card_type === "tactic"
+	const isReviewState = card => card.card_type === "puzzle"
 		? isSeen(card)
 		: card.state === 2 || card.state === 3;
 
@@ -477,7 +477,7 @@
 		await markArticleRead({ cardId: card.id, instance: !!card.marketplace_deck_instance_id });
 	}
 
-	let isTactic = $derived(currentCard?.card_type === "tactic");
+	let isPuzzle = $derived(currentCard?.card_type === "puzzle");
 	// which of the three the card on screen came out of
 	let currentQueue = $derived(currentCard ? queueOf(currentCard) : null);
 
@@ -491,32 +491,32 @@
 	const showAnswer = () => {
 		previewAt = Date.now();
 		if (selfGrading && studyState.played?.cardId !== currentCard.id)
-			studyState.played = { cardId: currentCard.id, correct: cleanBoards.size >= frontPuzzles };
+			studyState.played = { cardId: currentCard.id, correct: cleanBoards.size >= frontInteractive };
 		isCardTurned = true;
 	}
 
-	// Boards marked as puzzles are played on the front; the card turns by
+	// Interactive boards are played on the front; the card turns by
 	// itself once every one of them has been played through.
-	let frontPuzzles = $derived(countPuzzles(currentCard?.front));
+	let frontInteractive = $derived(countInteractive(currentCard?.front));
 	let solvedBoards = new Set();
 	let cleanBoards = new Set();
-	// a new card, or this one turned back over, starts its puzzles afresh
+	// a new card, or this one turned back over, starts its interactive boards afresh
 	$effect(() => { void currentCard?.id; if (!isCardTurned) { solvedBoards = new Set(); cleanBoards = new Set(); } });
 	const boardSolved = (n, clean) => {
 		solvedBoards.add(n);
 		if (clean) cleanBoards.add(n);
-		if (!isCardTurned && solvedBoards.size >= frontPuzzles) showAnswer();
+		if (!isCardTurned && solvedBoards.size >= frontInteractive) showAnswer();
 	}
-	// A tactic played on the board grades itself, as a puzzle on Lichess
-	// does: right if every puzzle on its front was played through with no
+	// A puzzle played on the board grades itself, as a puzzle on Lichess
+	// does: right if every interactive board on its front was played through with no
 	// wrong move, wrong if one went astray or Show gave the answer first.
 	// Settled the first time the card turns, so a replay after Hide does not
 	// change it, and kept beside the turned card in the layout, so a tab
 	// switch does not lose it. A grade clears it.
-	let selfGrading = $derived(isTactic && frontPuzzles > 0);
+	let selfGrading = $derived(isPuzzle && frontInteractive > 0);
 	let played = $derived(studyState.played?.cardId === currentCard?.id ? studyState.played : null);
 
-	let preview = $derived(isTactic ? null : schedulerFor(currentCard).repeat(currentCard, new Date(previewAt)));
+	let preview = $derived(isPuzzle ? null : schedulerFor(currentCard).repeat(currentCard, new Date(previewAt)));
 
 	let frontBoardCount = $derived(currentCard ? countBoards(currentCard.front) : 0);
 	// where the arrows land: the card's first board with moves to step, its
@@ -579,28 +579,28 @@
 		await updateCardStudyStateAndAddLog(cardAndLog);
 	}
 
-	// Tactic cards climb a fixed ladder, not FSRS: a puzzle is solved afresh
+	// Puzzle cards climb a fixed ladder, not FSRS: a puzzle is solved afresh
 	// each time rather than recalled, so it is exposure that is scheduled.
 	// Correct waits the rung's interval and climbs (reps is the rung); past the
 	// last rung the card is finished for good. Incorrect re-queues it a day
 	// later (a post-fail success can't come from short-term memory) and starts
 	// the ladder over. The ladder is the card's deck's (lib/deck-tree.js).
-	let ladder = $derived(deck.decks.find(entry => entry.id === currentCard?.deck_id)?.tactic_ladder ?? DEFAULT_TACTIC_LADDER);
+	let ladder = $derived(deck.decks.find(entry => entry.id === currentCard?.deck_id)?.puzzle_ladder ?? DEFAULT_PUZZLE_LADDER);
 	// what Correct does to the card on screen, as the label over the button
-	let tacticCorrectLabel = $derived.by(() => {
+	let puzzleCorrectLabel = $derived.by(() => {
 		const days = ladder[currentCard?.reps ?? 0];
 		return days == null ? "Done" : days >= 365 ? +(days / 365).toFixed(1) + "y" : days + "d";
 	});
 	// how far up the card on screen has climbed, for the steps drawn beside
 	// the buttons
-	let tacticRung = $derived(Math.min(currentCard?.reps ?? 0, ladder.length));
-	// Next grades a played tactic as the board found it; over it stands the
+	let puzzleRung = $derived(Math.min(currentCard?.reps ?? 0, ladder.length));
+	// Next grades a played puzzle as the board found it; over it stands the
 	// wait that grade gives, as over the buttons it replaces
-	const gradePlayed = () => cram && !cramCounts ? cramPractice(played.correct) : evaluateTactic(played.correct);
+	const gradePlayed = () => cram && !cramCounts ? cramPractice(played.correct) : evaluatePuzzle(played.correct);
 	let playedLabel = $derived(
-		!played ? "" : cram && !cramCounts ? (played.correct ? " " : "1m") : played.correct ? tacticCorrectLabel : "1d"
+		!played ? "" : cram && !cramCounts ? (played.correct ? " " : "1m") : played.correct ? puzzleCorrectLabel : "1d"
 	);
-	const evaluateTactic = async correct => {
+	const evaluatePuzzle = async correct => {
 		// shadows the queue's clock, which is advanced below like evaluateCard's
 		const now = new Date();
 		const rung = currentCard.reps ?? 0;
@@ -614,7 +614,7 @@
 			// once is for good: a later miss does not lock a deck it opened
 			solved: correct || rung > 0 || !!currentCard.solved,
 			finished_at: finished ? now.toISOString() : null,
-			// the tactic's "seen" mark: with no FSRS state, last_review is what
+			// the puzzle's "seen" mark: with no FSRS state, last_review is what
 			// tells an attempted card from an untouched one (deck progression
 			// reads it)
 			last_review: now.toISOString()
@@ -638,7 +638,7 @@
 	}
 
 	// the buttons the card closes on: Show before the reveal; after it the
-	// grades, or what a played tactic, a practice cram or a tactic takes
+	// grades, or what a played puzzle, a practice cram or a puzzle takes
 	let actionButtons = $derived(
 		!isCardTurned ? [{ label: "Show", due: null, title: "Shortcut key: Space", onclick: showAnswer }]
 		: played ? [{ label: "Next", due: playedLabel, title: "Shortcut key: Space", onclick: gradePlayed }]
@@ -646,9 +646,9 @@
 			{ label: "Again", due: "1m", title: "Shortcut key: 1", onclick: () => cramPractice(false) },
 			{ label: "Ok", due: null, title: "Shortcut key: Space or 2", onclick: () => cramPractice(true) }
 		]
-		: isTactic ? [
-			{ label: "Incorrect", due: "1d", title: "Shortcut key: 1", onclick: () => evaluateTactic(false) },
-			{ label: "Correct", due: tacticCorrectLabel, title: "Shortcut key: Space or 2", onclick: () => evaluateTactic(true) }
+		: isPuzzle ? [
+			{ label: "Incorrect", due: "1d", title: "Shortcut key: 1", onclick: () => evaluatePuzzle(false) },
+			{ label: "Correct", due: puzzleCorrectLabel, title: "Shortcut key: Space or 2", onclick: () => evaluatePuzzle(true) }
 		]
 		: [
 			{ label: "Again", due: getTimeUntilDuePreviewText(Rating.Again), title: "Shortcut key: 1", onclick: () => evaluateCard(Rating.Again) },
@@ -858,13 +858,13 @@
 					cramPractice(true);
 					break;
 			}
-		} else if (isTactic) {
+		} else if (isPuzzle) {
 			switch (e.key) {
-				case "1": evaluateTactic(false); break;
+				case "1": evaluatePuzzle(false); break;
 				case " ":
 				case "2":
 					e.preventDefault();
-					evaluateTactic(true);
+					evaluatePuzzle(true);
 					break;
 			}
 		} else {
@@ -957,7 +957,7 @@
 		counts={cram ? null : counts}
 		current={currentQueue}
 		cram={cram ? { at: cram.total - cardsLeft(cram) + 1, total: cram.total } : null}
-		ladder={isTactic ? { rung: tacticRung, steps: ladder.length } : null}
+		ladder={isPuzzle ? { rung: puzzleRung, steps: ladder.length } : null}
 	/>
 {/snippet}
 

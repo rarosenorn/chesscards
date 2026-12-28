@@ -45,10 +45,10 @@ describe.skipIf(!reachable)("the author's own deck back from the marketplace", (
 		await pool.query(`truncate "user", marketplace_decks, decks cascade`);
 		await pool.query(`insert into "user"(id, name, email, "emailVerified") values ($1, 'Author', 'a@x', true), ($2, 'Other', 'c@x', true)`, [A, OTHER]);
 		await pool.query(`
-			insert into marketplace_decks(id, user_id, name, slug, description, price, theme, image, image_type, in_order, reviews_in_order, tactic_ladder)
+			insert into marketplace_decks(id, user_id, name, slug, description, price, theme, image, image_type, in_order, reviews_in_order, puzzle_ladder)
 			values ($1, $2, 'Alpha Deck', 'alpha-deck', '[{"type":"text"}]', 10, 'openings', '\\x01', 'image/png', false, true, '{3,9}')`, [MP, A]);
 		await pool.query(`
-			insert into marketplace_subdecks(id, marketplace_deck_id, parent_id, name, position, in_order, tactic_ladder) values
+			insert into marketplace_subdecks(id, marketplace_deck_id, parent_id, name, position, in_order, puzzle_ladder) values
 				($1, $3, null, 'Sub', 1, true, null), ($2, $3, $1, 'Inner', 1, false, '{5}')`, [SUB, INNER, MP]);
 		await pool.query(`
 			insert into marketplace_cards(marketplace_deck_id, subdeck_id, position, front, back, card_type) values
@@ -60,7 +60,7 @@ describe.skipIf(!reachable)("the author's own deck back from the marketplace", (
 	});
 
 	const tree = async userId => (await pool.query(`
-		select d.name, p.name parent, d.position, d.in_order "inOrder", d.reviews_in_order "reviewsInOrder", d.tactic_ladder "ladder", d.desired_retention retention,
+		select d.name, p.name parent, d.position, d.in_order "inOrder", d.reviews_in_order "reviewsInOrder", d.puzzle_ladder "ladder", d.desired_retention retention,
 			d.description, d.theme, d.image_type "imageType",
 			(select array_agg(c.front->>0 || ':' || c.card_type || ':' || coalesce(c.reps::text, '-') order by c.position) from cards c where c.deck_id = d.id) cards
 		from decks d left join decks p on p.id = d.parent_id

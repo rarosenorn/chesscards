@@ -43,7 +43,7 @@
 	// Which card is showing its answer in study. Here, so leaving the tab and
 	// coming back does not put a revealed answer back behind its question:
 	// you have seen it, and the grade should say so. Keyed by card id, so it
-	// lapses the moment the card does. `played` is how a tactic played on the
+	// lapses the moment the card does. `played` is how a puzzle played on the
 	// board came out, kept for its grade the same way.
 	const studyState = $state({ turnedCardId: null, cram: null, played: null });
 	setContext("studyState", studyState);

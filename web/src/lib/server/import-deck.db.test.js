@@ -46,9 +46,9 @@ describe.skipIf(!reachable)("importing a deck", () => {
 	}
 
 	it("a card that changes type starts over, solved and retired or not", async () => {
-		await importAs("tactic");
+		await importAs("puzzle");
 		await db.query("update cards set solved = true, finished_at = now(), last_review = now(), reps = 4");
-		expect(await importAs("tactic")).toMatchObject([{ card_type: "tactic", solved: true }]);
+		expect(await importAs("puzzle")).toMatchObject([{ card_type: "puzzle", solved: true }]);
 		expect(await importAs("basic")).toEqual([{ card_type: "basic", state: 0, solved: false, finished_at: null }]);
 	});
 });

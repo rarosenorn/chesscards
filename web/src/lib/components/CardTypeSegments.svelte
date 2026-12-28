@@ -1,12 +1,12 @@
 <script>
-	// The Basic/Tactic/Article pills of the card editors (add cards, study's
+	// The Basic/Puzzle/Article pills of the card editors (add cards, study's
 	// and the Browse tab's edit), each with a tooltip on how the type is
 	// scheduled
 	let { value, onchoose, labelledby } = $props();
 
 	const types = [
 		["basic", "Basic", "Basic card type: Card is scheduled with FSRS (Free Spaced Repetition Scheduler)"],
-		["tactic", "Tactic", "Tactic card type: Card has fixed intervals of default 14, 60 and 180 days if solved. If incorrect the card resets and is due after 1 day"],
+		["puzzle", "Puzzle", "Puzzle card type: Card has fixed intervals of default 14, 60 and 180 days if solved. If incorrect the card resets and is due after 1 day"],
 		["article", "Article", "First exposure article: Card that is seen once to introduce what is subsequently studied with flashcards"]
 	];
 </script>

@@ -142,7 +142,7 @@ A course chapter (asked for by name, e.g. "the Scandinavian chapter") becomes:
   first chapter "Quickstart" after the previous course chapter's, most common
   line first (as the subdecks), so the skeleton is learned before the detail. Front "Play the <opening> line with 4...X and 5...Y from the first
   move." (course marks kept: "4...Bxf2+?!"); board from the start position,
-  the whole trainer line, `solutionFrom: 0`, `puzzle: true`; back = one "- "
+  the whole trainer line, `solutionFrom: 0`, `interactive: true`; back = one "- "
   bullet per ply in the course's words ("claude:" where it gives none), no side
   lines. Ids `<prefix>-ov-<line>` with a prefix new to the deck (`fr-ov-dxc4`).
 - **Orange arrows** — on each Quickstart line card, at the ply right after
@@ -169,8 +169,8 @@ stable, never-reused `id`. Boards: start FEN
 `rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1`, the full SAN line,
 `openAt`, `solutionFrom`, `arrows`/`solutionArrows` keyed by ply index as
 strings, arrows `["success", from, to]`. Every board with a `solutionFrom`
-gets `"puzzle": true` — in study the answer is played on the board, not
-revealed. A puzzle's first hidden move is always ours: open it after the
+gets `"interactive": true` — in study the answer is played on the board, not
+revealed. An interactive board's first hidden move is always ours: open it after the
 opponent's move, never before it.
 
 ```bash

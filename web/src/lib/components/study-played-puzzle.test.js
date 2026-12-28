@@ -17,22 +17,22 @@ vi.mock("$lib/cards.remote.js", () => ({
 const { default: Study } = await import("./Study.svelte");
 const { updateCardStudyStateAndAddLog } = await import("$lib/cards.remote.js");
 
-// A tactic played on the board grades itself: one Next button, Correct if
-// the puzzle went through with no wrong move, Incorrect if one went astray
+// A puzzle played on the board grades itself: one Next button, Correct if
+// the board was played through with no wrong move, Incorrect if one went astray
 // or Show gave the answer first.
 
 const text = words => [{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } }];
 // after 1.e4 e5, White to find 2.Nf3
-const puzzle = {
+const interactive = {
 	fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
-	moves: ["Nf3"], annotations: {}, orientation: "w", openAt: 0, solutionFrom: 0, puzzle: true
+	moves: ["Nf3"], annotations: {}, orientation: "w", openAt: 0, solutionFrom: 0, interactive: true
 };
-const tactic = (id, front) => ({
+const puzzle = (id, front) => ({
 	...createEmptyCard(new Date(Date.now() - 1000)),
-	id, deck_id: "deck", position: 1, card_type: "tactic", finished_at: null, reps: 0,
+	id, deck_id: "deck", position: 1, card_type: "puzzle", finished_at: null, reps: 0,
 	front, back: text("Develop.")
 });
-const played = id => tactic(id, [...text("White to play"), { type: "chessboards", content: [puzzle] }]);
+const played = id => puzzle(id, [...text("White to play"), { type: "chessboards", content: [interactive] }]);
 const deckOf = cards => ({
 	id: "deck", name: "The deck", inOrder: true, intro: null, ancestors: [],
 	decks: [{ id: "deck", name: "The deck", position: 1, parent_id: null, in_order: true, intro: null }],
@@ -41,7 +41,7 @@ const deckOf = cards => ({
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-describe("a tactic played on the board", () => {
+describe("a puzzle played on the board", () => {
 	beforeAll(() => {
 		globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 		globalThis.AudioContext = class { constructor() { this.state = "running" } createBufferSource() { return { connect() {}, start() {} } } };
@@ -109,12 +109,12 @@ describe("a tactic played on the board", () => {
 				await tick();
 			},
 			// the tag's mark: "check" or "cross", null while it has none
-			mark: () => target.querySelector(".puzzle-tag svg")?.classList[0].replace("done-", "") ?? null,
+			mark: () => target.querySelector(".interactive-tag svg")?.classList[0].replace("done-", "") ?? null,
 			close: () => { unmount(app); target.remove(); }
 		};
 	}
 
-	it("the tag has no mark until the puzzle is through, then a check, or a cross from a wrong move on", async () => {
+	it("the tag has no mark until the board is played through, then a check, or a cross from a wrong move on", async () => {
 		let page = await study([played("p")]);
 		expect(page.mark()).toBe(null);
 		await page.move("g1", "f3");
@@ -139,7 +139,7 @@ describe("a tactic played on the board", () => {
 	})
 
 	it("climbs the ladder its deck sets", async () => {
-		const withLadder = (cards, ladder) => ({ ...deckOf(cards), decks: deckOf(cards).decks.map(entry => ({ ...entry, tactic_ladder: ladder })) });
+		const withLadder = (cards, ladder) => ({ ...deckOf(cards), decks: deckOf(cards).decks.map(entry => ({ ...entry, puzzle_ladder: ladder })) });
 		const target = document.createElement("div");
 		document.body.append(target);
 		const app = mount(Study, {
@@ -194,8 +194,8 @@ describe("a tactic played on the board", () => {
 		page.close();
 	})
 
-	it("a tactic with no puzzle keeps Incorrect and Correct", async () => {
-		const page = await study([tactic("t", text("What is the motif?"))]);
+	it("a puzzle with no interactive board keeps Incorrect and Correct", async () => {
+		const page = await study([puzzle("t", text("What is the motif?"))]);
 		await page.press("Show");
 		expect(page.buttons()).toEqual(["Incorrect", "Correct"]);
 		page.close();
@@ -204,7 +204,7 @@ describe("a tactic played on the board", () => {
 	it("one solved before still counts as solved when it is missed", async () => {
 		for (const [before, solved] of [[{ reps: 0 }, false], [{ reps: 2 }, true], [{ reps: 0, solved: true }, true]]) {
 			updateCardStudyStateAndAddLog.mockClear();
-			const page = await study([{ ...tactic("t", text("White to play")), ...before }]);
+			const page = await study([{ ...puzzle("t", text("White to play")), ...before }]);
 			await page.press("Show");
 			await page.key("1");
 			expect(updateCardStudyStateAndAddLog.mock.calls[0][0].card).toMatchObject({ reps: 0, solved });

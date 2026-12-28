@@ -8,9 +8,9 @@ import { isValidFen } from "./isValidFen.js"
 // study until the card is turned (null = no hidden moves), and on turning
 // solutionAnnotations adds to annotations per position. Boards saved before
 // these fields existed are bare FEN strings or lack the newer fields.
-// puzzle: in study the back moves are played on the board, one by one,
+// interactive: in study the back moves are played on the board, one by one,
 // instead of being thought of and revealed. Without back moves there is
-// nothing to play: such a card is not saved (docPuzzlesWithoutBackBlocks).
+// nothing to play: such a card is not saved (docInteractiveWithoutBackBlocks).
 // In the editor a board also carries a client-only id (for keying, editing
 // state and drag and drop); getSideJson strips it before saving.
 const newBoard = fen => ({
@@ -21,7 +21,7 @@ const newBoard = fen => ({
 	solutionFrom: null,
 	solutionAnnotations: {},
 	openAt: null,
-	puzzle: false,
+	interactive: false,
 	orientation: "w"
 });
 
@@ -36,15 +36,15 @@ const normalizeBoard = board =>
 			solutionFrom: board.solutionFrom ?? null,
 			solutionAnnotations: board.solutionAnnotations ?? {},
 			openAt: board.openAt ?? null,
-			puzzle: board.puzzle ?? false,
+			interactive: board.interactive ?? false,
 			orientation: board.orientation ?? "w"
 		};
 
 // empty solution layers are omitted from the stored JSON
-const boardForJson = ({ fen, moves, annotations, solutionFrom, solutionAnnotations, openAt, puzzle, orientation }) => ({
+const boardForJson = ({ fen, moves, annotations, solutionFrom, solutionAnnotations, openAt, interactive, orientation }) => ({
 	fen, moves, annotations, orientation,
 	...(solutionFrom != null && { solutionFrom }),
-	...(puzzle && { puzzle: true }),
+	...(interactive && { interactive: true }),
 	...(openAt != null && { openAt }),
 	...(Object.keys(solutionAnnotations ?? {}).length > 0 && { solutionAnnotations })
 });
@@ -289,27 +289,27 @@ const invalidBoardNumbers = (side, offset, cardDnd) => {
 	return numbers;
 }
 
-// The boards on a side that are puzzles to play: marked so, with back moves
+// The boards on a side that are interactive, to be played: marked so, with back moves
 // to play. The card turns by itself once every one has been played through.
-const countPuzzles = side =>
+const countInteractive = side =>
 	(side ?? []).filter(block => block.type === "chessboards").flatMap(block => block.content)
-		.filter(board => !!board?.puzzle && board.solutionFrom != null && board.solutionFrom < (board.moves?.length ?? 0))
+		.filter(board => !!board?.interactive && board.solutionFrom != null && board.solutionFrom < (board.moves?.length ?? 0))
 		.length;
 
-// Display numbers of the puzzle boards that have nothing to play — no back
+// Display numbers of the interactive boards that have nothing to play — no back
 // moves — which a card cannot be saved with: the mistake would otherwise
 // only show in study. Counted as docInvalidBoardNumbersBlocks counts.
-const docPuzzlesWithoutBackBlocks = (doc, offset) => {
+const docInteractiveWithoutBackBlocks = (doc, offset) => {
 	const numbers = [];
 	let n = offset;
 	for (const board of docBoardsBlocks(doc)) {
 		n += 1;
-		if (board.puzzle && (board.solutionFrom == null || board.solutionFrom >= (board.moves?.length ?? 0))) numbers.push(n);
+		if (board.interactive && (board.solutionFrom == null || board.solutionFrom >= (board.moves?.length ?? 0))) numbers.push(n);
 	}
 	return numbers;
 }
 
-const puzzleWithoutBackMessage = numbers =>
+const interactiveWithoutBackMessage = numbers =>
 	numbers.length > 1
 		? `Boards ${numbers.join(", ")} are interactive but have no back moves`
 		: `Board ${numbers[0]} is interactive but has no back moves`;
@@ -331,4 +331,4 @@ const boardsBefore = (side, blockIndex) => countBoards(side.slice(0, blockIndex)
 const blockKey = (side, blockIndex) =>
 	`${side[blockIndex].type}-${side.slice(0, blockIndex).filter(block => block.type === side[blockIndex].type).length}`;
 
-export { newBoard, normalizeBoard, boardForJson, blockKey, getSideJson, docSideJson, docHasContent, docSideJsonInline, docHasContentInline, docSideJsonBlocks, docToSideBlocks, canonicalSideJson, sideToDoc, docHasContentBlocks, docCountBoardsBlocks, docBoardsBlocks, docHasBoardPairBlocks, docInvalidBoardNumbersBlocks, sideHasContent, syncTextBlocks, countBoards, boardsBefore, invalidBoardNumbers, invalidFenMessage, docPuzzlesWithoutBackBlocks, puzzleWithoutBackMessage, countPuzzles }
+export { newBoard, normalizeBoard, boardForJson, blockKey, getSideJson, docSideJson, docHasContent, docSideJsonInline, docHasContentInline, docSideJsonBlocks, docToSideBlocks, canonicalSideJson, sideToDoc, docHasContentBlocks, docCountBoardsBlocks, docBoardsBlocks, docHasBoardPairBlocks, docInvalidBoardNumbersBlocks, sideHasContent, syncTextBlocks, countBoards, boardsBefore, invalidBoardNumbers, invalidFenMessage, docInteractiveWithoutBackBlocks, interactiveWithoutBackMessage, countInteractive }

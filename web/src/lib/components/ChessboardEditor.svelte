@@ -18,7 +18,7 @@
 	import { isValidFen } from "$lib/isValidFen.js"
 	import { boardFromPgn } from "$lib/pgn.js"
 	import { FLIPPED_MOVE_PREFIX, flipTurn, looseChess, applyFreeMove, replayMoves, serializeAnnotations, hasAnnotations, showAnnotations, arrowKey, markerKey, isPositionFinished } from "$lib/board-utils.js"
-	import { castleSquare } from "$lib/puzzle.js"
+	import { castleSquare } from "$lib/played-move.js"
 	import { DEFAULT_BOARD_PREFS, boardStyleProps, hasBlackBorder, withSpriteCache } from "$lib/board-prefs.js"
 	import FlipIcon from "$lib/icons/Flip.svelte"
 	import EyeIcon from "$lib/icons/Eye.svelte"
@@ -83,7 +83,7 @@
 	// the position the shown board opens at; null = the start
 	let openAt = $state(resume ? resume.openAt : (initial.openAt ?? null));
 	// the back moves are to be played in study, not just revealed
-	let puzzle = $state(resume ? resume.puzzle ?? false : (initial.puzzle ?? false));
+	let interactive = $state(resume ? resume.interactive ?? false : (initial.interactive ?? false));
 
 	let fenIsValid = $derived(isValidFen(currentFen));
 	// any valid FEN can record moves — free-form setups (two kings, missing
@@ -695,7 +695,7 @@
 				solutionFrom,
 				solutionAnnotations: $state.snapshot(solutionAnnotations),
 				openAt,
-				puzzle,
+				interactive,
 				recordingAnswer,
 				showBack,
 				orientation,
@@ -717,7 +717,7 @@
 		solutionFrom,
 		solutionAnnotations: $state.snapshot(solutionAnnotations),
 		openAt,
-		puzzle,
+		interactive,
 		orientation
 	});
 
@@ -862,14 +862,14 @@
 			{/if}
 			<!-- the board's Interactive mark, here with the switch that sets it: on,
 			     the back moves are played in study rather than revealed -->
-			<label class="puzzle-switch">
+			<label class="interactive-switch">
 				Interactive
 				<button
 					class="switch"
 					role="switch"
-					aria-checked={puzzle}
+					aria-checked={interactive}
 					aria-label="Interactive"
-					onclick={() => puzzle = !puzzle}
+					onclick={() => interactive = !interactive}
 				></button>
 			</label>
 		</div>
@@ -1647,8 +1647,8 @@
 		white-space: nowrap;
 		flex: none;
 	}
-	/* in the strip above the board, where the closed board says Puzzle */
-	.puzzle-switch {
+	/* in the strip above the board, where the closed board says Interactive */
+	.interactive-switch {
 		display: flex;
 		align-items: center;
 		gap: 6px;

@@ -20,7 +20,7 @@
                 ],
                 "orientation": "w",
                 "solutionFrom": 0,
-                "puzzle": true
+                "interactive": true
               }
             ]
           },
@@ -61,7 +61,7 @@
                 ],
                 "orientation": "w",
                 "solutionFrom": 0,
-                "puzzle": true
+                "interactive": true
               }
             ]
           },
@@ -82,7 +82,7 @@
                 ],
                 "orientation": "w",
                 "solutionFrom": 0,
-                "puzzle": true
+                "interactive": true
               }
             ]
           },
@@ -121,7 +121,7 @@
                 ],
                 "orientation": "w",
                 "solutionFrom": 0,
-                "puzzle": true
+                "interactive": true
               }
             ]
           },
@@ -147,7 +147,7 @@
                 ],
                 "orientation": "w",
                 "solutionFrom": 0,
-                "puzzle": true
+                "interactive": true
               }
             ]
           },
@@ -209,7 +209,7 @@
                 ],
                 "orientation": "w",
                 "solutionFrom": 0,
-                "puzzle": true
+                "interactive": true
               }
             ]
           },
@@ -251,7 +251,7 @@
                 ],
                 "orientation": "w",
                 "solutionFrom": 0,
-                "puzzle": true
+                "interactive": true
               }
             ]
           },
@@ -291,7 +291,7 @@
                 ],
                 "orientation": "w",
                 "solutionFrom": 0,
-                "puzzle": true
+                "interactive": true
               }
             ]
           },

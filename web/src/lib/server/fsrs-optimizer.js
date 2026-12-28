@@ -132,7 +132,7 @@ const inTurn = async job => {
 
 // The review logs FSRS scheduled, as the CSV of the FSRS benchmark's revlog
 // that fsrs-rs reads, built by Postgres so this thread never holds them row by
-// row: basic cards' (a tactic's has no state), with a card to belong to (logs
+// row: basic cards' (a puzzle's has no state), with a card to belong to (logs
 // from before ids were kept have none), graded Again..Easy; a deleted card's
 // history counts too, as in Anki.
 const historyOf = async userId => {

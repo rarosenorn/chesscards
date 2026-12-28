@@ -36,7 +36,7 @@ const card = (id, deck_id, position = 1) => ({
 	front: text(`Question ${id}`), back: text(`Answer ${id}`)
 });
 const missed = (id, deck_id) => ({
-	...card(id, deck_id), card_type: "tactic", state: null, reps: 0,
+	...card(id, deck_id), card_type: "puzzle", state: null, reps: 0,
 	last_review: new Date().toISOString(), due: new Date(Date.now() + 864e5).toISOString()
 });
 

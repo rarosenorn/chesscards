@@ -18,15 +18,15 @@ describe("a settings form", () => {
 		expect(await send("reviewsInOrder", { value: "in-order" })).toEqual({ setting: "reviewsInOrder", overwritten: false });
 		expect(await send("inOrder", { value: "mixed", overwrite: "yes" })).toEqual({ setting: "inOrder", overwritten: true });
 		await send("retention", { retention: "92.5" });
-		await send("tacticLadder", { ladder: " 3, 10 30 " });
-		expect(saved()).toEqual([["reviewsInOrder", true, false], ["inOrder", false, true], ["retention", 0.925, false], ["tacticLadder", [3, 10, 30], false]]);
+		await send("puzzleLadder", { ladder: " 3, 10 30 " });
+		expect(saved()).toEqual([["reviewsInOrder", true, false], ["inOrder", false, true], ["retention", 0.925, false], ["puzzleLadder", [3, 10, 30], false]]);
 	});
 
 	it("refuses what is no value of the setting", async () => {
 		const refused = [
 			["reviewsInOrder", {}], ["inOrder", { value: "toString" }],
 			...["", "100", "0", "92.55"].map(retention => ["retention", { retention }]),
-			...["", "7, x", "0", "2.5", "4000", Array(13).fill(1).join(",")].map(ladder => ["tacticLadder", { ladder }])
+			...["", "7, x", "0", "2.5", "4000", Array(13).fill(1).join(",")].map(ladder => ["puzzleLadder", { ladder }])
 		];
 		for (const [name, fields] of refused) {
 			const result = await send(name, { ...fields, overwrite: "yes" });
@@ -38,6 +38,6 @@ describe("a settings form", () => {
 
 	it("says so when the deck isn't the user's to set", async () => {
 		save.mockResolvedValue(false);
-		expect((await send("tacticLadder", { ladder: "3" })).status).toBe(403);
+		expect((await send("puzzleLadder", { ladder: "3" })).status).toBe(403);
 	});
 });

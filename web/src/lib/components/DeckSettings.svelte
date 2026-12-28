@@ -37,7 +37,7 @@
 	const overwrite = async () => {
 		chosen = [];
 		const confirmed = await confirmModal({
-			title: `Overwrite in ${where}`,
+			title: `Overwrite settings in ${where}`,
 			body: overwriteChoices,
 			confirmLabel: "Overwrite",
 			disabled: () => chosen.length === 0
@@ -158,10 +158,11 @@
 </section>
 
 <section>
+	<h3>Overwrite settings in {where}</h3>
 	{@render errors("overwrite")}
 	<form method="POST" action="?/overwrite" class="overwrite-row" bind:this={overwriteForm} use:enhance={keep}>
 		{#each chosen as name}<input type="hidden" name="setting" value={name} />{/each}
-		<button type="button" class="std-btn" onclick={overwrite} disabled={!everywhere && !subdecks}>Overwrite in {where}</button>
+		<button type="button" class="std-btn" onclick={overwrite} disabled={!everywhere && !subdecks}>Overwrite</button>
 		{#if form?.overwritten}<span class="saved">Overwritten.</span>{/if}
 	</form>
 </section>

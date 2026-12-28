@@ -36,12 +36,12 @@ describe("the settings of a deck", () => {
 
 	it("are all there with their own values, on a deck without subdecks too, where Overwrite is disabled", () => {
 		const view = open({});
-		expect(view.headings()).toEqual(["Review order", "Subdeck progression", "Desired retention", "Puzzle card intervals"]);
+		expect(view.headings()).toEqual(["Review order", "Subdeck progression", "Desired retention", "Puzzle card intervals", "Overwrite settings in subdecks"]);
 		expect(view.chosen("Review order")).toBe("Random");
 		expect(view.chosen("Subdeck progression")).toBe("Progression");
 		expect(view.section("Desired retention").querySelector("input").value).toBe("90.0");
 		expect(view.section("Puzzle card intervals").querySelector("input").value).toBe("14, 60, 180");
-		expect(view.buttons()).toEqual([["Overwrite in subdecks", true]]);
+		expect(view.buttons()).toEqual([["Overwrite", true]]);
 		view.close();
 	});
 
@@ -74,7 +74,8 @@ describe("the settings of a deck", () => {
 
 	it("in the user's Settings overwrite in all decks", () => {
 		const view = open({}, { everywhere: true });
-		expect(view.buttons()).toEqual([["Overwrite in all decks", false]]);
+		expect(view.buttons()).toEqual([["Overwrite", false]]);
+		expect(view.headings().at(-1)).toBe("Overwrite settings in all decks");
 		view.close();
 	});
 
@@ -101,7 +102,7 @@ describe("the settings of a deck", () => {
 				document.body.append(host);
 				const body = mount(ModalBody, { target: host, props: { body: options.body } });
 				flushSync();
-				expect(options.title).toBe("Overwrite in subdecks");
+				expect(options.title).toBe("Overwrite settings in subdecks");
 				expect([...host.querySelectorAll("label")].map(l => l.textContent)).toEqual([
 					"Review order: in order", "Subdeck progression: progression", "Desired retention: 90.0%", "Puzzle card intervals: 14, 60, 180"]);
 				expect([...host.querySelectorAll("input")].some(input => input.checked)).toBe(false);

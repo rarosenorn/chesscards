@@ -142,8 +142,8 @@
 		Each number is the number of days in the future a solved tactic card is
 		scheduled for at each level. If set to 14, 60, 180, a card is scheduled for 14
 		days after the first solve, 60 days after the second solve etc. A card is
-		therefore shown 4 times. If an attempt is incorrect, the card starts over
-		the next day.
+		therefore shown 4 times. If an attempt is incorrect, the card is reset
+		and scheduled for the next day.
 		{#if taken}This is your own choice; it starts as the author's.{/if}
 	</p>
 	{@render errors("tacticLadder")}

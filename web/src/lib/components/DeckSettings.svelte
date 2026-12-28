@@ -89,8 +89,7 @@
 		in the order of their position in the deck. (New cards are always shown
 		in order. A learning card goes to the front of the queue when due, behind
 		any other learning cards already due.)
-		{#if everywhere}New decks start with this. A marketplace deck starts with its author's.
-		{:else if taken}This is your own choice; it starts as the author's.{/if}
+		{#if taken}This is your own choice; it starts as the author's.{/if}
 	</p>
 	{@render errors("reviewsInOrder")}
 	{@render choices("reviewsInOrder", [{ value: "mixed", label: "Random" }, { value: "in-order", label: "In order" }])}
@@ -103,8 +102,7 @@
 		Determines whether all subdecks are open from the start, or if the next
 		subdeck unlocks once some proficiency in the previous one is achieved
 		(100% of cards seen and 80% graduated to review state).
-		{#if everywhere}New decks start with this. A marketplace deck starts with its author's.
-		{:else if taken}This is your own choice; it starts as the author's.{/if}
+		{#if taken}This is your own choice; it starts as the author's.{/if}
 	</p>
 	{@render errors("inOrder")}
 	{@render choices("inOrder", [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }])}
@@ -117,7 +115,6 @@
 		How likely you are to remember a card when it comes back. 80 to 95% is
 		considered reasonable. Higher means more reviews: 95% takes about 1.5 to 2×
 		the reviews of 90%.
-		{#if everywhere}New decks start with this.{/if}
 	</p>
 	{@render errors("retention")}
 	<form id="setting-retention" method="POST" action="?/retention" use:enhance={keep} onchange={save}>
@@ -148,8 +145,7 @@
 		days after the first solve, 60 days after the second solve etc. A card is
 		therefore shown 4 times. If an attempt is incorrect, the card starts over
 		the next day.
-		{#if everywhere}New decks start with this. A marketplace deck starts with its author's.
-		{:else if taken}This is your own choice; it starts as the author's.{/if}
+		{#if taken}This is your own choice; it starts as the author's.{/if}
 	</p>
 	{@render errors("tacticLadder")}
 	<form id="setting-tacticLadder" method="POST" action="?/tacticLadder" class="ladder-form" use:enhance={keep}>

@@ -13,14 +13,15 @@
 	// (taken) they are the studier's own.
 	let { settings, form, fsrsParameters, everywhere = false, subdecks = false, taken = false } = $props();
 
-	// what is typed, until the page's data changes
-	let percent = $derived(percentText(settings.retention));
+	// what is typed, until it is saved
+	let typedPercent = $state(null);
+	let percent = $derived(typedPercent ?? percentText(settings.retention));
 	let ladder = $derived(settings.puzzleLadder.join(", "));
 
 	// a percent typed in full, "93" or "92.50", is shown as saved: "93.0", "92.5"
 	const settleRetention = e => {
 		const retention = retentionFromPercent(e.currentTarget.value);
-		if (retention != null) percent = percentText(retention);
+		if (retention != null) typedPercent = percentText(retention);
 	};
 
 	// Overwrite asks which settings to write to the decks below, and writes
@@ -46,10 +47,29 @@
 	};
 
 	// without the form's reset once saved, which would show the choice made
-	// before for a moment
-	const keep = ({ formData }) => async ({ update, result }) => {
-		await update({ reset: false });
-		if (formData.has("ladder") && result.type === "success") ladder = settings.puzzleLadder.join(", ");
+	// before for a moment. One save of a form at a time: changed again during
+	// it, the form is sent once more when it is done.
+	const saving = new WeakMap();
+	const keep = ({ formElement, formData, cancel }) => {
+		if (saving.has(formElement)) {
+			saving.set(formElement, true);
+			cancel();
+			return;
+		}
+		saving.set(formElement, false);
+		return async ({ update, result }) => {
+			const changed = saving.get(formElement);
+			saving.delete(formElement);
+			if (changed && formElement.isConnected) {
+				formElement.requestSubmit();
+				return;
+			}
+			await update({ reset: false });
+			if (result.type !== "success") return;
+			if (formData.has("ladder")) ladder = settings.puzzleLadder.join(", ");
+			// a number typed since stays
+			if (formData.has("retention") && retentionFromPercent(typedPercent) === retentionFromPercent(formData.get("retention"))) typedPercent = null;
+		};
 	};
 	const save = e => e.currentTarget.requestSubmit();
 </script>
@@ -130,7 +150,7 @@
 				step="0.1"
 				required
 				value={percent}
-				oninput={e => percent = e.currentTarget.value}
+				oninput={e => typedPercent = e.currentTarget.value}
 				onchange={settleRetention}
 				aria-labelledby="desired-retention"
 			/>%

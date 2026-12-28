@@ -185,9 +185,44 @@ describe("the settings of a deck", () => {
 		field.dispatchEvent(new Event("input", { bubbles: true }));
 		flushSync();
 		const { submit } = forms.submits.find(entry => entry.form === field.form);
-		await submit({ formData: new FormData(field.form) })({ result: { type: "success" }, update: async () => {} });
+		await submit({ formElement: field.form, formData: new FormData(field.form) })({ result: { type: "success" }, update: async () => {} });
 		flushSync();
 		expect(field.value).toBe("14, 60, 180");
+		view.close();
+	});
+
+	it("keep the retention stepped to while an earlier step is being saved, and save the last", async () => {
+		const view = open({});
+		const input = view.section("Desired retention").querySelector("input"), form = input.form;
+		const { submit } = forms.submits.find(entry => entry.form === form);
+		const sent = [];
+		form.requestSubmit = () => {
+			const cancel = vi.fn(), formData = new FormData(form);
+			const done = submit({ formElement: form, formData, cancel });
+			if (!cancel.mock.calls.length) sent.push({ value: formData.get("retention"), done });
+		};
+		const step = value => { input.value = value; for (const type of ["input", "change"]) input.dispatchEvent(new Event(type, { bubbles: true })); flushSync(); };
+		const answer = (i, during = () => {}) => sent[i].done({ result: { type: "success" }, update: async () => {
+			during();
+			view.props.settings = { ...view.props.settings, retention: Number(sent[i].value) / 100 };
+			flushSync();
+		} });
+		step("89.9");
+		step("89.8");
+		step("89.7");
+		expect(sent).toHaveLength(1);
+		await answer(0);
+		expect(input.value).toBe("89.7");
+		expect(sent.map(({ value }) => Number(value))).toEqual([89.9, 89.7]);
+		await answer(1, () => step("89.6"));
+		flushSync();
+		expect(input.value).toBe("89.6");
+		await answer(2);
+		flushSync();
+		expect(input.value).toBe("89.6");
+		view.props.settings = { ...view.props.settings, retention: 0.8 };
+		flushSync();
+		expect(input.value).toBe("80.0");
 		view.close();
 	});
 });

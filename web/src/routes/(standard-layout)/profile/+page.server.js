@@ -1,6 +1,6 @@
 import { fail } from "@sveltejs/kit"
 import { pool } from "$lib/server/pool.js"
-import { getUserSettings, saveUserSetting } from "$lib/server/decks.js"
+import { getUserSettings, saveUserSetting, overwriteEverywhere } from "$lib/server/decks.js"
 import { settingActions } from "$lib/server/deck-settings.js"
 import { cleanName } from "$lib/display-name.js"
 import { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES } from "$lib/board-prefs.js"
@@ -76,6 +76,8 @@ export const actions = {
 		return { saved: "rollover" };
 	},
 	// what new decks start with, and Overwrite in all decks
-	...settingActions(({ locals }, name, value, overwrite) =>
-		saveUserSetting(locals.userId, name, value, { everywhere: overwrite }))
+	...settingActions(
+		({ locals }, name, value) => saveUserSetting(locals.userId, name, value),
+		({ locals }, names) => overwriteEverywhere(locals.userId, names)
+	)
 }

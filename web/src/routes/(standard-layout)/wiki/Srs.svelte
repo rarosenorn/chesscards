@@ -139,8 +139,9 @@
 	<strong>Settings</strong>, and a new subdeck with those of the deck it is made
 	in. After that they are its own: changing your Settings or the deck above, or
 	moving the deck, does not change them. To give all of them the same, press
-	<strong>Overwrite in subdecks</strong> under the setting, or
-	<strong>Overwrite in all decks</strong> in your Settings.
+	<strong>Overwrite in subdecks</strong> under a deck's settings, or
+	<strong>Overwrite in all decks</strong> in your Settings, and tick the ones to
+	overwrite.
 </p>
 <p>
 	A deck taken from the marketplace starts with its author's settings, but with

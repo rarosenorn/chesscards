@@ -357,8 +357,8 @@ const SETTINGS = {
 	puzzleLadder: { type: "int[]", column: "puzzle_ladder", user: "puzzleLadder", taken: "puzzle_ladder_overrides" }
 };
 
-const getUserSettings = async userId => {
-	const { rows: [settings] } = await pool.query(`
+const getUserSettings = async (userId, db = pool) => {
+	const { rows: [settings] } = await db.query(`
 		select ${Object.entries(SETTINGS).map(([name, { user }]) => `"${user}" "${name}"`).join(", ")}
 		from "user" where id = $1`, [userId]);
 	return settings;
@@ -383,13 +383,23 @@ const writeSetting = async (client, userId, entries, name, value) => {
 		[userId, bought.map(entry => entry.id), bought.map(entry => entry.instance_id), value]);
 }
 
-// One setting of a deck, and with inside also of every deck inside it. False
-// when the deck isn't in their library.
-const saveSetting = (userId, id, name, value, { inside = false } = {}) => inTransaction(async client => {
+// One setting of a deck. False when the deck isn't in their library.
+const saveSetting = (userId, id, name, value) => inTransaction(async client => {
+	const deck = (await getLibrary(userId, client)).find(entry => entry.id === id);
+	if (!deck) return false;
+	await writeSetting(client, userId, [deck], name, value);
+	return true;
+});
+
+// These settings of a deck to every deck inside it too. False when the deck
+// isn't in their library.
+const overwriteInside = (userId, id, names) => inTransaction(async client => {
 	const library = await getLibrary(userId, client);
-	if (!library.some(entry => entry.id === id)) return false;
-	const under = inside ? deckSubtree(library, id) : new Set([id]);
-	await writeSetting(client, userId, library.filter(entry => under.has(entry.id)), name, value);
+	const deck = library.find(entry => entry.id === id);
+	if (!deck) return false;
+	const under = deckSubtree(library, id);
+	const value = { inOrder: deck.in_order, reviewsInOrder: deck.reviews_in_order, retention: deck.retention, puzzleLadder: deck.puzzle_ladder };
+	for (const name of names) await writeSetting(client, userId, library.filter(entry => under.has(entry.id)), name, value[name]);
 	return true;
 });
 
@@ -410,12 +420,17 @@ const restoreAuthorSettings = async (userId, id) => {
 	return true;
 }
 
-// The user's own, what a new deck at the top starts with, and with everywhere
-// also every deck they have.
-const saveUserSetting = (userId, name, value, { everywhere = false } = {}) => inTransaction(async client => {
+// The user's own, what a new deck at the top starts with.
+const saveUserSetting = async (userId, name, value) => {
 	const { type, user } = SETTINGS[name];
-	await client.query(`update "user" set "${user}" = $2::${type} where id = $1`, [userId, value]);
-	if (everywhere) await writeSetting(client, userId, await getLibrary(userId, client), name, value);
+	await pool.query(`update "user" set "${user}" = $2::${type} where id = $1`, [userId, value]);
+}
+
+// These settings of the user's to every deck they have
+const overwriteEverywhere = (userId, names) => inTransaction(async client => {
+	const settings = await getUserSettings(userId, client);
+	const library = await getLibrary(userId, client);
+	for (const name of names) await writeSetting(client, userId, library, name, settings[name]);
 });
 
 // A deck opened ahead of its turn, whatever progression says of the ones
@@ -729,4 +744,4 @@ const rememberBrowseTableWidth = async (userId, width) => {
 	await pool.query('update "user" set "browseTableWidth" = $1 where id = $2', [width, userId]);
 }
 
-export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, unlock, getUserSettings, saveSetting, saveUserSetting, restoreAuthorSettings, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }
+export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, unlock, getUserSettings, saveSetting, saveUserSetting, overwriteInside, overwriteEverywhere, restoreAuthorSettings, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }

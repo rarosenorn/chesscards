@@ -8,9 +8,9 @@
 
 	// The settings every deck has and the user has too, a section each: a
 	// deck's own on its Settings page, and on the user's (everywhere) what new
-	// decks start with. Under each, a button writes it to the decks below:
-	// subdecks, whether there are any. On a marketplace deck (taken) they are
-	// the studier's own.
+	// decks start with. A button under them writes the ones chosen to the
+	// decks below: subdecks, whether there are any. On a marketplace deck
+	// (taken) they are the studier's own.
 	let { settings, form, fsrsParameters, everywhere = false, subdecks = false, taken = false } = $props();
 
 	// what is typed, until the page's data changes
@@ -23,33 +23,33 @@
 		if (retention != null) percent = percentText(retention);
 	};
 
-	// Overwrite asks first, then sends its setting's form with this said in it.
-	// No submit button of the form, as Enter in the field would press it.
-	let overwriting = false;
-	const overwriteWith = async (form, label) => {
-		if (!form.reportValidity()) return;
-		// as the form shows it: the choice's label, or what is typed
-		const value = form.querySelector(".radio-choice:has(:checked)")?.textContent.trim().toLowerCase()
-			?? (form.elements.retention ? `${percent}%` : ladder);
+	// Overwrite asks which settings to write to the decks below, and writes
+	// them as they are saved.
+	const where = $derived(everywhere ? "all decks" : "subdecks");
+	const overwritable = $derived([
+		["reviewsInOrder", "Review order", settings.reviewsInOrder ? "in order" : "random"],
+		["inOrder", "Subdeck progression", settings.inOrder ? "progression" : "open"],
+		["retention", "Desired retention", `${percentText(settings.retention)}%`],
+		["puzzleLadder", "Puzzle card intervals", settings.puzzleLadder.join(", ")]
+	]);
+	let chosen = $state([]);
+	let overwriteForm = $state();
+	const overwrite = async () => {
+		chosen = [];
 		const confirmed = await confirmModal({
-			title: everywhere ? "Overwrite in all decks" : "Overwrite in subdecks",
-			message: `Are you sure you want to set ${label} to ${value} in all ${everywhere ? "decks" : "subdecks"}?`,
-			confirmLabel: "Overwrite"
+			title: `Overwrite in ${where}`,
+			body: overwriteChoices,
+			confirmLabel: "Overwrite",
+			disabled: () => chosen.length === 0
 		});
-		if (!confirmed) return;
-		overwriting = true;
-		form.requestSubmit();
-		overwriting = false;
+		if (confirmed) overwriteForm.requestSubmit();
 	};
 
 	// without the form's reset once saved, which would show the choice made
 	// before for a moment
-	const keep = ({ formData }) => {
-		if (overwriting) formData.set("overwrite", "yes");
-		return async ({ update, result }) => {
-			await update({ reset: false });
-			if (formData.has("ladder") && result.type === "success") ladder = settings.puzzleLadder.join(", ");
-		};
+	const keep = ({ formData }) => async ({ update, result }) => {
+		await update({ reset: false });
+		if (formData.has("ladder") && result.type === "success") ladder = settings.puzzleLadder.join(", ");
 	};
 	const save = e => e.currentTarget.requestSubmit();
 </script>
@@ -58,15 +58,11 @@
 	<FormErrors form={form?.setting === name && form.settingErrors ? { errors: form.settingErrors } : null} />
 {/snippet}
 
-<!-- sends the setting's own form, so what it writes is what the form shows -->
-{#snippet overwrite(name, label)}
-	<div class="overwrite-row">
-		<button type="button" class="std-btn" form="setting-{name}" onclick={e => overwriteWith(e.currentTarget.form, label)} disabled={!everywhere && !subdecks}>
-			{everywhere ? "Overwrite in all decks" : "Overwrite in subdecks"}
-		</button>
-		{#if form?.setting === name && form.overwritten}
-			<span class="saved">{everywhere ? "All decks have this now." : "All subdecks have this now."}</span>
-		{/if}
+{#snippet overwriteChoices()}
+	<div class="overwrite-choices">
+		{#each overwritable as [name, label, value]}
+			<label class="radio-choice"><input type="checkbox" value={name} bind:group={chosen} />{label}: {value}</label>
+		{/each}
 	</div>
 {/snippet}
 
@@ -97,7 +93,6 @@
 	</SettingTitle>
 	{@render errors("reviewsInOrder")}
 	{@render choices("reviewsInOrder", [{ value: "mixed", label: "Random" }, { value: "in-order", label: "In order" }])}
-	{@render overwrite("reviewsInOrder", "review order")}
 </section>
 
 <section>
@@ -111,7 +106,6 @@
 	</SettingTitle>
 	{@render errors("inOrder")}
 	{@render choices("inOrder", [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }])}
-	{@render overwrite("inOrder", "subdeck progression")}
 </section>
 
 <section>
@@ -143,7 +137,6 @@
 		</label>
 	</form>
 	<RetentionIntervals retention={retentionFromPercent(percent)} weights={fsrsParameters} />
-	{@render overwrite("retention", "desired retention")}
 </section>
 
 <section>
@@ -162,7 +155,15 @@
 		<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="puzzle-cards" />
 		<button class="std-btn">Save</button>
 	</form>
-	{@render overwrite("puzzleLadder", "puzzle card intervals")}
+</section>
+
+<section>
+	{@render errors("overwrite")}
+	<form method="POST" action="?/overwrite" class="overwrite-row" bind:this={overwriteForm} use:enhance={keep}>
+		{#each chosen as name}<input type="hidden" name="setting" value={name} />{/each}
+		<button type="button" class="std-btn" onclick={overwrite} disabled={!everywhere && !subdecks}>Overwrite in {where}</button>
+		{#if form?.overwritten}<span class="saved">Overwritten.</span>{/if}
+	</form>
 </section>
 
 <style>
@@ -190,7 +191,11 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		margin-top: 4px;
+	}
+	.overwrite-choices {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
 	}
 	.saved {
 		color: var(--accent);

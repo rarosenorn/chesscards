@@ -233,6 +233,14 @@ section > form:last-child > .radio-choices {
 	background-color: var(--accent-subtle);
 	background-image: radial-gradient(circle, var(--accent) 3.5px, transparent 4px);
 }
+/* any of a few: a box to tick, as in the Cram popup */
+.radio-choice input[type="checkbox"] {
+	border-radius: 4px;
+}
+.radio-choice input[type="checkbox"]:checked {
+	background-color: var(--accent);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 8.4 6.7 11.4 12.4 5'/%3E%3C/svg%3E");
+}
 .radio-choice input:focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 1px;

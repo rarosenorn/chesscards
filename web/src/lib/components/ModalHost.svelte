@@ -35,7 +35,7 @@
 		if (e.target === dialogElement && pressedOnBackdrop) settleModal(false);
 	}
 
-	const confirmDisabled = $derived(modal?.kind === "typed" && typed !== modal.requiredText);
+	const confirmDisabled = $derived((modal?.kind === "typed" && typed !== modal.requiredText) || !!modal?.disabled?.());
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -- backdrop dismissal; Esc already closes via the dialog itself -->

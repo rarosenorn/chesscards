@@ -125,16 +125,19 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		await decks.create(A, "Beside");
 		const taken = await marketplace.createDeckInstance(A, MP);
 		await decks.move(A, taken, top.id);
-		await decks.saveSetting(A, top.id, "reviewsInOrder", false, { inside: true });
-		await decks.saveSetting(A, top.id, "inOrder", false, { inside: true });
-		await decks.saveSetting(A, top.id, "retention", 0.7, { inside: true });
-		await decks.saveSetting(A, top.id, "puzzleLadder", [1], { inside: true });
+		for (const [name, value] of [["reviewsInOrder", false], ["inOrder", false], ["retention", 0.7], ["puzzleLadder", [1]]]) await decks.saveSetting(A, top.id, name, value);
+		expect(await decks.overwriteInside(OTHER, top.id, ["retention"])).toBe(false);
+		// only the settings asked for
+		await decks.overwriteInside(A, top.id, ["retention"]);
+		expect((await settings(A)).Child).toBe("random, progression, 0.7, 14,60,180");
+		await decks.overwriteInside(A, top.id, ["reviewsInOrder", "inOrder", "puzzleLadder"]);
 		expect(await settings(A)).toEqual({
 			Top: "random, open, 0.7, 1", Child: "random, open, 0.7, 1", Beside: "random, progression, 0.91, 14,60,180",
 			Alpha: "random, open, 0.7, 1", Sub: "random, open, 0.7, 1", Inner: "random, open, 0.7, 1"
 		});
 		// from a deck inside the marketplace deck, only below it
-		await decks.saveSetting(A, SUB, "reviewsInOrder", true, { inside: true });
+		await decks.saveSetting(A, SUB, "reviewsInOrder", true);
+		await decks.overwriteInside(A, SUB, ["reviewsInOrder"]);
 		const after = await settings(A);
 		expect([after.Alpha, after.Sub, after.Inner].map(line => line.split(",")[0])).toEqual(["random", "in order", "in order"]);
 	});
@@ -143,8 +146,10 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		await decks.create(A, "Mine");
 		await marketplace.createDeckInstance(A, MP);
 		await decks.create(OTHER, "Theirs");
-		await decks.saveUserSetting(A, "retention", 0.75, { everywhere: true });
-		await decks.saveUserSetting(A, "puzzleLadder", [8], { everywhere: true });
+		await decks.saveUserSetting(A, "retention", 0.75);
+		await decks.saveUserSetting(A, "puzzleLadder", [8]);
+		await decks.saveUserSetting(A, "inOrder", false);
+		await decks.overwriteEverywhere(A, ["retention", "puzzleLadder"]);
 		expect(await settings(A)).toEqual({
 			Mine: "random, progression, 0.75, 8", Alpha: "in order, progression, 0.75, 8",
 			Sub: "in order, open, 0.75, 8", Inner: "in order, progression, 0.75, 8"
@@ -158,8 +163,9 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		const mine = await decks.create(A, "Mine");
 		const overwrite = async () => {
 			for (const [name, value] of [["inOrder", false], ["reviewsInOrder", false], ["retention", 0.7], ["puzzleLadder", [1]]]) {
-				await decks.saveUserSetting(A, name, value, { everywhere: true });
+				await decks.saveUserSetting(A, name, value);
 			}
+			await decks.overwriteEverywhere(A, ["inOrder", "reviewsInOrder", "retention", "puzzleLadder"]);
 		};
 		await overwrite();
 		expect(await decks.restoreAuthorSettings(OTHER, taken)).toBe(false);

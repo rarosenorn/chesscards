@@ -23,16 +23,23 @@ const REFUSED = {
 	puzzleLadder: "Whole days from 1 to 3650, 1 to 12 steps"
 };
 
-// One form action per setting. save(event, name, value, overwrite) stores it,
-// and with overwrite (the Overwrite button) in the decks below as well; false
-// when it isn't the user's to set.
-const settingActions = save => Object.fromEntries(Object.keys(READ).map(name => [name, async event => {
+// One form action per setting, save(event, name, value) storing it, and one
+// for the Overwrite button: overwrite(event, names) writes these settings, as
+// they are saved, to the decks below. Both false when it isn't the user's to
+// set.
+const settingActions = (save, overwrite) => ({ ...Object.fromEntries(Object.keys(READ).map(name => [name, async event => {
 	const data = await event.request.formData();
 	const value = READ[name](data);
 	if (value === undefined) return fail(400, { setting: name, settingErrors: [REFUSED[name]] });
-	const overwrite = data.has("overwrite");
-	if (await save(event, name, value, overwrite) === false) return fail(403, { setting: name, settingErrors: ["Not a deck of yours"] });
-	return { setting: name, overwritten: overwrite };
-}]));
+	if (await save(event, name, value) === false) return fail(403, { setting: name, settingErrors: ["Not a deck of yours"] });
+	return { setting: name };
+}])),
+	overwrite: async event => {
+		const names = [...new Set((await event.request.formData()).getAll("setting"))];
+		if (names.length === 0 || !names.every(name => Object.hasOwn(READ, name))) return fail(400, { setting: "overwrite", settingErrors: ["Invalid choice"] });
+		if (await overwrite(event, names) === false) return fail(403, { setting: "overwrite", settingErrors: ["Not a deck of yours"] });
+		return { setting: "overwrite", overwritten: true };
+	}
+});
 
 export { settingActions }

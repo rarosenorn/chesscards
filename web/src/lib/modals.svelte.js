@@ -14,9 +14,10 @@ const open = options => new Promise(resolve => {
 // length changes as it is used (a tree opening and closing) stands still at
 // a fixed tall height, scrolling within it, its title and buttons in place.
 // `titleHref`: a page about it, which the title links to in a new tab, so
-// the question stays open.
-const confirmModal = ({ title, titleHref, message, body, width, tall = false, confirmLabel = "OK", cancelLabel = "Cancel", danger = false }) =>
-	open({ kind: "confirm", title, titleHref, message, body, width, tall, confirmLabel, cancelLabel, danger });
+// the question stays open. `disabled`: a function saying whether there is
+// nothing to confirm yet.
+const confirmModal = ({ title, titleHref, message, body, width, tall = false, confirmLabel = "OK", cancelLabel = "Cancel", danger = false, disabled }) =>
+	open({ kind: "confirm", title, titleHref, message, body, width, tall, confirmLabel, cancelLabel, danger, disabled });
 
 // Destructive confirmation: the confirm button unlocks only after the user
 // types requiredText exactly.

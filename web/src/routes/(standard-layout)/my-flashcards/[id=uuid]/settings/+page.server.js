@@ -31,10 +31,12 @@ export const actions = {
 
 		return { cards };
 	},
-	// each of the deck's settings, and its Overwrite in subdecks; on a
+	// each of the deck's settings, and Overwrite in subdecks; on a
 	// marketplace deck taken, the studier's own
-	...settingActions(({ params, locals }, name, value, overwrite) =>
-		decks.saveSetting(locals.userId, params.id, name, value, { inside: overwrite })),
+	...settingActions(
+		({ params, locals }, name, value) => decks.saveSetting(locals.userId, params.id, name, value),
+		({ params, locals }, names) => decks.overwriteInside(locals.userId, params.id, names)
+	),
 	restoreAuthorSettings: async ({ params, locals }) => ({ restored: await decks.restoreAuthorSettings(locals.userId, params.id) }),
 	// a deck of the user's own goes with everything inside it; a marketplace
 	// deck taken leaves their library

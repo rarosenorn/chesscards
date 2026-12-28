@@ -254,7 +254,7 @@
 			     of a deck you wrote -->
 			{#if review.mine || isAuthor}
 				<span class="helpful">
-					Helpful:
+					Helpful?
 					<span class="vote up"><ArrowUp /> {review.helpful}</span>
 					<span class="vote down"><ArrowDown /> {review.unhelpful}</span>
 				</span>

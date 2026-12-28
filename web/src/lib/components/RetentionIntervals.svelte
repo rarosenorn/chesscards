@@ -14,12 +14,12 @@
 			<table>
 				<tbody>
 					<tr>
-						<th scope="row">Review</th>
+						<th scope="row">Review no.</th>
 						{#each waits as _, i}<th scope="col">{i + 1}</th>{/each}
 						<th scope="col">...</th>
 					</tr>
 					<tr>
-						<th scope="row">Due again in</th>
+						<th scope="row">Next review in</th>
 						{#each waits as wait}<td>{wait}</td>{/each}
 						<td>...</td>
 					</tr>

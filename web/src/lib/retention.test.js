@@ -26,11 +26,11 @@ describe("desired retention", () => {
 		expect(at97[3]).toBeLessThan(at90[3]);
 	})
 
-	it("stops at 13 waits or the first past twenty years", () => {
-		expect(goodIntervals(0.97)).toHaveLength(13);
+	it("stops at ten waits or the first past five years", () => {
+		expect(goodIntervals(0.97)).toHaveLength(10);
 		const at80 = goodIntervals(0.8);
-		expect(at80.at(-1)).toBeGreaterThan(20 * 365 * 864e5);
-		expect(at80.slice(0, -1).every(wait => wait <= 20 * 365 * 864e5)).toBe(true);
+		expect(at80.at(-1)).toBeGreaterThan(5 * 365 * 864e5);
+		expect(at80.slice(0, -1).every(wait => wait <= 5 * 365 * 864e5)).toBe(true);
 	})
 
 	it("is said in minutes, hours, days, months, years", () => {

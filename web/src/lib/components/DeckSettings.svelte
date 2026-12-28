@@ -84,7 +84,7 @@
 {/snippet}
 
 <section>
-	<SettingTitle title="Review order" note="The order due cards in review state are shown in.">
+	<SettingTitle title="Review order">
 		<p>
 			Determines whether due cards in review state are shown in random order or
 			in the order of their position in the deck.
@@ -101,7 +101,7 @@
 </section>
 
 <section>
-	<SettingTitle title="Subdeck progression" note="Whether all subdecks are open from the start, or unlock one at a time.">
+	<SettingTitle title="Subdeck progression">
 		<p>
 			Determines whether all subdecks are open from the start, or if the next
 			subdeck unlocks once some proficiency in the previous one is achieved
@@ -115,7 +115,7 @@
 </section>
 
 <section>
-	<SettingTitle title="Desired retention" id="desired-retention" note="Target probability of recalling a card when the card is due.">
+	<SettingTitle title="Desired retention" id="desired-retention">
 		<p>
 			Target probability of recalling a card when the card is due. 80 to 95% is
 			considered reasonable.
@@ -147,7 +147,7 @@
 </section>
 
 <section>
-	<SettingTitle title="Puzzle card intervals" id="puzzle-cards" note="Days until a puzzle card is due again after each solve.">
+	<SettingTitle title="Puzzle card intervals" id="puzzle-cards">
 		<p>
 			Each number is the number of days in the future a solved puzzle card is
 			scheduled for at each level. If set to 14, 60, 180, a card is scheduled for 14

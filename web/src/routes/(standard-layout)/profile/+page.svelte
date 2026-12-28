@@ -289,7 +289,7 @@
 		</form>
 	</section>
 	<section>
-		<SettingTitle title="Next day starts at" id="new-day" note="When the next day's cards become due. Pick a time when you are usually asleep.">
+		<SettingTitle title="Next day starts at" id="new-day">
 			<p>
 				Cards scheduled for within 24 hours after this time become due at this
 				time, such that they don't become due throughout the day. Pick a time when you are usually asleep.

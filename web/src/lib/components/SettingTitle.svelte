@@ -1,7 +1,7 @@
 <script>
-	// A setting's title and the one line under it. The title opens the full
-	// explanation (the children) in a popover over that line, as Anki's do.
-	let { title, id, note, children } = $props();
+	// A setting's title, which opens its explanation (the children) in a
+	// popover, as Anki's do.
+	let { title, id, children } = $props();
 
 	let open = $state(false);
 	let toggle = $state();
@@ -21,12 +21,9 @@
 />
 
 <h3 {id}><button type="button" bind:this={toggle} aria-expanded={open} onclick={() => open = !open}>{title}</button></h3>
-<div class="note">
-	{note}
-	{#if open}
-		<div class="menu-panel explanation" bind:this={panel}>{@render children()}</div>
-	{/if}
-</div>
+{#if open}
+	<div class="menu-panel explanation" bind:this={panel}>{@render children()}</div>
+{/if}
 
 <style>
 	button {
@@ -43,23 +40,17 @@
 	button[aria-expanded="true"] {
 		text-decoration-color: black;
 	}
-	.note {
-		position: relative;
-		/* the explanation is as wide, however short the line */
-		align-self: stretch;
-		margin-top: -6px;
-		max-width: 65ch;
-		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.6);
-	}
+	/* no top or left: it stands at the top of its section, which it does not
+	   push down, and its margin takes it below the title */
 	.explanation {
 		position: absolute;
-		top: 0;
-		left: 0;
 		z-index: 30;
-		width: 100%;
+		margin-top: 30px;
+		width: 520px;
+		max-width: calc(100vw - 60px);
 		box-sizing: border-box;
 		padding: 10px 14px;
+		font-size: 0.9rem;
 		color: rgba(0, 0, 0, 0.8);
 	}
 	.explanation :global(p) {

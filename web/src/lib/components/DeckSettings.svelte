@@ -1,5 +1,6 @@
 <script>
 	import { enhance } from "$app/forms"
+	import SettingTitle from "$lib/components/SettingTitle.svelte"
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
 	import { retentionFromPercent, percentText } from "$lib/retention.js"
@@ -83,38 +84,47 @@
 {/snippet}
 
 <section>
-	<h3>Review order</h3>
-	<p class="section-note">
-		Determines whether due cards in review state are shown in random order or
-		in the order of their position in the deck. (New cards are always shown
-		in order. A learning card goes to the front of the queue when due, behind
-		any other learning cards already due.)
-		{#if taken}This is your own choice; it starts as the author's.{/if}
-	</p>
+	<SettingTitle title="Review order" note="The order due cards in review state are shown in.">
+		<p>
+			Determines whether due cards in review state are shown in random order or
+			in the order of their position in the deck.
+		</p>
+		<p>
+			New cards are always shown in order. A learning card goes to the front of
+			the queue when due, behind any other learning cards already due.
+		</p>
+		{#if taken}<p>This is your own choice; it starts as the author's.</p>{/if}
+	</SettingTitle>
 	{@render errors("reviewsInOrder")}
 	{@render choices("reviewsInOrder", [{ value: "mixed", label: "Random" }, { value: "in-order", label: "In order" }])}
 	{@render overwrite("reviewsInOrder", "review order")}
 </section>
 
 <section>
-	<h3>Subdeck progression</h3>
-	<p class="section-note">
-		Determines whether all subdecks are open from the start, or if the next
-		subdeck unlocks once some proficiency in the previous one is achieved
-		(100% of cards seen and 80% graduated to review state).
-		{#if taken}This is your own choice; it starts as the author's.{/if}
-	</p>
+	<SettingTitle title="Subdeck progression" note="Whether all subdecks are open from the start, or unlock one at a time.">
+		<p>
+			Determines whether all subdecks are open from the start, or if the next
+			subdeck unlocks once some proficiency in the previous one is achieved
+			(100% of cards seen and 80% graduated to review state).
+		</p>
+		{#if taken}<p>This is your own choice; it starts as the author's.</p>{/if}
+	</SettingTitle>
 	{@render errors("inOrder")}
 	{@render choices("inOrder", [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }])}
 	{@render overwrite("inOrder", "subdeck progression")}
 </section>
 
 <section>
-	<h3 id="desired-retention">Desired retention</h3>
-	<p class="section-note">
-		Target probability of recalling a card when the card is due. 80 to 95% is
-		considered reasonable.
-	</p>
+	<SettingTitle title="Desired retention" id="desired-retention" note="Target probability of recalling a card when the card is due.">
+		<p>
+			Target probability of recalling a card when the card is due. 80 to 95% is
+			considered reasonable.
+		</p>
+		<p>
+			A card gets its new interval the next time you review it. Puzzle cards do
+			not use desired retention.
+		</p>
+	</SettingTitle>
 	{@render errors("retention")}
 	<form id="setting-retention" method="POST" action="?/retention" use:enhance={keep} onchange={save}>
 		<label class="percent">
@@ -137,15 +147,16 @@
 </section>
 
 <section>
-	<h3 id="puzzle-cards">Puzzle card intervals</h3>
-	<p class="section-note">
-		Each number is the number of days in the future a solved puzzle card is
-		scheduled for at each level. If set to 14, 60, 180, a card is scheduled for 14
-		days after the first solve, 60 days after the second solve etc. A card is
-		therefore shown 4 times. If an attempt is incorrect, the card is reset
-		and scheduled for the next day.
-		{#if taken}This is your own choice; it starts as the author's.{/if}
-	</p>
+	<SettingTitle title="Puzzle card intervals" id="puzzle-cards" note="Days until a puzzle card is due again after each solve.">
+		<p>
+			Each number is the number of days in the future a solved puzzle card is
+			scheduled for at each level. If set to 14, 60, 180, a card is scheduled for 14
+			days after the first solve, 60 days after the second solve etc. A card is
+			therefore shown 4 times. If an attempt is incorrect, the card is reset
+			and scheduled for the next day.
+		</p>
+		{#if taken}<p>This is your own choice; it starts as the author's.</p>{/if}
+	</SettingTitle>
 	{@render errors("puzzleLadder")}
 	<form id="setting-puzzleLadder" method="POST" action="?/puzzleLadder" class="ladder-form" use:enhance={keep}>
 		<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="puzzle-cards" />
@@ -155,15 +166,6 @@
 </section>
 
 <style>
-	.section-note {
-		margin: 0;
-		max-width: 65ch;
-		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.6);
-	}
-	h3 + .section-note {
-		margin-top: -6px;
-	}
 	.percent {
 		display: inline-flex;
 		align-items: center;

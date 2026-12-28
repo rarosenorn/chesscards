@@ -44,6 +44,27 @@ describe("the settings of a deck", () => {
 		view.close();
 	});
 
+	it("are each explained in full from the title, until Escape or a press elsewhere", () => {
+		const view = open({});
+		const [first, second] = ["Review order", "Subdeck progression"].map(name => view.section(name));
+		const shown = section => section.querySelector(".explanation")?.textContent ?? null;
+		const press = el => { el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); el.click(); flushSync(); };
+		expect(shown(first)).toBe(null);
+		press(first.querySelector("h3 button"));
+		expect(shown(first)).toContain("New cards are always shown in order");
+		press(first.querySelector(".explanation"));
+		expect(shown(first)).not.toBe(null);
+		press(second.querySelector("h3 button"));
+		expect([shown(first), shown(second) !== null]).toEqual([null, true]);
+		window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+		flushSync();
+		expect(shown(second)).toBe(null);
+		press(first.querySelector("h3 button"));
+		press(first.querySelector("h3 button"));
+		expect(shown(first)).toBe(null);
+		view.close();
+	});
+
 	it("can overwrite the subdecks'", () => {
 		const view = open({}, { subdecks: true });
 		expect(view.buttons().map(([, disabled]) => disabled)).toEqual([false, false, false, false]);
@@ -58,6 +79,8 @@ describe("the settings of a deck", () => {
 
 	it("on a marketplace deck are all the studier's own to change", () => {
 		const view = open({}, { taken: true, subdecks: true });
+		view.section("Puzzle card intervals").querySelector("h3 button").click();
+		flushSync();
 		expect(view.section("Puzzle card intervals").textContent).toContain("it starts as the author's");
 		expect(view.section("Puzzle card intervals").querySelector("input").value).toBe("14, 60, 180");
 		expect(view.buttons()).toHaveLength(4);

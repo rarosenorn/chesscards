@@ -8,6 +8,7 @@
 	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
+	import SettingTitle from "$lib/components/SettingTitle.svelte"
 	import DeckSettings from "$lib/components/DeckSettings.svelte"
 	import TwoFactorSettings from "$lib/components/TwoFactorSettings.svelte"
 
@@ -288,11 +289,12 @@
 		</form>
 	</section>
 	<section>
-		<h3 id="new-day">Next day starts at</h3>
-		<p class="section-note">
-			Cards scheduled for within 24 hours after this time become due at this
-			time, such that they don't become due throughout the day. Pick a time when you are usually asleep.
-		</p>
+		<SettingTitle title="Next day starts at" id="new-day" note="When the next day's cards become due. Pick a time when you are usually asleep.">
+			<p>
+				Cards scheduled for within 24 hours after this time become due at this
+				time, such that they don't become due throughout the day. Pick a time when you are usually asleep.
+			</p>
+		</SettingTitle>
 		<form
 			method="POST"
 			action="?/rollover"
@@ -399,12 +401,6 @@
 	h3 label {
 		cursor: inherit;
 	}
-	.section-note {
-		margin: 0;
-		max-width: 65ch;
-		font-size: 0.9rem;
-		color: rgba(0, 0, 0, 0.6);
-	}
 	.hours {
 		display: inline-flex;
 		align-items: center;
@@ -415,9 +411,6 @@
 		width: 4.5em;
 		padding: 4px 6px;
 		font: inherit;
-	}
-	h3 + .section-note {
-		margin-top: -6px;
 	}
 	.board-form {
 		align-self: stretch;

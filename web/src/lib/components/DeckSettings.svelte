@@ -27,11 +27,12 @@
 	let overwriting = false;
 	const overwriteWith = async (form, label) => {
 		if (!form.reportValidity()) return;
+		// as the form shows it: the choice's label, or what is typed
+		const value = form.querySelector(".radio-choice:has(:checked)")?.textContent.trim()
+			?? (form.elements.retention ? `${percent}%` : ladder);
 		const confirmed = await confirmModal({
 			title: everywhere ? "Overwrite in all decks" : "Overwrite in subdecks",
-			message: everywhere
-				? `Are you sure? ${label} changes to this in all your decks and their subdecks, marketplace decks too.`
-				: `Are you sure? ${label} changes to this in all subdecks of this deck.`,
+			message: `Are you sure you want to set ${label} to ${value} in all ${everywhere ? "decks" : "subdecks"}?`,
 			confirmLabel: "Overwrite"
 		});
 		if (!confirmed) return;

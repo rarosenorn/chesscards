@@ -66,9 +66,9 @@ describe("the settings of a deck", () => {
 
 	it("the button asks, then sends its own setting's form, with what it shows", async () => {
 		const view = open({}, { subdecks: true });
-		for (const [name, action, field, value] of [
-			["Review order", "?/reviewsInOrder", "value", "mixed"], ["Subdeck progression", "?/inOrder", "value", "in-order"],
-			["Desired retention", "?/retention", "retention", "90.0"], ["Tactic cards", "?/tacticLadder", "ladder", "14, 60, 180"]
+		for (const [name, action, field, value, shown] of [
+			["Review order", "?/reviewsInOrder", "value", "mixed", "Random"], ["Subdeck progression", "?/inOrder", "value", "in-order", "Progression"],
+			["Desired retention", "?/retention", "retention", "90.0", "90.0%"], ["Tactic cards", "?/tacticLadder", "ladder", "14, 60, 180", "14, 60, 180"]
 		]) {
 			const button = view.button(name);
 			expect(button.form.getAttribute("action")).toBe(action);
@@ -85,7 +85,7 @@ describe("the settings of a deck", () => {
 			modals.confirmModal.mockResolvedValueOnce(true);
 			button.click();
 			await new Promise(resolve => setTimeout(resolve));
-			expect(modals.confirmModal.mock.lastCall[0].message).toContain(`${name} changes to this in all subdecks`);
+			expect(modals.confirmModal.mock.lastCall[0].message).toBe(`Are you sure you want to set ${name} to ${shown} in all subdecks?`);
 			expect(presses).toEqual([true]);
 			expect(sent()).toBe(false);
 			expect([...button.form.elements].filter(el => el.type === "submit").map(el => el.textContent))

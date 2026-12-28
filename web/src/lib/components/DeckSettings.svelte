@@ -124,6 +124,10 @@
 			A card gets its new interval the next time you review it. Puzzle cards do
 			not use desired retention.
 		</p>
+		<p>
+			The table shows the intervals between reviews of a card that is evaluated
+			"Good" each time at the set desired retention.
+		</p>
 	</SettingTitle>
 	{@render errors("retention")}
 	<form id="setting-retention" method="POST" action="?/retention" use:enhance={keep} onchange={save}>

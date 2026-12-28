@@ -1,14 +1,20 @@
 <script>
-	import { authClient } from "$lib/auth-client.js"
+	import { authClient, isUnreachable } from "$lib/auth-client.js"
 
 	let email = $state("");
 	let sent = $state(false);
 	let submitting = $state(false);
+	let unreachable = $state(null);
 
 	const submit = async () => {
 		submitting = true;
-		await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" });
+		unreachable = null;
+		const { error } = await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" });
 		submitting = false;
+		if (isUnreachable(error)) {
+			unreachable = error.message;
+			return;
+		}
 		// always claim success so the form can't be used to probe which
 		// emails have accounts
 		sent = true;
@@ -22,6 +28,9 @@
 			If an account exists for <strong>{email}</strong>, a reset link is on its way.
 		</p>
 	{:else}
+		{#if unreachable}
+			<ul class="errors"><li>{unreachable}</li></ul>
+		{/if}
 		<form onsubmit={e => { e.preventDefault(); submit(); }}>
 			<label for="email">
 				Email
@@ -55,6 +64,13 @@
 			font-size: 0.95rem;
 			color: rgba(0, 0, 0, 0.75);
 			line-height: 1.5;
+		}
+
+		.errors {
+			color: red;
+			padding-left: 16px;
+			margin: 0 0 12px 0;
+			font-size: 0.9rem;
 		}
 
 		form {

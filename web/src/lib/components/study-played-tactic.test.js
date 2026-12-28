@@ -200,4 +200,15 @@ describe("a tactic played on the board", () => {
 		expect(page.buttons()).toEqual(["Incorrect", "Correct"]);
 		page.close();
 	})
+
+	it("one solved before still counts as solved when it is missed", async () => {
+		for (const [before, solved] of [[{ reps: 0 }, false], [{ reps: 2 }, true], [{ reps: 0, solved: true }, true]]) {
+			updateCardStudyStateAndAddLog.mockClear();
+			const page = await study([{ ...tactic("t", text("White to play")), ...before }]);
+			await page.press("Show");
+			await page.key("1");
+			expect(updateCardStudyStateAndAddLog.mock.calls[0][0].card).toMatchObject({ reps: 0, solved });
+			page.close();
+		}
+	});
 })

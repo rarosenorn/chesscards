@@ -94,6 +94,8 @@ describe.skipIf(!reachable)("a deck unlocked ahead of its turn", () => {
 			expect(await save(A, answer(id, { reps: 1, solved: true }))).toBe(true);
 			// a page open since before the card kept it does not say
 			expect(await save(A, answer(id, { reps: 0 }))).toBe(true);
+			// one open since before it was solved says it is not
+			expect(await save(A, answer(id, { reps: 0, solved: false }))).toBe(true);
 		}
 		expect(await solved()).toEqual([true, true]);
 		await m.reset(A, MINE, Object.values(createEmptyCard()));

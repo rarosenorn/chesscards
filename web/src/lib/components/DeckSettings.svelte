@@ -21,12 +21,23 @@
 		if (retention != null) percent = percentText(retention);
 	};
 
+	// Overwrite sends its setting's form with this said in it. No submit button
+	// of the form, as Enter in the field would press it.
+	let overwriting = false;
+	const overwriteWith = e => {
+		overwriting = true;
+		e.currentTarget.form.requestSubmit();
+		overwriting = false;
+	};
+
 	// without the form's reset once saved, which would show the choice made
 	// before for a moment
-	const keep = () => ({ update }) => update({ reset: false });
-	const keepLadder = () => async ({ update, result }) => {
-		await update({ reset: false });
-		if (result.type === "success") ladder = settings.tacticLadder.join(", ");
+	const keep = ({ formData }) => {
+		if (overwriting) formData.set("overwrite", "yes");
+		return async ({ update, result }) => {
+			await update({ reset: false });
+			if (formData.has("ladder") && result.type === "success") ladder = settings.tacticLadder.join(", ");
+		};
 	};
 	const save = e => e.currentTarget.requestSubmit();
 </script>
@@ -35,10 +46,10 @@
 	<FormErrors form={form?.setting === name && form.settingErrors ? { errors: form.settingErrors } : null} />
 {/snippet}
 
-<!-- a button of the setting's own form, so what it writes is what the form shows -->
+<!-- sends the setting's own form, so what it writes is what the form shows -->
 {#snippet overwrite(name)}
 	<div class="overwrite-row">
-		<button class="std-btn" form="setting-{name}" name="overwrite" value="yes" disabled={!everywhere && !subdecks}>
+		<button type="button" class="std-btn" form="setting-{name}" onclick={overwriteWith} disabled={!everywhere && !subdecks}>
 			{everywhere ? "Overwrite in all decks" : "Overwrite in subdecks"}
 		</button>
 		{#if form?.setting === name && form.overwritten}
@@ -129,7 +140,7 @@
 		{:else if taken}This is your own choice; it starts as the author's.{/if}
 	</p>
 	{@render errors("tacticLadder")}
-	<form id="setting-tacticLadder" method="POST" action="?/tacticLadder" class="ladder-form" use:enhance={keepLadder}>
+	<form id="setting-tacticLadder" method="POST" action="?/tacticLadder" class="ladder-form" use:enhance={keep}>
 		<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="tactic-cards" />
 		<button class="std-btn">Save</button>
 	</form>

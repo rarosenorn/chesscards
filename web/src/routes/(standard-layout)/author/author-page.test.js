@@ -100,7 +100,7 @@ describe("Author dashboard: Decks", () => {
 
 	it("removed for everyone: said so in place of the button, and why under the row", async () => {
 		const view = await openDecks({ decks: [deck({ takenDownReason: "copied from a book", removed: true })] });
-		expect(view.cells(true)[0].at(-1)).toBe("Removed");
+		expect(view.cells(true)[0].slice(-2)).toEqual(["", "Removed"]);
 		expect(view.buttons()).toEqual([]);
 		expect(view.notes()).toEqual(["Removed for everyone by Chesscards: copied from a book"]);
 		view.close();

@@ -8,7 +8,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 // the marketplace deck that a deck of the user's own is on the marketplace as
 const listingOf = async (userId, deckId) => userId && (await marketplace.getListingForDeck(userId, deckId))?.id;
 
-// asked from the deck's Settings, as Request upload: the changes are to the
+// asked from the Author dashboard: the changes are to the
 // page of the marketplace deck it is on the marketplace as
 export const load = async ({ locals, params }) => {
 	const own = locals.userId && await decks.getDeck(locals.userId, params.id);

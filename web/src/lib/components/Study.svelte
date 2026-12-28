@@ -123,8 +123,7 @@
 	// grade that follows it differently, and the button would be promising a
 	// date the card does not get.
 	// One scheduler per desired retention, each card scheduled for its own
-	// deck's (lib/deck-tree.js desiredRetention, the deck above's or the
-	// user's when it has none); built afresh when a refit's weights land.
+	// deck's; built afresh when a refit's weights land.
 	// svelte-ignore state_referenced_locally
 	let weights = $state.raw(fsrsParameters);
 	// svelte-ignore state_referenced_locally
@@ -146,9 +145,9 @@
 	// An unread article comes before any due card after it (see articles).
 	// Otherwise learning cards come first, as they fall due; then due reviews, shuffled
 	// once per visit (the keys live for the component, so grading doesn't
-	// reshuffle what's left) — or, where the deck at the top says so, in the
-	// order new cards come, with learning cards left from an earlier day
-	// sorted in among them; then new cards, in the order the decks they sit
+	// reshuffle what's left), or in order, as each deck's own review order says
+	// (reviewRanks), with learning cards left from an earlier day sorted in
+	// among them where it is in order; then new cards, in the order the decks they sit
 	// in give them (in order or mixed: newCardRanks). A tactic
 	// has no FSRS state: unseen it queues as new, seen-but-unfinished it
 	// queues with the reviews.

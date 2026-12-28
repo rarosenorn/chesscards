@@ -1,7 +1,7 @@
 <script>
 	import { invalidateAll } from "$app/navigation"
 	import { renderSVG } from "uqr"
-	import { authClient } from "$lib/auth-client.js"
+	import { authClient, isUnreachable } from "$lib/auth-client.js"
 
 	let { enabled, verified } = $props();
 
@@ -47,7 +47,7 @@
 	const confirm = () => run(async () => {
 		const { error: err } = await authClient.twoFactor.verifyTotp({ code: code.trim() });
 		if (err) {
-			error = "Wrong code";
+			error = isUnreachable(err) ? err.message : "Wrong code";
 			return;
 		}
 		reset();

@@ -10,7 +10,7 @@ const { authClient, goto, invalidateAll } = vi.hoisted(() => ({
 	goto: vi.fn(async () => {}),
 	invalidateAll: vi.fn(async () => {})
 }));
-vi.mock("$lib/auth-client.js", () => ({ authClient }));
+vi.mock("$lib/auth-client.js", () => ({ authClient, isUnreachable: () => false }));
 vi.mock("$app/navigation", () => ({ goto, invalidateAll }));
 vi.mock("$app/state", () => ({ page: { url: new URL("http://localhost/login?redirect_to=/admin") } }));
 

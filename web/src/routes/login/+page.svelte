@@ -1,7 +1,7 @@
 <script>
 	import { goto } from "$app/navigation"
 	import { page } from "$app/state"
-	import { authClient } from "$lib/auth-client.js"
+	import { authClient, isUnreachable } from "$lib/auth-client.js"
 	import SocialSignIn from "$lib/components/SocialSignIn.svelte"
 
 	let email = $state("");
@@ -54,6 +54,8 @@
 			errors = [useBackupCode ? "That backup code doesn't work" : "Wrong code"];
 		} else if (error.code === "ACCOUNT_TEMPORARILY_LOCKED") {
 			errors = ["Too many wrong codes. Try again later."];
+		} else if (isUnreachable(error)) {
+			errors = [error.message];
 		} else {
 			askingCode = false;
 			code = "";
@@ -62,7 +64,11 @@
 	}
 
 	const resendVerification = async () => {
-		await authClient.sendVerificationEmail({ email, callbackURL: "/my-flashcards" });
+		const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/my-flashcards" });
+		if (isUnreachable(error)) {
+			errors = [error.message];
+			return;
+		}
 		unverified = false;
 		errors = ["Verification email sent. Check your inbox"];
 	}

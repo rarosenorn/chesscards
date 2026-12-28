@@ -49,9 +49,10 @@
 							<td class="num">{deck.sales}</td>
 						{/if}
 						<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="-" /></td>
-						<!-- asked for from the deck it was published from, so not once that is deleted -->
+						<!-- asked for from the deck it was published from, so not once that is
+						     deleted, nor for a deck removed for good -->
 						<td class="sale-cell">
-							{#if deck.deckId}<a class="row-link" href="/my-flashcards/{deck.deckId}/request-changes">Request changes</a>{/if}
+							{#if deck.deckId && !deck.removed}<a class="row-link" href="/my-flashcards/{deck.deckId}/request-changes">Request changes</a>{/if}
 						</td>
 						<td class="sale-cell">
 							{#if deck.takenDownReason}

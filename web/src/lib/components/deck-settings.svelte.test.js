@@ -21,8 +21,8 @@ const open = (settings, options = {}) => {
 		props, section,
 		headings: () => [...target.querySelectorAll("h3")].map(h => h.textContent),
 		chosen: name => section(name).querySelector(".radio-choice:has(input:checked)").textContent.trim(),
-		button: name => section(name).querySelector("button[name=overwrite]"),
-		buttons: () => [...target.querySelectorAll("button[name=overwrite]")].map(b => [b.textContent.trim(), b.disabled]),
+		button: name => section(name).querySelector(".overwrite-row button"),
+		buttons: () => [...target.querySelectorAll(".overwrite-row button")].map(b => [b.textContent.trim(), b.disabled]),
 		close: () => { unmount(app); target.remove() }
 	};
 }
@@ -70,7 +70,16 @@ describe("the settings of a deck", () => {
 			const button = view.button(name);
 			expect(button.form.getAttribute("action")).toBe(action);
 			expect(new FormData(button.form).get(field)).toBe(value);
-			expect(new FormData(button.form).has("overwrite")).toBe(false);
+			// pressed, it says so in what is sent; Enter in the field sends the form alone
+			const { submit } = forms.submits.find(entry => entry.form === button.form);
+			const sent = () => { const formData = new FormData(button.form); submit({ formData }); return formData.has("overwrite"); };
+			const presses = [];
+			button.form.requestSubmit = () => presses.push(sent());
+			button.click();
+			expect(presses).toEqual([true]);
+			expect(sent()).toBe(false);
+			expect([...button.form.elements].filter(el => el.type === "submit").map(el => el.textContent))
+				.toEqual(name === "Tactic cards" ? ["Save"] : []);
 		}
 		view.close();
 	});
@@ -124,7 +133,7 @@ describe("the settings of a deck", () => {
 		field.dispatchEvent(new Event("input", { bubbles: true }));
 		flushSync();
 		const { submit } = forms.submits.find(entry => entry.form === field.form);
-		await submit()({ result: { type: "success" }, update: async () => {} });
+		await submit({ formData: new FormData(field.form) })({ result: { type: "success" }, update: async () => {} });
 		flushSync();
 		expect(field.value).toBe("14, 60, 180");
 		view.close();

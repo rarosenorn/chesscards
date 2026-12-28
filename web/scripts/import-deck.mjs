@@ -340,7 +340,8 @@ try {
 						: [new Date(), null, null, null, null, null, null, null, null, null]
 					await client.query(`update cards set front=$2, back=$3, card_type=$4, deck_id=$5, position=$6,
 						due=$7, stability=$8, difficulty=$9, elapsed_days=$10, scheduled_days=$11,
-						reps=$12, lapses=$13, learning_steps=$14, state=$15, last_review=$16 where id=$1`,
+						reps=$12, lapses=$13, learning_steps=$14, state=$15, last_review=$16,
+						finished_at=null, solved=false where id=$1`,
 						[row.id, JSON.stringify(card.front), card.back ? JSON.stringify(card.back) : null,
 							card.type, target.id, position, ...fsrs])
 				} else {

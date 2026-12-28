@@ -174,7 +174,7 @@
 		width: 885px;
 	}
 	.col-deck {
-		width: 310px;
+		width: 290px;
 	}
 	.col-price {
 		width: 80px;
@@ -192,7 +192,7 @@
 		width: 95px;
 	}
 	.col-changes {
-		width: 130px;
+		width: 150px;
 	}
 	.col-sale {
 		width: 120px;
@@ -226,6 +226,7 @@
 		background: none;
 		font: inherit;
 		font-size: 0.875rem;
+		white-space: nowrap;
 		color: black;
 		text-decoration: underline;
 		cursor: pointer;

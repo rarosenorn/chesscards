@@ -139,7 +139,7 @@ describe("a tactic played on the board", () => {
 	})
 
 	it("climbs the ladder its deck sets", async () => {
-		const withLadder = (cards, ladder) => ({ ...deckOf(cards), decks: deckOf(cards).decks.map(entry => ({ ...entry, ladder })) });
+		const withLadder = (cards, ladder) => ({ ...deckOf(cards), decks: deckOf(cards).decks.map(entry => ({ ...entry, tactic_ladder: ladder })) });
 		const target = document.createElement("div");
 		document.body.append(target);
 		const app = mount(Study, {

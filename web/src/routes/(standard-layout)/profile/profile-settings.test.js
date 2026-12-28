@@ -17,7 +17,8 @@ const open = ({ form = null } = {}) => {
 	const target = document.createElement("div");
 	document.body.append(target);
 	const app = mount(Page, { target, props: { form, data: {
-		user: { displayName: "Me", email: "me@example.com" }, boardPrefs: DEFAULT_BOARD_PREFS, rolloverHour: 4, desiredRetention: 0.9,
+		user: { displayName: "Me", email: "me@example.com" }, boardPrefs: DEFAULT_BOARD_PREFS, rolloverHour: 4,
+		deckSettings: { reviewsInOrder: false, inOrder: true, retention: 0.9, tacticLadder: [14, 60, 180] },
 		hasPublished: false, payouts: null, twoFactor: { required: false }
 	} } });
 	return { target, close: () => { unmount(app); target.remove(); } };
@@ -27,47 +28,8 @@ describe("Settings' sections", () => {
 	it("are headed as the deck's are, from the name down to the danger zone", async () => {
 		const view = open();
 		expect([...view.target.querySelectorAll(".container > section > h3")].map(h => h.textContent.trim()))
-			.toEqual(["Display name", "Board", "A new day starts at", "Desired retention", "Account", "Danger zone"]);
+			.toEqual(["Display name", "Board", "A new day starts at", "Review order", "Subdeck progression", "Desired retention", "Tactic cards", "Account", "Danger zone"]);
 		expect(view.target.querySelector("#display-name").labels[0].textContent).toBe("Display name");
-		view.close();
-	})
-})
-
-describe("Settings' desired retention", () => {
-	it("is typed in percents to one decimal, shown with its decimal, saves when changed, and shows the intervals of Good every time as it is typed", async () => {
-		const view = open();
-		await tick();
-		const section = [...view.target.querySelectorAll("section")].find(f => f.querySelector("h3")?.textContent === "Desired retention");
-		expect(section.querySelector(".section-note").textContent).toMatch(/80 to\s+95% is\s+considered reasonable/);
-		const input = section.querySelector("input[type=number]");
-		expect(input.value).toBe("90.0");
-		const at90 = section.querySelector(".intervals").textContent;
-		expect(at90).toMatch(/^Pressing Good every time: 10m, /);
-		const form = section.querySelector("form");
-		form.requestSubmit = vi.fn();
-		input.value = "80";
-		input.dispatchEvent(new Event("input", { bubbles: true }));
-		input.dispatchEvent(new Event("change", { bubbles: true }));
-		await tick();
-		expect(form.requestSubmit).toHaveBeenCalled();
-		expect(input.value).toBe("80.0");
-		expect(new FormData(form).get("desired-retention")).toBe("80.0");
-		const at80 = section.querySelector(".intervals").textContent;
-		expect(at80).not.toBe(at90);
-		input.value = "80.5";
-		input.dispatchEvent(new Event("input", { bubbles: true }));
-		await tick();
-		expect(section.querySelector(".intervals").textContent).not.toBe(at80);
-		input.dispatchEvent(new Event("change", { bubbles: true }));
-		await tick();
-		expect(input.value).toBe("80.5");
-		input.value = "80.55";
-		input.dispatchEvent(new Event("input", { bubbles: true }));
-		input.dispatchEvent(new Event("change", { bubbles: true }));
-		await tick();
-		expect(input.value).toBe("80.55");
-		expect(section.querySelector(".intervals")).toBe(null);
-		expect([...section.querySelectorAll("form")].find(f => f.getAttribute("action") === "?/retentionEverywhere").textContent.trim()).toBe("Use for all decks");
 		view.close();
 	})
 })

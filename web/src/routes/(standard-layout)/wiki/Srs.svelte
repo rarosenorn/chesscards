@@ -24,8 +24,7 @@
 	(the deck's own cards count as the first). With Open, every deck inside is
 	open from the start and new cards come from each in turn, for studying
 	separate decks together. Each deck keeps its own choice wherever you start
-	studying from, so a course set to Progression keeps it inside an open deck. On a deck taken from the marketplace the choice
-	is yours; it starts as the author's.
+	studying from, so a course set to Progression keeps it inside an open deck.
 </p>
 
 <p>
@@ -73,10 +72,37 @@
 <h3>Review order</h3>
 
 <p>
-	Cards due for review come in <strong>random</strong> order, unless the deck at
-	the top of the list is set under its <strong>Settings</strong> to take its
-	due cards <strong>in order</strong>: then they come in the order new cards
-	do, for lines best seen in sequence, like openings. Every deck inside it
-	follows it. On a deck taken from the marketplace the choice is yours; it
-	starts as the author's.
+	Each deck shows its due cards in <strong>random</strong> order or
+	<strong>in order</strong>, as chosen under its <strong>Settings</strong>.
+	New cards always come in order, after the reviews, and a learning card goes
+	to the front of the queue when due, behind any other learning cards already
+	due.
+</p>
+<ul>
+	<li><strong>In order:</strong> the deck's own cards come first, by position,
+		then each subdeck in turn, one finished before the next. A random subdeck
+		waits for its turn and is shuffled within itself.</li>
+	<li><strong>Random:</strong> the deck's own cards are shuffled together with
+		the cards of its random subdecks. A subdeck set to In order stays
+		together, in its order, at a random place among the others.</li>
+</ul>
+<p>
+	The same rules apply at every level, whichever deck you choose to study.
+</p>
+
+<h3>Where a deck's settings come from</h3>
+
+<p>
+	Review order, Subdeck progression, Desired retention and the days of Tactic
+	cards are set on each deck. A new deck starts with the ones in your
+	<strong>Settings</strong>, and a new subdeck with those of the deck it is made
+	in. After that they are its own: changing the deck above, or moving the deck,
+	does not change them. To give all of them the same, press
+	<strong>Overwrite in subdecks</strong> under the setting, or
+	<strong>Overwrite in all decks</strong> in your Settings.
+</p>
+<p>
+	A deck taken from the marketplace starts with its author's Review order and
+	Subdeck progression, and with your Desired retention. You can change all
+	three. Its tactic days stay the author's.
 </p>

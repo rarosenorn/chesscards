@@ -6,7 +6,7 @@
 	import { boardAlignment } from "$lib/side-alignment.js"
 	import { ttGenerateHTML } from "$lib/tiptap-utility.js"
 	import { countBoards, boardsBefore, sideHasContent, countPuzzles, blockKey } from "$lib/card-utils.js"
-	import { DEFAULT_TACTIC_LADDER, isSeen, readingOrder, byReadingOrder, cardsUnder, unlockedDeckIds, firstLockedDeck, newCardRanks, deckProgress, deckTrail } from "$lib/deck-tree.js"
+	import { DEFAULT_TACTIC_LADDER, isSeen, readingOrder, byReadingOrder, cardsUnder, unlockedDeckIds, firstLockedDeck, newCardRanks, reviewRanks, deckProgress, deckTrail } from "$lib/deck-tree.js"
 	import { isDueAt, isDueSoonAt, availableAt, dayStart, dayEnd, DAY_MS, DEFAULT_ROLLOVER_HOUR, LEARN_AHEAD_MS } from "$lib/rollover.js"
 	import { DEFAULT_RETENTION } from "$lib/retention.js"
 	import Chessboard from "$lib/components/Chessboard.svelte"
@@ -140,7 +140,7 @@
 		};
 	});
 	const schedulerFor = card =>
-		schedulers(deck.decks.find(entry => entry.id === card?.deck_id)?.desiredRetention ?? desiredRetention);
+		schedulers(deck.decks.find(entry => entry.id === card?.deck_id)?.retention ?? desiredRetention);
 
 	// --- the queue ---
 	// An unread article comes before any due card after it (see articles).
@@ -178,10 +178,17 @@
 		}
 		return ranking.ranks;
 	}
-	// the same order over every card: for reviews taken in order, and for an
-	// unread article, which comes before every card after it
+	// the same order over every card, for an unread article, which comes
+	// before every card after it
 	let orderRanks = $derived(newCardRanks(deck.decks, deck.cards));
-	let reviewRanks = $derived(deck.reviewsInOrder ? orderRanks : null);
+	// the order reviews come in, by each deck's own review order
+	let reviewOrder = $derived(reviewRanks(deck.decks, deck.cards, shuffleKey));
+	// the decks whose cards have a place to keep: in order, or inside one that is
+	let inOrderDecks = $derived.by(() => {
+		const byId = new Map(deck.decks.map(entry => [entry.id, entry]));
+		const keepsPlace = entry => !!entry && (entry.reviews_in_order || keepsPlace(byId.get(entry.parent_id)));
+		return new Set(deck.decks.filter(keepsPlace).map(entry => entry.id));
+	});
 
 	// Progression gates only the introduction of unseen cards: anything
 	// already met keeps its reviews coming even if its deck has fallen back
@@ -241,7 +248,7 @@
 	let requeued = $state({});
 	const queueDue = card => Math.max(Date.parse(card.due), requeued[card.id] ?? -Infinity);
 	const isQueuedDue = card => isDue(card) && (requeued[card.id] ?? -Infinity) <= now;
-	const leftOver = card => reviewRanks != null && queueOf(card) === "learn"
+	const leftOver = card => inOrderDecks.has(card.deck_id) && queueOf(card) === "learn"
 		&& Date.parse(card.last_review) < dayStart(now, rolloverHour());
 	const learnsToday = card => queueOf(card) === "learn" && !leftOver(card);
 	const requeue = card => {
@@ -273,7 +280,7 @@
 		if (learning.length) return learning.reduce(byDueTime);
 		const reviews = due.filter(card => isReviewState(card) || leftOver(card));
 		if (reviews.length) {
-			const key = reviewRanks ? card => reviewRanks.get(card.id) : card => shuffleKey(card.id);
+			const key = card => reviewOrder.get(card.id) ?? Infinity;
 			return reviews.reduce((min, card) => key(card) < key(min) ? card : min);
 		}
 		if (due.length) {
@@ -572,7 +579,7 @@
 	// last rung the card is finished for good. Incorrect re-queues it a day
 	// later (a post-fail success can't come from short-term memory) and starts
 	// the ladder over. The ladder is the card's deck's (lib/deck-tree.js).
-	let ladder = $derived(deck.decks.find(entry => entry.id === currentCard?.deck_id)?.ladder ?? DEFAULT_TACTIC_LADDER);
+	let ladder = $derived(deck.decks.find(entry => entry.id === currentCard?.deck_id)?.tactic_ladder ?? DEFAULT_TACTIC_LADDER);
 	// what Correct does to the card on screen, as the label over the button
 	let tacticCorrectLabel = $derived.by(() => {
 		const days = ladder[currentCard?.reps ?? 0];

@@ -261,10 +261,13 @@ try {
 	const deckExisted = Boolean(deck)
 	if (!deck) {
 		({ rows: [deck] } = await client.query(`
-			insert into decks(user_id, name, position) values($1, $2, (select coalesce(max(position), 0) + 1 from (
+			insert into decks(user_id, name, position, in_order, reviews_in_order, tactic_ladder, desired_retention)
+			select u.id, $2, (select coalesce(max(position), 0) + 1 from (
 				select position from decks where user_id = $1 and parent_id is null
 				union all
-				select position from marketplace_deck_instances where user_id = $1 and parent_id is null) top))
+				select position from marketplace_deck_instances where user_id = $1 and parent_id is null) top),
+				u."subdeckProgression", u."reviewsInOrder", u."tacticLadder", u."desiredRetention"
+			from "user" u where u.id = $1
 			returning id, name, position`, [user.id, spec.deck]))
 	}
 
@@ -375,11 +378,13 @@ try {
 			let child = await childByName(target.id, chapter.name)
 			if (!child) {
 				({ rows: [child] } = await client.query(`
-					insert into decks(user_id, name, parent_id, position)
-					values ($1, $2, $3, (select coalesce(max(position), 0) + 1 from (
+					insert into decks(user_id, name, parent_id, position, in_order, reviews_in_order, tactic_ladder, desired_retention)
+					select $1, $2, p.id, (select coalesce(max(position), 0) + 1 from (
 						select position from decks where parent_id = $3
 						union all
-						select position from marketplace_deck_instances where parent_id = $3) siblings))
+						select position from marketplace_deck_instances where parent_id = $3) siblings),
+						p.in_order, p.reviews_in_order, p.tactic_ladder, p.desired_retention
+					from decks p where p.id = $3
 					returning id, name, position`, [user.id, chapter.name, target.id]))
 				console.log(`${indent}chapter "${chapter.name}" (new)`)
 			} else {

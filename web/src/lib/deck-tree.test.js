@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { DEFAULT_TACTIC_LADDER, tacticLadder, unlockedDeckIds, firstLockedDeck, newCardRanks, deckListing, deckOutline, readingOrder, byReadingOrder, deckTrail, deckPath, deckSubtree, cardsUnder, deckChoices } from "./deck-tree.js"
+import { unlockedDeckIds, firstLockedDeck, newCardRanks, reviewRanks, deckListing, deckOutline, readingOrder, byReadingOrder, deckTrail, deckPath, deckSubtree, cardsUnder, deckChoices } from "./deck-tree.js"
 
 const deck = (id, position, parent_id = null, in_order = true) => ({ id, name: id, position, parent_id, in_order });
 const mixed = (id, position, parent_id = null) => deck(id, position, parent_id, false);
@@ -244,18 +244,34 @@ describe("the outline", () => {
 	})
 })
 
-describe("a tactic card's ladder", () => {
-	const byId = new Map([
-		{ id: "top", parent_id: null, tactic_ladder: null },
-		{ id: "drills", parent_id: "top", tactic_ladder: [1, 3, 7] },
-		{ id: "inner", parent_id: "drills", tactic_ladder: null },
-		{ id: "plain", parent_id: "top", tactic_ladder: null }
-	].map(deck => [deck.id, deck]));
+describe("the order reviews come in", () => {
+	const deckOf = (id, position, parent_id, reviews_in_order) => ({ id, name: id, position, parent_id, in_order: false, reviews_in_order });
+	const cardsOf = (...ids) => ids.map(id => ({ id, deck_id: id.slice(0, -1), position: +id.at(-1) }));
+	// every id's random number, as given; 0 otherwise
+	const order = (decks, cards, keys = {}) => {
+		const ranks = reviewRanks(decks, cards, id => keys[id] ?? 0);
+		return cards.map(card => card.id).sort((a, b) => ranks.get(a) - ranks.get(b));
+	};
 
-	it("is the deck's own, or the nearest above, or the default", () => {
-		expect(tacticLadder(byId, "drills")).toEqual([1, 3, 7]);
-		expect(tacticLadder(byId, "inner")).toEqual([1, 3, 7]);
-		expect(tacticLadder(byId, "plain")).toBe(DEFAULT_TACTIC_LADDER);
-		expect(tacticLadder(byId, null)).toBe(DEFAULT_TACTIC_LADDER);
+	it("in order: its own cards, then each deck inside, one finished before the next even when all are open", () => {
+		const decks = [deckOf("top", 1, null, true), deckOf("a", 1, "top", true), deckOf("b", 2, "top", true)];
+		expect(order(decks, cardsOf("b1", "a2", "a1", "b2", "top1"))).toEqual(["top1", "a1", "a2", "b1", "b2"]);
+	});
+
+	it("a random deck inside one in order waits its turn, shuffled within itself", () => {
+		const decks = [deckOf("top", 1, null, true), deckOf("a", 1, "top", true), deckOf("b", 2, "top", false), deckOf("c", 3, "top", true)];
+		expect(order(decks, cardsOf("a1", "b1", "b2", "b3", "c1"), { b1: 0.5, b2: 0.9, b3: 0.1 })).toEqual(["a1", "b3", "b1", "b2", "c1"]);
+	});
+
+	it("random: its own cards and its random decks' shuffled together, one in order staying together at its place", () => {
+		const decks = [deckOf("top", 1, null, false), deckOf("a", 1, "top", false), deckOf("b", 2, "top", true)];
+		expect(order(decks, cardsOf("top1", "top2", "a1", "a2", "b1", "b2"), { top1: 0.8, top2: 0.1, a1: 0.9, a2: 0.2, b: 0.5, b1: 0, b2: 1 }))
+			.toEqual(["top2", "a2", "b1", "b2", "top1", "a1"]);
+	});
+
+	it("holds at every level: in order inside random inside random is still one piece of the whole", () => {
+		const decks = [deckOf("top", 1, null, false), deckOf("a", 1, "top", false), deckOf("c", 1, "a", true), deckOf("d", 1, "c", false)];
+		expect(order(decks, cardsOf("top1", "a1", "c1", "d1", "d2"), { top1: 0.6, a1: 0.1, c: 0.3, d1: 0.9, d2: 0.2 }))
+			.toEqual(["a1", "c1", "d2", "d1", "top1"]);
 	});
 });

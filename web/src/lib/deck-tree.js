@@ -35,24 +35,9 @@ const isGraduated = card => card.card_type === "basic"
 	: card.finished_at != null || (card.reps ?? 0) > 0;
 
 // A tactic card's ladder: the days a solve waits, step by step; one more
-// solve after the last retires the card. A deck's own, or else the nearest
-// deck above's, or else the default. byId: the library's decks by id.
+// solve after the last retires the card. Each deck has its own; this is what
+// a new account's decks start with.
 const DEFAULT_TACTIC_LADDER = [14, 60, 180];
-const tacticLadder = (byId, deckId) => {
-	for (let at = byId.get(deckId); at; at = byId.get(at.parent_id)) {
-		if (at.tactic_ladder) return at.tactic_ladder;
-	}
-	return DEFAULT_TACTIC_LADDER;
-}
-
-// A deck's desired retention: its own, or else the nearest deck above's, or
-// else the user's own (fallback). byId: the library's decks by id.
-const desiredRetention = (byId, deckId, fallback) => {
-	for (let at = byId.get(deckId); at; at = byId.get(at.parent_id)) {
-		if (at.retention != null) return at.retention;
-	}
-	return fallback;
-}
 
 // what progression needs to know of a set of cards, and its verdict on them.
 // (The My flashcards list has only such counts, per deck, to go on.)
@@ -231,6 +216,32 @@ const newCardRanks = (decks, cards) => {
 	return new Map(ranked.map((card, rank) => [card.id, rank]));
 }
 
+// The order cards due for review come in, as a rank for each of `cards` (card
+// id -> 0..n-1), by each deck's own review order. A deck in order gives its
+// own cards and then each deck inside it, one finished before the next,
+// whether or not they unlock in turn. A random one shuffles its own cards
+// together with those of the random decks inside it, and a deck in order
+// inside it stays together, in its order, at a random place among them.
+// shuffleKey: a card's or deck's id -> its random number, the same each time
+// it is asked, so the order holds still through a visit.
+const reviewRanks = (decks, cards, shuffleKey) => {
+	const children = childrenByParent(decks);
+	const ownCards = new Map(decks.map(deck => [deck.id, []]));
+	for (const card of [...cards].sort((a, b) => a.position - b.position)) ownCards.get(card.deck_id)?.push(card);
+	// what a random deck shuffles: { key, cards }, one card or a deck in order
+	const pieces = deck => deck.reviews_in_order
+		? [{ key: shuffleKey(deck.id), cards: sequence(deck) }]
+		: [
+			...ownCards.get(deck.id).map(card => ({ key: shuffleKey(card.id), cards: [card] })),
+			...(children.get(deck.id) ?? []).flatMap(pieces)
+		];
+	const sequence = deck => deck.reviews_in_order
+		? [...ownCards.get(deck.id), ...(children.get(deck.id) ?? []).flatMap(sequence)]
+		: pieces(deck).sort((a, b) => a.key - b.key).flatMap(piece => piece.cards);
+	const ranked = (children.get(null) ?? []).flatMap(sequence);
+	return new Map(ranked.map((card, rank) => [card.id, rank]));
+}
+
 // The My flashcards list's rows: every deck in reading order, each with the
 // counts of everything under it (the learning and review cards due, and
 // every new card, in a deck progression still holds shut as much as in an
@@ -265,4 +276,4 @@ const deckProgress = cards => ({
 	total: cards.length
 });
 
-export { GRADUATED_SHARE, DEFAULT_TACTIC_LADDER, tacticLadder, desiredRetention, isSeen, isGraduated, cardStats, statsPass, childrenByParent, deckOutline, readingOrder, byReadingOrder, deckTrail, deckPath, deckSubtree, cardsUnder, deckChoices, unlockedDeckIds, firstLockedDeck, newCardRanks, deckListing, deckProgress }
+export { GRADUATED_SHARE, DEFAULT_TACTIC_LADDER, isSeen, isGraduated, cardStats, statsPass, childrenByParent, deckOutline, readingOrder, byReadingOrder, deckTrail, deckPath, deckSubtree, cardsUnder, deckChoices, unlockedDeckIds, firstLockedDeck, newCardRanks, reviewRanks, deckListing, deckProgress }

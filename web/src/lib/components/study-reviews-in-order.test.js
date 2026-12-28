@@ -16,9 +16,8 @@ vi.mock("$lib/cards.remote.js", () => ({
 
 const { default: Study } = await import("./Study.svelte");
 
-// Cards due for review come shuffled, or, where the deck at the top says so,
-// in the order new cards come: deck by deck in a deck taking its decks in
-// order, one from each in turn in a mixed one.
+// Cards due for review come shuffled, or in order, by each deck's own review
+// order (reviewRanks, lib/deck-tree.js).
 
 const text = words => [{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } }];
 // a card on a real schedule, due since yesterday
@@ -29,12 +28,12 @@ const due = (id, deck_id, position) => ({
 	id, deck_id, position, card_type: "basic", finished_at: null,
 	front: text(`Question ${id}`), back: text(`Answer ${id}`)
 });
-const deckOf = ({ reviewsInOrder, inOrder = true }) => ({
-	id: "deck", name: "The deck", inOrder, reviewsInOrder, intro: null, ancestors: [],
+const deckOf = ({ reviewsInOrder, inOrder = true, inside = reviewsInOrder }) => ({
+	id: "deck", name: "The deck", inOrder, intro: null, ancestors: [],
 	decks: [
-		{ id: "deck", name: "The deck", position: 1, parent_id: null, in_order: inOrder, intro: null },
-		{ id: "a", name: "First", position: 1, parent_id: "deck", in_order: true, intro: null },
-		{ id: "b", name: "Second", position: 2, parent_id: "deck", in_order: true, intro: null }
+		{ id: "deck", name: "The deck", position: 1, parent_id: null, in_order: inOrder, reviews_in_order: reviewsInOrder, intro: null },
+		{ id: "a", name: "First", position: 1, parent_id: "deck", in_order: true, reviews_in_order: inside, intro: null },
+		{ id: "b", name: "Second", position: 2, parent_id: "deck", in_order: true, reviews_in_order: inside, intro: null }
 	],
 	cards: [due("a1", "a", 1), due("a2", "a", 2), due("b1", "b", 1), due("b2", "b", 2)]
 });
@@ -80,8 +79,13 @@ describe("due cards", () => {
 		expect(await session(deckOf({ reviewsInOrder: true }))).toEqual(["a1", "a2", "b1", "b2"]);
 	})
 
-	it("come one from each deck in turn where the decks inside are mixed", async () => {
-		expect(await session(deckOf({ reviewsInOrder: true, inOrder: false }))).toEqual(["a1", "b1", "a2", "b2"]);
+	it("come one deck after the other where the decks inside are all open too", async () => {
+		expect(await session(deckOf({ reviewsInOrder: true, inOrder: false }))).toEqual(["a1", "a2", "b1", "b2"]);
+	})
+
+	it("of each deck in order stay together in a random one", async () => {
+		const order = await session(deckOf({ reviewsInOrder: false, inside: true }));
+		expect([["a1", "a2", "b1", "b2"], ["b1", "b2", "a1", "a2"]]).toContainEqual(order);
 	})
 
 	// a card left on its 10m learning step, graded `ago` ms back
@@ -104,8 +108,8 @@ describe("due cards", () => {
 	})
 
 	it("come shuffled otherwise", async () => {
-		let next = 1;
-		vi.spyOn(Math, "random").mockImplementation(() => next++ / 10);
+		let next = 9;
+		vi.spyOn(Math, "random").mockImplementation(() => next-- / 100);
 		const order = await session(deckOf({ reviewsInOrder: false }));
 		expect(order).toHaveLength(4);
 		expect(order).not.toEqual(["a1", "a2", "b1", "b2"]);

@@ -229,45 +229,28 @@ const approveUploadRequest = async requestId => {
 		await client.query("delete from marketplace_old_slugs where slug = $1", [slug]);
 
 		const { rows: [mpDeck] } = await client.query(
-			// reviews in order is read at the top of the list, so a deck published
-			// from inside another takes it from the deck at the top; its tactic
-			// ladder is the nearest one set, its own or a deck's above
 			`insert into marketplace_decks(user_id, name, slug, description, price, theme, image, image_type, in_order, reviews_in_order, tactic_ladder, deck_id, author_terms_version)
-			 select $1, $2, $10, $3, $4, $5, $6, $7, d.in_order, (
-				with recursive up(id, parent_id, reviews_in_order) as (
-					select d.id, d.parent_id, d.reviews_in_order
-					union all
-					select above.id, above.parent_id, above.reviews_in_order from decks above join up on above.id = up.parent_id
-				)
-				select reviews_in_order from up where parent_id is null
-			 ), (
-				with recursive up(parent_id, tactic_ladder, depth) as (
-					select d.parent_id, d.tactic_ladder, 0
-					union all
-					select above.parent_id, above.tactic_ladder, up.depth + 1 from decks above join up on above.id = up.parent_id
-				)
-				select tactic_ladder from up where tactic_ladder is not null order by depth limit 1
-			 ), d.id, $9 from decks d where d.id = $8 returning id`,
+			 select $1, $2, $10, $3, $4, $5, $6, $7, d.in_order, d.reviews_in_order, d.tactic_ladder, d.id, $9 from decks d where d.id = $8 returning id`,
 			// the description as JSON text, as pg would send its blocks array as a postgres array
 			[request.user_id, request.name, JSON.stringify(request.description), request.price, request.theme, request.image, request.image_type, request.deck_id, request.author_terms_version, slug]
 		);
-		// The decks inside it travel with the cards, each with its in order /
-		// mixed and its tactic ladder. Every one gets its new id up front (copies),
+		// The decks inside it travel with the cards, each with its own
+		// settings. Every one gets its new id up front (copies),
 		// so a copy can name its parent's copy (none for those directly
 		// inside the published deck) and each card its deck's (none for the
 		// published deck's own), all in the one statement. array_position
 		// gives the preview cards their requested order and leaves
 		// non-preview cards (and since-deleted preview ids) at null.
 		await client.query(`
-			with recursive inside(id, parent_id, name, position, in_order, tactic_ladder) as (
-				select id, null::uuid, name, position, in_order, tactic_ladder from decks where parent_id = $2
+			with recursive inside(id, parent_id, name, position, in_order, reviews_in_order, tactic_ladder) as (
+				select id, null::uuid, name, position, in_order, reviews_in_order, tactic_ladder from decks where parent_id = $2
 				union all
-				select d.id, d.parent_id, d.name, d.position, d.in_order, d.tactic_ladder from decks d join inside on d.parent_id = inside.id
+				select d.id, d.parent_id, d.name, d.position, d.in_order, d.reviews_in_order, d.tactic_ladder from decks d join inside on d.parent_id = inside.id
 			), copies as (
 				select inside.*, gen_random_uuid() copy_id from inside
 			), copied_decks as (
-				insert into marketplace_subdecks(id, marketplace_deck_id, parent_id, name, position, in_order, tactic_ladder)
-				select copy.copy_id, $1, parent.copy_id, copy.name, copy.position, copy.in_order, copy.tactic_ladder
+				insert into marketplace_subdecks(id, marketplace_deck_id, parent_id, name, position, in_order, reviews_in_order, tactic_ladder)
+				select copy.copy_id, $1, parent.copy_id, copy.name, copy.position, copy.in_order, copy.reviews_in_order, copy.tactic_ladder
 				from copies copy
 				left join copies parent on parent.id = copy.parent_id
 			)
@@ -741,6 +724,13 @@ const insertDeckInstance = async (client, userId, marketplaceDeckId) => {
 		[userId, marketplaceDeckId]
 	);
 	if (!instance) return null;
+	// it starts with the author's settings, but the studier's desired retention
+	await client.query(`
+		update marketplace_deck_instances i set retention_overrides = (
+			select jsonb_object_agg(deck.id::text, u."desiredRetention") from (
+				select i.id union all select ms.id from marketplace_subdecks ms where ms.marketplace_deck_id = i.marketplace_deck_id
+			) deck)
+		from "user" u where u.id = i.user_id and i.id = $1`, [instance.id]);
 	const emptyCard = createEmptyCard();
 	// tactic cards and articles get null FSRS state (they're scheduled by
 	// finished_at/due alone)
@@ -807,13 +797,13 @@ const restoreAuthorDeck = (userId, marketplaceDeckId) => inTransaction(async cli
 	);
 	if (rowCount !== 1) return null;
 	const { rows: [deck] } = await client.query(`
-		insert into decks(user_id, name, description, theme, image, image_type, in_order, reviews_in_order, tactic_ladder, position)
-		select md.user_id, md.name, md.description, md.theme, md.image, md.image_type, md.in_order, md.reviews_in_order, md.tactic_ladder,
+		insert into decks(user_id, name, description, theme, image, image_type, in_order, reviews_in_order, tactic_ladder, desired_retention, position)
+		select md.user_id, md.name, md.description, md.theme, md.image, md.image_type, md.in_order, md.reviews_in_order, md.tactic_ladder, u."desiredRetention",
 			(select coalesce(max(position), 0) + 1 from (
 				select position from decks where user_id = $2 and parent_id is null
 				union all
 				select position from marketplace_deck_instances where user_id = $2 and parent_id is null) top)
-		from marketplace_decks md
+		from marketplace_decks md join "user" u on u.id = md.user_id
 		where md.id = $1 and md.user_id = $2 and md.deck_id is null
 		returning id`,
 		[marketplaceDeckId, userId]
@@ -828,9 +818,12 @@ const restoreAuthorDeck = (userId, marketplaceDeckId) => inTransaction(async cli
 		with copies as (
 			select s.*, gen_random_uuid() copy_id from marketplace_subdecks s where s.marketplace_deck_id = $1
 		), copied_decks as (
-			insert into decks(id, user_id, parent_id, name, position, in_order, tactic_ladder)
-			select copy.copy_id, $2, coalesce(parent.copy_id, $3), copy.name, copy.position, copy.in_order, copy.tactic_ladder
+			insert into decks(id, user_id, parent_id, name, position, in_order, reviews_in_order, tactic_ladder, desired_retention)
+			select copy.copy_id, $2, coalesce(parent.copy_id, $3), copy.name, copy.position, copy.in_order,
+				coalesce(copy.reviews_in_order, md.reviews_in_order), coalesce(copy.tactic_ladder, md.tactic_ladder), u."desiredRetention"
 			from copies copy
+			join marketplace_decks md on md.id = copy.marketplace_deck_id
+			join "user" u on u.id = $2
 			left join copies parent on parent.id = copy.parent_id
 		)
 		insert into cards(deck_id, position, front, back, card_type,

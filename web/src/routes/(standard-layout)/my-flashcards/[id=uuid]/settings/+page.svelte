@@ -5,13 +5,10 @@
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { confirmDeckDelete } from "$lib/deck-delete.js"
-	import { retentionFromPercent, percentText } from "$lib/retention.js"
-	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
+	import DeckSettings from "$lib/components/DeckSettings.svelte"
 
 	let { data, form } = $props();
 
-	// whether there are decks inside it to unlock in turn (inOrder) or have open
-	let holdsDecks = $derived(data.deck.decks.length > 1);
 	// decks of the user's own inside it, the ones that can take its tactic ladder
 	let holdsOwnDecks = $derived(data.deck.decks.some(entry => !entry.bought && entry.id !== data.deck.id));
 	// a marketplace deck taken, as against a deck inside one
@@ -19,33 +16,6 @@
 	// a marketplace deck taken somewhere inside it, which deleting it does not take
 	let takenInside = $derived(data.deck.decks.some(entry => entry.bought && entry.id === entry.instance_id && entry.id !== data.deck.id));
 
-	// a ladder said in words: "14, 60 and 180 days"
-	const days = ladder => ladder.length === 1
-		? `${ladder[0]} day${ladder[0] === 1 ? "" : "s"}`
-		: `${ladder.slice(0, -1).join(", ")} and ${ladder.at(-1)} days`;
-
-	const percent = retention => `${percentText(retention)}%`;
-
-	// the deck's own retention, typed in percents to one decimal, or the one above it;
-	// Own starts from the one above. Derived, so the page turned to another
-	// deck (the switcher keeps the tab) shows that deck's; picking and typing
-	// override it until the page's data changes.
-	let retentionMode = $derived(data.deck.retention == null ? "inherit" : "own");
-	let ownPercent = $derived(percentText(data.deck.retention ?? data.deck.parentRetention));
-	// a percent typed in full, "93" or "92.50", is shown as saved: "93.0", "92.5"
-	const settleRetention = e => {
-		const retention = retentionFromPercent(e.currentTarget.value);
-		if (retention != null) ownPercent = percentText(retention);
-	};
-	// the input next to Own is drawn once Own is picked: wait for it, so the
-	// save it starts sends the number
-	const saveRetention = async e => {
-		const form = e.currentTarget;
-		await tick();
-		form.requestSubmit();
-	};
-
-	let ladderSaves = $state(0);
 	let deleteForm = $state();
 	let resetForm = $state();
 
@@ -65,13 +35,10 @@
 	}
 
 	const listed = parts => parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
-
-	// without the form's reset once saved, which would show the choice made
-	// before for a moment
-	const keepChoice = () => ({ update }) => update({ reset: false });
 </script>
 
 <StandardLayout>
+<div class="sections">
 	{#if !data.deck.isMarketplace}
 	<section>
 		<h3>Deck name</h3>
@@ -89,150 +56,14 @@
 	</section>
 	{/if}
 
-	<!-- said at the top of the list only: everything inside follows it -->
-	{#if data.deck.ancestors.length === 0}
-	<section>
-		<h3>Review order</h3>
-		<p class="section-note">
-			Determines whether due cards in review state are shown in random order or
-			in the order of their position in the deck. (New cards are always shown
-			in order. A learning card goes to the front of the queue when due, behind
-			any other learning cards already due.)
-			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
-		</p>
-		<form method="POST" action="?/reviewsInOrder" use:enhance={keepChoice} onchange={e => e.currentTarget.requestSubmit()}>
-			<div class="radio-choices">
-				{#each [{ value: "mixed", label: "Random" }, { value: "in-order", label: "In order" }] as option}
-					{@const chosen = (option.value === "in-order") === data.deck.reviewsInOrder}
-					<label class="radio-choice">
-						<input type="radio" name="value" value={option.value} checked={chosen} />
-						{option.label}
-					</label>
-				{/each}
-			</div>
-		</form>
-	</section>
-	{/if}
-
-	<!-- nothing to order without decks inside, so the choice only appears with them -->
-	{#if holdsDecks}
-	<section>
-		<h3>Subdeck progression</h3>
-		<p class="section-note">
-			Determines whether all subdecks are open from the start, or if the next
-			subdeck unlocks once some proficiency in the previous one is achieved
-			(100% of cards seen and 80% graduated to review state).
-			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
-		</p>
-		<form method="POST" action="?/inOrder" use:enhance={keepChoice} onchange={e => e.currentTarget.requestSubmit()}>
-			<div class="radio-choices">
-				{#each [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }] as option}
-					{@const chosen = (option.value === "in-order") === data.deck.inOrder}
-					<label class="radio-choice">
-						<input type="radio" name="value" value={option.value} checked={chosen} />
-						{option.label}
-					</label>
-				{/each}
-			</div>
-		</form>
-	</section>
-	{/if}
-
-	<!-- the studier's own, on a marketplace deck too -->
-	<section>
-		<h3 id="deck-retention">Desired retention</h3>
-		<p class="section-note">
-			How likely you are to remember this deck's cards when they come back. 80 to
-			95% is considered reasonable.
-			{data.deck.ancestors.length ? "Same as above takes the deck above's" : "As in Settings takes the one in your Settings"}{#if holdsDecks}, and the decks inside take this deck's unless they have their own{/if}.
-		</p>
-		<FormErrors form={form?.retentionErrors ? { errors: form.retentionErrors } : null} />
-		<form
-			method="POST"
-			action="?/retention"
-			use:enhance={() => async ({ update }) => update({ reset: false })}
-			onchange={saveRetention}
-		>
-			<div class="radio-choices" role="radiogroup" aria-labelledby="deck-retention">
-				<label class="radio-choice">
-					<input type="radio" name="retention-mode" value="inherit" bind:group={retentionMode} />
-					{data.deck.ancestors.length ? "Same as above" : "As in Settings"} ({percent(data.deck.parentRetention)})
-				</label>
-				<label class="radio-choice">
-					<input type="radio" name="retention-mode" value="own" bind:group={retentionMode} />
-					Own
-				</label>
-				{#if retentionMode === "own"}
-					<label class="percent">
-						<input
-							type="number"
-							name="retention"
-							min="0.1"
-							max="99.9"
-							step="0.1"
-							required
-							value={ownPercent}
-							oninput={e => ownPercent = e.currentTarget.value}
-							onchange={settleRetention}
-							aria-label="This deck's desired retention"
-						/>%
-					</label>
-				{/if}
-			</div>
-		</form>
-		<RetentionIntervals
-			retention={retentionMode === "own" ? retentionFromPercent(ownPercent) : data.deck.parentRetention}
-			weights={data.fsrsParameters}
-		/>
-		{#if holdsDecks}
-			<form method="POST" action="?/retentionInside" use:enhance class="follow-row">
-				<button class="std-btn">Use for all decks inside</button>
-				{#if form?.followed === "retention"}<span class="saved">The decks inside follow this deck now.</span>{/if}
-			</form>
-		{/if}
-	</section>
-
-	<!-- the author's on a marketplace deck, so there only said -->
-	<section>
-		<h3>Tactic cards</h3>
-		{#if data.deck.isMarketplace}
-			<p class="section-note">
-				A tactic card is shown {data.deck.decks[0].ladder.length + 1} times: when new, then
-				after {days(data.deck.decks[0].ladder)}, and is retired when the last one is solved.
-				A miss starts it over. This is the author's.
-			</p>
-		{:else}
-			<p class="section-note">
-				Each number is the days a solved tactic card waits before it comes back.
-				With {data.deck.decks[0].ladder.join(", ")}, a card is shown
-				{data.deck.decks[0].ladder.length + 1} times and is retired when the last one is
-				solved; a miss starts it over.
-				Left empty, it is the {data.deck.ancestors.length ? "deck above's" : "default"}:
-				{data.deck.parentLadder.join(", ")}.
-				{#if holdsOwnDecks}The decks inside take it unless they have their own.{/if}
-			</p>
-			<FormErrors form={form?.ladderErrors ? { errors: form.ladderErrors } : null} />
-			<form method="POST" action="?/tacticLadder" class="rename-form" use:enhance={() => async ({ update, result }) => {
-				await update({ reset: false });
-				if (result.type === "success") ladderSaves++;
-			}}>
-				{#key ladderSaves}
-					<input
-						name="ladder"
-						value={form?.ladder ?? (data.deck.tacticLadder ?? data.deck.parentLadder).join(", ")}
-						autocomplete="off"
-					/>
-				{/key}
-				<button class="std-btn">Save</button>
-			</form>
-			{#if holdsOwnDecks}
-				<form method="POST" action="?/ladderInside" use:enhance class="follow-row">
-					<button class="std-btn">Use for all decks inside</button>
-					{#if form?.followed === "ladder"}<span class="saved">The decks inside follow this deck now.</span>{/if}
-				</form>
-			{/if}
-		{/if}
-	</section>
+	<DeckSettings
+		settings={data.deck}
+		{form}
+		fsrsParameters={data.fsrsParameters}
+		subdecks={data.deck.decks.length > 1}
+		ownSubdecks={holdsOwnDecks}
+		taken={data.deck.isMarketplace}
+	/>
 
 	{#if !data.deck.isMarketplace}
 	<section>
@@ -328,37 +159,26 @@
 			{/if}
 		</div>
 	</section>
+</div>
 </StandardLayout>
 
 <style>
-	.percent {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-	}
-	/* no taller than the choices beside it, so picking Own moves nothing */
-	.radio-choices .percent {
-		margin-block: -7px;
-	}
-	.percent input {
-		width: 4.5em;
-		padding: 4px 6px;
-		font: inherit;
-	}
-	section {
+	/* as the profile's: a heading per topic, a line between; the settings'
+	   sections are their component's */
+	.sections > :global(section) {
 		display: flex;
 		flex-direction: column;
 		align-items: start;
 		gap: 8px;
 		padding: 18px 0;
 	}
-	section + section {
+	.sections > :global(section + section) {
 		border-top: 1px solid rgba(0, 0, 0, 0.1);
 	}
-	section:first-child {
+	.sections > :global(section:first-child) {
 		padding-top: 0;
 	}
-	h3 {
+	.sections > :global(section > h3) {
 		margin: 0;
 		font-size: 1.05rem;
 	}
@@ -407,16 +227,6 @@
 	.listing-actions {
 		display: flex;
 		gap: 8px;
-	}
-	/* the in order / mixed choice, as the profile draws its choices */
-	.follow-row {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-	.saved {
-		color: var(--accent);
-		font-size: 0.9rem;
 	}
 	.danger-actions {
 		display: flex;

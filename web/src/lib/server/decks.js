@@ -1,21 +1,23 @@
 import { pool } from "./pool.js"
-import { childrenByParent, deckSubtree, readingOrder, byReadingOrder, deckListing, deckOutline, tacticLadder, desiredRetention } from "../deck-tree.js"
-import { DEFAULT_RETENTION } from "../retention.js"
+import { DEFAULT_TACTIC_LADDER, childrenByParent, deckSubtree, readingOrder, byReadingOrder, deckListing, deckOutline } from "../deck-tree.js"
 import { LEARN_AHEAD_MS } from "../rollover.js"
 
 // A user's decks nest, as Anki's do (see lib/deck-tree.js for the tree and
 // sql/init.sql for the tables). Their library is one tree of three kinds of
 // deck, all shaped alike ({ id, parent_id, name, position, in_order,
-// reviews_in_order, tactic_ladder, bought, instance_id }):
+// reviews_in_order, tactic_ladder, retention, bought, instance_id }):
 // - their own (decks),
 // - the marketplace decks they have taken (marketplace_deck_instances: the
 //   instance's id is the deck's, and it may sit inside a deck of their own),
 // - and the decks inside those (marketplace_subdecks, each said once for the
 //   copy of it this user has).
-// A bought deck and the decks inside it carry its instance_id. Their in
-// order / mixed is the author's unless the studier has chosen otherwise, and
-// so is the bought deck's reviews in order. Their tactic ladder is the
-// author's.
+// A bought deck and the decks inside it carry its instance_id.
+//
+// Every deck has its own settings (SETTINGS below), copied when it is made
+// from the deck it is made in, or from the user's at the top of the list, and
+// never followed after that. A bought deck's subdeck progression and review
+// order are the author's until the studier chooses otherwise, its desired
+// retention is the studier's, and its tactic ladder stays the author's.
 
 // The end of the rollover day holding the instant `at`, from the user's hour
 // ($3) and the zone the browser left in a cookie ($2) — the server renders
@@ -84,23 +86,31 @@ const BOUGHT_DECK = "coalesce(mc.subdeck_id, i.id)";
 // Every deck of the user's, of the three kinds, without cards.
 const getLibrary = async (userId, client = pool) => {
 	const { rows } = await client.query(`
-		select d.id, d.parent_id, d.name, d.position, d.in_order, d.reviews_in_order, d.tactic_ladder, false bought, null::uuid instance_id,
-			d.desired_retention retention, d.unlocked
-		from decks d where d.user_id = $1
+		select d.id, d.parent_id, d.name, d.position, d.in_order, d.reviews_in_order,
+			coalesce(d.tactic_ladder, u."tacticLadder") tactic_ladder, false bought, null::uuid instance_id,
+			coalesce(d.desired_retention, u."desiredRetention") retention, d.unlocked
+		from decks d join "user" u on u.id = d.user_id
+		where d.user_id = $1
 		union all
 		select i.id, i.parent_id, md.name, i.position,
 			coalesce((i.in_order_overrides ->> i.id::text)::boolean, md.in_order),
-			coalesce(i.reviews_in_order, md.reviews_in_order), md.tactic_ladder, true, i.id,
-			(i.retention_overrides ->> i.id::text)::double precision, i.id = any(i.unlocked_decks)
+			coalesce((i.review_order_overrides ->> i.id::text)::boolean, i.reviews_in_order, md.reviews_in_order),
+			coalesce(md.tactic_ladder, '{${DEFAULT_TACTIC_LADDER}}'), true, i.id,
+			coalesce((i.retention_overrides ->> i.id::text)::double precision, u."desiredRetention"), i.id = any(i.unlocked_decks)
 		from marketplace_deck_instances i
+		join "user" u on u.id = i.user_id
 		join marketplace_decks md on md.id = i.marketplace_deck_id
 		where i.user_id = $1
 		union all
 		select ms.id, coalesce(ms.parent_id, i.id), ms.name, ms.position,
-			coalesce((i.in_order_overrides ->> ms.id::text)::boolean, ms.in_order), false, ms.tactic_ladder, true, i.id,
-			(i.retention_overrides ->> ms.id::text)::double precision, ms.id = any(i.unlocked_decks)
+			coalesce((i.in_order_overrides ->> ms.id::text)::boolean, ms.in_order),
+			coalesce((i.review_order_overrides ->> ms.id::text)::boolean, ms.reviews_in_order, md.reviews_in_order),
+			coalesce(ms.tactic_ladder, md.tactic_ladder, '{${DEFAULT_TACTIC_LADDER}}'), true, i.id,
+			coalesce((i.retention_overrides ->> ms.id::text)::double precision, u."desiredRetention"), ms.id = any(i.unlocked_decks)
 		from marketplace_subdecks ms
+		join marketplace_decks md on md.id = ms.marketplace_deck_id
 		join marketplace_deck_instances i on i.marketplace_deck_id = ms.marketplace_deck_id
+		join "user" u on u.id = i.user_id
 		where i.user_id = $1`, [userId]);
 	return rows;
 }
@@ -154,11 +164,7 @@ const BOUGHT_CARD = `json_build_object(
 // and the whole tree from the deck at the top (tree, in reading order, each
 // with its level). Undefined when the id is none of the user's.
 const getDeck = async (userId, id) => {
-	const [library, { rows: [user] }] = await Promise.all([
-		getLibrary(userId),
-		pool.query('select "desiredRetention" from "user" where id = $1', [userId])
-	]);
-	const usersRetention = user?.desiredRetention ?? DEFAULT_RETENTION;
+	const library = await getLibrary(userId);
 	const deck = library.find(entry => entry.id === id);
 	if (!deck) return undefined;
 
@@ -190,22 +196,14 @@ const getDeck = async (userId, id) => {
 		id: deck.id,
 		name: deck.name,
 		inOrder: deck.in_order,
-		// the deck at the top's say, for everything inside it
-		reviewsInOrder: (ancestors[0] ?? deck).reviews_in_order,
-		// the deck's own tactic ladder (null: it takes parentLadder)
+		reviewsInOrder: deck.reviews_in_order,
 		tacticLadder: deck.tactic_ladder,
-		parentLadder: tacticLadder(byId, deck.parent_id),
-		// the deck's own desired retention (null: it takes parentRetention,
-		// the deck above's, or else the user's own)
 		retention: deck.retention,
-		parentRetention: desiredRetention(byId, deck.parent_id, usersRetention),
 		isMarketplace: deck.bought,
 		instanceId: deck.instance_id,
 		ancestors: ancestors.map(entry => ({ id: entry.id, name: entry.name, bought: entry.bought })),
 		tree,
-		// each with the tactic ladder its cards climb, found through the decks
-		// around it too
-		decks: decks.map(entry => ({ ...entry, ladder: tacticLadder(byId, entry.id), desiredRetention: desiredRetention(byId, entry.id, usersRetention) })),
+		decks,
 		cards
 	};
 }
@@ -249,13 +247,18 @@ const inTransaction = async work => {
 }
 
 // A new deck at the end of the top of the list, or inside a deck of the
-// user's own. A name already among its siblings is refused (23505).
+// user's own, with the settings of that deck, or at the top the user's. A
+// name already among its siblings is refused (23505).
 const create = (userId, name, parentId = null) => inTransaction(async client => {
 	const library = await lockLibrary(client, userId);
 	if (parentId && !library.some(entry => entry.id === parentId && !entry.bought)) throw new Error("Unauthorized");
 	const siblings = childrenByParent(library).get(parentId) ?? [];
 	const { rows: [deck] } = await client.query(`
-		insert into decks(user_id, name, parent_id, position) values ($1, $2, $3, $4)
+		insert into decks(user_id, name, parent_id, position, in_order, reviews_in_order, tactic_ladder, desired_retention)
+		select u.id, $2, p.id, $4, coalesce(p.in_order, u."subdeckProgression"), coalesce(p.reviews_in_order, u."reviewsInOrder"),
+			coalesce(p.tactic_ladder, u."tacticLadder"), coalesce(p.desired_retention, u."desiredRetention")
+		from "user" u left join decks p on p.id = $3
+		where u.id = $1
 		returning id, name`, [userId, name, parentId, siblings.length + 1]);
 	return deck;
 });
@@ -345,20 +348,62 @@ const flatten = (userId, id) => inTransaction(async client => {
 	await client.query("delete from decks where parent_id = $1", [id]);
 });
 
-// How the decks inside a deck are studied. A deck of the user's own keeps it
-// on the deck; a marketplace deck taken, or one inside it, keeps it as the
-// studier's own choice beside the author's.
-const setInOrder = async (userId, id, inOrder) => {
-	const { rowCount } = await pool.query(
-		"update decks set in_order = $3 where id = $2 and user_id = $1", [userId, id, inOrder]);
-	if (rowCount === 1) return true;
-	const deck = (await getLibrary(userId)).find(entry => entry.id === id && entry.bought);
-	if (!deck) return false;
-	await pool.query(`
-		update marketplace_deck_instances set in_order_overrides = in_order_overrides || jsonb_build_object($3::text, $4::boolean)
-		where id = $2 and user_id = $1`, [userId, deck.instance_id, id, inOrder]);
-	return true;
+// The settings every deck has and the user has too, by the names the pages
+// give them: the column on decks and on the user, and for the ones a studier
+// has their own say on in a marketplace deck taken, where their copy keeps
+// it (deck id -> value).
+const SETTINGS = {
+	inOrder: { type: "boolean", column: "in_order", user: "subdeckProgression", taken: "in_order_overrides" },
+	reviewsInOrder: { type: "boolean", column: "reviews_in_order", user: "reviewsInOrder", taken: "review_order_overrides" },
+	retention: { type: "double precision", column: "desired_retention", user: "desiredRetention", taken: "retention_overrides" },
+	tacticLadder: { type: "int[]", column: "tactic_ladder", user: "tacticLadder" }
+};
+
+const getUserSettings = async userId => {
+	const { rows: [settings] } = await pool.query(`
+		select ${Object.entries(SETTINGS).map(([name, { user }]) => `"${user}" "${name}"`).join(", ")}
+		from "user" where id = $1`, [userId]);
+	return settings;
 }
+
+// one setting to one value on each of these decks of the user's library;
+// a bought deck's tactic ladder, which is its author's, stays
+const writeSetting = async (client, userId, entries, name, value) => {
+	const { type, column, taken } = SETTINGS[name];
+	const own = entries.filter(entry => !entry.bought);
+	const bought = entries.filter(entry => entry.bought);
+	await client.query(
+		`update decks set ${column} = $3::${type} where user_id = $1 and id = any($2::uuid[])`,
+		[userId, own.map(entry => entry.id), value]);
+	if (!taken || bought.length === 0) return;
+	await client.query(`
+		update marketplace_deck_instances i set ${taken} = i.${taken} || chosen.by_deck
+		from (
+			select instance_id, jsonb_object_agg(id::text, $4::${type}) by_deck
+			from unnest($2::uuid[], $3::uuid[]) entry(id, instance_id) group by instance_id
+		) chosen
+		where i.id = chosen.instance_id and i.user_id = $1`,
+		[userId, bought.map(entry => entry.id), bought.map(entry => entry.instance_id), value]);
+}
+
+// One setting of a deck, and with inside also of every deck inside it. False
+// when the deck isn't the user's to set it on.
+const saveSetting = (userId, id, name, value, { inside = false } = {}) => inTransaction(async client => {
+	const library = await getLibrary(userId, client);
+	const deck = library.find(entry => entry.id === id);
+	if (!deck || (deck.bought && !SETTINGS[name].taken)) return false;
+	const under = inside ? deckSubtree(library, id) : new Set([id]);
+	await writeSetting(client, userId, library.filter(entry => under.has(entry.id)), name, value);
+	return true;
+});
+
+// The user's own, what a new deck at the top starts with, and with everywhere
+// also every deck they have.
+const saveUserSetting = (userId, name, value, { everywhere = false } = {}) => inTransaction(async client => {
+	const { type, user } = SETTINGS[name];
+	await client.query(`update "user" set "${user}" = $2::${type} where id = $1`, [userId, value]);
+	if (everywhere) await writeSetting(client, userId, await getLibrary(userId, client), name, value);
+});
 
 // A deck opened ahead of its turn, whatever progression says of the ones
 // before it (lib/deck-tree.js). In a marketplace deck taken it is kept on the
@@ -373,71 +418,6 @@ const unlock = async (userId, id) => {
 		update marketplace_deck_instances set unlocked_decks = array_append(unlocked_decks, $3::uuid)
 		where id = $2 and user_id = $1 and $3::uuid <> all(unlocked_decks)`, [userId, deck.instance_id, id]);
 	return true;
-}
-
-// How the cards due for review come, said on a deck at the top of the list:
-// on a deck of the user's own, its own setting; on a marketplace deck taken,
-// the studier's choice beside the author's.
-const setReviewsInOrder = async (userId, id, inOrder) => {
-	const { rowCount } = await pool.query(
-		"update decks set reviews_in_order = $3 where id = $2 and user_id = $1 and parent_id is null", [userId, id, inOrder]);
-	if (rowCount === 1) return true;
-	const { rowCount: taken } = await pool.query(
-		"update marketplace_deck_instances set reviews_in_order = $3 where id = $2 and user_id = $1 and parent_id is null", [userId, id, inOrder]);
-	return taken === 1;
-}
-
-// A deck's desired retention, or null to take the one above's. A deck of the
-// user's own keeps it on the deck; a marketplace deck taken, or one inside
-// it, keeps it as the studier's own on their copy, as in order / mixed.
-const setRetention = async (userId, id, retention) => {
-	const { rowCount } = await pool.query(
-		"update decks set desired_retention = $3 where id = $2 and user_id = $1", [userId, id, retention]);
-	if (rowCount === 1) return true;
-	const deck = (await getLibrary(userId)).find(entry => entry.id === id && entry.bought);
-	if (!deck) return false;
-	await pool.query(retention == null
-		? "update marketplace_deck_instances set retention_overrides = retention_overrides - $3::text where id = $2 and user_id = $1"
-		: "update marketplace_deck_instances set retention_overrides = retention_overrides || jsonb_build_object($3::text, $4::double precision) where id = $2 and user_id = $1",
-		retention == null ? [userId, deck.instance_id, id] : [userId, deck.instance_id, id, retention]);
-	return true;
-}
-
-// Every deck inside this one gives up its own desired retention, so all of
-// them follow it; without an id, every deck of the user's follows Settings.
-const followRetention = async (userId, id = null) => inTransaction(async client => {
-	let inside = null;
-	if (id) {
-		const library = await getLibrary(userId, client);
-		if (!library.some(entry => entry.id === id)) return false;
-		inside = [...deckSubtree(library, id)].filter(entry => entry !== id);
-	}
-	await client.query("update decks set desired_retention = null where user_id = $1 and ($2::uuid[] is null or id = any($2::uuid[]))", [userId, inside]);
-	await client.query(`update marketplace_deck_instances
-		set retention_overrides = case when $2::text[] is null then '{}'::jsonb else retention_overrides - $2::text[] end
-		where user_id = $1`, [userId, inside]);
-	return true;
-});
-
-// Every deck of the user's own inside this one gives up its own tactic ladder,
-// so all of them follow it (a marketplace deck's is its author's).
-const followTacticLadder = async (userId, id) => {
-	const library = await getLibrary(userId);
-	if (!library.some(entry => entry.id === id && !entry.bought)) return false;
-	const under = deckSubtree(library, id);
-	const inside = library.filter(entry => under.has(entry.id) && entry.id !== id && !entry.bought).map(entry => entry.id);
-	await pool.query("update decks set tactic_ladder = null where user_id = $1 and id = any($2::uuid[])", [userId, inside]);
-	return true;
-}
-
-// The tactic ladder of a deck of the user's own: whole days, or null to take
-// the one above's. A marketplace deck's is its author's.
-const setTacticLadder = async (userId, id, ladder) => {
-	const byId = new Map((await getLibrary(userId)).map(entry => [entry.id, entry]));
-	const own = ladder && ladder.join() !== tacticLadder(byId, byId.get(id)?.parent_id).join() ? ladder : null;
-	const { rowCount } = await pool.query(
-		"update decks set tactic_ladder = $3 where id = $2 and user_id = $1", [userId, id, own]);
-	return rowCount === 1;
 }
 
 // Every card under a deck back to new, its type kept (that is content, not
@@ -736,4 +716,4 @@ const rememberBrowseTableWidth = async (userId, width) => {
 	await pool.query('update "user" set "browseTableWidth" = $1 where id = $2', [width, userId]);
 }
 
-export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, setInOrder, unlock, setReviewsInOrder, setTacticLadder, followTacticLadder, setRetention, followRetention, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }
+export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, unlock, getUserSettings, saveSetting, saveUserSetting, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }

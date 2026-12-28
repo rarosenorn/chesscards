@@ -9,8 +9,7 @@
 	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
 	import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
-	import { DEFAULT_RETENTION, retentionFromPercent, percentText } from "$lib/retention.js"
-	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
+	import DeckSettings from "$lib/components/DeckSettings.svelte"
 	import TwoFactorSettings from "$lib/components/TwoFactorSettings.svelte"
 
 	let { data, form } = $props();
@@ -18,13 +17,6 @@
 	let displayName = $state(data.user.displayName ?? "");
 	let prefs = $state({ ...data.boardPrefs });
 	let rolloverHour = $state(data.rolloverHour ?? DEFAULT_ROLLOVER_HOUR);
-	// typed in percents to one decimal; the intervals below follow it as it is typed
-	let retentionPercent = $state(percentText(data.desiredRetention ?? DEFAULT_RETENTION));
-	// a percent typed in full, "93" or "92.50", is shown as saved: "93.0", "92.5"
-	const settleRetention = e => {
-		const retention = retentionFromPercent(e.currentTarget.value);
-		if (retention != null) retentionPercent = percentText(retention);
-	};
 	// 4 -> "4am", for the choices below
 	const hourLabel = hour => `${hour}am`;
 
@@ -330,44 +322,7 @@
 			<p class="error">{form.errors[0]}</p>
 		{/if}
 	</section>
-	<section>
-		<h3 id="desired-retention">Desired retention</h3>
-		<p class="section-note">
-			How likely you are to remember a card when it comes back. 80 to 95% is
-			considered reasonable. Higher means more reviews: 95% takes about 1.5 to 2×
-			the reviews of 90%. A deck can have its own, in its Settings; the others use
-			this one.
-		</p>
-		<form
-			method="POST"
-			action="?/retention"
-			use:enhance={keepState}
-			onchange={e => e.currentTarget.requestSubmit()}
-		>
-			<label class="percent">
-				<input
-					type="number"
-					name="desired-retention"
-					min="0.1"
-					max="99.9"
-					step="0.1"
-					required
-					value={retentionPercent}
-					oninput={e => retentionPercent = e.currentTarget.value}
-					onchange={settleRetention}
-					aria-labelledby="desired-retention"
-				/>%
-			</label>
-		</form>
-		<RetentionIntervals retention={retentionFromPercent(retentionPercent)} weights={data.fsrsParameters} />
-		{#if form?.failed === "retention"}
-			<p class="error">{form.errors[0]}</p>
-		{/if}
-		<form method="POST" action="?/retentionEverywhere" use:enhance={keepState} class="follow-row">
-			<button class="std-btn">Use for all decks</button>
-			{#if form?.saved === "retentionEverywhere"}<span class="saved">Every deck uses this one now.</span>{/if}
-		</form>
-	</section>
+	<DeckSettings settings={data.deckSettings} {form} fsrsParameters={data.fsrsParameters} everywhere />
 	{#if data.twoFactor.required}
 		<TwoFactorSettings enabled={data.twoFactor.enabled} verified={data.twoFactor.verified} />
 	{/if}
@@ -650,17 +605,6 @@
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
-	/* top flush with the Pieces legend across from it */
-	.percent {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-	}
-	.percent input {
-		width: 4.5em;
-		padding: 4px 6px;
-		font: inherit;
-	}
 	/* square before the board is drawn: it is rebuilt on every change, and
 	   empty for that moment it would take the page's height, and its
 	   scroll, with it */
@@ -679,15 +623,6 @@
 		border: 2px solid #404040;
 		background-color: #404040;
 		border-radius: 2px;
-	}
-	.follow-row {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-	.saved {
-		color: var(--accent);
-		font-size: 0.9rem;
 	}
 	.error {
 		color: #c00;

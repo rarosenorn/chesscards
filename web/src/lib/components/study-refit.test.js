@@ -90,7 +90,7 @@ describe("a refit landing during study", () => {
 		const goodIn = async deckRetention => {
 			const target = document.createElement("div");
 			document.body.append(target);
-			const own = { ...structuredClone(deck), decks: [{ ...deck.decks[0], desiredRetention: deckRetention }] };
+			const own = { ...structuredClone(deck), decks: [{ ...deck.decks[0], retention: deckRetention }] };
 			const app = mount(Study, {
 				target, props: { fsrsParameters: null, desiredRetention: 0.95 },
 				context: new Map([["deck", reactiveProps(own)], ["studyState", reactiveProps({ turnedCardId: null, cram: null, played: null })]])

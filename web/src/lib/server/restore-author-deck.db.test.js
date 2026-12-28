@@ -60,7 +60,7 @@ describe.skipIf(!reachable)("the author's own deck back from the marketplace", (
 	});
 
 	const tree = async userId => (await pool.query(`
-		select d.name, p.name parent, d.position, d.in_order "inOrder", d.reviews_in_order "reviewsInOrder", d.tactic_ladder "ladder",
+		select d.name, p.name parent, d.position, d.in_order "inOrder", d.reviews_in_order "reviewsInOrder", d.tactic_ladder "ladder", d.desired_retention retention,
 			d.description, d.theme, d.image_type "imageType",
 			(select array_agg(c.front->>0 || ':' || c.card_type || ':' || coalesce(c.reps::text, '-') order by c.position) from cards c where c.deck_id = d.id) cards
 		from decks d left join decks p on p.id = d.parent_id
@@ -70,13 +70,13 @@ describe.skipIf(!reachable)("the author's own deck back from the marketplace", (
 		const id = await m.restoreAuthorDeck(A, MP);
 		expect(id).toBeTruthy();
 		expect(await tree(A)).toEqual([
-			{ name: "Alpha Deck", parent: null, position: 5, inOrder: false, reviewsInOrder: true, ladder: [3, 9],
+			{ name: "Alpha Deck", parent: null, position: 5, inOrder: false, reviewsInOrder: true, ladder: [3, 9], retention: 0.925,
 				description: [{ type: "text" }], theme: "openings", imageType: "image/png", cards: ["top:basic:0"] },
-			{ name: "Inner", parent: "Sub", position: 1, inOrder: false, reviewsInOrder: false, ladder: [5],
+			{ name: "Inner", parent: "Sub", position: 1, inOrder: false, reviewsInOrder: true, ladder: [5], retention: 0.925,
 				description: null, theme: null, imageType: null, cards: ["inner:basic:0"] },
-			{ name: "Mine", parent: null, position: 4, inOrder: true, reviewsInOrder: false, ladder: null,
+			{ name: "Mine", parent: null, position: 4, inOrder: true, reviewsInOrder: false, ladder: null, retention: null,
 				description: null, theme: null, imageType: null, cards: null },
-			{ name: "Sub", parent: "Alpha Deck", position: 1, inOrder: true, reviewsInOrder: false, ladder: null,
+			{ name: "Sub", parent: "Alpha Deck", position: 1, inOrder: true, reviewsInOrder: true, ladder: [3, 9], retention: 0.925,
 				description: null, theme: null, imageType: null, cards: ["sub:article:-"] }
 		]);
 		expect((await pool.query("select deck_id from marketplace_decks where id = $1", [MP])).rows[0].deck_id).toBe(id);

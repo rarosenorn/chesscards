@@ -39,6 +39,7 @@
 	}
 	.table-note {
 		margin: 0 0 6px 0;
+		max-width: 65ch;
 		font-size: 0.9rem;
 		color: rgba(0, 0, 0, 0.6);
 	}

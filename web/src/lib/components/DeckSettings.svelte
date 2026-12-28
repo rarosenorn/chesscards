@@ -143,10 +143,11 @@
 <section>
 	<h3 id="tactic-cards">Tactic card intervals</h3>
 	<p class="section-note">
-		Each number is the days a solved tactic card waits before it comes back.
-		With {settings.tacticLadder.join(", ")}, a card is shown
-		{settings.tacticLadder.length + 1} times and is retired when the last one is
-		solved; a miss starts it over.
+		Each number is the number of days in the future a solved tactic card is
+		scheduled for at each level. If set to 14, 60, 180, a card is scheduled for 14
+		days after the first solve, 60 days after the second solve etc. A card is
+		therefore shown 4 times. If an attempt is incorrect, the card starts over
+		the next day.
 		{#if everywhere}New decks start with this. A marketplace deck starts with its author's.
 		{:else if taken}This is your own choice; it starts as the author's.{/if}
 	</p>

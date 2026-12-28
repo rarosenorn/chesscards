@@ -28,7 +28,7 @@
 	const overwriteWith = async (form, label) => {
 		if (!form.reportValidity()) return;
 		// as the form shows it: the choice's label, or what is typed
-		const value = form.querySelector(".radio-choice:has(:checked)")?.textContent.trim()
+		const value = form.querySelector(".radio-choice:has(:checked)")?.textContent.trim().toLowerCase()
 			?? (form.elements.retention ? `${percent}%` : ladder);
 		const confirmed = await confirmModal({
 			title: everywhere ? "Overwrite in all decks" : "Overwrite in subdecks",
@@ -94,7 +94,7 @@
 	</p>
 	{@render errors("reviewsInOrder")}
 	{@render choices("reviewsInOrder", [{ value: "mixed", label: "Random" }, { value: "in-order", label: "In order" }])}
-	{@render overwrite("reviewsInOrder", "Review order")}
+	{@render overwrite("reviewsInOrder", "review order")}
 </section>
 
 <section>
@@ -108,7 +108,7 @@
 	</p>
 	{@render errors("inOrder")}
 	{@render choices("inOrder", [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }])}
-	{@render overwrite("inOrder", "Subdeck progression")}
+	{@render overwrite("inOrder", "subdeck progression")}
 </section>
 
 <section>
@@ -137,11 +137,11 @@
 		</label>
 	</form>
 	<RetentionIntervals retention={retentionFromPercent(percent)} weights={fsrsParameters} />
-	{@render overwrite("retention", "Desired retention")}
+	{@render overwrite("retention", "desired retention")}
 </section>
 
 <section>
-	<h3 id="tactic-cards">Tactic cards</h3>
+	<h3 id="tactic-cards">Tactic card intervals</h3>
 	<p class="section-note">
 		Each number is the days a solved tactic card waits before it comes back.
 		With {settings.tacticLadder.join(", ")}, a card is shown
@@ -155,7 +155,7 @@
 		<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="tactic-cards" />
 		<button class="std-btn">Save</button>
 	</form>
-	{@render overwrite("tacticLadder", "Tactic cards")}
+	{@render overwrite("tacticLadder", "tactic card intervals")}
 </section>
 
 <style>

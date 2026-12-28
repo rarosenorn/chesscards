@@ -98,8 +98,8 @@
 <h3>Where a deck's settings come from</h3>
 
 <p>
-	Review order, Subdeck progression, Desired retention and the days of Tactic
-	cards are set on each deck. A new deck starts with the ones in your
+	Review order, subdeck progression, desired retention and tactic card
+	intervals are set on each deck. A new deck starts with the ones in your
 	<strong>Settings</strong>, and a new subdeck with those of the deck it is made
 	in. After that they are its own: changing the deck above, or moving the deck,
 	does not change them. To give all of them the same, press
@@ -108,7 +108,7 @@
 </p>
 <p>
 	A deck taken from the marketplace starts with its author's settings, but with
-	your Desired retention. You can change all of them, and overwriting changes
+	your desired retention. You can change all of them, and overwriting changes
 	them too. <strong>Restore author's settings</strong> under the deck's Settings
 	brings the author's back.
 </p>

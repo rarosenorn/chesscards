@@ -30,7 +30,7 @@ describe("Settings' sections", () => {
 	it("are headed as the deck's are, from the name down to the danger zone", async () => {
 		const view = open();
 		expect([...view.target.querySelectorAll(".container > section > h3")].map(h => h.textContent.trim()))
-			.toEqual(["Display name", "Board", "A new day starts at", "Review order", "Subdeck progression", "Desired retention", "Tactic cards", "Account", "Danger zone"]);
+			.toEqual(["Display name", "Board", "A new day starts at", "Review order", "Subdeck progression", "Desired retention", "Tactic card intervals", "Account", "Danger zone"]);
 		expect(view.target.querySelector("#display-name").labels[0].textContent).toBe("Display name");
 		view.close();
 	})

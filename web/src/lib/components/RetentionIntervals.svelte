@@ -18,7 +18,7 @@
 						<th scope="col">...</th>
 					</tr>
 					<tr>
-						<th scope="row">Next review in</th>
+						<th scope="row">Next review if "Good"</th>
 						{#each waits as wait}<td>{wait}</td>{/each}
 						<td>...</td>
 					</tr>

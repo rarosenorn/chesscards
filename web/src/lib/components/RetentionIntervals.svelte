@@ -10,8 +10,8 @@
 {#if waits}
 	<div class="intervals">
 		<p class="table-note">
-			With {percentText(retention)}% desired retention, these are the intervals between
-			reviews if you press Good every time:
+			Intervals between reviews of a card if you press good each time the card is due
+			at {percentText(retention)}% desired retention
 		</p>
 		<div class="table-box">
 			<table>

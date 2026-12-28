@@ -290,7 +290,7 @@
 	<section>
 		<h3 id="new-day">Next day starts at</h3>
 		<p class="section-note">
-			Cards scheduled within 24 hours after this time become due at this
+			Cards scheduled for within 24 hours after this time become due at this
 			time, such that they don't become due throughout the day. Pick a time when you are usually asleep.
 		</p>
 		<form

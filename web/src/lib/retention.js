@@ -41,17 +41,15 @@ const goodIntervals = (retention, weights = null, count = 10) => {
 	return waits;
 };
 
-// 600000 -> "10 minutes", 3 days -> "3 days", 70 days -> "2.3 months", 600
-// days -> "1.6 years"
+// 600000 -> "10m", 3 days -> "3d", 70 days -> "2.3mo", 600 days -> "1.6y"
 const waitText = ms => {
-	const said = (count, unit) => `${count} ${unit}${count === 1 ? "" : "s"}`;
 	const tenths = value => Math.round(value * 10) / 10;
 	const minutes = Math.round(ms / 60000), hours = Math.round(ms / 3600000), days = ms / 86400000;
-	if (minutes < 60) return said(minutes, "minute");
-	if (hours < 24) return said(hours, "hour");
-	if (days < 30) return said(Math.round(days), "day");
-	if (days < 365) return said(tenths(days / 30.4), "month");
-	return said(tenths(days / 365), "year");
+	if (minutes < 60) return `${minutes}m`;
+	if (hours < 24) return `${hours}h`;
+	if (days < 30) return `${Math.round(days)}d`;
+	if (days < 365) return `${tenths(days / 30.4)}mo`;
+	return `${tenths(days / 365)}y`;
 };
 
 export { DEFAULT_RETENTION, retentionFromPercent, percentText, goodIntervals, waitText }

@@ -114,7 +114,7 @@ describe("the settings of a deck", () => {
 		const type = (value, event) => { input.value = value; input.dispatchEvent(new Event(event, { bubbles: true })); flushSync(); };
 		form.requestSubmit = vi.fn();
 		const at90 = section.querySelector(".intervals").textContent;
-		expect(section.querySelector(".intervals td").textContent).toBe("10 minutes");
+		expect(section.querySelector(".intervals td").textContent).toBe("10m");
 		type("80", "input");
 		expect(section.querySelector(".intervals").textContent).not.toBe(at90);
 		type("80", "change");

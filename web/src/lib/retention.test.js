@@ -21,7 +21,7 @@ describe("desired retention", () => {
 
 	it("pressed Good every time, waits the learning step and then ever longer, shorter the higher the retention", () => {
 		const at90 = goodIntervals(0.9), at97 = goodIntervals(0.97);
-		expect(waitText(at90[0])).toBe("10 minutes");
+		expect(waitText(at90[0])).toBe("10m");
 		for (const waits of [at90, at97]) waits.slice(1).forEach((wait, i) => expect(wait).toBeGreaterThan(waits[i]));
 		expect(at97[3]).toBeLessThan(at90[3]);
 	})
@@ -34,6 +34,6 @@ describe("desired retention", () => {
 	})
 
 	it("is said in minutes, hours, days, months, years", () => {
-		expect([10 * 6e4, 3 * 36e5, 864e5, 3 * 864e5, 70 * 864e5, 600 * 864e5].map(waitText)).toEqual(["10 minutes", "3 hours", "1 day", "3 days", "2.3 months", "1.6 years"]);
+		expect([10 * 6e4, 3 * 36e5, 864e5, 3 * 864e5, 70 * 864e5, 600 * 864e5].map(waitText)).toEqual(["10m", "3h", "1d", "3d", "2.3mo", "1.6y"]);
 	})
 })

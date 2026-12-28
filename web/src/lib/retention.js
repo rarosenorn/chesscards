@@ -25,10 +25,10 @@ const percentText = retention => (retention * 100).toFixed(1);
 
 // The waits a new card goes through when every answer is Good, at this
 // retention, with these FSRS weights (the user's fitted ones, or FSRS's own
-// when null): the learning step, then each interval, up to ten of them or the
-// first past five years. No fuzz, so it is the schedule itself.
-const FAR = 5 * 365 * 24 * 3600 * 1000;
-const goodIntervals = (retention, weights = null, count = 10) => {
+// when null): the learning step, then each interval, up to 13 of them or the
+// first past twenty years. No fuzz, so it is the schedule itself.
+const FAR = 20 * 365 * 24 * 3600 * 1000;
+const goodIntervals = (retention, weights = null, count = 13) => {
 	const scheduler = fsrs({ ...(weights ? { w: weights } : {}), enable_fuzz: false, request_retention: retention });
 	let at = new Date(Date.UTC(2026, 0, 1));
 	let card = createEmptyCard(at);

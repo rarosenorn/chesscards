@@ -71,7 +71,7 @@ const listCounts = c => `
 	count(*) filter (where ${seen(c)})::int seen,
 	count(*) filter (where case when ${c}.card_type = 'basic'
 		then ${c}.state in (2, 3)
-		else ${c}.finished_at is not null or coalesce(${c}.reps, 0) > 0 end)::int graduated,
+		else ${c}.finished_at is not null or ${c}.solved or coalesce(${c}.reps, 0) > 0 end)::int graduated,
 	count(*) filter (where ${due(c)} and ${c}.card_type <> 'article' and (${c}.state = 0 or (${c}.state is null and ${c}.last_review is null)))::int "new",
 	count(*) filter (where (${due(c)} or ${dueSoon(c)}) and ${c}.state in (1, 3))::int learn,
 	count(*) filter (where ${due(c)} and ${c}.card_type <> 'article' and (${c}.state = 2 or (${c}.state is null and ${c}.last_review is not null)))::int review`;
@@ -159,7 +159,7 @@ const BOUGHT_CARD = `json_build_object(
 	'elapsed_days', ci.elapsed_days, 'scheduled_days', ci.scheduled_days,
 	'reps', ci.reps, 'lapses', ci.lapses, 'learning_steps', ci.learning_steps,
 	'state', ci.state, 'last_review', ci.last_review,
-	'card_type', ci.card_type, 'finished_at', ci.finished_at)`;
+	'card_type', ci.card_type, 'finished_at', ci.finished_at, 'solved', ci.solved)`;
 
 // A deck of the library as its pages take it: the deck, everything inside it
 // (decks: it first, then the rest in reading order), the cards of all of them
@@ -450,7 +450,7 @@ const reset = async (userId, id, FSRSValues) => {
 	const basicSet = `finished_at = null,
 		due = $3, stability = $4, difficulty = $5, elapsed_days = $6, scheduled_days = $7,
 		reps = $8, lapses = $9, learning_steps = $10, state = $11, last_review = $12`;
-	const unscheduledSet = `finished_at = null, due = now(),
+	const unscheduledSet = `finished_at = null, solved = false, due = now(),
 		stability = null, difficulty = null, elapsed_days = null, scheduled_days = null,
 		reps = null, lapses = null, learning_steps = null, state = null, last_review = null`;
 	const ownCards = (set, type) => `
@@ -613,7 +613,7 @@ const addCards = (userId, deckId, cards, FSRSValues) => inTransaction(async clie
 const updateCardType = async (userId, cardId, cardType, FSRSValues) => {
 	const { rows } = await pool.query(`
 		update cards c set
-			card_type = $3, finished_at = null,
+			card_type = $3, finished_at = null, solved = false,
 			due = $4, stability = $5, difficulty = $6, elapsed_days = $7, scheduled_days = $8,
 			reps = $9, lapses = $10, learning_steps = $11, state = $12, last_review = $13
 		from decks d
@@ -702,10 +702,10 @@ const copyCards = (userId, cardIds, targetDeckId, FSRSValues) => inTransaction(a
 const updateCardStudyState = async (userId, card) => {
 	const { rowCount } = await pool.query(`
 		update cards c
-		set due = $1, stability = $2, difficulty = $3, elapsed_days = $4, scheduled_days = $5, reps = $6, lapses = $7, learning_steps = $8, state = $9, last_review = $10, finished_at = $11
+		set due = $1, stability = $2, difficulty = $3, elapsed_days = $4, scheduled_days = $5, reps = $6, lapses = $7, learning_steps = $8, state = $9, last_review = $10, finished_at = $11, solved = coalesce($14, c.solved)
 		from decks d
 		where c.id = $12 and c.deck_id = d.id and d.user_id = $13
-	`, [card.due, card.stability, card.difficulty, card.elapsed_days, card.scheduled_days, card.reps, card.lapses, card.learning_steps, card.state, card.last_review, card.finished_at ?? null, card.id, userId]
+	`, [card.due, card.stability, card.difficulty, card.elapsed_days, card.scheduled_days, card.reps, card.lapses, card.learning_steps, card.state, card.last_review, card.finished_at ?? null, card.id, userId, card.solved ?? null]
 	);
 
 	return rowCount === 1;

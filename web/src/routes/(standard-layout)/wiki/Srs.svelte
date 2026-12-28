@@ -35,7 +35,8 @@
 	<li>at least <strong>80%</strong> have <strong>graduated</strong>: proved
 		once, meaning they have reached Review. A card that lapses back to
 		Relearning still counts: it was proved, and a lapse does not un-prove
-		it. A tactic card graduates the first time you get it right.</li>
+		it. A tactic card graduates the first time you get it right, and
+		a later miss does not take that back.</li>
 </ul>
 <p>
 	A deck with subdecks set to Progression passes when its own cards and

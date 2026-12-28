@@ -23,8 +23,10 @@
 const GRADUATED_SHARE = 0.8;
 
 // a tactic card carries no FSRS state; its grades stamp last_review
-// (seen) and reps (its ladder rung). It graduates on its first climb —
-// finishing the ladder takes months, too long to hold a deck shut. An
+// (seen), reps (its ladder rung) and solved (once, for good, short of a
+// reset). It graduates on its first solve, as finishing the ladder takes
+// months, too long to hold a deck shut, and a later miss, which starts the
+// ladder over, does not take that back. An
 // article has no state either: read, it is finished, so seen and graduated
 // at once.
 const isSeen = card => card.card_type === "basic"
@@ -33,7 +35,7 @@ const isSeen = card => card.card_type === "basic"
 
 const isGraduated = card => card.card_type === "basic"
 	? card.state === 2 || card.state === 3
-	: card.finished_at != null || (card.reps ?? 0) > 0;
+	: card.finished_at != null || !!card.solved || (card.reps ?? 0) > 0;
 
 // A tactic card's ladder: the days a solve waits, step by step; one more
 // solve after the last retires the card. Each deck has its own; this is what

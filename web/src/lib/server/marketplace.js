@@ -903,10 +903,10 @@ const getInstanceListing = async (userId, instanceId) => {
 const updateInstanceCardStudyState = async (userId, card) => {
 	const { rowCount } = await pool.query(`
 		update marketplace_card_instances ci
-		set due = $1, stability = $2, difficulty = $3, elapsed_days = $4, scheduled_days = $5, reps = $6, lapses = $7, learning_steps = $8, state = $9, last_review = $10, finished_at = $11
+		set due = $1, stability = $2, difficulty = $3, elapsed_days = $4, scheduled_days = $5, reps = $6, lapses = $7, learning_steps = $8, state = $9, last_review = $10, finished_at = $11, solved = coalesce($14, ci.solved)
 		from marketplace_deck_instances i
 		where ci.id = $12 and ci.marketplace_deck_instance_id = i.id and i.user_id = $13`,
-		[card.due, card.stability, card.difficulty, card.elapsed_days, card.scheduled_days, card.reps, card.lapses, card.learning_steps, card.state, card.last_review, card.finished_at ?? null, card.id, userId]
+		[card.due, card.stability, card.difficulty, card.elapsed_days, card.scheduled_days, card.reps, card.lapses, card.learning_steps, card.state, card.last_review, card.finished_at ?? null, card.id, userId, card.solved ?? null]
 	);
 
 	return rowCount === 1;

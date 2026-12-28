@@ -612,6 +612,8 @@
 			...currentCard,
 			due: new Date(now.getTime() + waitDays * DAY_MS).toISOString(),
 			reps: correct ? rung + 1 : 0,
+			// once is for good: a later miss does not lock a deck it opened
+			solved: correct || rung > 0 || !!currentCard.solved,
 			finished_at: finished ? now.toISOString() : null,
 			// the tactic's "seen" mark: with no FSRS state, last_review is what
 			// tells an attempted card from an untouched one (deck progression

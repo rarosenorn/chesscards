@@ -16,10 +16,12 @@
 					<tr>
 						<th scope="row">Review</th>
 						{#each waits as _, i}<th scope="col">{i + 1}</th>{/each}
+						<th scope="col">...</th>
 					</tr>
 					<tr>
 						<th scope="row">Due again in</th>
 						{#each waits as wait}<td>{wait}</td>{/each}
+						<td>...</td>
 					</tr>
 				</tbody>
 			</table>

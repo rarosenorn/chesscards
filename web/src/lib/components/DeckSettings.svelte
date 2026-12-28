@@ -112,9 +112,8 @@
 <section>
 	<h3 id="desired-retention">Desired retention</h3>
 	<p class="section-note">
-		How likely you are to remember a card when it comes back. 80 to 95% is
-		considered reasonable. Higher means more reviews: 95% takes about 1.5 to 2×
-		the reviews of 90%.
+		How likely you are to remember a card when it is due. 80 to 95% is
+		considered reasonable.
 	</p>
 	{@render errors("retention")}
 	<form id="setting-retention" method="POST" action="?/retention" use:enhance={keep} onchange={save}>

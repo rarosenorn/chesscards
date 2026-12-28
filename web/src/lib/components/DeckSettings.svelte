@@ -3,6 +3,7 @@
 	import FormErrors from "$lib/components/FormErrors.svelte"
 	import RetentionIntervals from "$lib/components/RetentionIntervals.svelte"
 	import { retentionFromPercent, percentText } from "$lib/retention.js"
+	import { confirmModal } from "$lib/modals.svelte.js"
 
 	// The settings every deck has and the user has too, a section each: a
 	// deck's own on its Settings page, and on the user's (everywhere) what new
@@ -21,12 +22,21 @@
 		if (retention != null) percent = percentText(retention);
 	};
 
-	// Overwrite sends its setting's form with this said in it. No submit button
-	// of the form, as Enter in the field would press it.
+	// Overwrite asks first, then sends its setting's form with this said in it.
+	// No submit button of the form, as Enter in the field would press it.
 	let overwriting = false;
-	const overwriteWith = e => {
+	const overwriteWith = async (form, label) => {
+		if (!form.reportValidity()) return;
+		const confirmed = await confirmModal({
+			title: everywhere ? "Overwrite in all decks" : "Overwrite in subdecks",
+			message: everywhere
+				? `Are you sure? ${label} changes to this in all your decks and their subdecks, marketplace decks too.`
+				: `Are you sure? ${label} changes to this in all subdecks of this deck.`,
+			confirmLabel: "Overwrite"
+		});
+		if (!confirmed) return;
 		overwriting = true;
-		e.currentTarget.form.requestSubmit();
+		form.requestSubmit();
 		overwriting = false;
 	};
 
@@ -47,9 +57,9 @@
 {/snippet}
 
 <!-- sends the setting's own form, so what it writes is what the form shows -->
-{#snippet overwrite(name)}
+{#snippet overwrite(name, label)}
 	<div class="overwrite-row">
-		<button type="button" class="std-btn" form="setting-{name}" onclick={overwriteWith} disabled={!everywhere && !subdecks}>
+		<button type="button" class="std-btn" form="setting-{name}" onclick={e => overwriteWith(e.currentTarget.form, label)} disabled={!everywhere && !subdecks}>
 			{everywhere ? "Overwrite in all decks" : "Overwrite in subdecks"}
 		</button>
 		{#if form?.setting === name && form.overwritten}
@@ -83,7 +93,7 @@
 	</p>
 	{@render errors("reviewsInOrder")}
 	{@render choices("reviewsInOrder", [{ value: "mixed", label: "Random" }, { value: "in-order", label: "In order" }])}
-	{@render overwrite("reviewsInOrder")}
+	{@render overwrite("reviewsInOrder", "Review order")}
 </section>
 
 <section>
@@ -97,7 +107,7 @@
 	</p>
 	{@render errors("inOrder")}
 	{@render choices("inOrder", [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }])}
-	{@render overwrite("inOrder")}
+	{@render overwrite("inOrder", "Subdeck progression")}
 </section>
 
 <section>
@@ -126,7 +136,7 @@
 		</label>
 	</form>
 	<RetentionIntervals retention={retentionFromPercent(percent)} weights={fsrsParameters} />
-	{@render overwrite("retention")}
+	{@render overwrite("retention", "Desired retention")}
 </section>
 
 <section>
@@ -144,7 +154,7 @@
 		<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="tactic-cards" />
 		<button class="std-btn">Save</button>
 	</form>
-	{@render overwrite("tacticLadder")}
+	{@render overwrite("tacticLadder", "Tactic cards")}
 </section>
 
 <style>

@@ -6,6 +6,9 @@ import { mount, unmount, flushSync } from "svelte"
 const forms = vi.hoisted(() => ({ submits: [] }));
 vi.mock("$app/forms", () => ({ enhance: (form, submit) => { forms.submits.push({ form, submit }); return { destroy() {} } } }));
 
+const modals = vi.hoisted(() => ({ confirmModal: vi.fn() }));
+vi.mock("$lib/modals.svelte.js", () => modals);
+
 const { default: DeckSettings } = await import("./DeckSettings.svelte");
 
 const SETTINGS = { reviewsInOrder: false, inOrder: true, retention: 0.9, tacticLadder: [14, 60, 180] };
@@ -61,7 +64,7 @@ describe("the settings of a deck", () => {
 		view.close();
 	});
 
-	it("the button sends its own setting's form, with what it shows", () => {
+	it("the button asks, then sends its own setting's form, with what it shows", async () => {
 		const view = open({}, { subdecks: true });
 		for (const [name, action, field, value] of [
 			["Review order", "?/reviewsInOrder", "value", "mixed"], ["Subdeck progression", "?/inOrder", "value", "in-order"],
@@ -75,7 +78,14 @@ describe("the settings of a deck", () => {
 			const sent = () => { const formData = new FormData(button.form); submit({ formData }); return formData.has("overwrite"); };
 			const presses = [];
 			button.form.requestSubmit = () => presses.push(sent());
+			modals.confirmModal.mockResolvedValueOnce(false);
 			button.click();
+			await new Promise(resolve => setTimeout(resolve));
+			expect(presses).toEqual([]);
+			modals.confirmModal.mockResolvedValueOnce(true);
+			button.click();
+			await new Promise(resolve => setTimeout(resolve));
+			expect(modals.confirmModal.mock.lastCall[0].message).toContain(`${name} changes to this in all subdecks`);
 			expect(presses).toEqual([true]);
 			expect(sent()).toBe(false);
 			expect([...button.form.elements].filter(el => el.type === "submit").map(el => el.textContent))
@@ -104,7 +114,7 @@ describe("the settings of a deck", () => {
 		const type = (value, event) => { input.value = value; input.dispatchEvent(new Event(event, { bubbles: true })); flushSync(); };
 		form.requestSubmit = vi.fn();
 		const at90 = section.querySelector(".intervals").textContent;
-		expect(at90).toMatch(/^Pressing Good every time: 10m, /);
+		expect(section.querySelector("tbody tr").textContent).toBe("110 minutes");
 		type("80", "input");
 		expect(section.querySelector(".intervals").textContent).not.toBe(at90);
 		type("80", "change");

@@ -9,6 +9,10 @@
 
 {#if waits}
 	<div class="intervals">
+		<p class="table-note">
+			Intervals between reviews of a card that is evaluated "Good" each time at the
+			set desired retention
+		</p>
 		<div class="table-box">
 			<table>
 				<tbody>
@@ -18,7 +22,7 @@
 						<th scope="col">...</th>
 					</tr>
 					<tr>
-						<th scope="row">Next review if "Good"</th>
+						<th scope="row">Next review in</th>
 						{#each waits as wait}<td>{wait}</td>{/each}
 						<td>...</td>
 					</tr>
@@ -32,6 +36,12 @@
 	/* the Author dashboard's tables, small */
 	.intervals {
 		margin: 12px 0;
+	}
+	.table-note {
+		margin: 0 0 6px 0;
+		max-width: 65ch;
+		font-size: 0.9rem;
+		color: rgba(0, 0, 0, 0.6);
 	}
 	.table-box {
 		width: fit-content;

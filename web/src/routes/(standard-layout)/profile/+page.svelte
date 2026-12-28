@@ -288,7 +288,7 @@
 		</form>
 	</section>
 	<section>
-		<h3 id="new-day">A new day starts at</h3>
+		<h3 id="new-day">Next day starts at</h3>
 		<p class="section-note">
 			Cards scheduled to become due within 24 hours after this time become
 			due at this time, such that cards don't become due throughout the

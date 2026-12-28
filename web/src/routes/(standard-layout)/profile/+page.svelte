@@ -1,6 +1,5 @@
 <script>
 	import { enhance } from "$app/forms"
-	import { goto } from "$app/navigation"
 	import { authClient } from "$lib/auth-client.js"
 	import "cm-chessboard/assets/chessboard.css"
 	import "$lib/board-themes.css"
@@ -119,11 +118,6 @@
 
 	// keep the bound state authoritative: a reset would visually deselect the choices
 	const keepState = () => async ({ update }) => update({ reset: false });
-
-	const logout = async () => {
-		await authClient.signOut();
-		await goto("/login", { invalidateAll: true });
-	}
 
 	// deletion is double-confirmed: typed modal, then a link sent by email
 	let deleteRequested = $state(false);
@@ -328,10 +322,6 @@
 	{#if data.twoFactor.required}
 		<TwoFactorSettings enabled={data.twoFactor.enabled} verified={data.twoFactor.verified} />
 	{/if}
-	<section>
-		<h3>Account</h3>
-		<button class="quiet-btn" onclick={logout}>Log out</button>
-	</section>
 	<section class="danger-zone">
 		<h3>Danger zone</h3>
 		{#if deleteRequested}
@@ -648,17 +638,5 @@
 		margin: 0;
 		font-size: 0.9rem;
 		color: rgba(0, 0, 0, 0.65);
-	}
-	.quiet-btn {
-		padding: 7px 16px;
-		border-radius: 5px;
-		background-color: transparent;
-		border: 1px solid rgba(0, 0, 0, 0.25);
-		color: rgba(0, 0, 0, 0.7);
-		cursor: pointer;
-	}
-	.quiet-btn:hover {
-		border-color: rgba(0, 0, 0, 0.5);
-		color: black;
 	}
 </style>

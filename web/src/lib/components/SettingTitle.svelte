@@ -20,7 +20,7 @@
 	onmousedown={e => { if (open && !toggle.contains(e.target) && !panel.contains(e.target)) open = false }}
 />
 
-<h3 {id}><button type="button" bind:this={toggle} aria-expanded={open} onclick={() => open = !open}>{title}<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5" /><path d="M7.6 7.9a2.4 2.4 0 1 1 3.6 2.1c-.8.45-1.2.9-1.2 1.7" /><path d="M10 14.3v.01" stroke-width="2" /></svg></button></h3>
+<h3 {id}><button type="button" bind:this={toggle} aria-expanded={open} onclick={() => open = !open}>{title}</button></h3>
 {#if open}
 	<div class="menu-panel explanation" bind:this={panel}>{@render children()}</div>
 {/if}
@@ -32,17 +32,13 @@
 		background: none;
 		font: inherit;
 		color: inherit;
-		cursor: pointer;
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
+		cursor: help;
 	}
-	svg {
-		color: rgba(0, 0, 0, 0.45);
-	}
-	button:hover svg,
-	button[aria-expanded="true"] svg {
-		color: black;
+	button:hover,
+	button:focus-visible,
+	button[aria-expanded="true"] {
+		text-decoration: underline dotted rgba(0, 0, 0, 0.5);
+		text-underline-offset: 4px;
 	}
 	/* no top or left: it stands at the top of its section, which it does not
 	   push down, and its margin takes it below the title */

@@ -73,6 +73,9 @@ const findDeckBySlug = async slug => {
 	return deck;
 }
 
+// a refusal the user is told of, as against a failure they are not
+const refusal = message => Object.assign(new Error(message), { refusal: true });
+
 // Creates a pending upload request. A null image is the deck's own
 // thumbnail. Throws if the user doesn't own the deck, nothing is under it, a
 // marketplace deck taken sits inside it, or a pending/approved request
@@ -82,17 +85,17 @@ const createUploadRequest = async (userId, deckId, { name, description, theme, p
 		"select d.image is not null has_image from decks d where d.id = $1 and d.user_id = $2",
 		[deckId, userId]
 	);
-	if (!rows[0]) throw new Error("Unauthorized");
+	if (!rows[0]) throw refusal("Unauthorized");
 	const { cardCount, holdsTaken } = await publishable(pool, deckId);
-	if (cardCount === 0) throw new Error("Deck has no cards");
-	if (holdsTaken) throw new Error("A deck with a marketplace deck inside it cannot be published");
-	if (!image && !rows[0].has_image) throw new Error("A thumbnail image is required");
+	if (cardCount === 0) throw refusal("Deck has no cards");
+	if (holdsTaken) throw refusal("A deck with a marketplace deck inside it cannot be published");
+	if (!image && !rows[0].has_image) throw refusal("A thumbnail image is required");
 	const problem = await nameProblem(name);
-	if (problem) throw new Error(problem);
+	if (problem) throw refusal(problem);
 
 	const existing = await getUploadRequestForDeck(userId, deckId);
 	if (existing?.status === "pending" || existing?.status === "approved") {
-		throw new Error("A request already exists for this deck");
+		throw refusal("A request already exists for this deck");
 	}
 
 	// keep only ids that are cards under this deck, preserving the given order
@@ -283,9 +286,6 @@ const rejectUploadRequest = async (requestId, reason) => {
 
 	return rowCount === 1;
 }
-
-// a refusal the author is told of, as against a failure they are not
-const refusal = message => Object.assign(new Error(message), { refusal: true });
 
 // What a change request asks for, by the names the author and admin see
 const changedParts = request => [
@@ -763,13 +763,13 @@ const insertDeckInstance = async (client, userId, marketplaceDeckId) => {
 
 const createDeckInstance = async (userId, marketplaceDeckId) => {
 	if ((await getOwnership(userId, marketplaceDeckId)).inLibrary) {
-		throw new Error("You already have this deck");
+		throw refusal("You already have this deck");
 	}
 	return inTransaction(async client => {
 		// a removal under way finishes first
 		const { rowCount: there } = await client.query(
 			"select 1 from marketplace_decks where id = $1 and removed_at is null for share", [marketplaceDeckId]);
-		if (!there) throw new Error("This deck was removed from Chesscards");
+		if (!there) throw refusal("This deck was removed from Chesscards");
 		await client.query(`
 			insert into purchases (user_id, marketplace_deck_id, price_cents)
 			values ($1, $2, 0)
@@ -777,7 +777,7 @@ const createDeckInstance = async (userId, marketplaceDeckId) => {
 			[userId, marketplaceDeckId]
 		);
 		const instanceId = await insertDeckInstance(client, userId, marketplaceDeckId);
-		if (!instanceId) throw new Error("You already have this deck");
+		if (!instanceId) throw refusal("You already have this deck");
 		return instanceId;
 	});
 }

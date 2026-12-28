@@ -1,10 +1,12 @@
 import { describe, it, expect, vi } from "vitest"
 import { mount, unmount, tick } from "svelte"
 import { DEFAULT_BOARD_PREFS } from "$lib/board-prefs.js"
+import { settleModal } from "$lib/modals.svelte.js"
 
 vi.mock("$app/forms", () => ({ enhance: () => ({ destroy() {} }) }));
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
-vi.mock("$lib/auth-client.js", () => ({ authClient: {} }));
+const deleteUser = vi.fn();
+vi.mock("$lib/auth-client.js", () => ({ authClient: { deleteUser: (...args) => deleteUser(...args) } }));
 const moved = [];
 vi.mock("cm-chessboard/src/Chessboard.js", () => ({ Chessboard: class { destroy() {} addMarker() {} removeMarkers() {} async movePiece(from, to) { moved.push(`${from}${to}`) } } }));
 const { default: Page } = await import("./+page.svelte");
@@ -112,6 +114,28 @@ describe("Settings' board", () => {
 		await tick();
 		expect(new FormData(form).get("coordinates")).toBe("hide");
 		expect(tip(fieldset.querySelector(".tile.selected"))).toBe("None");
+		view.close();
+	})
+})
+
+describe("Delete account", () => {
+	const remove = async view => {
+		[...view.target.querySelectorAll("button")].find(b => b.textContent.trim() === "Delete account").click();
+		settleModal(true);
+		await new Promise(resolve => setTimeout(resolve));
+		return view.target.querySelector(".danger-zone").textContent;
+	};
+
+	it("says why when the email could not be asked for, and can be tried again", async () => {
+		const view = open();
+		deleteUser.mockResolvedValue({ error: { code: "UNREACHABLE", message: "Could not reach the server." } });
+		const failed = await remove(view);
+		expect(failed).toContain("Could not reach the server.");
+		expect(failed).not.toContain("Check your email");
+		deleteUser.mockResolvedValue({ error: null });
+		const sent = await remove(view);
+		expect(sent).toContain("Check your email");
+		expect(sent).not.toContain("Could not reach the server.");
 		view.close();
 	})
 })

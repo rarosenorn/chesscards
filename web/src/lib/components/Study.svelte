@@ -744,14 +744,19 @@
 	// the locked deck opened ahead of its turn, for good: its new cards come
 	// at once, and the deck after it still waits
 	let unlocking = $state(false);
+	let unlockFailed = $state(false);
 	const unlockNext = async () => {
 		if (unlocking) return;
 		unlocking = true;
+		unlockFailed = false;
 		const { id } = lockedNote;
 		try {
 			await unlockDeck({ deckId: id });
 			advanceQueueClock();
 			deck.decks.find(entry => entry.id === id).unlocked = true;
+		} catch (err) {
+			console.error(err);
+			unlockFailed = true;
 		} finally {
 			unlocking = false;
 		}
@@ -1059,6 +1064,7 @@
 				Current deck progression: Cards seen {lockedNote.seen}% | Cards in review state {lockedNote.inReview}%
 			</p>
 			<button class="std-btn again-btn" onclick={unlockNext}>Unlock next deck</button>
+			{#if unlockFailed}<p class="next-review">Could not unlock the deck. Check your connection and try again.</p>{/if}
 		{/if}
 	</div>
 {/if}

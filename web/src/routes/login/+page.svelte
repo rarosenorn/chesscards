@@ -65,8 +65,8 @@
 
 	const resendVerification = async () => {
 		const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/my-flashcards" });
-		if (isUnreachable(error)) {
-			errors = [error.message];
+		if (error) {
+			errors = [error.message ?? "Could not send the email. Please try again."];
 			return;
 		}
 		unverified = false;

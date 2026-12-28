@@ -17,6 +17,7 @@ const get = async userId => {
 	try {
 		return await actions.getDeck({ request: new Request("http://localhost/marketplace/alpha", { method: "POST" }), params: { slug: "alpha" }, locals: { userId }, url: new URL("http://localhost/marketplace/alpha") });
 	} catch (thrown) {
+		if (!thrown.status) throw thrown;
 		return { status: thrown.status, location: thrown.location };
 	}
 };
@@ -47,5 +48,13 @@ describe("Get", () => {
 		expect(await get("buyer")).toEqual({ status: 303, location: "/my-flashcards" });
 		expect(marketplace.createDeckInstance).toHaveBeenCalledWith("buyer", "m");
 		expect(marketplace.restoreAuthorDeck).not.toHaveBeenCalled();
+	});
+
+	it("a refusal is shown; a database error's own words are not", async () => {
+		marketplace.getOwnership.mockResolvedValue({ owned: true, inLibrary: false });
+		marketplace.createDeckInstance.mockRejectedValue(Object.assign(new Error("This deck was removed from Chesscards"), { refusal: true }));
+		expect((await get("buyer")).data.errors).toEqual(["This deck was removed from Chesscards"]);
+		marketplace.createDeckInstance.mockRejectedValue(new Error('relation "decks" does not exist'));
+		await expect(get("buyer")).rejects.toThrow("relation");
 	});
 });

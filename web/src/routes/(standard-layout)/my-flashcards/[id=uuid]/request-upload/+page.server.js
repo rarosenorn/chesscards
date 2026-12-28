@@ -92,6 +92,9 @@ export const actions = {
 				authorTermsVersion: AUTHOR_TERMS_VERSION
 			});
 		} catch (err) {
+			// only a refusal is the user's to read: a database error or a
+			// bug goes to the log
+			if (!err.refusal) throw err;
 			return fail(400, { errors: [err.message] });
 		}
 	}

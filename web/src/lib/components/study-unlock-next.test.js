@@ -76,6 +76,16 @@ describe("study with the next deck locked", () => {
 		close();
 	});
 
+	it("says when it could not, and can be tried again", async () => {
+		unlockDeck.mockRejectedValueOnce(new Error("offline"));
+		const { target, button, close } = await study(true);
+		button().click();
+		await vi.waitFor(() => expect(target.textContent).toContain("Could not unlock the deck."));
+		button().click();
+		await vi.waitFor(() => expect(target.textContent).toContain("Question 2"));
+		close();
+	});
+
 	it("has no button when every deck is open", async () => {
 		const { target, button, close } = await study(false);
 		expect(target.textContent).toContain("Congratulations you finished this deck for now!");

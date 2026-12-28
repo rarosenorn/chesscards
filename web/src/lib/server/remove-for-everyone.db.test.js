@@ -169,7 +169,7 @@ describe.skipIf(!reachable)("removing a marketplace deck for everyone", () => {
 
 	it("a Get after the removal is refused", async () => {
 		await payments.removeForEveryone(MP, "Copied from a book");
-		await expect(m.createDeckInstance(LEFT, MP)).rejects.toThrow("This deck was removed from Chesscards");
+		await expect(m.createDeckInstance(LEFT, MP)).rejects.toMatchObject({ message: "This deck was removed from Chesscards", refusal: true });
 		expect((await pool.query("select count(*)::int n from marketplace_deck_instances")).rows[0].n).toBe(0);
 	});
 

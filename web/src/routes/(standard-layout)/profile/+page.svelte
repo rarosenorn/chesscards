@@ -127,6 +127,7 @@
 
 	// deletion is double-confirmed: typed modal, then a link sent by email
 	let deleteRequested = $state(false);
+	let deleteError = $state("");
 	const requestDelete = async () => {
 		const confirmed = await typedConfirmModal({
 			title: "Delete account",
@@ -138,6 +139,7 @@
 		if (!confirmed) return;
 		const { error } = await authClient.deleteUser({ callbackURL: "/" });
 		deleteRequested = !error;
+		deleteError = error ? error.message ?? "Could not send the email. Please try again." : "";
 	}
 </script>
 
@@ -336,6 +338,7 @@
 			<p class="delete-note">Check your email for a link to confirm the deletion.</p>
 		{:else}
 			<button class="danger-btn" onclick={requestDelete}>Delete account</button>
+			{#if deleteError}<p class="error">{deleteError}</p>{/if}
 		{/if}
 	</section>
 </div>

@@ -28,8 +28,7 @@
 </p>
 
 <p>
-	A deck <strong>passes</strong> when both are true of all the cards under
-	it:
+	A deck <strong>passes</strong> when both are true of its cards:
 </p>
 <ul>
 	<li>every card has been <strong>seen</strong>: met at least once</li>
@@ -38,6 +37,11 @@
 		Relearning still counts: it was proved, and a lapse does not un-prove
 		it. A tactic card graduates the first time you get it right.</li>
 </ul>
+<p>
+	A deck with subdecks set to Progression passes when its own cards and
+	<strong>each</strong> of its subdecks have passed. Set to Open, it goes by all
+	the cards in it <strong>together</strong>.
+</p>
 
 <p>
 	With Progression, decks open <strong>cumulatively</strong>: the first is always

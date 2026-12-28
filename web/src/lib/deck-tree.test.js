@@ -43,11 +43,46 @@ describe("decks in order", () => {
 		expect(open(decks, [learned("top"), fresh("a"), fresh("b")])).toEqual(["a", "top"]);
 	})
 
-	it("counts a deck's four in five over all the cards under it", () => {
+	it("asks four in five of each deck inside one in order, but only overall of one whose decks are all open", () => {
 		// 8 of 10 under a have graduated, though only 3 of 5 inside a2 have
-		const nested = [...decks, deck("a1", 1, "a"), deck("a2", 2, "a")];
 		const cards = [...many(5, learned, "a1"), ...many(3, learned, "a2"), ...many(2, learning, "a2"), fresh("b")];
-		expect(open(nested, cards)).toEqual(["a", "a1", "a2", "b", "top"]);
+		const inside = [deck("a1", 1, "a"), deck("a2", 2, "a")];
+		expect(open([...decks, ...inside], cards)).toEqual(["a", "a1", "a2", "top"]);
+		expect(open([deck("top", 1), mixed("a", 1, "top"), deck("b", 2, "top"), ...inside], cards)).toEqual(["a", "a1", "a2", "b", "top"]);
+	})
+
+	it("asks it at every level down, and of the cards sitting beside decks", () => {
+		const nested = [...decks, deck("a1", 1, "a"), deck("x", 1, "a1"), deck("y", 2, "a1")];
+		const rest = [...many(20, learned, "x"), fresh("b")];
+		expect(open(nested, [...rest, learning("y")])).not.toContain("b");
+		expect(open(nested, [...rest, learned("y"), learning("a")])).not.toContain("a1");
+		expect(open(nested, [...rest, learned("y"), learned("a")])).toContain("b");
+	})
+})
+
+describe("any nesting of decks in order and open", () => {
+	// the same random trees each run
+	let seed = 7;
+	const random = n => (seed = seed * 48271 % 2147483647) % n;
+	const tree = () => {
+		const decks = [deck("d0", 1, null, random(2) === 0)];
+		for (let i = 1; i < 9; i++) decks.push(deck(`d${i}`, i, `d${random(i)}`, random(2) === 0));
+		return { decks, cards: decks.flatMap(entry => many(random(4), fresh, entry.id)) };
+	}
+
+	it("opens all in the end by learning what is open, naming on the way an open deck still short of the bar", () => {
+		for (let round = 0; round < 200; round++) {
+			const { decks, cards } = tree();
+			for (let found; (found = firstLockedDeck(decks, cards)); ) {
+				const unlocked = unlockedDeckIds(decks, cards);
+				expect(unlocked.has(found.before.id)).toBe(true);
+				const short = (found.own ? cards.filter(entry => entry.deck_id === found.before.id) : cardsUnder(decks, cards, found.before.id))
+					.filter(entry => entry.state !== 2 && unlocked.has(entry.deck_id));
+				expect(short.length).toBeGreaterThan(0);
+				short[0].state = 2;
+			}
+			expect(unlockedDeckIds(decks, cards).size).toBe(decks.length);
+		}
 	})
 })
 
@@ -95,7 +130,7 @@ describe("the first locked deck", () => {
 	})
 
 	it("moves on as decks are learned", () => {
-		expect(names(firstLockedDeck(decks, [learned("a1"), fresh("a2"), fresh("b1")]))).toEqual({ locked: "b", before: "a", own: false });
+		expect(names(firstLockedDeck(decks, [learned("a1"), fresh("a2"), fresh("b1")]))).toEqual({ locked: "b", before: "a2", own: false });
 	})
 
 	it("is held shut by the cards of the deck it sits in, while those are not learned", () => {

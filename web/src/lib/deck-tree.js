@@ -13,9 +13,10 @@
 // later decks again by itself. The one thing stored is a deck the studier
 // unlocked ahead of its turn (unlocked): it is open whatever stands before
 // it, until it is reset; the decks after it still wait for all before them.
-// A deck passes when every card under it has been seen and at least
-// GRADUATED_SHARE of them have graduated. Graduated means proved once — Review or Relearning, never
-// Learning: a lapse (Review -> Relearning) cannot lock a deck already passed,
+// Cards pass when every one has been seen and at least GRADUATED_SHARE of
+// them have graduated. A deck in order passes when its own cards and each deck
+// inside it have; a mixed one when all the cards under it together do.
+// Graduated means proved once: Review or Relearning, never Learning: a lapse (Review -> Relearning) cannot lock a deck already passed,
 // and short of a reset no card returns to Learning or New. Progression gates
 // only new cards: a card already seen keeps coming round whatever its deck.
 
@@ -134,8 +135,12 @@ const deckChoices = decks => deckOutline(decks).map(({ deck, level }) =>
 // unlocked: the ids of the decks study may introduce new cards from (an empty
 // deck passes and never holds the ones after it shut).
 // firstLocked: the first shut deck in reading order and what holds it shut:
-// the deck before it, or (own) the cards of the deck it sits in, which come
-// first. null when nothing is shut.
+// a deck before it, the innermost one still to pass, or (own) only the cards
+// sitting in that one, which come before the decks inside it. null when
+// nothing is shut.
+// A deck in order passes when its own cards and every deck inside it have,
+// each on its own; one whose decks are all open passes on all the cards
+// under it together.
 // With a root, the walk is of that deck alone, studied on its own: it is open
 // whatever stands before it — asking for it is the studier's say. Without,
 // every deck at the top is open.
@@ -145,6 +150,18 @@ const walkProgression = (decks, stats, rootId = null) => {
 	const children = childrenByParent(decks);
 	const own = id => stats.get(id) ?? NO_CARDS;
 	const under = id => (children.get(id) ?? []).reduce((sum, child) => addStats(sum, under(child.id)), own(id));
+
+	// what keeps a deck from passing, null once it has
+	const holder = deck => {
+		const inside = children.get(deck.id) ?? [];
+		if (!deck.in_order || inside.length === 0) return statsPass(under(deck.id)) ? null : { before: deck, own: false };
+		if (!statsPass(own(deck.id))) return { before: deck, own: true };
+		for (const child of inside) {
+			const found = holder(child);
+			if (found) return found;
+		}
+		return null;
+	}
 
 	const unlocked = new Set();
 	let firstLocked = null;
@@ -163,7 +180,7 @@ const walkProgression = (decks, stats, rootId = null) => {
 				continue;
 			}
 			open(child);
-			if (!holding && !statsPass(under(child.id))) holding = { before: child, own: false };
+			holding ??= holder(child);
 		}
 	}
 	const roots = rootId ? decks.filter(deck => deck.id === rootId) : children.get(null) ?? [];

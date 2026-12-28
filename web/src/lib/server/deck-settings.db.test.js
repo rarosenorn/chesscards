@@ -118,7 +118,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		});
 	});
 
-	it("are written to the subdecks on asking, to no deck beside, and never to an author's tactic days", async () => {
+	it("are written to the subdecks on asking, marketplace decks too, and to no deck beside", async () => {
 		const top = await decks.create(A, "Top");
 		await decks.create(A, "Child", top.id);
 		await decks.create(A, "Beside");
@@ -130,7 +130,7 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		await decks.saveSetting(A, top.id, "tacticLadder", [1], { inside: true });
 		expect(await settings(A)).toEqual({
 			Top: "random, open, 0.7, 1", Child: "random, open, 0.7, 1", Beside: "random, progression, 0.91, 14,60,180",
-			Alpha: "random, open, 0.7, 3,9", Sub: "random, open, 0.7, 3,9", Inner: "random, open, 0.7, 5"
+			Alpha: "random, open, 0.7, 1", Sub: "random, open, 0.7, 1", Inner: "random, open, 0.7, 1"
 		});
 		// from a deck inside the marketplace deck, only below it
 		await decks.saveSetting(A, SUB, "reviewsInOrder", true, { inside: true });
@@ -145,17 +145,21 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		await decks.saveUserSetting(A, "retention", 0.75, { everywhere: true });
 		await decks.saveUserSetting(A, "tacticLadder", [8], { everywhere: true });
 		expect(await settings(A)).toEqual({
-			Mine: "random, progression, 0.75, 8", Alpha: "in order, progression, 0.75, 3,9",
-			Sub: "in order, open, 0.75, 3,9", Inner: "in order, progression, 0.75, 5"
+			Mine: "random, progression, 0.75, 8", Alpha: "in order, progression, 0.75, 8",
+			Sub: "in order, open, 0.75, 8", Inner: "in order, progression, 0.75, 8"
 		});
 		expect((await settings(OTHER)).Theirs).toBe("random, progression, 0.94, 14,60,180");
 	});
 
-	it("are refused on another's deck, and an author's tactic days on a deck taken", async () => {
+	it("are refused on another's deck, and set on a marketplace deck are the studier's alone", async () => {
 		const top = await decks.create(A, "Top");
 		const taken = await marketplace.createDeckInstance(A, MP);
 		expect(await decks.saveSetting(OTHER, top.id, "retention", 0.5)).toBe(false);
-		expect(await decks.saveSetting(A, taken, "tacticLadder", [1])).toBe(false);
+		await marketplace.createDeckInstance(OTHER, MP);
+		expect(await decks.saveSetting(A, taken, "tacticLadder", [10, 2, 30])).toBe(true);
+		expect((await settings(A)).Alpha).toBe("in order, progression, 0.91, 10,2,30");
+		expect((await settings(A)).Sub).toBe("in order, open, 0.91, 3,9");
+		expect((await settings(OTHER)).Alpha).toBe("in order, progression, 0.94, 3,9");
 		expect((await settings(A)).Top).toBe("random, progression, 0.91, 14,60,180");
 	});
 });

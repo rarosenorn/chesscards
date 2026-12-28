@@ -15,9 +15,8 @@ import { LEARN_AHEAD_MS } from "../rollover.js"
 //
 // Every deck has its own settings (SETTINGS below), copied when it is made
 // from the deck it is made in, or from the user's at the top of the list, and
-// never followed after that. A bought deck's subdeck progression and review
-// order are the author's until the studier chooses otherwise, its desired
-// retention is the studier's, and its tactic ladder stays the author's.
+// never followed after that. A bought deck's are the author's until the
+// studier chooses otherwise, but its desired retention is the studier's.
 
 // The end of the rollover day holding the instant `at`, from the user's hour
 // ($3) and the zone the browser left in a cookie ($2) — the server renders
@@ -83,6 +82,10 @@ const BOUGHT_DECK = "coalesce(mc.subdeck_id, i.id)";
 
 // --- the library ---
 
+// the studier's own tactic ladder on a bought deck, null without one
+const chosenLadder = deckId => `case when i.tactic_ladder_overrides ? ${deckId}::text
+	then array(select jsonb_array_elements_text(i.tactic_ladder_overrides -> ${deckId}::text)::int) end`;
+
 // Every deck of the user's, of the three kinds, without cards.
 const getLibrary = async (userId, client = pool) => {
 	const { rows } = await client.query(`
@@ -95,7 +98,7 @@ const getLibrary = async (userId, client = pool) => {
 		select i.id, i.parent_id, md.name, i.position,
 			coalesce((i.in_order_overrides ->> i.id::text)::boolean, md.in_order),
 			coalesce((i.review_order_overrides ->> i.id::text)::boolean, i.reviews_in_order, md.reviews_in_order),
-			coalesce(md.tactic_ladder, '{${DEFAULT_TACTIC_LADDER}}'), true, i.id,
+			coalesce(${chosenLadder("i.id")}, md.tactic_ladder, '{${DEFAULT_TACTIC_LADDER}}'), true, i.id,
 			coalesce((i.retention_overrides ->> i.id::text)::double precision, u."desiredRetention"), i.id = any(i.unlocked_decks)
 		from marketplace_deck_instances i
 		join "user" u on u.id = i.user_id
@@ -105,7 +108,7 @@ const getLibrary = async (userId, client = pool) => {
 		select ms.id, coalesce(ms.parent_id, i.id), ms.name, ms.position,
 			coalesce((i.in_order_overrides ->> ms.id::text)::boolean, ms.in_order),
 			coalesce((i.review_order_overrides ->> ms.id::text)::boolean, ms.reviews_in_order, md.reviews_in_order),
-			coalesce(ms.tactic_ladder, md.tactic_ladder, '{${DEFAULT_TACTIC_LADDER}}'), true, i.id,
+			coalesce(${chosenLadder("ms.id")}, ms.tactic_ladder, md.tactic_ladder, '{${DEFAULT_TACTIC_LADDER}}'), true, i.id,
 			coalesce((i.retention_overrides ->> ms.id::text)::double precision, u."desiredRetention"), ms.id = any(i.unlocked_decks)
 		from marketplace_subdecks ms
 		join marketplace_decks md on md.id = ms.marketplace_deck_id
@@ -349,14 +352,13 @@ const flatten = (userId, id) => inTransaction(async client => {
 });
 
 // The settings every deck has and the user has too, by the names the pages
-// give them: the column on decks and on the user, and for the ones a studier
-// has their own say on in a marketplace deck taken, where their copy keeps
-// it (deck id -> value).
+// give them: the column on decks and on the user, and where a marketplace
+// deck taken keeps the studier's own (deck id -> value).
 const SETTINGS = {
 	inOrder: { type: "boolean", column: "in_order", user: "subdeckProgression", taken: "in_order_overrides" },
 	reviewsInOrder: { type: "boolean", column: "reviews_in_order", user: "reviewsInOrder", taken: "review_order_overrides" },
 	retention: { type: "double precision", column: "desired_retention", user: "desiredRetention", taken: "retention_overrides" },
-	tacticLadder: { type: "int[]", column: "tactic_ladder", user: "tacticLadder" }
+	tacticLadder: { type: "int[]", column: "tactic_ladder", user: "tacticLadder", taken: "tactic_ladder_overrides" }
 };
 
 const getUserSettings = async userId => {
@@ -366,8 +368,7 @@ const getUserSettings = async userId => {
 	return settings;
 }
 
-// one setting to one value on each of these decks of the user's library;
-// a bought deck's tactic ladder, which is its author's, stays
+// one setting to one value on each of these decks of the user's library
 const writeSetting = async (client, userId, entries, name, value) => {
 	const { type, column, taken } = SETTINGS[name];
 	const own = entries.filter(entry => !entry.bought);
@@ -375,7 +376,7 @@ const writeSetting = async (client, userId, entries, name, value) => {
 	await client.query(
 		`update decks set ${column} = $3::${type} where user_id = $1 and id = any($2::uuid[])`,
 		[userId, own.map(entry => entry.id), value]);
-	if (!taken || bought.length === 0) return;
+	if (bought.length === 0) return;
 	await client.query(`
 		update marketplace_deck_instances i set ${taken} = i.${taken} || chosen.by_deck
 		from (
@@ -387,11 +388,10 @@ const writeSetting = async (client, userId, entries, name, value) => {
 }
 
 // One setting of a deck, and with inside also of every deck inside it. False
-// when the deck isn't the user's to set it on.
+// when the deck isn't in their library.
 const saveSetting = (userId, id, name, value, { inside = false } = {}) => inTransaction(async client => {
 	const library = await getLibrary(userId, client);
-	const deck = library.find(entry => entry.id === id);
-	if (!deck || (deck.bought && !SETTINGS[name].taken)) return false;
+	if (!library.some(entry => entry.id === id)) return false;
 	const under = inside ? deckSubtree(library, id) : new Set([id]);
 	await writeSetting(client, userId, library.filter(entry => under.has(entry.id)), name, value);
 	return true;

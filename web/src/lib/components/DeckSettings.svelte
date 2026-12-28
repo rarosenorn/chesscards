@@ -7,10 +7,9 @@
 	// The settings every deck has and the user has too, a section each: a
 	// deck's own on its Settings page, and on the user's (everywhere) what new
 	// decks start with. Under each, a button writes it to the decks below:
-	// subdecks, whether there are any; ownSubdecks, any of the user's own,
-	// the ones that can take a tactic ladder. On a marketplace deck (taken)
-	// the ladder is the author's, so there only said.
-	let { settings, form, fsrsParameters, everywhere = false, subdecks = false, ownSubdecks = false, taken = false } = $props();
+	// subdecks, whether there are any. On a marketplace deck (taken) they are
+	// the studier's own.
+	let { settings, form, fsrsParameters, everywhere = false, subdecks = false, taken = false } = $props();
 
 	// what is typed, until the page's data changes
 	let percent = $derived(percentText(settings.retention));
@@ -30,11 +29,6 @@
 		if (result.type === "success") ladder = settings.tacticLadder.join(", ");
 	};
 	const save = e => e.currentTarget.requestSubmit();
-
-	// a ladder said in words: "14, 60 and 180 days"
-	const days = ladder => ladder.length === 1
-		? `${ladder[0]} day${ladder[0] === 1 ? "" : "s"}`
-		: `${ladder.slice(0, -1).join(", ")} and ${ladder.at(-1)} days`;
 </script>
 
 {#snippet errors(name)}
@@ -42,9 +36,9 @@
 {/snippet}
 
 <!-- a button of the setting's own form, so what it writes is what the form shows -->
-{#snippet overwrite(name, enabled = subdecks)}
+{#snippet overwrite(name)}
 	<div class="overwrite-row">
-		<button class="std-btn" form="setting-{name}" name="overwrite" value="yes" disabled={!everywhere && !enabled}>
+		<button class="std-btn" form="setting-{name}" name="overwrite" value="yes" disabled={!everywhere && !subdecks}>
 			{everywhere ? "Overwrite in all decks" : "Overwrite in subdecks"}
 		</button>
 		{#if form?.setting === name && form.overwritten}
@@ -126,27 +120,20 @@
 
 <section>
 	<h3 id="tactic-cards">Tactic cards</h3>
-	{#if taken}
-		<p class="section-note">
-			A tactic card is shown {settings.tacticLadder.length + 1} times: when new, then
-			after {days(settings.tacticLadder)}, and is retired when the last one is solved.
-			A miss starts it over. This is the author's.
-		</p>
-	{:else}
-		<p class="section-note">
-			Each number is the days a solved tactic card waits before it comes back.
-			With {settings.tacticLadder.join(", ")}, a card is shown
-			{settings.tacticLadder.length + 1} times and is retired when the last one is
-			solved; a miss starts it over.
-			{#if everywhere}New decks start with this. A marketplace deck keeps its author's.{/if}
-		</p>
-		{@render errors("tacticLadder")}
-		<form id="setting-tacticLadder" method="POST" action="?/tacticLadder" class="ladder-form" use:enhance={keepLadder}>
-			<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="tactic-cards" />
-			<button class="std-btn">Save</button>
-		</form>
-		{@render overwrite("tacticLadder", ownSubdecks)}
-	{/if}
+	<p class="section-note">
+		Each number is the days a solved tactic card waits before it comes back.
+		With {settings.tacticLadder.join(", ")}, a card is shown
+		{settings.tacticLadder.length + 1} times and is retired when the last one is
+		solved; a miss starts it over.
+		{#if everywhere}New decks start with this. A marketplace deck starts with its author's.
+		{:else if taken}This is your own choice; it starts as the author's.{/if}
+	</p>
+	{@render errors("tacticLadder")}
+	<form id="setting-tacticLadder" method="POST" action="?/tacticLadder" class="ladder-form" use:enhance={keepLadder}>
+		<input name="ladder" bind:value={ladder} required autocomplete="off" aria-labelledby="tactic-cards" />
+		<button class="std-btn">Save</button>
+	</form>
+	{@render overwrite("tacticLadder")}
 </section>
 
 <style>

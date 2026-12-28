@@ -9,8 +9,6 @@
 
 	let { data, form } = $props();
 
-	// decks of the user's own inside it, the ones that can take its tactic ladder
-	let holdsOwnDecks = $derived(data.deck.decks.some(entry => !entry.bought && entry.id !== data.deck.id));
 	// a marketplace deck taken, as against a deck inside one
 	let isTaken = $derived(data.deck.isMarketplace && data.deck.id === data.deck.instanceId);
 	// a marketplace deck taken somewhere inside it, which deleting it does not take
@@ -61,7 +59,6 @@
 		{form}
 		fsrsParameters={data.fsrsParameters}
 		subdecks={data.deck.decks.length > 1}
-		ownSubdecks={holdsOwnDecks}
 		taken={data.deck.isMarketplace}
 	/>
 

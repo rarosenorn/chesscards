@@ -102,7 +102,7 @@
 	<strong>Overwrite in all decks</strong> in your Settings.
 </p>
 <p>
-	A deck taken from the marketplace starts with its author's Review order and
-	Subdeck progression, and with your Desired retention. You can change all
-	three. Its tactic days stay the author's.
+	A deck taken from the marketplace starts with its author's settings, but with
+	your Desired retention. You can change all of them, and overwriting changes
+	them too.
 </p>

@@ -41,13 +41,10 @@ describe("the settings of a deck", () => {
 		view.close();
 	});
 
-	it("can overwrite the subdecks', the tactic days only where some are the user's own", () => {
-		const held = open({}, { subdecks: true });
-		expect(held.buttons().map(([, disabled]) => disabled)).toEqual([false, false, false, true]);
-		held.close();
-		const mixed = open({}, { subdecks: true, ownSubdecks: true });
-		expect(mixed.buttons().map(([, disabled]) => disabled)).toEqual([false, false, false, false]);
-		mixed.close();
+	it("can overwrite the subdecks'", () => {
+		const view = open({}, { subdecks: true });
+		expect(view.buttons().map(([, disabled]) => disabled)).toEqual([false, false, false, false]);
+		view.close();
 	});
 
 	it("in the user's Settings overwrite in all decks", () => {
@@ -56,16 +53,16 @@ describe("the settings of a deck", () => {
 		view.close();
 	});
 
-	it("on a marketplace deck only say the tactic days, which are its author's", () => {
+	it("on a marketplace deck are all the studier's own to change", () => {
 		const view = open({}, { taken: true, subdecks: true });
-		expect(view.section("Tactic cards").textContent.replace(/\s+/g, " ")).toContain("after 14, 60 and 180 days");
-		expect(view.section("Tactic cards").querySelector("form, button")).toBe(null);
-		expect(view.buttons()).toHaveLength(3);
+		expect(view.section("Tactic cards").textContent).toContain("it starts as the author's");
+		expect(view.section("Tactic cards").querySelector("input").value).toBe("14, 60, 180");
+		expect(view.buttons()).toHaveLength(4);
 		view.close();
 	});
 
 	it("the button sends its own setting's form, with what it shows", () => {
-		const view = open({}, { subdecks: true, ownSubdecks: true });
+		const view = open({}, { subdecks: true });
 		for (const [name, action, field, value] of [
 			["Review order", "?/reviewsInOrder", "value", "mixed"], ["Subdeck progression", "?/inOrder", "value", "in-order"],
 			["Desired retention", "?/retention", "retention", "90.0"], ["Tactic cards", "?/tacticLadder", "ladder", "14, 60, 180"]

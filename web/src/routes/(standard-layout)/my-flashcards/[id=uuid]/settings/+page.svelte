@@ -65,6 +65,10 @@
 	}
 
 	const listed = parts => parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+
+	// without the form's reset once saved, which would show the choice made
+	// before for a moment
+	const keepChoice = () => ({ update }) => update({ reset: false });
 </script>
 
 <StandardLayout>
@@ -96,7 +100,7 @@
 			any other learning cards already due.)
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
-		<form method="POST" action="?/reviewsInOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
+		<form method="POST" action="?/reviewsInOrder" use:enhance={keepChoice} onchange={e => e.currentTarget.requestSubmit()}>
 			<div class="radio-choices">
 				{#each [{ value: "mixed", label: "Random" }, { value: "in-order", label: "In order" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.reviewsInOrder}
@@ -120,7 +124,7 @@
 			(100% of cards seen and 80% graduated to review state).
 			{#if data.deck.isMarketplace}This is your own choice; it starts as the author's.{/if}
 		</p>
-		<form method="POST" action="?/inOrder" use:enhance onchange={e => e.currentTarget.requestSubmit()}>
+		<form method="POST" action="?/inOrder" use:enhance={keepChoice} onchange={e => e.currentTarget.requestSubmit()}>
 			<div class="radio-choices">
 				{#each [{ value: "mixed", label: "Open" }, { value: "in-order", label: "Progression" }] as option}
 					{@const chosen = (option.value === "in-order") === data.deck.inOrder}

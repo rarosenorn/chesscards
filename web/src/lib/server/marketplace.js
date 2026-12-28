@@ -530,7 +530,7 @@ const SALE = `p.user_id is distinct from md.user_id`;
 // requests still waiting or turned down
 const getAuthorDecks = async userId => {
 	const { rows: listed } = await pool.query(`
-		select md.id, md.slug, md.name, md.price, md.on_sale "onSale", md.taken_down_reason "takenDownReason",
+		select md.id, md.slug, md.name, md.price, md.deck_id "deckId", md.on_sale "onSale", md.taken_down_reason "takenDownReason",
 			md.removed_at is not null removed, to_char(md.listed_at at time zone 'UTC', 'YYYY-MM-DD') "listedDay",
 			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE})::int sales,
 			(select count(*) from purchases p where p.marketplace_deck_id = md.id and ${SALE} and p.refunded_at is not null)::int refunds,

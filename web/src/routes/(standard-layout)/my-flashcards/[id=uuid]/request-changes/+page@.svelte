@@ -83,7 +83,7 @@
 			});
 			const result = deserialize(await response.text());
 			if (result.type === "success") {
-				await goto(`/my-flashcards/${page.params.id}/settings`, { invalidateAll: true });
+				await goto("/author", { invalidateAll: true });
 			} else {
 				errors = result.data?.errors ?? ["Something went wrong. Please try again."];
 			}
@@ -98,9 +98,9 @@
 
 <div class="request-nav-container">
 	<div class="breadcrumbs">
-		<a href="/my-flashcards">My flashcards</a>
+		<a href="/author">Author dashboard</a>
 		<span>{"->"}</span>
-		<a href="/my-flashcards/{page.params.id}/settings">{data.deckName}</a>
+		<span>{data.deckName}</span>
 		<span>{"->"}</span>
 		<span>Request changes</span>
 	</div>
@@ -160,7 +160,7 @@
 		{/if}
 
 		<div class="form-actions">
-			<a class="std-btn" href="/my-flashcards/{page.params.id}/settings">Cancel</a>
+			<a class="std-btn" href="/author">Cancel</a>
 			<button class="std-btn" form="change-details">Next</button>
 		</div>
 	</div>

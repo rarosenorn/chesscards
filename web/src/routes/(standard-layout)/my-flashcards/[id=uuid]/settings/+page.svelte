@@ -14,6 +14,9 @@
 	// a marketplace deck taken somewhere inside it, which deleting it does not take
 	let takenInside = $derived(data.deck.decks.some(entry => entry.bought && entry.id === entry.instance_id && entry.id !== data.deck.id));
 
+	// on the marketplace, or waiting to be: the author dashboard says how it is there
+	let uploaded = $derived(!!data.listing || ["pending", "approved"].includes(data.uploadRequest?.status));
+
 	let deleteForm = $state();
 	let resetForm = $state();
 
@@ -32,7 +35,6 @@
 		if (confirmed) deleteForm.requestSubmit();
 	}
 
-	const listed = parts => parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 </script>
 
 <StandardLayout>
@@ -65,40 +67,7 @@
 	{#if !data.deck.isMarketplace}
 	<section>
 		<h3>Marketplace</h3>
-		{#if data.uploadRequest?.status === "pending"}
-			<p class="status status-pending">
-				Upload request for "{data.uploadRequest.name}" is pending review ({data.uploadRequest.theme}).
-			</p>
-		{:else if data.listing}
-			{#if data.listing.takenDownReason}
-				<p class="section-note">
-					"{data.listing.name}" was {data.listing.removed ? "removed for everyone" : "taken down"} by Chesscards: {data.listing.takenDownReason}
-				</p>
-			{:else if data.listing.onSale}
-				<p class="status status-approved">
-					This deck is on the marketplace as "{data.listing.name}".
-				</p>
-			{:else}
-				<p class="section-note">
-					"{data.listing.name}" is unpublished: only those who have it can see it on the marketplace.
-				</p>
-			{/if}
-			{#if data.listing.changes?.status === "pending"}
-				<p class="section-note">Changes to the {listed(data.listing.changes.parts)} are waiting for review.</p>
-			{:else if data.listing.changes?.status === "rejected"}
-				<p class="section-note">
-					Changes to the {listed(data.listing.changes.parts)} were rejected: "{data.listing.changes.rejectionReason}"
-				</p>
-			{/if}
-			<div class="listing-actions">
-				<a class="std-btn upload-btn" href="/my-flashcards/{data.deck.id}/request-changes">Request changes</a>
-				<a class="std-btn upload-btn" href="/author">Author dashboard</a>
-			</div>
-		{:else if data.uploadRequest?.status === "approved"}
-			<p class="status status-approved">
-				This deck is on the marketplace as "{data.uploadRequest.name}" ({data.uploadRequest.theme}).
-			</p>
-		{:else if data.holdsTaken}
+		{#if data.holdsTaken && !uploaded}
 			<p class="section-note">
 				A marketplace deck sits inside this deck, so it cannot be shared:
 				only what is your own can go on the marketplace.
@@ -111,9 +80,13 @@
 				</p>
 			{/if}
 			<p class="section-note">Share this deck on the marketplace for others to use.</p>
-			<a class="std-btn upload-btn" href="/my-flashcards/{data.deck.id}/request-upload">
-				Request upload to marketplace
-			</a>
+			{#if uploaded}
+				<button class="std-btn" disabled>Request upload to marketplace</button>
+			{:else}
+				<a class="std-btn upload-btn" href="/my-flashcards/{data.deck.id}/request-upload">
+					Request upload to marketplace
+				</a>
+			{/if}
 		{/if}
 	</section>
 	{/if}
@@ -219,10 +192,6 @@
 		border-radius: 5px;
 		font-size: 0.95rem;
 	}
-	.status-pending {
-		background-color: #fff7e0;
-		border: 1px solid #e6d9a8;
-	}
 	.status-approved {
 		background-color: #edf7ed;
 		border: 1px solid #b7dcb9;
@@ -235,10 +204,6 @@
 	.upload-btn {
 		text-decoration: none;
 		color: inherit;
-	}
-	.listing-actions {
-		display: flex;
-		gap: 8px;
 	}
 	.restore-row {
 		display: flex;

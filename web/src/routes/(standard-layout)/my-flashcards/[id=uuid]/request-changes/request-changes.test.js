@@ -54,7 +54,7 @@ describe("Request changes", () => {
 		expect(sent.url).toBe("?/requestChanges");
 		expect([sent.fields.name, sent.fields.previewCardIds, sent.fields.image, sent.fields.keepPendingImage]).toEqual(["Alpha", '["c1"]', undefined, undefined]);
 		expect(JSON.parse(sent.fields.description)[0].content.content[0].content[0].text).toBe("Live");
-		await vi.waitFor(() => expect(goto).toHaveBeenCalledWith("/my-flashcards/d1/settings", { invalidateAll: true }));
+		await vi.waitFor(() => expect(goto).toHaveBeenCalledWith("/author", { invalidateAll: true }));
 		view.close();
 	});
 

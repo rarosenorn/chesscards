@@ -18,7 +18,7 @@
 </script>
 
 {#snippet deckTable(title, decks, requests, paid)}
-	{@const columns = paid ? 6 : 4}
+	{@const columns = paid ? 7 : 5}
 	<h3 class="table-title">{title}</h3>
 	<div class="table-box">
 		<table class:paid>
@@ -33,6 +33,7 @@
 						<th class="col-downloads num">Downloads</th>
 					{/if}
 					<th class="col-reviews">Reviews</th>
+					<th class="col-changes"></th>
 					<th class="col-sale"></th>
 				</tr>
 			</thead>
@@ -48,6 +49,10 @@
 							<td class="num">{deck.sales}</td>
 						{/if}
 						<td><ReviewCounts reviewCount={deck.reviewCount} recommendCount={deck.recommendCount} none="-" /></td>
+						<!-- asked for from the deck it was published from, so not once that is deleted -->
+						<td class="sale-cell">
+							{#if deck.deckId}<a class="row-link" href="/my-flashcards/{deck.deckId}/request-changes">Request changes</a>{/if}
+						</td>
 						<td class="sale-cell">
 							{#if deck.takenDownReason}
 								{deck.removed ? "Removed" : "Taken down"}
@@ -77,6 +82,7 @@
 							<td class="num">-</td>
 						{/if}
 						<td>-</td>
+						<td></td>
 						<td class="sale-cell">{request.status === "pending" ? "Upload in review" : "Upload rejected"}</td>
 					</tr>
 					{#if request.status === "rejected" && request.rejectionReason}
@@ -167,7 +173,7 @@
 		width: 885px;
 	}
 	.col-deck {
-		width: 440px;
+		width: 310px;
 	}
 	.col-price {
 		width: 80px;
@@ -183,6 +189,9 @@
 	}
 	.col-reviews {
 		width: 95px;
+	}
+	.col-changes {
+		width: 130px;
 	}
 	.col-sale {
 		width: 120px;

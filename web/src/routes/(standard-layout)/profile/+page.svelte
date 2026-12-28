@@ -290,9 +290,9 @@
 	<section>
 		<h3 id="new-day">A new day starts at</h3>
 		<p class="section-note">
-			The hour when the next day's cards become due. Pick an hour when you
-			are usually asleep, so that one study session doesn't get two days'
-			cards.
+			Cards scheduled to become due within 24 hours after this time become
+			due at this time, such that cards don't become due throughout the
+			day. Pick a time when you are usually asleep.
 		</p>
 		<form
 			method="POST"

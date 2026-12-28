@@ -95,14 +95,50 @@
 	The same rules apply at every level, whichever deck you choose to study.
 </p>
 
+<h3>Desired retention</h3>
+
+<p>
+	The target probability of recalling a card when it is due. At 90%, a card is
+	scheduled for the day you are expected to have a 90% chance of still
+	remembering it. A higher retention means shorter intervals: you forget less,
+	but review more, and above 90% the number of reviews grows quickly. 80 to 95%
+	is considered reasonable. The table under the setting shows the intervals it
+	gives a card you answer Good each time.
+</p>
+<p>
+	Changing it does not move cards already scheduled. Each card gets its new
+	interval the next time you review it. Tactic cards do not use it.
+</p>
+
+<h3>Tactic card intervals</h3>
+
+<p>
+	A tactic card is solved again rather than remembered, so it comes back at
+	fixed intervals. With 14, 60, 180, it comes back 14 days after the first
+	solve, 60 days after the second and 180 days after the third. Solved a fourth
+	time, it is retired and does not come back. If an attempt is incorrect, the
+	card is reset and scheduled for the next day.
+</p>
+
+<h3>Next day starts at</h3>
+
+<p>
+	The hour when the cards of a new day become due, 4 hours past midnight unless
+	you change it in your <strong>Settings</strong>. A card with an interval of a
+	day or more is due from this hour, not from the time of day you last saw it,
+	such that the day's cards are ready at once. If you study past midnight, it
+	still counts as the same day. Learning cards, which come back after minutes,
+	always keep their exact time.
+</p>
+
 <h3>Where a deck's settings come from</h3>
 
 <p>
 	Review order, subdeck progression, desired retention and tactic card
 	intervals are set on each deck. A new deck starts with the ones in your
 	<strong>Settings</strong>, and a new subdeck with those of the deck it is made
-	in. After that they are its own: changing the deck above, or moving the deck,
-	does not change them. To give all of them the same, press
+	in. After that they are its own: changing your Settings or the deck above, or
+	moving the deck, does not change them. To give all of them the same, press
 	<strong>Overwrite in subdecks</strong> under the setting, or
 	<strong>Overwrite in all decks</strong> in your Settings.
 </p>

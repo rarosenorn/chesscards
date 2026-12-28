@@ -7,7 +7,7 @@
 	import { Markers } from "cm-chessboard/src/extensions/markers/Markers.js"
 	import { PIECE_SETS, BOARD_THEMES, BOARD_TEXTURES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES, boardStyleProps, hasBlackBorder } from "$lib/board-prefs.js"
 	import { typedConfirmModal } from "$lib/modals.svelte.js"
-	import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
+	import { DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 	import DeckSettings from "$lib/components/DeckSettings.svelte"
 	import TwoFactorSettings from "$lib/components/TwoFactorSettings.svelte"
 
@@ -16,8 +16,6 @@
 	let displayName = $state(data.user.displayName ?? "");
 	let prefs = $state({ ...data.boardPrefs });
 	let rolloverHour = $state(data.rolloverHour ?? DEFAULT_ROLLOVER_HOUR);
-	// 4 -> "4am", for the choices below
-	const hourLabel = hour => `${hour}am`;
 
 	const themeLabels = {
 		"default": "Brown1",
@@ -292,12 +290,9 @@
 	<section>
 		<h3 id="new-day">A new day starts at</h3>
 		<p class="section-note">
-			A card scheduled a day or more ahead, or a learning step that
-			would end past this hour, waits for this hour rather than for the
-			time of day you last saw it. So studying past midnight is still
-			the same day's session instead of two days' cards at once.
-			Learning steps that end before it keep their exact times. Pick an
-			hour you are reliably asleep at.
+			The hour when the next day's cards become due. Pick an hour when you
+			are usually asleep, so that one study session doesn't get two days'
+			cards.
 		</p>
 		<form
 			method="POST"
@@ -305,14 +300,10 @@
 			use:enhance={keepState}
 			onchange={e => e.currentTarget.requestSubmit()}
 		>
-			<div class="radio-choices" role="radiogroup" aria-labelledby="new-day">
-				{#each ROLLOVER_HOURS as hour}
-					<label class="radio-choice">
-						<input type="radio" name="rollover-hour" value={hour} bind:group={rolloverHour} />
-						{hourLabel(hour)}
-					</label>
-				{/each}
-			</div>
+			<label class="hours">
+				<input type="number" name="rollover-hour" min="0" max="23" step="1" required bind:value={rolloverHour} aria-labelledby="new-day" />
+				hours past midnight
+			</label>
 		</form>
 		{#if form?.failed === "rollover"}
 			<p class="error">{form.errors[0]}</p>
@@ -414,6 +405,17 @@
 		max-width: 65ch;
 		font-size: 0.9rem;
 		color: rgba(0, 0, 0, 0.6);
+	}
+	.hours {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 5px;
+	}
+	.hours input {
+		width: 4.5em;
+		padding: 4px 6px;
+		font: inherit;
 	}
 	h3 + .section-note {
 		margin-top: -6px;

@@ -8,7 +8,8 @@
 // 23-hour step is waiting at 4am, not at 7pm tomorrow. Only steps that end
 // within the day they were graded in keep their exact times.
 //
-// The hour is the user's ("next day starts at", 4am in Anki). It sits a few
+// The hour is the user's, any from 0 to 23, as in Anki ("next day starts at",
+// 4 by default): one they sleep through. The default sits a few
 // hours past midnight so that studying late at night is still the same day's
 // session, rather than two days' cards in one sitting.
 const DEFAULT_ROLLOVER_HOUR = 4;
@@ -17,10 +18,6 @@ const DEFAULT_ROLLOVER_HOUR = 4;
 // The study page reads a due date in the browser and knows the zone outright;
 // the deck list's counts are a SQL aggregate, and the server has no one to ask.
 const TZ_COOKIE = "cc_tz";
-
-// what the Settings control offers: the small hours, where a boundary falls
-// between going to bed and getting up for most people
-const ROLLOVER_HOURS = [1, 2, 3, 4, 5, 6];
 
 // a day-scale card: scheduled a day or more after the review that set it, or
 // past the end of the rollover day that review fell in. Everything else is a
@@ -75,4 +72,4 @@ const LEARN_AHEAD_MS = 20 * 60 * 1000;
 const isDueSoonAt = (card, now, hour = DEFAULT_ROLLOVER_HOUR) =>
 	!crossesDay(card, hour) && Date.parse(card.due) <= now + LEARN_AHEAD_MS;
 
-export { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE, ROLLOVER_HOURS, DAY_MS, LEARN_AHEAD_MS, crossesDay, dayStart, dayEnd, availableAt, isDueAt, isDueSoonAt }
+export { DEFAULT_ROLLOVER_HOUR, TZ_COOKIE, DAY_MS, LEARN_AHEAD_MS, crossesDay, dayStart, dayEnd, availableAt, isDueAt, isDueSoonAt }

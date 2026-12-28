@@ -4,7 +4,7 @@ import { getUserSettings, saveUserSetting } from "$lib/server/decks.js"
 import { settingActions } from "$lib/server/deck-settings.js"
 import { cleanName } from "$lib/display-name.js"
 import { PIECE_SETS, BOARD_THEMES, BORDER_TYPES, ANIMATION_DURATIONS, COORDINATE_STYLES, HIGHLIGHT_STYLES } from "$lib/board-prefs.js"
-import { ROLLOVER_HOURS, DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
+import { DEFAULT_ROLLOVER_HOUR } from "$lib/rollover.js"
 import { storedParameters } from "$lib/server/fsrs-optimizer.js"
 
 export const load = async ({ locals }) => ({
@@ -67,9 +67,10 @@ export const actions = {
 	// the hour a study day begins; saves on change like the board preferences
 	rollover: async ({ request, locals }) => {
 		const data = await request.formData();
-		const rolloverHour = Number(data.get("rollover-hour"));
-		if (!ROLLOVER_HOURS.includes(rolloverHour)) {
-			return fail(400, { failed: "rollover", errors: ["Invalid start of day"] });
+		const typed = data.get("rollover-hour")?.toString().trim() ?? "";
+		const rolloverHour = Number(typed);
+		if (!/^\d{1,2}$/.test(typed) || rolloverHour > 23) {
+			return fail(400, { failed: "rollover", errors: ["A whole number of hours from 0 to 23"] });
 		}
 		await pool.query('update "user" set "rolloverHour" = $1 where id = $2', [rolloverHour, locals.userId]);
 		return { saved: "rollover" };

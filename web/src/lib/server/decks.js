@@ -18,34 +18,30 @@ import { LEARN_AHEAD_MS } from "../rollover.js"
 // never followed after that. A bought deck's are the author's until the
 // studier chooses otherwise, but its desired retention is the studier's.
 
-// The end of the rollover day holding the instant `at`, from the user's hour
+// The end of the current rollover day, from the user's hour
 // ($3) and the zone the browser left in a cookie ($2) — the server renders
 // these counts and has no one to ask. Subtracting the hour before truncating
 // is what puts the small hours in the previous day: at 1am the day started at
 // 4am YESTERDAY. The SQL twin of dayEnd (lib/rollover.js).
-const dayEnd = at => `((
-	date_trunc('day', (${at} at time zone $2) - make_interval(hours => $3))
+const BOUNDS = `select ((
+	date_trunc('day', (now() at time zone $2) - make_interval(hours => $3))
 		+ make_interval(hours => $3) + interval '1 day'
-) at time zone $2)`;
+) at time zone $2) day_end`;
 
 // A day-scale card (alias c) — the SQL twin of crossesDay (lib/rollover.js):
-// scheduled a day or more after its review, or past the end of the day that
-// review fell in.
+// scheduled a day or more after its review.
 const crossesDay = c => `(${c}.last_review is not null
-	and (${c}.due - ${c}.last_review >= interval '1 day' or ${c}.due >= ${dayEnd(`${c}.last_review`)}))`;
+	and ${c}.due - ${c}.last_review >= interval '1 day')`;
 
 // Due and still in play — the shared condition behind every count below, and
 // the SQL twin of isDueAt (lib/rollover.js). A day-scale card is read against
 // the day boundary rather than the clock time it was graded at, so a card
-// graded at 10pm is waiting at 4am; learning steps within their day keep
-// their exact times. bounds.day_end is the end of the rollover day we are in.
+// graded at 10pm is waiting at 4am; learning steps keep their exact
+// times. bounds.day_end is the end of the rollover day we are in.
 const due = c => `${c}.finished_at is null and (
 	${c}.due <= now()
 	or (${crossesDay(c)} and ${c}.due < bounds.day_end)
 )`;
-
-// The end of the current rollover day.
-const BOUNDS = `select ${dayEnd("now()")} day_end`;
 
 // Within reach of learn-ahead — the SQL twin of isDueSoonAt (lib/rollover.js),
 // for the learning count: a short step counts as waiting from that long

@@ -2,7 +2,7 @@
 	// What a desired retention means in days: the waits a new card goes
 	// through when every answer is Good (lib/retention.js). Nothing while the
 	// retention typed is not one.
-	import { goodIntervals, waitText, percentText } from "$lib/retention.js"
+	import { goodIntervals, waitText } from "$lib/retention.js"
 	let { retention, weights = null } = $props();
 	const waits = $derived(retention ? goodIntervals(retention, weights).map(waitText) : null);
 </script>
@@ -10,8 +10,8 @@
 {#if waits}
 	<div class="intervals">
 		<p class="table-note">
-			Intervals between reviews of a card if you press good each time the card is due
-			at {percentText(retention)}% desired retention
+			Intervals between reviews of a card that is evaluated "Good" each time at the
+			set desired retention
 		</p>
 		<div class="table-box">
 			<table>

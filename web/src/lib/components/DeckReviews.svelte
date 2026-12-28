@@ -553,6 +553,7 @@
 	}
 	.vote :global(svg) {
 		font-size: 1.175rem;
+		color: #5c5c5c;
 	}
 	button.vote {
 		cursor: pointer;

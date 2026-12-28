@@ -112,7 +112,7 @@
 <section>
 	<h3 id="desired-retention">Desired retention</h3>
 	<p class="section-note">
-		How likely you are to remember a card when it is due. 80 to 95% is
+		Target probability of recalling a card when the card is due. 80 to 95% is
 		considered reasonable.
 	</p>
 	{@render errors("retention")}

@@ -66,6 +66,18 @@ describe("the settings of a deck", () => {
 		view.close();
 	});
 
+	it("close their explanation when the focus goes elsewhere, not into it", () => {
+		const view = open({});
+		const [first, second] = ["Review order", "Subdeck progression"].map(name => view.section(name));
+		const title = section => section.querySelector("h3 button");
+		const enter = section => { title(section).focus(); title(section).click(); flushSync(); };
+		enter(first);
+		expect(first.querySelector(".explanation")).not.toBe(null);
+		enter(second);
+		expect([first, second].map(section => !!section.querySelector(".explanation"))).toEqual([false, true]);
+		view.close();
+	});
+
 	it("can overwrite the subdecks'", () => {
 		const view = open({}, { subdecks: true });
 		expect(view.buttons().map(([, disabled]) => disabled)).toEqual([false]);

@@ -19,15 +19,15 @@ const { default: Study } = await import("./Study.svelte");
 // The waits over the grade buttons: learning steps keep their exact time,
 // also one that ends past the next rollover
 const text = words => [{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } }];
-const newCard = () => ({
+const newCard = (rest = {}) => ({
 	...createEmptyCard(new Date(Date.now() - 864e5)),
 	id: "c1", deck_id: "deck", position: 1, card_type: "basic", finished_at: null,
-	front: text("Question"), back: text("Answer")
+	front: text("Question"), back: text("Answer"), ...rest
 });
-const deck = () => ({
+const deck = rest => ({
 	id: "deck", name: "The deck", inOrder: true, reviewsInOrder: false, intro: null, ancestors: [],
 	decks: [{ id: "deck", name: "The deck", position: 1, parent_id: null, in_order: true, intro: null }],
-	cards: [newCard()]
+	cards: [newCard(rest)]
 });
 
 describe("the waits over the grade buttons", () => {
@@ -40,11 +40,11 @@ describe("the waits over the grade buttons", () => {
 	});
 	afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks() });
 
-	const labels = async now => {
+	const labels = async (now, rest) => {
 		vi.useFakeTimers({ now, toFake: ["Date"] });
 		const target = document.createElement("div");
 		document.body.append(target);
-		const app = mount(Study, { target, context: new Map([["deck", reactiveProps(deck())], ["studyState", reactiveProps({ turnedCardId: null, cram: null, played: null })]]) });
+		const app = mount(Study, { target, context: new Map([["deck", reactiveProps(deck(rest))], ["studyState", reactiveProps({ turnedCardId: null, cram: null, played: null })]]) });
 		await tick();
 		document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
 		await tick();
@@ -56,6 +56,16 @@ describe("the waits over the grade buttons", () => {
 
 	it("a step past the next rollover keeps its minutes", async () => {
 		expect(await labels(new Date(2026, 10, 17, 3, 55))).toEqual(["1m", "6m", "10m", "6d"]);
+	});
+
+	it("a wait of whole days counts them all, whatever the millisecond", async () => {
+		expect(await labels(new Date(2026, 10, 17, 15, 0, 12, 637))).toEqual(["1m", "6m", "10m", "6d"]);
+	});
+
+	it("a wait of a year or more reads in years, to one decimal", async () => {
+		const now = new Date(2026, 10, 17, 15, 0), before = new Date(now - 300 * 864e5);
+		const shown = await labels(now, { state: 2, reps: 8, stability: 900, difficulty: 3, scheduled_days: 300, due: now.toISOString(), last_review: before.toISOString() });
+		expect(shown.at(-1)).toMatch(/^\d+(\.\d)?y$/);
 	});
 
 	it("away from the rollover, steps read in minutes", async () => {

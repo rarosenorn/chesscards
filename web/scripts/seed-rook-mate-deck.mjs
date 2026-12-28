@@ -212,13 +212,13 @@ try {
 	if (!user) fail("user not found")
 	const { rows: [deck] } = await client.query(
 		"insert into decks(user_id, name) values($1, $2) returning id", [user.id, DECK_NAME])
-	for (const card of cards) {
+	for (const [index, card] of cards.entries()) {
 		const isPuzzle = card.type === "puzzle"
 		await client.query(`
-			insert into cards(deck_id, front, back, card_type, due, stability, difficulty,
+			insert into cards(deck_id, position, front, back, card_type, due, stability, difficulty,
 				elapsed_days, scheduled_days, reps, lapses, learning_steps, state, last_review)
-			values($1, $2, $3, $4, now(), $5, $6, $7, $8, $9, $10, $11, $12, null)`,
-			[deck.id, cleanSide(card.front), cleanSide(card.back), card.type,
+			values($1, $2, $3, $4, $5, now(), $6, $7, $8, $9, $10, $11, $12, $13, null)`,
+			[deck.id, index + 1, cleanSide(card.front), cleanSide(card.back), card.type,
 				...(isPuzzle ? [null, null, null, null, null, null, null, null]
 					: [0, 0, 0, 0, 0, 0, 0, 0])]
 		)

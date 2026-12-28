@@ -26,21 +26,29 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const crossesDay = card =>
 	card.last_review != null && Date.parse(card.due) - Date.parse(card.last_review) >= DAY_MS;
 
-// The end of the rollover day holding `at`: the next boundary. A day-scale
-// card is due once the day it falls in has begun, which is the same as saying
-// its due instant lies before this.
-const dayEnd = (at, hour = DEFAULT_ROLLOVER_HOUR) => {
-	const t = new Date(at);
-	const boundary = new Date(t);
+// The start of the rollover day holding `at`, for reading a due date as
+// "which day is this for". Counted in calendar days, as a day the clocks
+// change is not 24 hours long.
+const dayStart = (at, hour = DEFAULT_ROLLOVER_HOUR) => {
+	const boundary = new Date(at);
 	boundary.setHours(hour, 0, 0, 0);
 	// before this morning's boundary we are still in yesterday's day
-	if (t < boundary) boundary.setDate(boundary.getDate() - 1);
-	boundary.setDate(boundary.getDate() + 1);
+	if (new Date(at) < boundary) {
+		boundary.setDate(boundary.getDate() - 1);
+		boundary.setHours(hour, 0, 0, 0);
+	}
 	return boundary.getTime();
 }
 
-// ...and the start of it, for reading a due date as "which day is this for"
-const dayStart = (at, hour = DEFAULT_ROLLOVER_HOUR) => dayEnd(at, hour) - DAY_MS;
+// ...and the end of it: the next boundary. A day-scale card is due once the
+// day it falls in has begun, which is the same as saying its due instant lies
+// before this.
+const dayEnd = (at, hour = DEFAULT_ROLLOVER_HOUR) => {
+	const boundary = new Date(dayStart(at, hour));
+	boundary.setDate(boundary.getDate() + 1);
+	boundary.setHours(hour, 0, 0, 0);
+	return boundary.getTime();
+}
 
 // When the card actually arrives — the instant isDueAt below starts saying
 // yes. A day-scale card arrives at the start of the rollover day its due

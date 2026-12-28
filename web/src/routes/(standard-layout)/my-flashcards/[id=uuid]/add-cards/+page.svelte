@@ -286,6 +286,8 @@
 	}
 
 	let formAttemptedAndInvalid = $state(false);
+	// a card on its way to the server, until it answers
+	let saving = false;
 
 	// v1's invalid-FEN gating: shown after a blocked submit, cleared as the
 	// docs change
@@ -524,6 +526,10 @@
 		class="add-form"
 		method="POST"
 		use:enhance={({ formData, cancel }) => {
+			if (saving) {
+				cancel();
+				return;
+			}
 			// open board editors are applied as if Ok was pressed (they stay
 			// open through the submit, no visual flash); an invalid FEN — in
 			// an editor or pending in an inline input — blocks the submit
@@ -555,7 +561,9 @@
 			formData.set("cardType", cardType);
 			formData.set("deckId", validTargetId);
 
+			saving = true;
 			return async ({ result, update }) => {
+				saving = false;
 				// no invalidation: the deck context is updated by the push
 				// below, a refetch's result would be discarded anyway
 				await update({ invalidateAll: false })

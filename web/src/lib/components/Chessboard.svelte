@@ -888,6 +888,7 @@
 			chessboardElement.removeEventListener("mousemove", handleBoardHoverCursor);
 			chessboardElement.removeEventListener("mouseleave", clearHoverCursor);
 			resizeObserver.disconnect();
+			clearTimeout(interactiveTimer);
 			clearTimeout(takeBackTimer);
 			cmBoard.destroy();
 		};

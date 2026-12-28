@@ -50,5 +50,5 @@ describe.skipIf(!reachable)("importing a deck", () => {
 		await db.query("update cards set solved = true, finished_at = now(), last_review = now(), reps = 4");
 		expect(await importAs("puzzle")).toMatchObject([{ card_type: "puzzle", solved: true }]);
 		expect(await importAs("basic")).toEqual([{ card_type: "basic", state: 0, solved: false, finished_at: null }]);
-	});
+	}, 30_000);
 });

@@ -66,7 +66,7 @@ over many sessions; chapter two cannot re-decide the division. So:
 ### Chapter order is by popularity, not by the book
 
 Chapter order is study order: the app gates a chapter behind 80% of the
-previous one being graduated (`GRADUATED_SHARE` in `web/src/lib/stages.js`).
+previous one being graduated (`GRADUATED_SHARE` in `web/src/lib/deck-tree.js`).
 Books order sections by theoretical completeness, so following the print order
 means grinding rare lines to 80% before reaching the one you actually face.
 
@@ -226,9 +226,9 @@ course's line.
 **Trap and refutation cards** — "White has just played X, which loses a pawn —
 how?". Card the punishment for the natural mistake, not every sideline.
 
-**Puzzle cards** (`card_type: "puzzle"`) bypass FSRS: Correct climbs a fixed
-ladder (1 week, 1 month, 3 months, 1 year, then finished), Incorrect drops a
-rung and comes back the next day. Use them for puzzles solved afresh each time
+**Puzzle cards** (`card_type: "puzzle"`) bypass FSRS: Correct climbs the
+deck's ladder (14, 60 and 180 days by default, then finished), Incorrect starts
+it over and comes back the next day. Use them for puzzles solved afresh each time
 (mate patterns, drills), never for repertoire knowledge.
 
 ## Density

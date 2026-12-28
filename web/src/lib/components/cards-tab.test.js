@@ -24,6 +24,7 @@ vi.mock("$lib/cards.remote.js", () => ({
 
 const { default: Cards } = await import("./Cards.svelte");
 const { default: ModalHost } = await import("./ModalHost.svelte");
+const { settleModal, modalState } = await import("$lib/modals.svelte.js");
 
 const text = words => [{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } }];
 const card = (id, deck_id, position, extra = {}) => ({
@@ -281,6 +282,84 @@ describe("the Browse tab", () => {
 			cards: [card("x1", "deck", 1), card("x2", "deck", 2)]
 		});
 		expect(view.rows()).toEqual(["1 Front x1", "2 Front x2"]);
+		view.close();
+	})
+
+	it("gives a puzzle seen before the day it was due, and new only to one never seen", async () => {
+		const due = new Date(Date.now() - 3 * 864e5), last_review = new Date(Date.now() - 10 * 864e5);
+		const view = await open({
+			...deckOf(),
+			decks: [{ id: "deck", name: "The deck", position: 1, parent_id: null, in_order: true }],
+			cards: [card("p1", "deck", 1, { card_type: "puzzle", due, last_review, reps: 1 }), card("p2", "deck", 2, { card_type: "puzzle" })]
+		});
+		expect(view.row("p1").children[3].textContent.trim()).toMatch(/\d/);
+		expect(view.row("p2").children[3].textContent.trim()).toBe("new");
+		view.close();
+	})
+
+	describe("with the selected card in a collapsed deck", () => {
+		const errors = [];
+		const noted = event => { errors.push(event.message); event.preventDefault(); };
+		const settle = async () => { for (let i = 0; i < 5; i++) { await tick(); await new Promise(resolve => setTimeout(resolve)); } };
+		const key = async (name, extra = {}) => { document.body.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...extra })); await settle(); };
+		const fold = async (view, name) => { [...view.target.querySelectorAll(".subdeck-toggle")].find(el => el.textContent.trim() === name).click(); await settle(); };
+		const previewed = view => view.target.querySelector(".selected-card-container").textContent;
+		beforeEach(() => { errors.length = 0; window.addEventListener("error", noted); return () => window.removeEventListener("error", noted); });
+
+		it("Delete deletes it and moves on to the first card in the list, or in the deck when none is in the list", async () => {
+			for (const [beside, next] of [[[card("m1", "t", 1, { marketplace_deck_instance_id: "t" })], "m1"], [[], "z1"]]) {
+				const view = await open({ ...deckOf(), cards: [card("y1", "a", 1), card("z1", "a1", 1), ...beside] });
+				await fold(view, "First");
+				await key("Delete");
+				settleModal(true);
+				await settle();
+				expect(view.deck.cards.map(entry => entry.id)).toEqual(["z1", ...beside.map(entry => entry.id)]);
+				expect(previewed(view)).toContain(`Front ${next}`);
+				expect(errors).toEqual([]);
+				view.close();
+			}
+		})
+
+		it("Ctrl+arrows leave it selected when every card is folded away", async () => {
+			const view = await open({ ...deckOf(), cards: [card("y1", "a", 1), card("z1", "a1", 1)] });
+			await fold(view, "First");
+			for (const name of ["ArrowDown", "ArrowUp"]) await key(name, { ctrlKey: true });
+			expect(previewed(view)).toContain("Front y1");
+			await fold(view, "First");
+			expect(view.row("y1").classList.contains("active")).toBe(true);
+			expect(errors).toEqual([]);
+			view.close();
+		})
+	})
+
+	it("leaves the keyboard to a popup while one is open", async () => {
+		const view = await open(deckOf());
+		const host = document.createElement("div");
+		document.body.append(host);
+		const modals = mount(ModalHost, { target: host });
+		const settle = async () => { for (let i = 0; i < 5; i++) { await tick(); await new Promise(resolve => setTimeout(resolve)); } };
+		view.target.querySelector(".back-toggle").click();
+		await settle();
+		const press = name => {
+			const event = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true });
+			(host.querySelector(".actions button") ?? document.body).dispatchEvent(event);
+			return event;
+		};
+		press("Delete");
+		await settle();
+		const asked = modalState.current;
+		expect(asked.title).toBe("Delete card");
+		expect(press(" ").defaultPrevented).toBe(false);
+		press("e");
+		press("Delete");
+		await settle();
+		expect(modalState.current).toBe(asked);
+		expect(view.target.querySelector(".card-edit")).toBe(null);
+		expect(view.target.querySelector(".show-btn").textContent).toBe("Show");
+		settleModal(false);
+		await settle();
+		unmount(modals);
+		host.remove();
 		view.close();
 	})
 

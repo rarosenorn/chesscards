@@ -22,8 +22,8 @@
 	import { ttGenerateText } from "$lib/tiptap-utility.js"
 	import { plainLines, frontLabel } from "$lib/move-lines.js"
 	import { canonicalSideJson } from "$lib/card-utils.js"
-	import { deckOutline } from "$lib/deck-tree.js"
-	import { confirmModal } from "$lib/modals.svelte.js"
+	import { deckOutline, isSeen } from "$lib/deck-tree.js"
+	import { confirmModal, modalState } from "$lib/modals.svelte.js"
 	import { updateCardContent, updateCardType, deleteCards } from "$lib/cards.remote.js"
 	import { moveCards, listDecks, copyCards, rememberBrowseTableWidth } from "$lib/deck.remote.js"
 	import { TABLE_DEFAULT, TABLE_MIN, PREVIEW_MIN, fitTable } from "$lib/browse-table.js"
@@ -749,7 +749,7 @@
 		multiSelected = new SvelteSet();
 		anchorIndex = null;
 		edits.end(ids);
-		selectedCard = filteredCards[Math.min(index, filteredCards.length - 1)];
+		selectedCard = filteredCards[Math.max(0, Math.min(index, filteredCards.length - 1))] ?? deck.cards[0];
 	}
 
 
@@ -763,9 +763,7 @@
 
 	const formatDue = card => {
 		if (card.finished_at) return null;
-		if (card.card_type !== "basic")
-			return Date.parse(card.due) > Date.now() ? dueDay(card) : "new";
-		return card.state === 0 ? "new" : dueDay(card);
+		return isSeen(card) ? dueDay(card) : "new";
 	}
 
 	// The keys the page claims (e, Up/Down, Delete) belong to a focused field
@@ -785,12 +783,13 @@
 		else if (e.key === "ArrowDown") to = Math.min(from + 1, filteredCards.length - 1);
 		else return;
 		e.preventDefault();
+		if (filteredCards.length === 0) return;
 		selectedCard = filteredCards[to];
 		// Shift sweeps from the anchor the way it does with the mouse: the
 		// row the selection was started at stays put and the arrows drag the
 		// far end over it. Without shift the anchor moves along too.
 		if (e.shiftKey) {
-			if (anchorIndex === null) anchorIndex = from;
+			if (anchorIndex === null) anchorIndex = Math.max(from, 0);
 			selectRange(anchorIndex, to);
 			return;
 		}
@@ -804,6 +803,7 @@
 	onmousemove={handleWindowMouseMove}
 	onmousedown={() => { contextMenu = null; commitOrderEdit(); }}
 	onkeydown={e => {
+		if (modalState.current) return;
 		if (e.key === "Escape") {
 			contextMenu = null;
 			reorderDrag = null;
@@ -1080,7 +1080,7 @@
 									data-card-row={item.placeholder ? undefined : item.id}
 									animate:flip={{ duration: reorderDrag?.started ? 150 : 0 }}
 									class:placeholder-row={item.placeholder}
-									class:active={!item.placeholder && item.id === selectedCard.id}
+									class:active={!item.placeholder && item.id === selectedCard?.id}
 									class:multi-selected={!item.placeholder && multiSelected.has(item.id)}
 									onmousedown={item.placeholder ? undefined : e => handleRowMouseDown(e, item, filteredCards.indexOf(item))}
 									onmouseenter={item.placeholder ? undefined : () => handleRowMouseEnter(filteredCards.indexOf(item))}
@@ -1099,7 +1099,7 @@
 				{:else}
 					{#each filteredCards as card (card.id)}
 						<tr
-							class:active={card.id === selectedCard.id}
+							class:active={card.id === selectedCard?.id}
 							class:multi-selected={multiSelected.has(card.id)}
 							onmousedown={e => handleRowMouseDown(e, card, filteredCards.indexOf(card))}
 							onmouseenter={() => handleRowMouseEnter(filteredCards.indexOf(card))}

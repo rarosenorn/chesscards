@@ -102,10 +102,10 @@ describe("a puzzle played on the board", () => {
 			key: async key => { document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })); await tick(); },
 			// a move made by clicking its two squares, then the beats the
 			// board takes to answer, take back, or report the line through
-			move: async (from, to) => {
+			move: async (from, to, beat = 400) => {
 				mouse("mousedown", square(from)); mouse("mouseup", square(from));
 				mouse("mousedown", square(to)); mouse("mouseup", square(to));
-				await wait(400);
+				await wait(beat);
 				await tick();
 			},
 			// the tag's mark: "check" or "cross", null while it has none
@@ -191,6 +191,32 @@ describe("a puzzle played on the board", () => {
 		await page.press("Next");
 		await page.move("g1", "f3");
 		expect(page.label()).toBe("14d");
+		page.close();
+	})
+
+	it("a board that has left does not turn the next card", async () => {
+		const replied = puzzle("p", [...text("White to play"), { type: "chessboards", content: [{ ...interactive, moves: ["Nf3", "Nc6"] }] }]);
+		const page = await study([replied, { ...puzzle("q", text("What is the motif?")), position: 2 }]);
+		await page.move("g1", "f3", 0);
+		await page.press("Show");
+		await page.press("Next");
+		expect(page.buttons()).toEqual(["Show"]);
+		await wait(600);
+		await tick();
+		expect(page.buttons()).toEqual(["Show"]);
+		page.close();
+	})
+
+	it("leaves keys held with Ctrl, Alt or Meta to the browser", async () => {
+		const page = await study([puzzle("t", text("What is the motif?"))]);
+		const held = async (key, modifier) => { document.body.dispatchEvent(new KeyboardEvent("keydown", { key, [modifier]: true, bubbles: true })); await tick(); };
+		await held(" ", "ctrlKey");
+		expect(page.buttons()).toEqual(["Show"]);
+		await page.press("Show");
+		await held("1", "altKey");
+		await held("h", "metaKey");
+		expect(page.buttons()).toEqual(["Incorrect", "Correct"]);
+		expect(updateCardStudyStateAndAddLog).not.toHaveBeenCalled();
 		page.close();
 	})
 

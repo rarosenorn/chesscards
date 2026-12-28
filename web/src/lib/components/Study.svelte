@@ -211,10 +211,10 @@
 	let now = $state(Date.now());
 	// still owed, whenever it falls due
 	const isWaiting = card => !card.finished_at && !gated(card);
-	// A day-scale card — an interval of a day or more, or a step that runs
-	// past the next rollover — is read against the day boundary, not the
-	// clock time it was graded at (see rollover.js) — so a card graded at 10pm
-	// is waiting at 4am, the way Anki has it.
+	// A day-scale card, with an interval of a day or more, is read against the
+	// day boundary, not the clock time it was graded at (see rollover.js), so a
+	// card graded at 10pm is waiting at 4am, the way Anki has it. A learning
+	// step keeps its exact time.
 	const isDue = card => isWaiting(card) && isDueAt(card, now, rolloverHour());
 	// Anki's learn-ahead limit. Without it the tail of a session dead-ends: the
 	// last card is graded Again, comes back in a minute, and the page says
@@ -665,7 +665,7 @@
 	// negative. Grading itself starts a fresh clock, so previewAt is also the
 	// promise it keeps.
 	const formatTimeUntil = (dueDate, from = Date.now()) => {
-		const minutes = (Date.parse(dueDate) - from) / 1000 / 60;
+		const minutes = (new Date(dueDate) - from) / 1000 / 60;
 		if (minutes < 60)
 			return Math.round(minutes * 10) / 10 + "m";
 		if (minutes / 60 < 24)
@@ -673,7 +673,7 @@
 		if (minutes / 60 / 24 < 365) {
 			return Math.floor(minutes / 60 / 24) + "d";
 		}
-		return minutes / 60 / 24 / 365 + "y";
+		return Math.round(minutes / 60 / 24 / 365 * 10) / 10 + "y";
 	}
 
 	const getTimeUntilDuePreviewText = rating =>
@@ -837,6 +837,7 @@
 			deleteCurrentCard();
 			return;
 		}
+		if (e.ctrlKey || e.metaKey || e.altKey) return;
 		if (!isCardTurned) {
 			if (e.key === " ") {
 				e.preventDefault();

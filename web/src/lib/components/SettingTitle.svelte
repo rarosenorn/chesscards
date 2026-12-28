@@ -7,6 +7,7 @@
 	let toggle = $state();
 	let panel = $state();
 
+	const closeOutside = e => { if (open && !toggle.contains(e.target) && !panel.contains(e.target)) open = false };
 	const handleKeyDown = e => {
 		if (e.key !== "Escape" || !open) return;
 		open = false;
@@ -17,7 +18,8 @@
 
 <svelte:window
 	onkeydown={handleKeyDown}
-	onmousedown={e => { if (open && !toggle.contains(e.target) && !panel.contains(e.target)) open = false }}
+	onmousedown={closeOutside}
+	onfocusin={closeOutside}
 />
 
 <h3 {id}><button type="button" bind:this={toggle} aria-expanded={open} onclick={() => open = !open}>{title}</button></h3>

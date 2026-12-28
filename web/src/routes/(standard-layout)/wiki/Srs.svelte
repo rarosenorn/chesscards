@@ -48,7 +48,7 @@
 	With Progression, decks open <strong>cumulatively</strong>: the first is always
 	open, and each next one opens once every one before it has passed. So a
 	deck is locked while any earlier one is still short of the bar, and study
-	says which one is holding it and how far along that one is. A locked deck
+	says how far along the one holding it is. A locked deck
 	can still be studied on its own: open it from <strong>My flashcards</strong>.
 	Or press <strong>Unlock next deck</strong> when study runs out of cards:
 	that deck opens for good, and the ones after it still wait their turn.

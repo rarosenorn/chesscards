@@ -391,13 +391,14 @@ const saveSetting = (userId, id, name, value) => inTransaction(async client => {
 	return true;
 });
 
-// These settings of a deck to every deck inside it too. False when the deck
+// These settings of a deck to every deck inside it. False when the deck
 // isn't in their library.
 const overwriteInside = (userId, id, names) => inTransaction(async client => {
 	const library = await getLibrary(userId, client);
 	const deck = library.find(entry => entry.id === id);
 	if (!deck) return false;
 	const under = deckSubtree(library, id);
+	under.delete(id);
 	const value = { inOrder: deck.in_order, reviewsInOrder: deck.reviews_in_order, retention: deck.retention, puzzleLadder: deck.puzzle_ladder };
 	for (const name of names) await writeSetting(client, userId, library.filter(entry => under.has(entry.id)), name, value[name]);
 	return true;

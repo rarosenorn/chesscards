@@ -142,6 +142,14 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		expect([after.Alpha, after.Sub, after.Inner].map(line => line.split(",")[0])).toEqual(["random", "in order", "in order"]);
 	});
 
+	it("written to a marketplace deck's subdecks leave the deck itself on the author's", async () => {
+		const taken = await marketplace.createDeckInstance(A, MP);
+		await decks.overwriteInside(A, taken, ["inOrder", "reviewsInOrder", "puzzleLadder"]);
+		const { rows: [kept] } = await pool.query(
+			"select in_order_overrides a, review_order_overrides b, puzzle_ladder_overrides c from marketplace_deck_instances where id = $1", [taken]);
+		for (const overrides of Object.values(kept)) expect(Object.keys(overrides).sort()).toEqual([SUB, INNER].sort());
+	});
+
 	it("from the user's Settings are written to every deck of theirs and no one else's", async () => {
 		await decks.create(A, "Mine");
 		await marketplace.createDeckInstance(A, MP);

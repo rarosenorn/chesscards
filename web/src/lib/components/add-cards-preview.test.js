@@ -3,7 +3,8 @@ import { mount, unmount, tick } from "svelte"
 import { reactiveProps } from "./move-ref-click.svelte.js"
 import { sideToDoc } from "$lib/card-utils.js"
 
-vi.mock("$app/forms", () => ({ enhance: () => ({ destroy() {} }) }));
+const forms = vi.hoisted(() => ({ submit: null }));
+vi.mock("$app/forms", () => ({ enhance: (form, submit) => { forms.submit = submit; return { destroy() {} } } }));
 vi.mock("$app/navigation", () => ({ beforeNavigate: () => {} }));
 vi.mock("$app/environment", () => ({ browser: true }));
 vi.mock("$app/state", () => ({ page: { url: new URL("http://localhost/my-flashcards/deck/add-cards"), params: { id: "deck" } } }));
@@ -167,6 +168,34 @@ describe("Preview on the add-cards page", () => {
 		ctrlE();
 		for (let i = 0; i < 40 && document.activeElement !== front.view.dom; i++) await settle();
 		expect(document.activeElement).toBe(front.view.dom);
+		unmount(app);
+		target.remove();
+	});
+});
+
+describe("Add card", () => {
+	it("pressed again while the card is being saved does not add it twice", async () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const shared = reactiveProps({ ...deck, cards: [] });
+		const app = mount(AddCards, { target, context: new Map([["deck", shared]]) });
+		await settle();
+		const front = target.querySelector(".editor-wrap .text-area > .ProseMirror").editor;
+		const write = async words => { front.commands.setContent(sideToDoc([{ type: "text", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] } }])); await settle(); };
+		const press = () => { const cancel = vi.fn(); return { cancel, done: forms.submit({ formData: new FormData(), cancel }) }; };
+		const answer = { result: { type: "success", data: { card: { id: "n1", front: [], back: [] } } }, update: async () => {} };
+
+		await write("The front");
+		const first = press(), again = press();
+		expect([first, again].map(({ cancel }) => cancel.mock.calls.length)).toEqual([0, 1]);
+		await first.done(answer);
+		await write("The next");
+		// one that could not be saved can be tried again
+		const next = press();
+		expect(next.cancel).not.toHaveBeenCalled();
+		await next.done({ result: { type: "error" }, update: async () => {} });
+		expect(press().cancel).not.toHaveBeenCalled();
+		expect(shared.cards).toHaveLength(1);
 		unmount(app);
 		target.remove();
 	});

@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest"
-import { crossesDay, isDueAt, isDueSoonAt, availableAt } from "./rollover.js"
+import { describe, it, expect, afterEach } from "vitest"
+import { crossesDay, isDueAt, isDueSoonAt, availableAt, dayStart, dayEnd } from "./rollover.js"
 
 // local times, so the 4am boundary is where the machine's clock puts it
 const at = (day, hour, minute = 0) => new Date(2026, 10, day, hour, minute).getTime();
@@ -33,5 +33,28 @@ describe("an interval of a day or more", () => {
 		expect(isDueAt(review, at(17, 4), 4)).toBe(true);
 		// the user's hour
 		expect(availableAt(review, 13)).toBe(at(17, 13));
+	});
+});
+
+describe("a day the clocks change", () => {
+	const zone = process.env.TZ;
+	afterEach(() => { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; });
+
+	it("starts at the user's hour, though it is not 24 hours long", () => {
+		process.env.TZ = "Europe/Copenhagen";
+		for (const [month, day, hours] of [[2, 28, 23], [9, 31, 25]]) {
+			const midnight = new Date(2027, month, day).getTime(), noon = new Date(2027, month, day, 12).getTime();
+			expect((dayEnd(noon, 0) - midnight) / 36e5).toBe(hours);
+			expect(dayStart(noon, 0)).toBe(midnight);
+			expect(availableAt(card(noon - 5 * 864e5, noon), 0)).toBe(midnight);
+		}
+	});
+
+	it("moves an hour the clocks skip on that day only", () => {
+		process.env.TZ = "Europe/Copenhagen";
+		const march = (day, hour) => new Date(2027, 2, day, hour).getTime();
+		expect(dayEnd(march(27, 12), 2)).toBe(march(28, 3));
+		expect(dayStart(march(28, 1), 2)).toBe(march(27, 2));
+		expect(dayEnd(march(28, 12), 2)).toBe(march(29, 2));
 	});
 });

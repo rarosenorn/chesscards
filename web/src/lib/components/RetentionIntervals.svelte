@@ -2,14 +2,17 @@
 	// What a desired retention means in days: the waits a new card goes
 	// through when every answer is Good (lib/retention.js). Nothing while the
 	// retention typed is not one.
-	import { goodIntervals, waitText } from "$lib/retention.js"
+	import { goodIntervals, waitText, percentText } from "$lib/retention.js"
 	let { retention, weights = null } = $props();
 	const waits = $derived(retention ? goodIntervals(retention, weights).map(waitText) : null);
 </script>
 
 {#if waits}
 	<div class="intervals">
-		<p class="table-title">If you press Good every time</p>
+		<p class="table-note">
+			With {percentText(retention)}% desired retention, these are the intervals between
+			reviews if you press Good every time:
+		</p>
 		<div class="table-box">
 			<table>
 				<tbody>
@@ -34,11 +37,10 @@
 	.intervals {
 		margin: 12px 0;
 	}
-	.table-title {
-		margin: 0 0 4px 4px;
+	.table-note {
+		margin: 0 0 6px 0;
 		font-size: 0.9rem;
-		font-weight: 600;
-		color: rgba(0, 0, 0, 0.8);
+		color: rgba(0, 0, 0, 0.6);
 	}
 	.table-box {
 		width: fit-content;

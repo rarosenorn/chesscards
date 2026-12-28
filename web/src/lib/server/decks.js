@@ -397,6 +397,23 @@ const saveSetting = (userId, id, name, value, { inside = false } = {}) => inTran
 	return true;
 });
 
+// A marketplace deck taken, or a deck inside one, and every deck inside it
+// back to the author's settings; the desired retention, never the author's,
+// stays. False when it is no such deck of the user's.
+const restoreAuthorSettings = async (userId, id) => {
+	const library = await getLibrary(userId);
+	const deck = library.find(entry => entry.id === id && entry.bought);
+	if (!deck) return false;
+	await pool.query(`
+		update marketplace_deck_instances set
+			in_order_overrides = in_order_overrides - $3::text[],
+			review_order_overrides = review_order_overrides - $3::text[],
+			tactic_ladder_overrides = tactic_ladder_overrides - $3::text[],
+			reviews_in_order = case when id::text = any($3::text[]) then null else reviews_in_order end
+		where id = $2 and user_id = $1`, [userId, deck.instance_id, [...deckSubtree(library, id)]]);
+	return true;
+}
+
 // The user's own, what a new deck at the top starts with, and with everywhere
 // also every deck they have.
 const saveUserSetting = (userId, name, value, { everywhere = false } = {}) => inTransaction(async client => {
@@ -716,4 +733,4 @@ const rememberBrowseTableWidth = async (userId, width) => {
 	await pool.query('update "user" set "browseTableWidth" = $1 where id = $2', [width, userId]);
 }
 
-export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, unlock, getUserSettings, saveSetting, saveUserSetting, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }
+export { BOUNDS, due, listCounts, BOUGHT_DECK, getLibrary, getListing, getDeck, create, rename, move, remove, removeTaken, flatten, unlock, getUserSettings, saveSetting, saveUserSetting, restoreAuthorSettings, reset, userIdOwnsDeckId, getOwnListing, getImage, updateListing, updatePreviewCards, addCard, addCards, updateCardType, updateCardContent, deleteCards, moveCards, copyCards, updateCardStudyState, markArticleRead, createReviewLog, rememberBrowseTableWidth }

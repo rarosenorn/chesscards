@@ -37,6 +37,7 @@ export const actions = {
 	// marketplace deck taken, the studier's own
 	...settingActions(({ params, locals }, name, value, overwrite) =>
 		decks.saveSetting(locals.userId, params.id, name, value, { inside: overwrite })),
+	restoreAuthorSettings: async ({ params, locals }) => ({ restored: await decks.restoreAuthorSettings(locals.userId, params.id) }),
 	// a deck of the user's own goes with everything inside it; a marketplace
 	// deck taken leaves their library
 	delete: async ({ params, locals }) => {

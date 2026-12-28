@@ -118,6 +118,21 @@
 	</section>
 	{/if}
 
+	{#if data.deck.isMarketplace}
+	<section>
+		<h3>Author's settings</h3>
+		<p class="section-note">
+			Sets Review order, Subdeck progression and Tactic cards in this
+			deck{data.deck.decks.length > 1 ? " and its subdecks" : ""} back to what the author chose.
+			Your Desired retention stays.
+		</p>
+		<form method="POST" action="?/restoreAuthorSettings" use:enhance class="restore-row">
+			<button class="std-btn">Restore author's settings</button>
+			{#if form?.restored}<span class="saved">Restored.</span>{/if}
+		</form>
+	</section>
+	{/if}
+
 	<!-- the danger zone is the one section a marketplace deck also gets:
 	     resetting the progress is the studier's, and a deck taken can be
 	     removed; deleting a deck stays its owner's -->
@@ -224,6 +239,15 @@
 	.listing-actions {
 		display: flex;
 		gap: 8px;
+	}
+	.restore-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.saved {
+		color: var(--accent);
+		font-size: 0.9rem;
 	}
 	.danger-actions {
 		display: flex;

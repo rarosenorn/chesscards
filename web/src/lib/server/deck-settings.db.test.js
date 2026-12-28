@@ -151,6 +151,25 @@ describe.skipIf(!reachable)("the settings of each deck", () => {
 		expect((await settings(OTHER)).Theirs).toBe("random, progression, 0.94, 14,60,180");
 	});
 
+	it("on a marketplace deck go back to the author's on asking, from the deck asked down, the retention staying", async () => {
+		const authors = { Alpha: "in order, progression, 0.7, 3,9", Sub: "in order, open, 0.7, 3,9", Inner: "in order, progression, 0.7, 5" };
+		const taken = await marketplace.createDeckInstance(A, MP);
+		const mine = await decks.create(A, "Mine");
+		const overwrite = async () => {
+			for (const [name, value] of [["inOrder", false], ["reviewsInOrder", false], ["retention", 0.7], ["tacticLadder", [1]]]) {
+				await decks.saveUserSetting(A, name, value, { everywhere: true });
+			}
+		};
+		await overwrite();
+		expect(await decks.restoreAuthorSettings(OTHER, taken)).toBe(false);
+		expect(await decks.restoreAuthorSettings(A, mine.id)).toBe(false);
+		expect(await decks.restoreAuthorSettings(A, SUB)).toBe(true);
+		expect(await settings(A)).toEqual({ ...authors, Alpha: "random, open, 0.7, 1", Mine: "random, open, 0.7, 1" });
+		await overwrite();
+		await decks.restoreAuthorSettings(A, taken);
+		expect(await settings(A)).toEqual({ ...authors, Mine: "random, open, 0.7, 1" });
+	});
+
 	it("are refused on another's deck, and set on a marketplace deck are the studier's alone", async () => {
 		const top = await decks.create(A, "Top");
 		const taken = await marketplace.createDeckInstance(A, MP);

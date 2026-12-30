@@ -419,9 +419,9 @@
 		</label>
 	{/if}
 	<!-- one switch, two places: the board editor's Front|Back look -->
-	<div class="mode-segments" role="radiogroup" aria-label="Preview or editor">
-		<button type="button" role="radio" title="Shortcut key: ctrl+e" aria-checked={!!previewCard} class:selected={!!previewCard} onclick={() => { if (!previewCard) togglePreview() }}>Preview</button>
+	<div class="mode-segments" role="radiogroup" aria-label="Editor or preview">
 		<button type="button" role="radio" title="Shortcut key: e" aria-checked={!previewCard} class:selected={!previewCard} onclick={() => { if (previewCard) togglePreview() }}>Editor</button>
+		<button type="button" role="radio" title="Shortcut key: ctrl+e" aria-checked={!!previewCard} class:selected={!!previewCard} onclick={() => { if (!previewCard) togglePreview() }}>Preview</button>
 	</div>
 </div>
 <!-- svelte-ignore a11y_no_static_element_interactions -->

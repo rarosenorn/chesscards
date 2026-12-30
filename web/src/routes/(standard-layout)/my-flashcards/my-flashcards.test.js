@@ -59,7 +59,7 @@ describe("My flashcards", () => {
 			target, rowEl, button, settle,
 			shown: () => [...target.querySelectorAll("tr[data-row-id]")].map(tr => tr.dataset.rowId),
 			menu: () => target.querySelector(".context-menu"),
-			menuItems: () => buttons(target.querySelector(".context-menu")).map(el => el.textContent.trim()),
+			menuItems: () => [...target.querySelectorAll(".context-menu :is(button, a)")].map(el => el.textContent.trim()),
 			dialog: () => target.querySelector("dialog"),
 			wheel: async id => { rowEl(id).querySelector(".wheel").click(); await tick(); },
 			press: async (label, within) => { button(label, within).click(); await settle(); },
@@ -81,19 +81,21 @@ describe("My flashcards", () => {
 	it("offers each kind of deck what is its to do", async () => {
 		const page = await open();
 		await page.wheel("Course");
-		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Flatten", "Delete"]);
-		expect(page.menu().children[3].getAttribute("role")).toBe("separator");
-		expect(page.menu().children[5].getAttribute("role")).not.toBe("separator");
+		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Settings", "Flatten", "Delete"]);
+		expect(page.menu().children[4].getAttribute("role")).toBe("separator");
+		expect(page.menu().children[6].getAttribute("role")).not.toBe("separator");
 		await page.wheel("Empty");
-		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Delete"]);
-		expect(page.menu().children[3].getAttribute("role")).toBe("separator");
+		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Settings", "Delete"]);
+		expect(page.menu().children[4].getAttribute("role")).toBe("separator");
 		await page.wheel("Taken");
-		expect(page.menuItems()).toEqual(["Move to", "Remove"]);
-		expect(page.menu().children[1].getAttribute("role")).toBe("separator");
+		expect(page.menuItems()).toEqual(["Move to", "Settings", "Remove"]);
+		expect(page.menu().children[2].getAttribute("role")).toBe("separator");
 		page.rowEl("Taken").querySelector(".expander").click();
 		await tick();
-		// a deck inside a marketplace deck has nothing to offer
-		expect(page.rowEl("Inside").querySelector(".wheel")).toBeFalsy();
+		// a deck inside a marketplace deck has only its settings
+		await page.wheel("Inside");
+		expect(page.menuItems()).toEqual(["Settings"]);
+		expect(page.menu().querySelector("a").getAttribute("href")).toBe("/my-flashcards/Inside/settings");
 		page.close();
 	})
 
@@ -103,7 +105,7 @@ describe("My flashcards", () => {
 			row("Taken", 1, "Mine", { bought: true, instance_id: "Taken", total: 4 })
 		]);
 		await page.wheel("Mine");
-		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Delete"]);
+		expect(page.menuItems()).toEqual(["Rename", "Move to", "Create subdeck", "Settings", "Delete"]);
 		page.close();
 	})
 

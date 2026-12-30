@@ -185,14 +185,14 @@
 	// --- the deck's menu ---
 	// The wheel at the end of a row opens it, and so does a right-click on
 	// the row. What a row offers depends on whose it is: a deck of the user's
-	// own all of it, a marketplace deck taken only where it sits, and a deck
-	// inside one nothing.
+	// own all of it, a marketplace deck taken only where it sits and its
+	// settings, and a deck inside one its settings.
 	let menu = $state(null);
 	const menuItems = row => {
-		if (isInsideTaken(row)) return [];
-		if (isTaken(row)) return ["move", "remove"];
+		if (isInsideTaken(row)) return ["settings"];
+		if (isTaken(row)) return ["move", "settings", "remove"];
 		// flattening takes away the user's own decks inside; marketplace decks stay
-		return ["rename", "move", "create", ...(ownDecksInside(row) ? ["flatten"] : []), "delete"];
+		return ["rename", "move", "create", "settings", ...(ownDecksInside(row) ? ["flatten"] : []), "delete"];
 	}
 	// what cannot be undone stands apart at the bottom
 	const apart = item => item === "flatten" || item === "delete" || item === "remove";
@@ -378,6 +378,8 @@
 				<button onclick={() => fromMenu(flatten)}><MenuIcon name="flatten" />Flatten</button>
 			{:else if item === "move"}
 				<button onclick={() => fromMenu(moveTo)}><MenuIcon name="move" />Move to</button>
+			{:else if item === "settings"}
+				<a href="/my-flashcards/{menu.row.id}/settings"><MenuIcon name="settings" />Settings</a>
 			{:else if item === "delete"}
 				<button onclick={() => fromMenu(remove)}><MenuIcon name="delete" />Delete</button>
 			{:else if item === "remove"}

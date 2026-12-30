@@ -832,8 +832,9 @@
 		) {
 			shown = false;
 		} else if (
-			e.key === "Delete" && !selectedBought && !isEditingSelected &&
-			!inField(e.target)
+			// in the card's editor too, but not from its text or a board in it
+			e.key === "Delete" && !selectedBought && !e.defaultPrevented &&
+			!inField(e.target) && !e.target.closest?.(".ProseMirror")
 		) {
 			e.preventDefault();
 			deleteCardsByIds(multiSelected.size > 0 ? selectedIds() : [selectedCard.id]);

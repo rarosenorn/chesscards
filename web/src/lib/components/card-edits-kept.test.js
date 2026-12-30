@@ -238,6 +238,28 @@ describe("an edit in Browse", () => {
 	});
 });
 
+describe("the Delete key in Browse with the card in its editor", () => {
+	it("deletes the card, but from the card's text or a board in it only what is there", async () => {
+		const deck = reactiveProps(deckOf("browse-delete-key", [card("x1", 1), card("x2", 2)]));
+		const view = await open(Cards, deck, { cardDrafts: reactiveProps({}) });
+		await view.press("Edit card");
+		const text = view.target.querySelector(".editor-wrap .ProseMirror");
+		const inBoard = text.appendChild(document.createElement("button"));
+		for (const el of [text, inBoard]) {
+			Object.defineProperty(el, "isContentEditable", { value: el === text });
+			el.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true }));
+			await settle();
+			expect(deck.cards).toHaveLength(2);
+		}
+		inBoard.remove();
+		await view.key("Delete");
+		expect(deck.cards.map(c => c.id)).toEqual(["x2"]);
+		expect(view.editing()).toBe(null);
+		expect(keptUnder("browse", "browse-delete-key")).toEqual([]);
+		view.close();
+	});
+});
+
 describe("Study's edit kept in the browser", () => {
 	const doc = words => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] });
 

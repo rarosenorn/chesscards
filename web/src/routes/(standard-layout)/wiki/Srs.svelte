@@ -113,8 +113,10 @@
 <h3>Puzzle card intervals</h3>
 
 <p>
-	A puzzle card is solved again rather than remembered, so it comes back at
-	fixed intervals. With 14, 60, 180, it comes back 14 days after the first
+	A basic card is meant to be remembered, so it comes back just before you
+	would forget it. A puzzle card is the opposite: it is meant to be forgotten,
+	such that you have to solve it again and not answer from memory. That is why
+	its intervals are long and fixed. With 14, 60, 180, it comes back 14 days after the first
 	solve, 60 days after the second and 180 days after the third. Solved a fourth
 	time, it is retired and does not come back. If an attempt is incorrect, the
 	card is reset and scheduled for the next day.

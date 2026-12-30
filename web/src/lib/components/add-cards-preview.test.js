@@ -129,7 +129,7 @@ describe("Preview on the add-cards page", () => {
 		unmount(app);
 		target.remove();
 	});
-	it("goes to the preview and back on Ctrl+E, the caret back where it was", async () => {
+	it("goes to the preview on Ctrl+E and back on E alone, the caret back where it was", async () => {
 		const target = document.createElement("div");
 		document.body.append(target);
 		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
@@ -139,11 +139,14 @@ describe("Preview on the add-cards page", () => {
 		back.commands.focus(4);
 		await settle();
 		const ctrlE = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "e", ctrlKey: true, bubbles: true, cancelable: true }));
+		const pressE = () => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "e", bubbles: true, cancelable: true }));
 
 		ctrlE();
 		await settle();
-		expect(target.querySelector(".flashcard")).not.toBeNull();
 		ctrlE();
+		await settle();
+		expect(target.querySelector(".flashcard")).not.toBeNull();
+		pressE();
 		await settle();
 		expect(target.querySelector(".flashcard")).toBeNull();
 		for (let i = 0; i < 40 && document.activeElement !== back.view.dom; i++) await settle();
@@ -195,9 +198,10 @@ describe("Preview on the add-cards page", () => {
 		[...target.querySelectorAll("button")].find(el => el.textContent.trim().startsWith("Article")).click();
 		await settle();
 		const ctrlE = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "e", ctrlKey: true, bubbles: true, cancelable: true }));
+		const pressE = () => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "e", bubbles: true, cancelable: true }));
 		ctrlE();
 		await settle();
-		ctrlE();
+		pressE();
 		for (let i = 0; i < 40 && document.activeElement !== front.view.dom; i++) await settle();
 		expect(document.activeElement).toBe(front.view.dom);
 		unmount(app);

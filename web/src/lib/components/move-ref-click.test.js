@@ -266,7 +266,7 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
-	it("stays where a lone line was left on Shift+arrows, on a board with no moves of its own", async () => {
+	it("goes from a lone line back to the board on Shift+arrows, and to where the line was left, on a board with no moves of its own", async () => {
 		const parsed = parseAside(START, "e4 d6 d4");
 		const content = moveRefContent({ board: 1, from: 0, moves: parsed.moves, infos: parsed.infos });
 		const { target, app } = mountCard(cardWith(content, []));
@@ -277,9 +277,11 @@ describe("a move written in a card's text", () => {
 		const wrapper = target.querySelector(".board-wrapper");
 		const afterD4 = pieces_of(replayMoves({ fen: START, moves: ["e4", "d6", "d4"] }).fens.at(-1));
 		for (const key of ["ArrowRight", "ArrowLeft"]) {
-			wrapper.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey: true, bubbles: true }));
-			await settle();
-			expect(pieces(target)).toBe(afterD4);
+			for (const shown of [pieces_of(START), afterD4]) {
+				wrapper.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey: true, bubbles: true }));
+				await settle();
+				expect(pieces(target)).toBe(shown);
+			}
 		}
 
 		unmount(app);
@@ -322,7 +324,7 @@ describe("a move written in a card's text", () => {
 		unmount(app);
 	});
 
-	it("goes round to where the other line was left on a board with no moves of its own", async () => {
+	it("goes round by the board itself to where the other line was left on a board with no moves of its own", async () => {
 		const { target, app } = mountCard(cardWith([{ type: "text", text: "{1.e4 e5 2.Nf3} or {1.d4 d5}" }], []));
 		await tick();
 		const wrapper = target.querySelector(".board-wrapper");
@@ -338,9 +340,29 @@ describe("a move written in a card's text", () => {
 		await key("ArrowRight", true);
 		expect(pieces(target)).toBe(after(["d4"]));
 		await key("ArrowRight", true);
+		expect(pieces(target)).toBe(after([]));
+		await key("ArrowRight", true);
 		expect(pieces(target)).toBe(after(["e4", "e5", "Nf3"]));
 
 		unmount(app);
+	});
+
+	it("shows the step buttons on a board with only lines in the text, greyed out on the board itself, and none with no line either", async () => {
+		const view = mountCard(cardWith([{ type: "text", text: "Try {1.e4 d6}" }], []));
+		await tick();
+		const steps = () => [...view.target.querySelectorAll(".move-line .step-btn")].map(button => button.disabled);
+		const shift = async key => { view.target.querySelector(".board-wrapper").dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey: true, bubbles: true })); await settle(); };
+		expect(steps()).toEqual([true, true]);
+		await shift("ArrowRight");
+		expect(steps()).toEqual([false, false]);
+		await shift("ArrowRight");
+		expect(steps()).toEqual([true, true]);
+		unmount(view.app);
+
+		const bare = mountCard(cardWith([{ type: "text", text: "White to move" }], []));
+		await tick();
+		expect(bare.target.querySelector(".move-line")).toBeNull();
+		unmount(bare.app);
 	});
 
 	it("steps back to the position its first move is played in, and no further", async () => {

@@ -1121,9 +1121,8 @@
 	// Shift+arrows walk the text's lines as one more line each: the next (or
 	// previous) one opens where it was left, or on its first move the first
 	// time — and past either end the board is back on its own line, at the
-	// ply it stood on when it left. A board with no moves of its own has no
-	// line to be back on: they go round to the other end. Jumps, like a
-	// click on the text, so unsounded.
+	// ply it stood on when it left, or on its position when it has no moves of
+	// its own. Jumps, like a click on the text, so unsounded.
 	let lineReturn = null;
 	const stepLine = dir => {
 		const all = (lines?.() ?? []).filter(({ from, moves }) =>
@@ -1135,10 +1134,6 @@
 			: -1;
 		if (current === -1) lineReturn = displayIndex;
 		const target = current === -1 ? (dir > 0 ? 0 : all.length - 1) : current + dir;
-		if ((target < 0 || target >= all.length) && positions.length === 1) {
-			resumeLine(all[(target + all.length) % all.length]);
-			return;
-		}
 		if (target < 0 || target >= all.length) {
 			following = null;
 			asidePly = null;
@@ -1304,8 +1299,9 @@
 	{@render children?.()}
 	<!-- an aside is not listed here: the text it was written in is where it
 	     reads, and the highlight moves with the board over there. The line
-	     still renders while one is being followed, for its step buttons. -->
-	{#if lineMoves.length > 0 || following}
+	     still renders for its step buttons, on a board with only such lines
+	     too. -->
+	{#if lineMoves.length > 0 || following || (hasLines && !inEditor)}
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -- pointer-only boundary placing; the editor's own controls set it by keyboard -->
 		<div class="move-line" class:unplaced={folds && !placed} bind:this={moveLineEl} use:lineHandle>
 			<button

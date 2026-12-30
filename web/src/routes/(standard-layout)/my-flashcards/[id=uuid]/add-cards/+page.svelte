@@ -328,15 +328,20 @@
 			else toggleFrozen(focused === 1 ? "back" : "front");
 			return;
 		}
-		// study's h and Space, on the preview's Hide and Show — not off the
-		// Deck picker, whose letters choose a deck and whose Space opens it
+		// study's h, Space and e, on the preview's Hide, Show and Edit — not off
+		// the Deck picker, whose letters choose a deck and whose Space opens it
 		const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) || e.target.isContentEditable;
-		if (previewCard && !article && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
-			if (!previewHidden && (e.key === "h" || e.key === "H")) {
+		if (previewCard && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+			if (e.key === "e") {
+				e.preventDefault();
+				togglePreview();
+				return;
+			}
+			if (!article && !previewHidden && (e.key === "h" || e.key === "H")) {
 				previewHidden = true;
 				return;
 			}
-			if (previewHidden && e.key === " ") {
+			if (!article && previewHidden && e.key === " ") {
 				e.preventDefault();
 				previewHidden = false;
 				return;
@@ -428,8 +433,8 @@
 			onReveal={() => previewHidden = false}
 		>
 			{#snippet footer()}
-				<!-- what study closes the card with, as a new card has it: Show
-				     and Hide work, the rest is for show -->
+				<!-- what study closes the card with, as a new card has it: Show,
+				     Hide and Edit work, the rest is for show -->
 				<CardActions
 					mock
 					buttons={previewHidden
@@ -440,7 +445,7 @@
 							{ label: "Good", due: "10m", title: "Shortcut key: Space or 3" },
 							{ label: "Easy", due: "8d", title: "Shortcut key: 4" }
 						]}
-					side={previewHidden ? [] : [{ label: "Hide", title: "Shortcut key: h", onclick: () => previewHidden = true }, { label: "Edit", title: "Shortcut key: e" }]}
+					side={previewHidden ? [] : [{ label: "Hide", title: "Shortcut key: h", onclick: () => previewHidden = true }, { label: "Edit", title: "Shortcut key: e", onclick: togglePreview }]}
 					counts={{ new: 1, learn: 0, review: 0 }}
 					current="new"
 				/>

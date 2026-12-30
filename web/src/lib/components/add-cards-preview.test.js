@@ -57,13 +57,13 @@ describe("Preview on the add-cards page", () => {
 		expect([...card.querySelectorAll("[data-move-ref]")].map(el => el.textContent)).toEqual(["3.Bc4", "Bc5"]);
 		expect(card.textContent).toContain("Or 3.Bc4 Bc5 and {3.Bc4 Bc5 ?}");
 		expect(card.textContent).toContain("The back");
-		// closed by study's row, as a new card has it: the grades and Edit for
-		// show, Hide and Show working, with study's h and Space
+		// closed by study's row, as a new card has it: the grades for
+		// show, Hide, Show and Edit working, with study's h and Space
 		const row = () => target.querySelector(".flashcard .card-actions");
 		const rowButton = label => [...row().querySelectorAll("button")].find(el => el.textContent.trim() === label);
 		expect([...row().querySelectorAll(".eval-btn")].map(el => el.textContent.replace(/\s+/g, " ").trim())).toEqual(["1m Again", "6m Hard", "10m Good", "8d Easy"]);
 		expect([...row().querySelectorAll(".eval-btn button")].every(el => el.inert)).toBe(true);
-		expect([...row().querySelectorAll(".side-actions button")].map(el => [el.textContent, el.inert])).toEqual([["Hide", false], ["Edit", true]]);
+		expect([...row().querySelectorAll(".side-actions button")].map(el => [el.textContent, el.inert])).toEqual([["Hide", false], ["Edit", false]]);
 		expect(row().querySelector(".deck-counts").textContent.replace(/\u200a/g, "")).toBe("1+0+0");
 		rowButton("Hide").click();
 		await settle();
@@ -149,6 +149,38 @@ describe("Preview on the add-cards page", () => {
 		for (let i = 0; i < 40 && document.activeElement !== back.view.dom; i++) await settle();
 		expect(document.activeElement).toBe(back.view.dom);
 		expect(back.state.selection.from).toBe(4);
+		unmount(app);
+		target.remove();
+	});
+	it("goes back to the editor on E and on the row's Edit, an article's preview on E too", async () => {
+		const target = document.createElement("div");
+		document.body.append(target);
+		const app = mount(AddCards, { target, context: new Map([["deck", reactiveProps(deck)]]) });
+		await settle();
+		const press = async label => { [...target.querySelectorAll("button")].find(el => el.textContent.trim().startsWith(label)).click(); await settle(); };
+		const previewing = () => target.querySelector(".container").classList.contains("previewing");
+		const e = async () => {
+			const event = new KeyboardEvent("keydown", { key: "e", bubbles: true, cancelable: true });
+			document.body.dispatchEvent(event);
+			await settle();
+			return event.defaultPrevented;
+		};
+		await press("Basic");
+		expect(await e()).toBe(false);
+		expect(previewing()).toBe(false);
+		await press("Preview");
+		expect(previewing()).toBe(true);
+		expect(await e()).toBe(true);
+		expect(previewing()).toBe(false);
+		await press("Preview");
+		target.querySelector(".side-actions button:last-child").click();
+		await settle();
+		expect(previewing()).toBe(false);
+		await press("Article");
+		await press("Preview");
+		await e();
+		expect(previewing()).toBe(false);
+		await press("Basic");
 		unmount(app);
 		target.remove();
 	});
